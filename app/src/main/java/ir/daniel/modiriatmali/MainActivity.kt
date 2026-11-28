@@ -1617,8 +1617,10 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
     }
 
     HorizontalDivider(
-        color = MaterialTheme.colorScheme.outlineVariant
-    )
+    modifier = Modifier.padding(horizontal = 18.dp),
+    thickness = 0.7.dp,
+    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+)
 
     if (isExpanded) {
         groupPages.forEach { item ->
