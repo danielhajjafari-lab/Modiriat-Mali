@@ -1545,7 +1545,7 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
     Row(
     modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 10.dp, vertical = 5.dp)
+        ..padding(horizontal = 10.dp, vertical = 7.dp)
         .background(
             if (isExpanded) {
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
