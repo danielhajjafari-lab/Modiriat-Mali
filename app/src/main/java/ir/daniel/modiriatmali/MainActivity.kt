@@ -1855,6 +1855,7 @@ else
         }
     }
                     }
+                    
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1914,6 +1915,7 @@ border = androidx.compose.foundation.BorderStroke(
                 )
             }
         }
+    
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
