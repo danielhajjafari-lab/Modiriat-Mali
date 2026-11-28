@@ -1509,11 +1509,11 @@ if (pendingPrivatePage != null) {
         .padding(horizontal = 12.dp, vertical = 8.dp)
         .background(
             Brush.linearGradient(
-                colors = listOf(
-                    Color(0xFF063B69),
-                    Color(0xFF35105A)
-                )
-            ),
+    colors = listOf(
+        MaterialTheme.colorScheme.primary,
+        MaterialTheme.colorScheme.secondary
+    )
+),
             RoundedCornerShape(20.dp)
         )
         .padding(18.dp)
