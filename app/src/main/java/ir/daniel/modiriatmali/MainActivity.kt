@@ -1684,9 +1684,17 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
     )
 },
                 modifier = Modifier.padding(
-                    start = 24.dp,
-                    end = 10.dp
-                )
+    start = 24.dp,
+    end = 10.dp
+),
+colors = NavigationDrawerItemDefaults.colors(
+    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+    unselectedContainerColor = Color.Transparent,
+    selectedIconColor = MaterialTheme.colorScheme.primary,
+    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    selectedTextColor = MaterialTheme.colorScheme.primary,
+    unselectedTextColor = MaterialTheme.colorScheme.onSurface
+)
             )
         }
     }
