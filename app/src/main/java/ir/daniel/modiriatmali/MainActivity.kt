@@ -2035,6 +2035,7 @@ border = androidx.compose.foundation.BorderStroke(
             fontWeight = FontWeight.Bold
         )
     }
+                    }
                     
                 
                     Text("دسترسی سریع", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
