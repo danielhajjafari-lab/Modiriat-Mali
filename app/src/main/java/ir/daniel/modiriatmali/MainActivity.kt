@@ -2789,7 +2789,6 @@ private fun AdvancedTransactionSearch(
 }
 
 @Composable
-@Composable
 private fun SummaryCard(
     title: String,
     amount: String,
