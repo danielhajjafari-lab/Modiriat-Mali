@@ -2933,42 +2933,78 @@ private fun QuickAction(
     modifier: Modifier,
     onClick: () -> Unit
 ) {
+    val isIncome = label.contains("درآمد")
+    val backgroundColor = if (isIncome) {
+        Color(0xFF063C35)
+    } else {
+        Color(0xFF48152A)
+    }
+
     Card(
         modifier = modifier
+            .shadow(
+                12.dp,
+                RoundedCornerShape(22.dp),
+                ambientColor = tint.copy(alpha = 0.6f),
+                spotColor = tint
+            )
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = Color.Transparent
         ),
         shape = RoundedCornerShape(22.dp),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 5.dp
-        ),
         border = androidx.compose.foundation.BorderStroke(
-    1.dp,
-    MaterialTheme.colorScheme.outlineVariant
-)
+            1.5.dp,
+            tint
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 6.dp
+        )
     ) {
-        Column(
-            Modifier
+        Box(
+            modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            backgroundColor,
+                            Color(0xFF081B2B),
+                            backgroundColor
+                        )
+                    )
+                )
+                .padding(vertical = 22.dp, horizontal = 10.dp)
         ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(34.dp)
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .background(
+                            tint.copy(alpha = 0.15f),
+                            CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
 
-            Text(
-                label,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
+                Text(
+                    label,
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
