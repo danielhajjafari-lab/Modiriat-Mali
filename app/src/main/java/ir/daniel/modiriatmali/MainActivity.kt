@@ -1783,36 +1783,78 @@ else
     }
                     }
                     Card(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier
+        .fillMaxWidth()
+        .shadow(
+            14.dp,
+            RoundedCornerShape(24.dp),
+            ambientColor = Color(0xFF087BFF),
+            spotColor = Color(0xFF8B2BFF)
+        ),
     colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = Color.Transparent
     ),
-    shape = RoundedCornerShape(22.dp),
+    shape = RoundedCornerShape(24.dp),
     border = androidx.compose.foundation.BorderStroke(
-        1.dp,
-        MaterialTheme.colorScheme.outlineVariant
+        1.5.dp,
+        Color(0xFF168CFF)
+    ),
+    elevation = CardDefaults.cardElevation(
+        defaultElevation = 8.dp
     )
 ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(20.dp),
-                            horizontalAlignment = Alignment.End
-                        ) {
-                            Text(
-    "موجودی محاسبه‌شده",
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    fontSize = 14.sp
-)
-                            Text(
-    displayMoney(income - expenses),
-    color = MaterialTheme.colorScheme.onSurface,
-    fontSize = 27.sp,
-    fontWeight = FontWeight.Bold
-)
-                            Text(
-    "بر اساس تراکنش‌های ثبت‌شده در این دستگاه",
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    fontSize = 11.sp
-)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF063B69),
+                        Color(0xFF07152F),
+                        Color(0xFF35105A)
+                    )
+                )
+            )
+            .padding(20.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "💳",
+                    fontSize = 48.sp
+                )
+
+                Text(
+                    "موجودی کل  ◉",
+                    color = Color(0xFFBDEBFF),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+
+            Text(
+                displayMoney(income - expenses),
+                color = Color.White,
+                fontSize = 29.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+
+            Text(
+                "تومان",
+                color = Color(0xFFBDEBFF),
+                fontSize = 14.sp
+            )
+        }
+    }
+                    }
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
