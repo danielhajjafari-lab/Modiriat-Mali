@@ -1900,11 +1900,11 @@ else
                     Card(
     modifier = Modifier
         .fillMaxWidth()
-        .shadow(
+                .shadow(
             14.dp,
             RoundedCornerShape(24.dp),
-            ambientColor = Color(0xFF087BFF),
-            spotColor = Color(0xFF8B2BFF)
+            ambientColor = activeTheme.primary,
+            spotColor = activeTheme.primary
         ),
     colors = CardDefaults.cardColors(
         containerColor = Color.Transparent
@@ -1912,7 +1912,7 @@ else
     shape = RoundedCornerShape(24.dp),
     border = androidx.compose.foundation.BorderStroke(
         1.5.dp,
-        Color(0xFF168CFF)
+        activeTheme.primary
     ),
     elevation = CardDefaults.cardElevation(
         defaultElevation = 8.dp
