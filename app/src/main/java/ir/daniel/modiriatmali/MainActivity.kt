@@ -1923,12 +1923,12 @@ else
             .fillMaxWidth()
             .background(
                 Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFF063B69),
-                        Color(0xFF07152F),
-                        Color(0xFF35105A)
-                    )
-                )
+    colors = listOf(
+        activeTheme.primary.copy(alpha = 0.45f),
+        activeTheme.background,
+        activeTheme.secondary.copy(alpha = 0.45f)
+    )
+)
             )
             .padding(20.dp)
     ) {
