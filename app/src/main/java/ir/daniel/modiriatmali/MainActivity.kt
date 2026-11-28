@@ -1492,7 +1492,7 @@ if (pendingPrivatePage != null) {
                 ModalDrawerSheet(
     modifier = Modifier
         .fillMaxHeight()
-        .width(200.dp),
+        .width(280.dp),
     drawerContainerColor = activeTheme.surface,
     drawerContentColor = MaterialTheme.colorScheme.onSurface
 ) {
