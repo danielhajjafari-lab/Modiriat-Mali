@@ -1625,8 +1625,21 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
 
             NavigationDrawerItem(
                 label = {
-                    Text(item)
-                },
+    Text(
+        text = item,
+        fontSize = 13.sp,
+        fontWeight = if (page == item) {
+            FontWeight.Bold
+        } else {
+            FontWeight.Medium
+        },
+        color = if (page == item) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
+    )
+},
                 selected = page == item,
                 onClick = {
                     val lockKey = when (item) {
