@@ -3017,24 +3017,43 @@ private fun TransactionRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val accent = if (item.type == "درآمد") Green else Red
+    val isIncome = item.type == "درآمد"
+    val accent = if (isIncome) Green else Red
+    val backgroundColor = if (isIncome) {
+        Color(0xFF07352F)
+    } else {
+        Color(0xFF401426)
+    }
 
     Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                8.dp,
+                RoundedCornerShape(18.dp),
+                ambientColor = accent.copy(alpha = 0.35f),
+                spotColor = accent.copy(alpha = 0.5f)
+            ),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = Color.Transparent
         ),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 3.dp
-        ),
+        shape = RoundedCornerShape(18.dp),
         border = androidx.compose.foundation.BorderStroke(
-    1.dp,
-    MaterialTheme.colorScheme.outlineVariant
-)
+            1.dp,
+            accent.copy(alpha = 0.65f)
+        )
     ) {
         Row(
-            Modifier
+            modifier = Modifier
                 .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            backgroundColor,
+                            Color(0xFF091827)
+                        )
+                    )
+                )
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -3057,7 +3076,7 @@ private fun TransactionRow(
             }
 
             Column(
-                Modifier
+                modifier = Modifier
                     .weight(1f)
                     .padding(end = 8.dp),
                 horizontalAlignment = Alignment.End,
@@ -3065,31 +3084,38 @@ private fun TransactionRow(
             ) {
                 Text(
                     item.category,
-color = MaterialTheme.colorScheme.onSurface,
-fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )
 
                 Text(
                     displayDate(item.date),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color.LightGray,
                     fontSize = 11.sp
                 )
 
                 if (item.note.isNotBlank()) {
                     Text(
                         item.note,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = Color.LightGray,
                         fontSize = 12.sp
                     )
                 }
 
                 Text(
-                    (if (item.type == "درآمد") "+" else "−") +
+                    (if (isIncome) "+" else "−") +
                         displayMoney(item.amount),
                     color = accent,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.sp
+                    fontSize = 16.sp
+                )
+
+                Text(
+                    if (isIncome) "درآمد" else "هزینه",
+                    color = accent,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
