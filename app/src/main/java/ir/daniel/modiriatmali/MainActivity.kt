@@ -1641,6 +1641,7 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
     )
 },
                 selected = page == item,
+                shape = RoundedCornerShape(14.dp),
                 onClick = {
                     val lockKey = when (item) {
                         "گزارش‌ها و PDF" -> "lock_reports"
