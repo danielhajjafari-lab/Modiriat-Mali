@@ -2789,49 +2789,85 @@ private fun AdvancedTransactionSearch(
 }
 
 @Composable
+@Composable
 private fun SummaryCard(
     title: String,
     amount: String,
     color: Color,
     modifier: Modifier
 ) {
+    val isIncome = title.contains("درآمد")
+    val darkColor = if (isIncome) {
+        Color(0xFF003D3A)
+    } else {
+        Color(0xFF4A1028)
+    }
+
     Card(
-        modifier = modifier,
+        modifier = modifier
+            .shadow(
+                12.dp,
+                RoundedCornerShape(20.dp),
+                ambientColor = color.copy(alpha = 0.65f),
+                spotColor = color
+            ),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = Color.Transparent
         ),
         shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 5.dp
-        ),
         border = androidx.compose.foundation.BorderStroke(
-    1.dp,
-    MaterialTheme.colorScheme.outlineVariant
-)
-        
+            1.5.dp,
+            color.copy(alpha = 0.9f)
+        )
     ) {
-        Column(
-            Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            darkColor,
+                            Color(0xFF071A2B),
+                            darkColor
+                        )
+                    )
+                )
+                .padding(12.dp)
         ) {
-            Text(
-                title,
-color = MaterialTheme.colorScheme.onSurfaceVariant,
-fontSize = 13.sp
-            )
-            Text(
-                amount,
-                color = color,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 17.sp
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Text(
+                    if (isIncome) "↑" else "↓",
+                    color = color,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+
+                Text(
+                    title,
+                    color = Color.White,
+                    fontSize = 13.sp
+                )
+
+                Text(
+                    amount,
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 17.sp
+                )
+
+                Text(
+                    "تومان",
+                    color = color.copy(alpha = 0.9f),
+                    fontSize = 11.sp
+                )
+            }
         }
     }
 }
-
 
 
 @Composable
