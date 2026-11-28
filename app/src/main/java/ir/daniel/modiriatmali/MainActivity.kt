@@ -1503,6 +1503,41 @@ if (pendingPrivatePage != null) {
                             .verticalScroll(rememberScrollState())
                             .padding(vertical = 8.dp)
                     ) {
+                        Box(
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 12.dp, vertical = 8.dp)
+        .background(
+            Brush.linearGradient(
+                colors = listOf(
+                    Color(0xFF063B69),
+                    Color(0xFF35105A)
+                )
+            ),
+            RoundedCornerShape(20.dp)
+        )
+        .padding(18.dp)
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            "مدیریت مالی",
+            color = Color.White,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+        Text(
+            "همه ابزارهای مالی شما",
+            color = Color(0xFFBDEBFF),
+            fontSize = 12.sp
+        )
+    }
+}
+
+drawerGroups.forEach { (groupTitle, groupPages) ->
 drawerGroups.forEach { (groupTitle, groupPages) ->
 
     val isExpanded = groupTitle != "خانه" && groupTitle in expandedDrawerGroups
