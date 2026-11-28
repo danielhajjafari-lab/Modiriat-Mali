@@ -1908,8 +1908,8 @@ else
     }
                     }
                     
-                        }
-                    }
+                        
+                    
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         SummaryCard("مجموع درآمد", displayMoney(income), Green, Modifier.weight(1f))
                         SummaryCard("مجموع هزینه", displayMoney(expenses), Red, Modifier.weight(1f))
