@@ -1690,12 +1690,33 @@ tint = MaterialTheme.colorScheme.primary
     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                if (page == "خانه") {Text(
-    "داشبورد مالی",
-    color = MaterialTheme.colorScheme.primary,
-    fontSize = 22.sp,
-    fontWeight = FontWeight.Bold
-)
+                Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween
+) {
+    Text(
+        "🔔",
+        fontSize = 23.sp
+    )
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            "دخل‌وخرج",
+            color = MaterialTheme.colorScheme.onBackground,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            "💳",
+            fontSize = 27.sp
+        )
+    }
+                }
                     if (dailyBudgetLimit > 0L) {
     Card(
         modifier = Modifier.fillMaxWidth(),
