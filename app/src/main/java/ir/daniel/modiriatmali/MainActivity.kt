@@ -1653,13 +1653,34 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
                     scope.launch {
                         drawerState.close()
                     }
-                },
-                icon = {
+                },icon = {
     Icon(
-        imageVector = Icons.Default.Circle,
+        imageVector = when (item) {
+            "ثبت درآمد" -> Icons.Default.AddCircle
+            "ثبت هزینه" -> Icons.Default.RemoveCircle
+            "دسته‌بندی‌ها" -> Icons.Default.PieChart
+            "جستجو و تاریخچه" -> Icons.Default.ReceiptLong
+            "قرض و بدهی" -> Icons.Default.Favorite
+            "پس‌انداز" -> Icons.Default.Savings
+            "مدیریت بانک‌ها" -> Icons.Default.AccountBalance
+            "بودجه‌بندی" -> Icons.Default.BarChart
+            "تنظیم هشدارها" -> Icons.Default.Paid
+            "گزارش‌ها و PDF" -> Icons.Default.Assessment
+            "ماشین‌حساب" -> Icons.Default.Calculate
+            "قفل بخش‌های خصوصی" -> Icons.Default.CreditCard
+            "شخصی‌سازی" -> Icons.Default.AccountBalanceWallet
+            "پشتیبانی هوشمند" -> Icons.Default.CheckCircle
+            "پشتیبان‌گیری" -> Icons.Default.ArrowDropDown
+            "تنظیمات" -> Icons.Default.Settings
+            else -> Icons.Default.Circle
+        },
         contentDescription = null,
-        modifier = Modifier.size(5.dp),
-tint = MaterialTheme.colorScheme.primary
+        modifier = Modifier.size(21.dp),
+        tint = if (page == item) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
     )
 },
                 modifier = Modifier.padding(
