@@ -1596,12 +1596,20 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
     Spacer(modifier = Modifier.width(12.dp))
 
     Text(
-        text = groupTitle,
-        modifier = Modifier.weight(1f),
-        fontSize = 15.sp,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface
-    )
+    text = groupTitle,
+    modifier = Modifier.weight(1f),
+    fontSize = 15.sp,
+    fontWeight = if (isExpanded || groupTitle == "خانه") {
+        FontWeight.ExtraBold
+    } else {
+        FontWeight.SemiBold
+    },
+    color = if (isExpanded || groupTitle == "خانه") {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+)
 
     if (groupTitle != "خانه") {
         Icon(
