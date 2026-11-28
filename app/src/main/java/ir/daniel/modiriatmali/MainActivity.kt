@@ -1543,55 +1543,78 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
     val isExpanded = groupTitle != "خانه" && groupTitle in expandedDrawerGroups
 
     Row(
-        modifier = Modifier
-    .fillMaxWidth()
-    .clickable {
-        if (groupTitle == "خانه") {
-            navigateTo("خانه")
-            scope.launch {
-                drawerState.close()
-            }
-        } else {
-            expandedDrawerGroups =
-                if (isExpanded) {
-                    expandedDrawerGroups - groupTitle
-                } else {
-                    expandedDrawerGroups + groupTitle
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 10.dp, vertical = 5.dp)
+        .background(
+            if (isExpanded) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+            },
+            RoundedCornerShape(16.dp)
+        )
+        .clickable {
+            if (groupTitle == "خانه") {
+                navigateTo("خانه")
+                scope.launch {
+                    drawerState.close()
                 }
+            } else {
+                expandedDrawerGroups =
+                    if (isExpanded) {
+                        expandedDrawerGroups - groupTitle
+                    } else {
+                        expandedDrawerGroups + groupTitle
+                    }
+            }
         }
-    }
-    .padding(horizontal = 16.dp, vertical = 22.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+        .padding(horizontal = 14.dp, vertical = 15.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Icon(
+        imageVector = when (groupTitle) {
+            "خانه" -> Icons.Default.Home
+            "تراکنش‌ها" -> Icons.Default.SwapHoriz
+            "حساب‌ها و بانک‌ها" -> Icons.Default.AccountBalance
+            "قرض و بدهی" -> Icons.Default.Favorite
+            "پس‌انداز" -> Icons.Default.Savings
+            "بودجه و هشدارها" -> Icons.Default.PieChart
+            "گزارش‌ها" -> Icons.Default.Assessment
+            "ابزارها" -> Icons.Default.Calculate
+            else -> Icons.Default.Settings
+        },
+        contentDescription = null,
+        tint = if (isExpanded) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        modifier = Modifier.size(25.dp)
+    )
+
+    Spacer(modifier = Modifier.width(12.dp))
+
+    Text(
+        text = groupTitle,
+        modifier = Modifier.weight(1f),
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+
+    if (groupTitle != "خانه") {
         Icon(
-            imageVector = when (groupTitle) {
-                "خانه" -> Icons.Default.Home
-                "تراکنش‌ها" -> Icons.Default.SwapHoriz
-                "حساب‌ها و بانک‌ها" -> Icons.Default.AccountBalance
-                "قرض و بدهی" -> Icons.Default.Favorite
-                "پس‌انداز" -> Icons.Default.Savings
-                "بودجه و هشدارها" -> Icons.Default.PieChart
-                "گزارش‌ها" -> Icons.Default.Assessment
-                "ابزارها" -> Icons.Default.Calculate
-                else -> Icons.Default.Settings
+            imageVector = if (isExpanded) {
+                Icons.Default.ExpandLess
+            } else {
+                Icons.Default.ExpandMore
             },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary
         )
-
-        Spacer(modifier = Modifier.width(14.dp))
-
-        Text(
-            text = groupTitle,
-            modifier = Modifier.weight(1f),
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-                if (groupTitle != "خانه") {
-            Icon(
-                imageVector = if (isExpanded) {
-                    Icons.Default.ExpandLess
+    }
+    }
                 } else {
                     Icons.Default.ExpandMore
                 },
