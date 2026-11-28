@@ -1585,11 +1585,11 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
             else -> Icons.Default.Settings
         },
         contentDescription = null,
-        tint = if (isExpanded) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
+        tint = if (isExpanded || groupTitle == "خانه") {
+    MaterialTheme.colorScheme.primary
+} else {
+    MaterialTheme.colorScheme.onSurfaceVariant
+},
         modifier = Modifier.size(25.dp)
     )
 
