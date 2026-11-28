@@ -1615,13 +1615,6 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
         )
     }
     }
-                } else {
-                    Icons.Default.ExpandMore
-                },
-                contentDescription = null
-            )
-                }
-    }
 
     HorizontalDivider(
         color = MaterialTheme.colorScheme.outlineVariant
