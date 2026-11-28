@@ -1690,6 +1690,7 @@ tint = MaterialTheme.colorScheme.primary
     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                if (page == "خانه") {
                 Row(
     modifier = Modifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically,
