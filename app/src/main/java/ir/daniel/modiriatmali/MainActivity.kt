@@ -1992,17 +1992,35 @@ QuickAction("ثبت هزینه", Icons.Default.RemoveCircle, Red, Modifier.weigh
                     }
                     Text("تراکنش‌های اخیر", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Row(
+    modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(8.dp)
 ) {
     listOf("همه", "درآمد", "هزینه").forEach { type ->
+        val selected = transactionFilter == type
+        val chipColor = when (type) {
+            "درآمد" -> Green
+            "هزینه" -> Red
+            else -> MaterialTheme.colorScheme.primary
+        }
+
         FilterChip(
-            selected = transactionFilter == type,
+            selected = selected,
             onClick = { transactionFilter = type },
-            label = { Text(type) },
+            label = {
+                Text(
+                    type,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primary,
-selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-labelColor = MaterialTheme.colorScheme.onSurface
+                selectedContainerColor = chipColor.copy(alpha = 0.22f),
+                selectedLabelColor = chipColor,
+                containerColor = Color(0xFF101D2B),
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                if (selected) chipColor else MaterialTheme.colorScheme.outlineVariant
             )
         )
     }
