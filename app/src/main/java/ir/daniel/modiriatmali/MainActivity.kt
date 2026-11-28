@@ -1612,15 +1612,21 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
 )
 
     if (groupTitle != "خانه") {
-        Icon(
-            imageVector = if (isExpanded) {
-                Icons.Default.ExpandLess
-            } else {
-                Icons.Default.ExpandMore
-            },
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary
-        )
+    Icon(
+        imageVector = if (isExpanded) {
+            Icons.Default.ExpandLess
+        } else {
+            Icons.Default.ExpandMore
+        },
+        contentDescription = null,
+        tint = if (isExpanded) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        modifier = Modifier.size(22.dp)
+    )
+    }
     }
     }
 
