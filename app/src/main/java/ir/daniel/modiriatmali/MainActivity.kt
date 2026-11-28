@@ -1918,7 +1918,63 @@ border = androidx.compose.foundation.BorderStroke(
         }
     
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                val maxMonthlyValue = maxOf(
+            monthlyIncome,
+            monthlyExpenses,
+            1L
+        )
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                "نمودار درآمد و هزینه",
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                "درآمد",
+                color = Green,
+                fontSize = 12.sp
+            )
+
+            LinearProgressIndicator(
+                progress = {
+                    (monthlyIncome.toFloat() / maxMonthlyValue.toFloat())
+                        .coerceIn(0f, 1f)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(10.dp),
+                color = Green,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+
+            Text(
+                "هزینه",
+                color = Red,
+                fontSize = 12.sp
+            )
+
+            LinearProgressIndicator(
+                progress = {
+                    (monthlyExpenses.toFloat() / maxMonthlyValue.toFloat())
+                        .coerceIn(0f, 1f)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(10.dp),
+                color = Red,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        }
+
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
 
         Text(
             "خالص ماه: ${displayMoney(monthlyBalance)}",
