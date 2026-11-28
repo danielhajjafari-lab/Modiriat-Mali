@@ -1537,7 +1537,7 @@ if (pendingPrivatePage != null) {
     }
 }
 
-drawerGroups.forEach { (groupTitle, groupPages) ->
+
 drawerGroups.forEach { (groupTitle, groupPages) ->
 
     val isExpanded = groupTitle != "خانه" && groupTitle in expandedDrawerGroups
