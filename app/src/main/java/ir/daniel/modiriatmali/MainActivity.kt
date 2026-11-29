@@ -1956,6 +1956,11 @@ else
         }
     },
     fontSize = 27.sp
+) else {
+            navigateTo("مدیریت بانک‌ها")
+        }
+    },
+    fontSize = 27.sp
 )
         val lockKey = "lock_banks"
 
