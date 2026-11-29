@@ -3029,11 +3029,11 @@ private fun SummaryCard(
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Text(
-                    if (isIncome) "↑" else "↓",
-                    color = color,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold,
-modifier = Modifier.padding(bottom = 2.dp)
+    if (isIncome) "↑" else "↓",
+    color = color,
+    fontSize = 24.sp,
+    fontWeight = FontWeight.ExtraBold,
+    modifier = Modifier.padding(bottom = 2.dp)
 )
                 Text(
                     title,
