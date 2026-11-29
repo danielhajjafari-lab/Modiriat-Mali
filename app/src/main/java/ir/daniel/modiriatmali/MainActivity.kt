@@ -2113,42 +2113,213 @@ Column(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
-
-            Text(
-                NumberFormat.getInstance(Locale("fa", "IR"))
-                    .format(monthlyExpenses) + " تومان",
-                color = Red,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        LinearProgressIndicator(
-            progress = {
-                (monthlyExpenses.toFloat() / maxMonthlyValue.toFloat())
-                    .coerceIn(0f, 1f)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(12.dp),
-            color = Red,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
+Card(
+    modifier = Modifier.fillMaxWidth(),
+    colors = CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.surface
+    ),
+    shape = RoundedCornerShape(24.dp),
+    border = androidx.compose.foundation.BorderStroke(
+        1.dp,
+        MaterialTheme.colorScheme.outlineVariant
+    ),
+    elevation = CardDefaults.cardElevation(
+        defaultElevation = 5.dp
+    )
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            "عملکرد این ماه",
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.ExtraBold
         )
-    }
-}
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    "درآمد ماه",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp
+                )
+
+                Text(
+                    NumberFormat.getInstance(Locale("fa", "IR"))
+                        .format(monthlyIncome),
+                    color = Green,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+
+                Text(
+                    "تومان",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    "هزینه ماه",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp
+                )
+
+                Text(
+                    NumberFormat.getInstance(Locale("fa", "IR"))
+                        .format(monthlyExpenses),
+                    color = Red,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+
+                Text(
+                    "تومان",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp
+                )
+            }
+        }
 
         HorizontalDivider(
             color = MaterialTheme.colorScheme.outlineVariant
         )
 
-        Text(
-            "خالص ماه: ${displayMoney(monthlyBalance)}",
-            color = if (monthlyBalance >= 0) Green else Red,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
+        val maxMonthlyValue = maxOf(
+            monthlyIncome,
+            monthlyExpenses,
+            1L
         )
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                "نمودار درآمد و هزینه",
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "درآمد",
+                        color = Green,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        NumberFormat.getInstance(Locale("fa", "IR"))
+                            .format(monthlyIncome) + " تومان",
+                        color = Green,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                LinearProgressIndicator(
+                    progress = {
+                        (monthlyIncome.toFloat() / maxMonthlyValue.toFloat())
+                            .coerceIn(0f, 1f)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(12.dp),
+                    color = Green,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            }
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "هزینه",
+                        color = Red,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        NumberFormat.getInstance(Locale("fa", "IR"))
+                            .format(monthlyExpenses) + " تومان",
+                        color = Red,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                LinearProgressIndicator(
+                    progress = {
+                        (monthlyExpenses.toFloat() / maxMonthlyValue.toFloat())
+                            .coerceIn(0f, 1f)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(12.dp),
+                    color = Red,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            }
+        }
+
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                    RoundedCornerShape(16.dp)
+                )
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                "خالص این ماه",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp
+            )
+
+            Text(
+                NumberFormat.getInstance(Locale("fa", "IR"))
+                    .format(monthlyBalance) + " تومان",
+                color = if (monthlyBalance >= 0) Green else Red,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
     }
-                    }
+}
                     
                 
                     Text("دسترسی سریع", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
