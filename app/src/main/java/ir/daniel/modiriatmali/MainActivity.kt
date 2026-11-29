@@ -2209,16 +2209,20 @@ QuickAction("ثبت هزینه", Icons.Default.RemoveCircle, Red, Modifier.weigh
     horizontalArrangement = Arrangement.spacedBy(8.dp)
 ) {
     listOf("همه", "درآمد", "هزینه").forEach { type ->
+
         val selected = transactionFilter == type
+
         val chipColor = when (type) {
-            "درآمد" -> Green
-            "هزینه" -> Red
+            "درآمد" -> MaterialTheme.colorScheme.tertiary
+            "هزینه" -> MaterialTheme.colorScheme.error
             else -> MaterialTheme.colorScheme.primary
         }
 
         FilterChip(
             selected = selected,
-            onClick = { transactionFilter = type },
+            onClick = {
+                transactionFilter = type
+            },
             label = {
                 Text(
                     type,
@@ -2226,14 +2230,18 @@ QuickAction("ثبت هزینه", Icons.Default.RemoveCircle, Red, Modifier.weigh
                 )
             },
             colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = chipColor.copy(alpha = 0.22f),
+                selectedContainerColor = chipColor.copy(alpha = 0.18f),
                 selectedLabelColor = chipColor,
-                containerColor = Color(0xFF101D2B),
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 labelColor = MaterialTheme.colorScheme.onSurfaceVariant
             ),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
-                if (selected) chipColor else MaterialTheme.colorScheme.outlineVariant
+                if (selected) {
+                    chipColor
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                }
             )
         )
     }
