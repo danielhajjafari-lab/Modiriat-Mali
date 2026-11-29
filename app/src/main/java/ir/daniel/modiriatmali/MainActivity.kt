@@ -2246,33 +2246,44 @@ QuickAction("ثبت هزینه", Icons.Default.RemoveCircle, Red, Modifier.weigh
         )
     }
                     }
-                    if (transactions.isEmpty()) {
-                        EmptyCard("هنوز تراکنشی ثبت نشده است.")
+                    val filteredTransactions = transactions.filter {
+    transactionFilter == "همه" || it.type == transactionFilter
+}
+
+if (transactions.isEmpty()) {
+    EmptyCard("هنوز تراکنشی ثبت نشده است.")
+} else if (filteredTransactions.isEmpty()) {
+    EmptyCard(
+        if (transactionFilter == "درآمد") {
+            "هنوز درآمدی ثبت نشده است."
+        } else {
+            "هنوز هزینه‌ای ثبت نشده است."
+        }
+    )
+} else {
+    filteredTransactions
+        .take(10)
+        .forEach { item ->
+            TransactionRow(
+                item = item,
+                onEdit = {
+                    editing = item
+                    editAmount = item.amount.toString()
+                    editCategory = item.category
+                    editNote = item.note
+                    editError = ""
+                },
+                onDelete = {
+                    if (confirmDelete) {
+                        deleting = item
                     } else {
-                        transactions
-    .filter { transactionFilter == "همه" || it.type == transactionFilter }
-    .take(10)
-    .forEach { item ->
-                            TransactionRow(
-                                item = item,
-                                onEdit = {
-                                    editing = item
-                                    editAmount = item.amount.toString()
-                                    editCategory = item.category
-                                    editNote = item.note
-                                    editError = ""
-                                },
-                                onDelete = {
-    if (confirmDelete) {
-        deleting = item
-    } else {
-        db.delete(item.id)
-        refresh++
-    }
-                                }
-                            )
-                        }
+                        db.delete(item.id)
+                        refresh++
                     }
+                }
+            )
+        }
+}
                 } else if (page == "ثبت درآمد" || page == "ثبت هزینه") {
                     Text(page, color = MaterialTheme.colorScheme.primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     TransactionForm(
