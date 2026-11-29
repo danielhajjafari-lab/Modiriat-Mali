@@ -2996,14 +2996,14 @@ private fun SummaryCard(
         modifier = modifier
             .shadow(
                 12.dp,
-                RoundedCornerShape(20.dp),
+                RoundedCornerShape(24.dp),
                 ambientColor = color.copy(alpha = 0.65f),
                 spotColor = color
             ),
         colors = CardDefaults.cardColors(
             containerColor = Color.Transparent
         ),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.5.dp,
             color.copy(alpha = 0.9f)
