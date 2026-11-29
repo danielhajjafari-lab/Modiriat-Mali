@@ -1949,7 +1949,7 @@ else
 
                 Text(
                     "موجودی کل  ◉",
-                    color = Color(0xFFBDEBFF),
+                    color = Color.White.copy(alpha = 0.82f),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -1964,7 +1964,7 @@ else
 
             Text(
                 "تومان",
-                color = Color(0xFFBDEBFF),
+                color = Color.White.copy(alpha = 0.82f),
                 fontSize = 14.sp
             )
         }
