@@ -3296,11 +3296,11 @@ private fun BudgetScreen(
             colors = CardDefaults.cardColors(
     containerColor = MaterialTheme.colorScheme.surface
 ),
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(24.dp)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
                     "سقف هزینه روزانه",
@@ -3361,11 +3361,11 @@ private fun BudgetScreen(
             colors = CardDefaults.cardColors(
     containerColor = MaterialTheme.colorScheme.surface
 ),
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(24.dp)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
                     "وضعیت هزینه‌های امروز",
@@ -3380,7 +3380,7 @@ Text(
                 Text(
                     displayMoney(todayExpenses),
                     color = MaterialTheme.colorScheme.error,
-                    fontSize = 20.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
 Text(
