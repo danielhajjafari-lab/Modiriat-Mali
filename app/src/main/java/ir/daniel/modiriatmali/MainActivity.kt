@@ -2296,7 +2296,7 @@ if (transactions.isEmpty()) {
         if (page == "ثبت درآمد") "درآمد" else "هزینه"
 
     db.add(transactionType, amount, category, note)
-
+refresh++
     if (transactionType == "هزینه") {
         val today = SimpleDateFormat(
             "yyyy/MM/dd",
