@@ -1817,19 +1817,22 @@ colors = NavigationDrawerItemDefaults.colors(
     )
 
     Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Text(
-            "دخل‌وخرج",
-            color = MaterialTheme.colorScheme.onBackground,
-            fontSize = 21.sp,
-            fontWeight = FontWeight.Bold
-        )
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Text(
+        "💳",
+        fontSize = 48.sp
+    )
 
-        Text(
-    "💳",
-    modifier = Modifier.clickable {
+    Text(
+        "موجودی کل  ◉",
+        color = Color.White.copy(alpha = 0.82f),
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Medium
+    )
+    }
         val lockKey = "lock_banks"
 
         if (themePreferences.getBoolean(lockKey, false)) {
