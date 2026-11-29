@@ -1,0 +1,140 @@
+package ir.daniel.modiriatmali
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Telephony
+import java.text.NumberFormat
+import java.util.Locale
+
+class BankSmsReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+
+        if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) {
+            return
+        }
+
+        val messages =
+            Telephony.Sms.Intents.getMessagesFromIntent(intent)
+                ?: return
+
+        if (messages.isEmpty()) return
+
+        val sender = messages.firstOrNull()
+            ?.originatingAddress
+            ?: return
+
+        val messageBody = messages.joinToString("") {
+            it.messageBody.orEmpty()
+        }
+
+        val parsed = BankSmsParser.parse(
+            sender = sender,
+            message = messageBody
+        ) ?: return
+
+        val db = FinanceDb(context)
+
+        val smsId = db.addPendingSms(
+            bankName = parsed.bankName,
+            type = parsed.type,
+            amount = parsed.amountToman,
+            receivedAt = System.currentTimeMillis()
+        )
+
+        if (smsId <= 0L) return
+
+        showNotification(
+            context = context,
+            bankName = parsed.bankName,
+            type = parsed.type,
+            amount = parsed.amountToman,
+            smsId = smsId
+        )
+    }
+
+    private fun showNotification(
+        context: Context,
+        bankName: String,
+        type: String,
+        amount: Long,
+        smsId: Long
+    ) {
+        val channelId = "bank_transactions"
+
+        val manager = context.getSystemService(
+            Context.NOTIFICATION_SERVICE
+        ) as NotificationManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "پیامک‌های بانکی",
+                NotificationManager.IMPORTANCE_HIGH
+            )
+
+            channel.description =
+                "اعلان تراکنش‌های بانکی دریافت‌شده"
+
+            manager.createNotificationChannel(channel)
+        }
+
+        val openAppIntent = Intent(
+            context,
+            MainActivity::class.java
+        ).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP
+
+            putExtra("open_pending_sms_id", smsId)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            smsId.toInt(),
+            openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val formattedAmount =
+            NumberFormat.getInstance(
+                Locale("fa", "IR")
+            ).format(amount)
+
+        val notification = Notification.Builder(
+            context,
+            channelId
+        )
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("تراکنش بانکی جدید")
+            .setContentText(
+                "$bankName - $type - $formattedAmount تومان"
+            )
+            .setStyle(
+                Notification.BigTextStyle().bigText(
+                    "بانک: $bankName\n" +
+                        "نوع تراکنش: $type\n" +
+                        "مبلغ: $formattedAmount تومان\n" +
+                        "برای ثبت دسته‌بندی وارد برنامه شوید."
+                )
+            )
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setPriority(Notification.PRIORITY_HIGH)
+            .build()
+
+        try {
+            manager.notify(smsId.toInt(), notification)
+        } catch (_: SecurityException) {
+            // اگر مجوز اعلان داده نشده باشد،
+            // تراکنش در دیتابیس باقی می‌ماند.
+        }
+    }
+}
