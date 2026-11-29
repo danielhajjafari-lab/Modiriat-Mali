@@ -1822,7 +1822,7 @@ Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
-            "دخل‌وخرج",
+            "کارت ها",
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 21.sp,
             fontWeight = FontWeight.Bold
@@ -1846,7 +1846,7 @@ Row(
     }
 }
 
-                }
+                
                     if (dailyBudgetLimit > 0L) {
     Card(
         modifier = Modifier.fillMaxWidth(),
