@@ -3163,19 +3163,19 @@ private fun TransactionRow(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(
-                8.dp,
-                RoundedCornerShape(18.dp),
-                ambientColor = accent.copy(alpha = 0.35f),
-                spotColor = accent.copy(alpha = 0.5f)
-            ),
+    10.dp,
+    RoundedCornerShape(20.dp),
+    ambientColor = accent.copy(alpha = 0.4f),
+    spotColor = accent.copy(alpha = 0.55f)
+),
         colors = CardDefaults.cardColors(
             containerColor = Color.Transparent
         ),
-        shape = RoundedCornerShape(18.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            accent.copy(alpha = 0.65f)
-        )
+        shape = RoundedCornerShape(20.dp),
+border = androidx.compose.foundation.BorderStroke(
+    1.3.dp,
+    accent.copy(alpha = 0.8f)
+)
     ) {
         Row(
             modifier = Modifier
@@ -3188,7 +3188,7 @@ private fun TransactionRow(
                         )
                     )
                 )
-                .padding(10.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row {
@@ -3214,7 +3214,7 @@ private fun TransactionRow(
                     .weight(1f)
                     .padding(end = 8.dp),
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+                verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 Text(
                     item.category,
@@ -3242,7 +3242,7 @@ private fun TransactionRow(
                         displayMoney(item.amount),
                     color = accent,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 16.sp
+                    fontSize = 17.sp
                 )
 
                 Text(
