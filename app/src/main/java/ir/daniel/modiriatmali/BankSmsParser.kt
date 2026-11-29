@@ -156,26 +156,32 @@ object BankSmsParser {
             expenseWords
         }
 
-        var amount: Long? = null
+                var amount: Long? = null
 
-        for (line in lines) {
+        val candidateLines = if (startKeyword.isNotBlank()) {
+            lines.filter {
+                it.contains(startKeyword, ignoreCase = true)
+            }
+        } else {
+            val triggerIndex = lines.indexOfFirst { line ->
+                transactionWords.any {
+                    line.contains(it, ignoreCase = true)
+                }
+            }
+
+            if (triggerIndex < 0) return null
+
+            lines.drop(triggerIndex).take(3)
+        }
+
+        for (line in candidateLines) {
             var candidate = line
 
             if (startKeyword.isNotBlank()) {
-                if (!candidate.contains(startKeyword, ignoreCase = true)) {
-                    continue
-                }
-
                 candidate = candidate.substringAfter(
                     startKeyword,
                     ""
                 )
-            } else {
-                val hasTransactionWord = transactionWords.any {
-                    candidate.contains(it, ignoreCase = true)
-                }
-
-                if (!hasTransactionWord) continue
             }
 
             if (endKeyword.isNotBlank()) {
@@ -183,9 +189,7 @@ object BankSmsParser {
                     continue
                 }
 
-                candidate = candidate.substringBefore(
-                    endKeyword
-                )
+                candidate = candidate.substringBefore(endKeyword)
             }
 
             val amountText = numberRegex.find(candidate)
