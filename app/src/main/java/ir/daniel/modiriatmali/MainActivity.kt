@@ -2046,58 +2046,96 @@ border = androidx.compose.foundation.BorderStroke(
     
 
                 val maxMonthlyValue = maxOf(
-            monthlyIncome,
-            monthlyExpenses,
-            1L
-        )
+    monthlyIncome,
+    monthlyExpenses,
+    1L
+)
 
-        Column(
+Column(
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(top = 4.dp),
+    verticalArrangement = Arrangement.spacedBy(14.dp)
+) {
+    Text(
+        "نمودار درآمد و هزینه",
+        color = MaterialTheme.colorScheme.onSurface,
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Bold
+    )
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                "نمودار درآمد و هزینه",
-                color = MaterialTheme.colorScheme.onSurface,
+                "درآمد",
+                color = Green,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                "درآمد",
+                NumberFormat.getInstance(Locale("fa", "IR"))
+                    .format(monthlyIncome) + " تومان",
                 color = Green,
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
             )
+        }
 
-            LinearProgressIndicator(
-                progress = {
-                    (monthlyIncome.toFloat() / maxMonthlyValue.toFloat())
-                        .coerceIn(0f, 1f)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp),
-                color = Green,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
-            )
+        LinearProgressIndicator(
+            progress = {
+                (monthlyIncome.toFloat() / maxMonthlyValue.toFloat())
+                    .coerceIn(0f, 1f)
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp),
+            color = Green,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    }
 
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Text(
                 "هزینه",
                 color = Red,
-                fontSize = 12.sp
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
             )
 
-            LinearProgressIndicator(
-                progress = {
-                    (monthlyExpenses.toFloat() / maxMonthlyValue.toFloat())
-                        .coerceIn(0f, 1f)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp),
+            Text(
+                NumberFormat.getInstance(Locale("fa", "IR"))
+                    .format(monthlyExpenses) + " تومان",
                 color = Red,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
             )
         }
+
+        LinearProgressIndicator(
+            progress = {
+                (monthlyExpenses.toFloat() / maxMonthlyValue.toFloat())
+                    .coerceIn(0f, 1f)
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp),
+            color = Red,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    }
+}
 
         HorizontalDivider(
             color = MaterialTheme.colorScheme.outlineVariant
