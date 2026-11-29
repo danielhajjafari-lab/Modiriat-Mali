@@ -1023,6 +1023,94 @@ fun deletePendingSms(id: Long): Boolean {
         arrayOf(id.toString())
     ) > 0
 }
+fun getSmsBankRules(): List<SmsBankRule> {
+    val result = mutableListOf<SmsBankRule>()
+
+    readableDatabase.rawQuery(
+        """
+        SELECT id, bank_name, sender_keyword, income_keywords,
+               expense_keywords, amount_start, amount_end,
+               unit, balance_keyword, enabled, is_default
+        FROM sms_bank_rules
+        ORDER BY is_default DESC, bank_name ASC
+        """.trimIndent(),
+        null
+    ).use { cursor ->
+        while (cursor.moveToNext()) {
+            result.add(
+                SmsBankRule(
+                    id = cursor.getLong(0),
+                    bankName = cursor.getString(1),
+                    senderKeyword = cursor.getString(2),
+                    incomeKeywords = cursor.getString(3),
+                    expenseKeywords = cursor.getString(4),
+                    amountStart = cursor.getString(5),
+                    amountEnd = cursor.getString(6),
+                    unit = cursor.getString(7),
+                    balanceKeyword = cursor.getString(8),
+                    enabled = cursor.getInt(9) == 1,
+                    isDefault = cursor.getInt(10) == 1
+                )
+            )
+        }
+    }
+
+    return result
+}
+
+fun saveSmsBankRule(rule: SmsBankRule): Boolean {
+    if (rule.bankName.isBlank()) return false
+
+    val values = ContentValues().apply {
+        put("bank_name", rule.bankName.trim())
+        put("sender_keyword", rule.senderKeyword.trim())
+        put("income_keywords", rule.incomeKeywords.trim())
+        put("expense_keywords", rule.expenseKeywords.trim())
+        put("amount_start", rule.amountStart.trim())
+        put("amount_end", rule.amountEnd.trim())
+        put("unit", rule.unit)
+        put("balance_keyword", rule.balanceKeyword.trim())
+        put("enabled", if (rule.enabled) 1 else 0)
+        put("is_default", if (rule.isDefault) 1 else 0)
+    }
+
+    return if (rule.id > 0L) {
+        writableDatabase.update(
+            "sms_bank_rules",
+            values,
+            "id = ?",
+            arrayOf(rule.id.toString())
+        ) > 0
+    } else {
+        writableDatabase.insertWithOnConflict(
+            "sms_bank_rules",
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_ABORT
+        ) != -1L
+    }
+}
+
+fun deleteSmsBankRule(id: Long): Boolean {
+    return writableDatabase.delete(
+        "sms_bank_rules",
+        "id = ? AND is_default = 0",
+        arrayOf(id.toString())
+    ) > 0
+}
+
+fun setSmsBankRuleEnabled(id: Long, enabled: Boolean): Boolean {
+    val values = ContentValues().apply {
+        put("enabled", if (enabled) 1 else 0)
+    }
+
+    return writableDatabase.update(
+        "sms_bank_rules",
+        values,
+        "id = ?",
+        arrayOf(id.toString())
+    ) > 0
+}
     fun all(): List<MoneyTransaction> {
         val result = mutableListOf<MoneyTransaction>()
 
@@ -2155,7 +2243,7 @@ Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
-            "کارت ها",
+            " ",
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 21.sp,
             fontWeight = FontWeight.Bold
