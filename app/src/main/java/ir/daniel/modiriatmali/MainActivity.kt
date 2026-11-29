@@ -6909,10 +6909,9 @@ val rules = rulesResult.getOrElse { emptyList() }
         message = ""
     }
 
-    Column(
+        Column(
         modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .fillMaxWidth()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
