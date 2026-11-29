@@ -1970,15 +1970,6 @@ Row(
     )
 }
 
-
-                Text(
-                    "موجودی کل  ◉",
-                    color = Color.White.copy(alpha = 0.82f),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-
             Text(
     NumberFormat.getInstance(Locale("fa", "IR"))
         .format(income - expenses),
