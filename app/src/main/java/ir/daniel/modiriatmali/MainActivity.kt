@@ -3045,7 +3045,7 @@ private fun SummaryCard(
                     amount,
                     color = Color.White,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 17.sp
+                    fontSize = 18.sp
                 )
 
                 Text(
