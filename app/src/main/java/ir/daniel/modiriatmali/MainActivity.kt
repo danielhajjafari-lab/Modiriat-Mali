@@ -7,6 +7,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 
 import android.content.ContentValues
+import android.content.Intent
 import kotlinx.coroutines.launch
 import android.content.Context
 import android.media.RingtoneManager
@@ -991,16 +992,42 @@ fun deletePendingSms(id: Long): Boolean {
 }
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-    val splashScreen = installSplashScreen()
-val splashStartTime = android.os.SystemClock.elapsedRealtime()
 
-splashScreen.setKeepOnScreenCondition {
-    android.os.SystemClock.elapsedRealtime() - splashStartTime < 500
-}
-    super.onCreate(savedInstanceState)
+    private var pendingSmsId by mutableLongStateOf(-1L)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+        val splashStartTime = android.os.SystemClock.elapsedRealtime()
+
+        splashScreen.setKeepOnScreenCondition {
+            android.os.SystemClock.elapsedRealtime() - splashStartTime < 500
+        }
+
+        super.onCreate(savedInstanceState)
+
+        pendingSmsId = intent.getLongExtra(
+            "open_pending_sms_id",
+            -1L
+        )
+
         val db = FinanceDb(this)
-        setContent { FinanceApp(db) }
+
+        setContent {
+            FinanceApp(
+                db = db,
+                pendingSmsId = pendingSmsId
+            )
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        pendingSmsId = intent.getLongExtra(
+            "open_pending_sms_id",
+            -1L
+        )
     }
 }
 private suspend fun playBudgetAlert(
@@ -1160,7 +1187,10 @@ private fun applyLauncherIcon(context: Context, iconId: String) {
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FinanceApp(db: FinanceDb) {
+private fun FinanceApp(
+    db: FinanceDb,
+    pendingSmsId: Long
+) {
     
     var transactionFilter by remember { mutableStateOf("همه") }
 var refresh by remember { mutableIntStateOf(0) }
@@ -1253,8 +1283,96 @@ val currency = themePreferences.getString("currency", "تومان") ?: "توما
 var page by remember {
     mutableStateOf("خانه")
 }
-var pageHistory by remember {
-    mutableStateOf(listOf<String>())
+var pendingSmsToCategorize by remember {
+    mutableStateOf<PendingBankSms?>(null)
+}
+
+LaunchedEffect(pendingSmsId) {
+    if (pendingSmsId > 0L) {
+        pendingSmsToCategorize = db.getPendingSms()
+            .firstOrNull { it.id == pendingSmsId }
+    }
+}
+
+if (pendingSmsToCategorize != null) {
+
+    val sms = pendingSmsToCategorize!!
+
+    val categories = db.getCategories(sms.type)
+
+    AlertDialog(
+        onDismissRequest = {
+            pendingSmsToCategorize = null
+        },
+        title = {
+            Text("ثبت تراکنش بانکی")
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 350.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+
+                Text("بانک: ${sms.bankName}")
+
+                Text("نوع تراکنش: ${sms.type}")
+
+                Text(
+                    "مبلغ: ${
+                        NumberFormat.getInstance(
+                            Locale("fa", "IR")
+                        ).format(sms.amount)
+                    } تومان"
+                )
+
+                Divider()
+
+                Text(
+                    "این تراکنش را در کدام دسته ثبت کنم؟",
+                    fontWeight = FontWeight.Bold
+                )
+
+                if (categories.isEmpty()) {
+                    Text("برای این نوع تراکنش هنوز دسته‌ای تعریف نشده است.")
+                }
+
+                categories.forEach { category ->
+
+                    OutlinedButton(
+                        onClick = {
+                            db.add(
+                                type = sms.type,
+                                amount = sms.amount,
+                                category = category,
+                                note = "ثبت خودکار از پیامک بانک ${sms.bankName}"
+                            )
+
+                            db.deletePendingSms(sms.id)
+
+                            refresh++
+
+                            pendingSmsToCategorize = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(category)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    pendingSmsToCategorize = null
+                }
+            ) {
+                Text("بعداً ثبت می‌کنم")
+            }
+        }
+    )
 }
 
 val navigateTo: (String) -> Unit = { target ->
