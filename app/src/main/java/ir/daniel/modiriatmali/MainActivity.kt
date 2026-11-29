@@ -3014,12 +3014,12 @@ private fun SummaryCard(
                 .fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        listOf(
-                            darkColor,
-                            Color(0xFF071A2B),
-                            darkColor
-                        )
-                    )
+    listOf(
+        color.copy(alpha = 0.35f),
+        darkColor,
+        Color.Black.copy(alpha = 0.85f)
+    )
+)
                 )
                 .padding(12.dp)
         ) {
