@@ -1698,8 +1698,9 @@ val drawerGroups = listOf(
     ),
 
     "حساب‌ها و بانک‌ها" to listOf(
-        "مدیریت بانک‌ها"
-    ),
+    "مدیریت بانک‌ها",
+    "تنظیم پیامک بانک‌ها"
+),
 
     "بودجه و هشدارها" to listOf(
         "بودجه‌بندی",
@@ -2811,6 +2812,11 @@ alerts.forEach { alert ->
                         }
                         "مدیریت بانک‌ها" -> {
     BankManagementScreen(db, refresh) {
+        refresh++
+    }
+                        }
+                        "تنظیم پیامک بانک‌ها" -> {
+    SmsBankRulesScreen(db, refresh) {
         refresh++
     }
                         }
@@ -6863,3 +6869,301 @@ private fun SmartSupportScreen() {
 }
 
 
+@Composable
+private fun SmsBankRulesScreen(
+    db: FinanceDb,
+    refresh: Int,
+    onChanged: () -> Unit
+) {
+    val rules = remember(refresh) {
+        db.getSmsBankRules()
+    }
+
+    var editingId by remember { mutableLongStateOf(-1L) }
+    var bankName by remember { mutableStateOf("") }
+    var senderKeyword by remember { mutableStateOf("") }
+    var incomeKeywords by remember { mutableStateOf("") }
+    var expenseKeywords by remember { mutableStateOf("") }
+    var amountStart by remember { mutableStateOf("") }
+    var amountEnd by remember { mutableStateOf("") }
+    var unit by remember { mutableStateOf("ریال") }
+    var balanceKeyword by remember { mutableStateOf("موجودی") }
+    var enabled by remember { mutableStateOf(true) }
+    var message by remember { mutableStateOf("") }
+
+    fun clearForm() {
+        editingId = -1L
+        bankName = ""
+        senderKeyword = ""
+        incomeKeywords = ""
+        expenseKeywords = ""
+        amountStart = ""
+        amountEnd = ""
+        unit = "ریال"
+        balanceKeyword = "موجودی"
+        enabled = true
+        message = ""
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            "تنظیم پیامک بانک‌ها",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            "برای تشخیص پیامک هر بانک، کلمات و محدوده مبلغ را مشخص کن."
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    if (editingId > 0)
+                        "ویرایش بانک"
+                    else
+                        "افزودن یا تنظیم بانک",
+                    fontWeight = FontWeight.Bold
+                )
+
+                OutlinedTextField(
+                    value = bankName,
+                    onValueChange = { bankName = it },
+                    label = { Text("نام بانک") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                OutlinedTextField(
+                    value = senderKeyword,
+                    onValueChange = { senderKeyword = it },
+                    label = { Text("کلمه شناسایی فرستنده پیامک") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                OutlinedTextField(
+                    value = incomeKeywords,
+                    onValueChange = { incomeKeywords = it },
+                    label = {
+                        Text("کلمات واریز (با ویرگول جدا کن)")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = expenseKeywords,
+                    onValueChange = { expenseKeywords = it },
+                    label = {
+                        Text("کلمات برداشت (با ویرگول جدا کن)")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = amountStart,
+                    onValueChange = { amountStart = it },
+                    label = { Text("عبارت قبل از مبلغ") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = amountEnd,
+                    onValueChange = { amountEnd = it },
+                    label = { Text("عبارت بعد از مبلغ") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Text("واحد مبلغ")
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    FilterChip(
+                        selected = unit == "ریال",
+                        onClick = { unit = "ریال" },
+                        label = { Text("ریال") }
+                    )
+
+                    FilterChip(
+                        selected = unit == "تومان",
+                        onClick = { unit = "تومان" },
+                        label = { Text("تومان") }
+                    )
+                }
+
+                OutlinedTextField(
+                    value = balanceKeyword,
+                    onValueChange = { balanceKeyword = it },
+                    label = {
+                        Text("کلمه موجودی برای نادیده‌گرفتن مبلغ")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("فعال بودن تشخیص پیامک")
+
+                    Switch(
+                        checked = enabled,
+                        onCheckedChange = { enabled = it }
+                    )
+                }
+
+                Button(
+                    onClick = {
+                        if (bankName.isBlank()) {
+                            message = "نام بانک را وارد کن"
+                        } else {
+                            val saved = db.saveSmsBankRule(
+                                SmsBankRule(
+                                    id = editingId,
+                                    bankName = bankName.trim(),
+                                    senderKeyword = senderKeyword,
+                                    incomeKeywords = incomeKeywords,
+                                    expenseKeywords = expenseKeywords,
+                                    amountStart = amountStart,
+                                    amountEnd = amountEnd,
+                                    unit = unit,
+                                    balanceKeyword = balanceKeyword,
+                                    enabled = enabled,
+                                    isDefault = rules.any {
+                                        it.id == editingId && it.isDefault
+                                    }
+                                )
+                            )
+
+                            message = if (saved) {
+                                clearForm()
+                                onChanged()
+                                "تنظیمات ذخیره شد"
+                            } else {
+                                "ذخیره انجام نشد؛ ممکن است این بانک قبلاً ثبت شده باشد."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        if (editingId > 0)
+                            "ذخیره تغییرات"
+                        else
+                            "افزودن بانک"
+                    )
+                }
+
+                if (editingId > 0) {
+                    OutlinedButton(
+                        onClick = { clearForm() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("لغو ویرایش")
+                    }
+                }
+
+                if (message.isNotBlank()) {
+                    Text(
+                        message,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        Text(
+            "بانک‌های ثبت‌شده",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
+
+        rules.forEach { rule ->
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            rule.bankName,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Switch(
+                            checked = rule.enabled,
+                            onCheckedChange = {
+                                db.setSmsBankRuleEnabled(rule.id, it)
+                                onChanged()
+                            }
+                        )
+                    }
+
+                    Text(
+                        if (rule.isDefault)
+                            "بانک پیش‌فرض"
+                        else
+                            "بانک اضافه‌شده توسط شما"
+                    )
+
+                    Text("واحد مبلغ: ${rule.unit}")
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                editingId = rule.id
+                                bankName = rule.bankName
+                                senderKeyword = rule.senderKeyword
+                                incomeKeywords = rule.incomeKeywords
+                                expenseKeywords = rule.expenseKeywords
+                                amountStart = rule.amountStart
+                                amountEnd = rule.amountEnd
+                                unit = rule.unit
+                                balanceKeyword = rule.balanceKeyword
+                                enabled = rule.enabled
+                                message = ""
+                            }
+                        ) {
+                            Text("ویرایش")
+                        }
+
+                        if (!rule.isDefault) {
+                            OutlinedButton(
+                                onClick = {
+                                    db.deleteSmsBankRule(rule.id)
+                                    if (editingId == rule.id) {
+                                        clearForm()
+                                    }
+                                    onChanged()
+                                }
+                            ) {
+                                Text("حذف")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
