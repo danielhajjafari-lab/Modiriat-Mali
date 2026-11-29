@@ -3015,7 +3015,7 @@ private fun SummaryCard(
                 .background(
                     Brush.linearGradient(
     listOf(
-        color.copy(alpha = 0.35f),
+        color.copy(alpha = 0.45f),
         darkColor,
         Color.Black.copy(alpha = 0.72f)
     )
