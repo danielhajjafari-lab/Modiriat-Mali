@@ -1627,7 +1627,7 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
         modifier = Modifier.size(22.dp)
     )
     }
-    }
+    
     }
 
     HorizontalDivider(
