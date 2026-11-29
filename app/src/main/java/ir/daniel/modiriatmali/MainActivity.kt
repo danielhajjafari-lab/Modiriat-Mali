@@ -3033,9 +3033,8 @@ private fun SummaryCard(
                     color = color,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold
-                )
-                
 modifier = Modifier.padding(bottom = 2.dp)
+)
                 Text(
                     title,
                     color = Color.White.copy(alpha = 0.92f),
