@@ -3078,7 +3078,7 @@ private fun QuickAction(
         modifier = modifier
             .shadow(
                 12.dp,
-                RoundedCornerShape(22.dp),
+                RoundedCornerShape(24.dp),
                 ambientColor = tint.copy(alpha = 0.6f),
                 spotColor = tint
             )
@@ -3086,7 +3086,7 @@ private fun QuickAction(
         colors = CardDefaults.cardColors(
             containerColor = Color.Transparent
         ),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(24.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.5.dp,
             tint
@@ -3107,7 +3107,7 @@ private fun QuickAction(
                         )
                     )
                 )
-                .padding(vertical = 22.dp, horizontal = 10.dp)
+                .padding(vertical = 22.dp, horizontal = 12.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -3116,7 +3116,7 @@ private fun QuickAction(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(54.dp)
+                        .size(56.dp)
                         .background(
                             tint.copy(alpha = 0.15f),
                             CircleShape
@@ -3127,7 +3127,7 @@ private fun QuickAction(
                         icon,
                         contentDescription = null,
                         tint = tint,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(30.dp)
                     )
                 }
 
