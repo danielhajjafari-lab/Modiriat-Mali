@@ -3677,17 +3677,23 @@ if (editingAlert != null) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
+                    shape = RoundedCornerShape(20.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+    1.dp,
+    MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+),
     containerColor = MaterialTheme.colorScheme.surface
 )
             ) {
                 Column(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         "${alert.percentage}٪ مصرف بودجه",
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 16.sp,
+fontWeight = FontWeight.Bold
                     )
 
                     Text(
