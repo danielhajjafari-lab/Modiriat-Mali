@@ -3397,15 +3397,19 @@ Text(
                 )
 
                 Text(
-                    if (dailyLimit > 0)
-                        "درصد مصرف: ${(todayExpenses.toDouble() / dailyLimit * 100).toInt()}٪"
-                    else "درصد مصرف: نامشخص",
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+    if (dailyLimit > 0)
+        "درصد مصرف: ${(todayExpenses.toDouble() / dailyLimit * 100).toInt()}٪"
+    else "درصد مصرف: نامشخص",
+    color = MaterialTheme.colorScheme.onSurface,
+    fontSize = 14.sp,
+    fontWeight = FontWeight.Bold
+)
 
                 LinearProgressIndicator(
                     progress = { progress },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+    .fillMaxWidth()
+    .height(10.dp),
                     color = if (todayExpenses >= dailyLimit && dailyLimit > 0)
     MaterialTheme.colorScheme.error
 else
@@ -3414,11 +3418,19 @@ else
                 )
 
                 if (dailyLimit > 0 && todayExpenses > dailyLimit) {
-                    Text(
-                        "هشدار: از سقف هزینه روزانه عبور کرده‌ای!",
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.Bold
-                    )
+    Text(
+        "هشدار: از سقف هزینه روزانه عبور کرده‌ای!",
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                MaterialTheme.colorScheme.errorContainer,
+                RoundedCornerShape(12.dp)
+            )
+            .padding(12.dp),
+        color = MaterialTheme.colorScheme.onErrorContainer,
+        fontWeight = FontWeight.Bold,
+        fontSize = 13.sp
+    )
                 }
             }
         }
