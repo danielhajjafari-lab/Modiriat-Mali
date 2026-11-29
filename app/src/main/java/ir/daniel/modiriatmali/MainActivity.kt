@@ -3051,7 +3051,7 @@ private fun SummaryCard(
                 Text(
                     "تومان",
                     color = color.copy(alpha = 0.9f),
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
             }
         }
