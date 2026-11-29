@@ -1022,11 +1022,14 @@ fun deletePendingSms(id: Long): Boolean {
         "id = ?",
         arrayOf(id.toString())
     ) > 0
-}
-fun getSmsBankRules(): List<SmsBankRule> {
+}fun getSmsBankRules(): List<SmsBankRule> {
     val result = mutableListOf<SmsBankRule>()
 
-    readableDatabase.rawQuery(
+    // اطمینان از وجود جدول و قوانین پیش‌فرض
+    val database = writableDatabase
+    createSmsBankRulesTable(database)
+
+    database.rawQuery(
         """
         SELECT id, bank_name, sender_keyword, income_keywords,
                expense_keywords, amount_start, amount_end,
