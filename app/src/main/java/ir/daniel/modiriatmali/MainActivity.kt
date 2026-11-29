@@ -234,6 +234,19 @@ data class PendingBankSms(
     val amount: Long,
     val receivedAt: Long
 )
+data class SmsBankRule(
+    val id: Long,
+    val bankName: String,
+    val senderKeyword: String,
+    val incomeKeywords: String,
+    val expenseKeywords: String,
+    val amountStart: String,
+    val amountEnd: String,
+    val unit: String,
+    val balanceKeyword: String,
+    val enabled: Boolean,
+    val isDefault: Boolean
+)
 private fun createPendingBankSmsTable(db: SQLiteDatabase) {
     db.execSQL(
         """
@@ -247,8 +260,9 @@ private fun createPendingBankSmsTable(db: SQLiteDatabase) {
         """.trimIndent()
     )
 }
+
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 8) {
+    SQLiteOpenHelper(context, "finance.db", null, 9) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -263,6 +277,7 @@ class FinanceDb(context: Context) :
         createDebtsTable(db)
         createBanksTable(db)
         createPendingBankSmsTable(db)
+        createSmsBankRulesTable(db)
     }
 
  override fun onUpgrade(
@@ -305,8 +320,51 @@ class FinanceDb(context: Context) :
 if (oldVersion < 8) {
     createPendingBankSmsTable(db)
 }
+if (oldVersion < 9) {
+    createSmsBankRulesTable(db)
+}
  }
- 
+ private fun createSmsBankRulesTable(db: SQLiteDatabase) {
+    db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS sms_bank_rules (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            bank_name TEXT NOT NULL UNIQUE,
+            sender_keyword TEXT NOT NULL DEFAULT '',
+            income_keywords TEXT NOT NULL DEFAULT '',
+            expense_keywords TEXT NOT NULL DEFAULT '',
+            amount_start TEXT NOT NULL DEFAULT '',
+            amount_end TEXT NOT NULL DEFAULT '',
+            unit TEXT NOT NULL DEFAULT 'ریال',
+            balance_keyword TEXT NOT NULL DEFAULT '',
+            enabled INTEGER NOT NULL DEFAULT 1,
+            is_default INTEGER NOT NULL DEFAULT 0
+        )
+        """.trimIndent()
+    )
+
+    val defaults = listOf(
+        "ملی",
+        "مهر ایران",
+        "بلو"
+    )
+
+    defaults.forEach { bank ->
+        val values = ContentValues().apply {
+            put("bank_name", bank)
+            put("enabled", 1)
+            put("is_default", 1)
+            put("unit", "ریال")
+        }
+
+        db.insertWithOnConflict(
+            "sms_bank_rules",
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_IGNORE
+        )
+    }
+ }
     
 private fun createBudgetTables(db: SQLiteDatabase) {
     db.execSQL(
