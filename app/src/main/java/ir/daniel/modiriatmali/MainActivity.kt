@@ -3077,7 +3077,7 @@ private fun QuickAction(
     Card(
         modifier = modifier
             .shadow(
-                12.dp,
+                14.dp,
                 RoundedCornerShape(24.dp),
                 ambientColor = tint.copy(alpha = 0.6f),
                 spotColor = tint
@@ -3088,8 +3088,8 @@ private fun QuickAction(
         ),
         shape = RoundedCornerShape(24.dp),
         border = androidx.compose.foundation.BorderStroke(
-            1.5.dp,
-            tint
+            1.7.dp,
+tint.copy(alpha = 0.95f)
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 6.dp
@@ -3112,13 +3112,13 @@ private fun QuickAction(
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Box(
                     modifier = Modifier
                         .size(56.dp)
                         .background(
-                            tint.copy(alpha = 0.15f),
+                            tint.copy(alpha = 0.22f),
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
