@@ -911,6 +911,59 @@ fun deleteBank(id: Long): Boolean {
         arrayOf(id.toString())
     ) > 0
 }
+fun addPendingSms(
+    bankName: String,
+    type: String,
+    amount: Long,
+    receivedAt: Long
+): Long {
+    if (amount <= 0L) return -1L
+
+    val values = ContentValues().apply {
+        put("bank_name", bankName)
+        put("type", type)
+        put("amount", amount)
+        put("received_at", receivedAt)
+    }
+
+    return writableDatabase.insertOrThrow(
+        "pending_bank_sms",
+        null,
+        values
+    )
+}
+
+fun getPendingSms(): List<PendingBankSms> {
+    val result = mutableListOf<PendingBankSms>()
+
+    readableDatabase.rawQuery(
+        "SELECT id, bank_name, type, amount, received_at " +
+            "FROM pending_bank_sms ORDER BY id DESC",
+        null
+    ).use { cursor ->
+        while (cursor.moveToNext()) {
+            result.add(
+                PendingBankSms(
+                    id = cursor.getLong(0),
+                    bankName = cursor.getString(1),
+                    type = cursor.getString(2),
+                    amount = cursor.getLong(3),
+                    receivedAt = cursor.getLong(4)
+                )
+            )
+        }
+    }
+
+    return result
+}
+
+fun deletePendingSms(id: Long): Boolean {
+    return writableDatabase.delete(
+        "pending_bank_sms",
+        "id = ?",
+        arrayOf(id.toString())
+    ) > 0
+}
     fun all(): List<MoneyTransaction> {
         val result = mutableListOf<MoneyTransaction>()
 
