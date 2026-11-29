@@ -1943,9 +1943,20 @@ else
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "💳",
-                    fontSize = 48.sp
-                )
+    "💳",
+    modifier = Modifier.clickable {
+        val lockKey = "lock_banks"
+
+        if (themePreferences.getBoolean(lockKey, false)) {
+            pendingPrivatePage = "مدیریت بانک‌ها"
+            privatePinInput = ""
+            privatePinError = ""
+        } else {
+            navigateTo("مدیریت بانک‌ها")
+        }
+    },
+    fontSize = 27.sp
+)
 
                 Text(
                     "موجودی کل  ◉",
