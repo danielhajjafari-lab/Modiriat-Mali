@@ -3037,7 +3037,7 @@ private fun SummaryCard(
 
                 Text(
                     title,
-                    color = Color.White,
+                    color = Color.White.copy(alpha = 0.92f),
                     fontSize = 13.sp
                 )
 
