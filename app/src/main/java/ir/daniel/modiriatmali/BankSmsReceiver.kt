@@ -34,12 +34,15 @@ class BankSmsReceiver : BroadcastReceiver() {
             it.messageBody.orEmpty()
         }
 
-        val parsed = BankSmsParser.parse(
-            sender = sender,
-            message = messageBody
-        ) ?: return
-
         val db = FinanceDb(context)
+
+val rules = db.getSmsBankRules()
+
+val parsed = BankSmsParser.parse(
+    sender = sender,
+    message = messageBody,
+    rules = rules
+) ?: return
 
         val smsId = db.addPendingSms(
             bankName = parsed.bankName,
