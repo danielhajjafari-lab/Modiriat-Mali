@@ -6878,9 +6878,10 @@ private fun SmsBankRulesScreen(
     refresh: Int,
     onChanged: () -> Unit
 ) {
-    val rules = remember(refresh) {
-        db.getSmsBankRules()
-    }
+    val rulesResult = remember(refresh) {
+    runCatching { db.getSmsBankRules() }
+}
+val rules = rulesResult.getOrElse { emptyList() }
 
     var editingId by remember { mutableLongStateOf(-1L) }
     var bankName by remember { mutableStateOf("") }
@@ -6924,6 +6925,14 @@ private fun SmsBankRulesScreen(
         Text(
             "برای تشخیص پیامک هر بانک، کلمات و محدوده مبلغ را مشخص کن."
         )
+        if (rulesResult.isFailure) {
+    Text(
+        "خطا در خواندن تنظیمات بانک‌ها: ${
+            rulesResult.exceptionOrNull()?.message ?: "خطای نامشخص"
+        }",
+        color = MaterialTheme.colorScheme.error
+    )
+        }
 
         Card(
             modifier = Modifier.fillMaxWidth()
