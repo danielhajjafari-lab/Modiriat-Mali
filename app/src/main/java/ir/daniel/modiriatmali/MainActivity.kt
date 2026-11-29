@@ -226,8 +226,28 @@ data class BankItem(
     val accountNumber: String,
     val balance: Long
 )
+data class PendingBankSms(
+    val id: Long,
+    val bankName: String,
+    val type: String,
+    val amount: Long,
+    val receivedAt: Long
+)
+private fun createPendingBankSmsTable(db: SQLiteDatabase) {
+    db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS pending_bank_sms (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            bank_name TEXT NOT NULL,
+            type TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            received_at INTEGER NOT NULL
+        )
+        """.trimIndent()
+    )
+}
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 7) {
+    SQLiteOpenHelper(context, "finance.db", null, 8) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -241,6 +261,7 @@ class FinanceDb(context: Context) :
         createSavingsTable(db)
         createDebtsTable(db)
         createBanksTable(db)
+        createPendingBankSmsTable(db)
     }
 
  override fun onUpgrade(
@@ -278,7 +299,11 @@ class FinanceDb(context: Context) :
     }
     if (oldVersion < 7) {
     createBanksTable(db)
-    }
+}
+
+if (oldVersion < 8) {
+    createPendingBankSmsTable(db)
+}
  }
  
     
