@@ -1806,7 +1806,8 @@ colors = NavigationDrawerItemDefaults.colors(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 if (page == "خانه") {
-                Row(
+                
+Row(
     modifier = Modifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween
@@ -1817,35 +1818,34 @@ colors = NavigationDrawerItemDefaults.colors(
     )
 
     Row(
-    modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically
-) {
-    Text(
-        "💳",
-        fontSize = 48.sp
-    )
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            "دخل‌وخرج",
+            color = MaterialTheme.colorScheme.onBackground,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Bold
+        )
 
-    Text(
-        "موجودی کل  ◉",
-        color = Color.White.copy(alpha = 0.82f),
-        fontSize = 15.sp,
-        fontWeight = FontWeight.Medium
-    )
-    }
-        val lockKey = "lock_banks"
+        Text(
+            "💳",
+            modifier = Modifier.clickable {
+                val lockKey = "lock_banks"
 
-        if (themePreferences.getBoolean(lockKey, false)) {
-            pendingPrivatePage = "مدیریت بانک‌ها"
-            privatePinInput = ""
-            privatePinError = ""
-        } else {
-            navigateTo("مدیریت بانک‌ها")
-        }
-    },
-    fontSize = 27.sp
-)
+                if (themePreferences.getBoolean(lockKey, false)) {
+                    pendingPrivatePage = "مدیریت بانک‌ها"
+                    privatePinInput = ""
+                    privatePinError = ""
+                } else {
+                    navigateTo("مدیریت بانک‌ها")
+                }
+            },
+            fontSize = 27.sp
+        )
     }
+}
+
                 }
                     if (dailyBudgetLimit > 0L) {
     Card(
@@ -1951,43 +1951,25 @@ else
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-    "💳",
-    modifier = Modifier.clickable {
-        val lockKey = "lock_banks"
+            
+Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Text(
+        "💳",
+        fontSize = 48.sp
+    )
 
-        if (themePreferences.getBoolean(lockKey, false)) {
-            pendingPrivatePage = "مدیریت بانک‌ها"
-            privatePinInput = ""
-            privatePinError = ""
-        } else {
-            navigateTo("مدیریت بانک‌ها")
-        }
-    },
-    fontSize = 27.sp
-) else {
-            navigateTo("مدیریت بانک‌ها")
-        }
-    },
-    fontSize = 27.sp
-)
-        val lockKey = "lock_banks"
+    Text(
+        "موجودی کل  ◉",
+        color = Color.White.copy(alpha = 0.82f),
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Medium
+    )
+}
 
-        if (themePreferences.getBoolean(lockKey, false)) {
-            pendingPrivatePage = "مدیریت بانک‌ها"
-            privatePinInput = ""
-            privatePinError = ""
-        } else {
-            navigateTo("مدیریت بانک‌ها")
-        }
-    },
-    fontSize = 27.sp
-)
 
                 Text(
                     "موجودی کل  ◉",
