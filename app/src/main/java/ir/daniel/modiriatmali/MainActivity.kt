@@ -1957,6 +1957,18 @@ else
     },
     fontSize = 27.sp
 )
+        val lockKey = "lock_banks"
+
+        if (themePreferences.getBoolean(lockKey, false)) {
+            pendingPrivatePage = "مدیریت بانک‌ها"
+            privatePinInput = ""
+            privatePinError = ""
+        } else {
+            navigateTo("مدیریت بانک‌ها")
+        }
+    },
+    fontSize = 27.sp
+)
 
                 Text(
                     "موجودی کل  ◉",
