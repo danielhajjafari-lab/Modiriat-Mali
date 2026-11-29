@@ -1956,17 +1956,18 @@ else
             }
 
             Text(
-                displayMoney(income - expenses),
-                color = Color.White,
-                fontSize = 29.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
+    NumberFormat.getInstance(Locale("fa", "IR"))
+        .format(income - expenses),
+    color = Color.White,
+    fontSize = 29.sp,
+    fontWeight = FontWeight.ExtraBold
+)
 
-            Text(
-                "تومان",
-                color = Color.White.copy(alpha = 0.82f),
-                fontSize = 14.sp
-            )
+Text(
+    "تومان",
+    color = Color.White.copy(alpha = 0.82f),
+    fontSize = 14.sp
+)
         }
     }
                     }
@@ -1975,8 +1976,19 @@ else
                         
                     
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SummaryCard("مجموع درآمد", displayMoney(income), Green, Modifier.weight(1f))
-                        SummaryCard("مجموع هزینه", displayMoney(expenses), Red, Modifier.weight(1f))
+    SummaryCard(
+        "مجموع درآمد",
+        NumberFormat.getInstance(Locale("fa", "IR")).format(income),
+        Green,
+        Modifier.weight(1f)
+    )
+
+    SummaryCard(
+        "مجموع هزینه",
+        NumberFormat.getInstance(Locale("fa", "IR")).format(expenses),
+        Red,
+        Modifier.weight(1f)
+    )
                     }
                     Card(
     modifier = Modifier.fillMaxWidth(),
@@ -4021,17 +4033,50 @@ private fun PrivateSectionLockScreen(
 @Composable
 private fun EmptyCard(message: String) {
     Card(
-    colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surface
-    ),
-    shape = RoundedCornerShape(16.dp)
-) {
-        Text(
-    message,
-    Modifier.fillMaxWidth().padding(22.dp),
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    textAlign = TextAlign.Center
-)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        shape = RoundedCornerShape(24.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 28.dp, horizontal = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .background(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.ReceiptLong,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(30.dp)
+                )
+            }
+
+            Text(
+                message,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 @Composable
