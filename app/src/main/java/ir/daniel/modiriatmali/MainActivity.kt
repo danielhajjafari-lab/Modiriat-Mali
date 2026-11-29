@@ -3026,7 +3026,7 @@ private fun SummaryCard(
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Text(
                     if (isIncome) "↑" else "↓",
