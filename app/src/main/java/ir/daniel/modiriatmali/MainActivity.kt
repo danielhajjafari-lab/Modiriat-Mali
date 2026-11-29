@@ -3675,16 +3675,16 @@ if (editingAlert != null) {
 
         alerts.forEach { alert ->
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    shape = RoundedCornerShape(20.dp),
-                    border = androidx.compose.foundation.BorderStroke(
-    1.dp,
-    MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-),
-    containerColor = MaterialTheme.colorScheme.surface
-)
-            ) {
+    modifier = Modifier.fillMaxWidth(),
+    colors = CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.surface
+    ),
+    shape = RoundedCornerShape(20.dp),
+    border = androidx.compose.foundation.BorderStroke(
+        1.dp,
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+    )
+) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
