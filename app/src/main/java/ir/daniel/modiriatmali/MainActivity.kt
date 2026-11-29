@@ -3017,7 +3017,7 @@ private fun SummaryCard(
     listOf(
         color.copy(alpha = 0.35f),
         darkColor,
-        Color.Black.copy(alpha = 0.85f)
+        Color.Black.copy(alpha = 0.72f)
     )
 )
                 )
