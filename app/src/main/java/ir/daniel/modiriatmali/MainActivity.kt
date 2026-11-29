@@ -3107,7 +3107,7 @@ private fun QuickAction(
                         )
                     )
                 )
-                .padding(vertical = 22.dp, horizontal = 12.dp)
+                .padding(vertical = 20.dp, horizontal = 12.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
