@@ -1828,9 +1828,20 @@ colors = NavigationDrawerItemDefaults.colors(
         )
 
         Text(
-            "💳",
-            fontSize = 27.sp
-        )
+    "💳",
+    modifier = Modifier.clickable {
+        val lockKey = "lock_banks"
+
+        if (themePreferences.getBoolean(lockKey, false)) {
+            pendingPrivatePage = "مدیریت بانک‌ها"
+            privatePinInput = ""
+            privatePinError = ""
+        } else {
+            navigateTo("مدیریت بانک‌ها")
+        }
+    },
+    fontSize = 27.sp
+)
     }
                 }
                     if (dailyBudgetLimit > 0L) {
