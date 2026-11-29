@@ -3249,50 +3249,44 @@ private fun TransactionRow(
     onDelete: () -> Unit
 ) {
     val isIncome = item.type == "درآمد"
-    val accent = if (isIncome) Green else Red
-    val backgroundColor = if (isIncome) {
-        Color(0xFF07352F)
+
+    val accent = if (isIncome) {
+        MaterialTheme.colorScheme.tertiary
     } else {
-        Color(0xFF401426)
+        MaterialTheme.colorScheme.error
     }
+
+    val accentBackground = accent.copy(alpha = 0.12f)
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(
-    10.dp,
-    RoundedCornerShape(20.dp),
-    ambientColor = accent.copy(alpha = 0.4f),
-    spotColor = accent.copy(alpha = 0.55f)
-),
+                5.dp,
+                RoundedCornerShape(20.dp)
+            ),
         colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         shape = RoundedCornerShape(20.dp),
-border = androidx.compose.foundation.BorderStroke(
-    1.3.dp,
-    accent.copy(alpha = 0.8f)
-)
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            accent.copy(alpha = 0.45f)
+        )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            backgroundColor,
-                            Color(0xFF091827)
-                        )
-                    )
-                )
-                .padding(12.dp),
+                .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 IconButton(onClick = onEdit) {
                     Icon(
                         Icons.Default.Edit,
-                        "ویرایش",
+                        contentDescription = "ویرایش",
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -3300,7 +3294,7 @@ border = androidx.compose.foundation.BorderStroke(
                 IconButton(onClick = onDelete) {
                     Icon(
                         Icons.Default.Delete,
-                        "حذف",
+                        contentDescription = "حذف",
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -3315,32 +3309,44 @@ border = androidx.compose.foundation.BorderStroke(
             ) {
                 Text(
                     item.category,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )
 
                 Text(
                     displayDate(item.date),
-                    color = Color.LightGray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp
                 )
 
                 if (item.note.isNotBlank()) {
                     Text(
                         item.note,
-                        color = Color.LightGray,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
 
-                Text(
-                    (if (isIncome) "+" else "−") +
-                        displayMoney(item.amount),
-                    color = accent,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 17.sp
-                )
+                Box(
+                    modifier = Modifier
+                        .background(
+                            accentBackground,
+                            RoundedCornerShape(10.dp)
+                        )
+                        .padding(
+                            horizontal = 12.dp,
+                            vertical = 7.dp
+                        )
+                ) {
+                    Text(
+                        (if (isIncome) "+" else "−") +
+                            displayMoney(item.amount),
+                        color = accent,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 16.sp
+                    )
+                }
 
                 Text(
                     if (isIncome) "درآمد" else "هزینه",
