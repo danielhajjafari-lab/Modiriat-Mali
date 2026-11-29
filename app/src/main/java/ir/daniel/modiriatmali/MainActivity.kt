@@ -3470,13 +3470,13 @@ val soundPicker = rememberLauncherForActivityResult(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
             "تنظیم هشدارهای بودجه",
             color = MaterialTheme.colorScheme.primary,
-            fontSize = 21.sp,
+            fontSize = 22.sp,
             fontWeight = FontWeight.Bold
         )
 
@@ -3493,6 +3493,7 @@ val soundPicker = rememberLauncherForActivityResult(
             label = { Text("درصد هشدار (۱ تا ۱۰۰)") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -3512,6 +3513,7 @@ val soundPicker = rememberLauncherForActivityResult(
             label = { Text("مدت هشدار به ثانیه") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
