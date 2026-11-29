@@ -1165,7 +1165,83 @@ private fun FinanceApp(db: FinanceDb) {
     var transactionFilter by remember { mutableStateOf("همه") }
 var refresh by remember { mutableIntStateOf(0) }
 val context = LocalContext.current
-    
+
+val smsPermissionLauncher =
+    rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { }
+
+var showSmsPermissionDialog by remember {
+    mutableStateOf(false)
+}
+
+LaunchedEffect(Unit) {
+    val smsGranted = context.checkSelfPermission(
+        android.Manifest.permission.RECEIVE_SMS
+    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    val notificationGranted =
+        Build.VERSION.SDK_INT < 33 ||
+            context.checkSelfPermission(
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    if (!smsGranted || !notificationGranted) {
+        showSmsPermissionDialog = true
+    }
+}
+
+if (showSmsPermissionDialog) {
+    AlertDialog(
+        onDismissRequest = {
+            showSmsPermissionDialog = false
+        },
+        title = {
+            Text("فعال‌سازی پیامک بانکی")
+        },
+        text = {
+            Text(
+                "برای تشخیص و ثبت خودکار تراکنش‌های بانکی، " +
+                    "اجازه دریافت پیامک لازم است. " +
+                    "برای نمایش اعلان تراکنش جدید نیز به مجوز اعلان نیاز داریم. " +
+                    "متن خام پیامک در دیتابیس ذخیره نمی‌شود."
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    showSmsPermissionDialog = false
+
+                    val permissions = mutableListOf(
+                        android.Manifest.permission.RECEIVE_SMS
+                    )
+
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        permissions.add(
+                            android.Manifest.permission.POST_NOTIFICATIONS
+                        )
+                    }
+
+                    smsPermissionLauncher.launch(
+                        permissions.toTypedArray()
+                    )
+                }
+            ) {
+                Text("اجازه می‌دهم")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    showSmsPermissionDialog = false
+                }
+            ) {
+                Text("فعلاً نه")
+            }
+        }
+    )
+}
+
 val themePreferences = remember {
     context.getSharedPreferences(
         "app_settings",
