@@ -12,9 +12,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ModiriatMali.Starting">
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true" />
+<activity
+    android:name=".MainActivity"
+    android:exported="true"
+    android:launchMode="singleTop" />
 
         <activity-alias
             android:name=".WalletIcon"
