@@ -3021,7 +3021,7 @@ private fun SummaryCard(
     )
 )
                 )
-                .padding(12.dp)
+                .padding(horizontal = 14.dp, vertical = 16.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
