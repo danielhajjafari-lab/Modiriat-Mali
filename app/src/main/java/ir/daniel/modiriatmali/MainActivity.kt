@@ -3031,7 +3031,7 @@ private fun SummaryCard(
                 Text(
                     if (isIncome) "↑" else "↓",
                     color = color,
-                    fontSize = 27.sp,
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
 
