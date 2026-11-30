@@ -262,7 +262,7 @@ private fun createPendingBankSmsTable(db: SQLiteDatabase) {
 }
 
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 9) {
+    SQLiteOpenHelper(context, "finance.db", null, 10) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
