@@ -2402,6 +2402,65 @@ colors = NavigationDrawerItemDefaults.colors(
                                                         }
                         }
                     },
+                    
+                    actions = {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    repeat(3) {
+                                        bellRotation.animateTo(
+                                            targetValue = 18f,
+                                            animationSpec = tween(
+                                                durationMillis = 60,
+                                                easing = FastOutSlowInEasing
+                                            )
+                                        )
+                                        bellRotation.animateTo(
+                                            targetValue = -18f,
+                                            animationSpec = tween(
+                                                durationMillis = 60,
+                                                easing = FastOutSlowInEasing
+                                            )
+                                        )
+                                    }
+
+                                    bellRotation.animateTo(
+                                        targetValue = 0f,
+                                        animationSpec = tween(80)
+                                    )
+
+                                    navigateTo("مرکز اعلان‌ها")
+                                }
+                            }
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.TopEnd
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Notifications,
+                                    contentDescription = "مرکز اعلان‌ها",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .size(27.dp)
+                                        .graphicsLayer {
+                                            rotationZ = bellRotation.value
+                                        }
+                                )
+
+                                if (unreadNotificationCount > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(9.dp)
+                                            .background(
+                                                MaterialTheme.colorScheme.error,
+                                                CircleShape
+                                            )
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    
                     colors = TopAppBarDefaults.topAppBarColors(
     containerColor = Color.Transparent
 )
