@@ -2881,9 +2881,8 @@ Text(
     }
                     Text("دسترسی سریع", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        QuickAction("ثبت درآمد", Icons.Default.AddCircle, Green, Modifier.weight(1f)) { navigateTo("ثبت درآمد") }
-QuickAction("ثبت هزینه", Icons.Default.RemoveCircle, Red, Modifier.weight(1f)) { navigateTo("ثبت هزینه") }
-                    }
+                        QuickAction("ثبت درآمد", Icons.Default.AddCircle, activeTheme.primary, Modifier.weight(1f)) { navigateTo("ثبت درآمد") }
+QuickAction("ثبت هزینه", Icons.Default.RemoveCircle, activeTheme.secondary, Modifier.weight(1f)) { navigateTo("ثبت هزینه") }
                     Text("تراکنش‌های اخیر", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Row(
     modifier = Modifier.fillMaxWidth(),
