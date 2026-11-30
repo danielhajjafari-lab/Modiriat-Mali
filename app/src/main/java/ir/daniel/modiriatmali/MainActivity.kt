@@ -2583,8 +2583,8 @@ else
                 .shadow(
             14.dp,
             RoundedCornerShape(24.dp),
-            ambientColor = activeTheme.primary,
-            spotColor = activeTheme.primary
+            ambientColor = activeTheme.primary.copy(alpha = 0.45f),
+spotColor = activeTheme.primary.copy(alpha = 0.45f)
         ),
     colors = CardDefaults.cardColors(
         containerColor = Color.Transparent
@@ -2592,7 +2592,7 @@ else
     shape = RoundedCornerShape(24.dp),
     border = androidx.compose.foundation.BorderStroke(
         1.5.dp,
-        activeTheme.primary
+        activeTheme.primary.copy(alpha = 0.85f)
     ),
     elevation = CardDefaults.cardElevation(
         defaultElevation = 8.dp
@@ -2630,7 +2630,7 @@ Row(
 
     Text(
         "موجودی کل  ◉",
-        color = Color.White.copy(alpha = 0.82f),
+        color = Color.White.copy(alpha = 0.95f),
         fontSize = 15.sp,
         fontWeight = FontWeight.Medium
     )
@@ -2646,7 +2646,7 @@ Row(
 
 Text(
     "تومان",
-    color = Color.White.copy(alpha = 0.82f),
+  color = Color.White.copy(alpha = 0.95f),
     fontSize = 14.sp
 )
         }
