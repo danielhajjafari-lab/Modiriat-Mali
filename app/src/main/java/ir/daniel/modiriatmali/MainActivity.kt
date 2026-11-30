@@ -3261,18 +3261,19 @@ alerts.forEach { alert ->
 }
 "پشتیبان‌گیری" -> {
     BackupScreen(
-        message = backupMessage,
-        onCreateBackup = {
-            backupMessage = ""
-            backupLauncher.launch("ModiriatMali_Backup.zip")
-        },
-        onRestore = {
-            backupMessage = ""
-            restoreLauncher.launch(
-    arrayOf("*/*")
+    message = backupMessage,
+    activeTheme = activeTheme,
+    onCreateBackup = {
+        backupMessage = ""
+        backupLauncher.launch("ModiriatMali_Backup.zip")
+    },
+    onRestore = {
+        backupMessage = ""
+        restoreLauncher.launch(
+            arrayOf("*/*")
+        )
+    }
 )
-        }
-    )
 }
 
 else -> EmptyCard("این بخش هنوز در دست ساخت است. اطلاعات مالی شما در این نسخه در بخش ثبت تراکنش‌ها ذخیره می‌شود.")
@@ -6943,6 +6944,7 @@ private fun createMonthlyPdf(
 @Composable
 private fun BackupScreen(
     message: String,
+    activeTheme: AppThemePreset,
     onCreateBackup: () -> Unit,
     onRestore: () -> Unit
 ) {
