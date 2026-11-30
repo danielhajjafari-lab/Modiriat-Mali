@@ -4303,9 +4303,9 @@ private fun BudgetScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = activeTheme.surface
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
+    containerColor = activeTheme.primary,
+    contentColor = Color.White
+)
                 ) {
                     Text("ذخیره سقف روزانه")
                                 }
@@ -4313,7 +4313,7 @@ private fun BudgetScreen(
                 if (message.isNotBlank()) {
                     Text(
     message,
-    color = MaterialTheme.colorScheme.primary
+    color = activeTheme.primary
 )
                 }
             }
@@ -4331,13 +4331,13 @@ private fun BudgetScreen(
             ) {
                 Text(
                     "وضعیت هزینه‌های امروز",
-                    color = MaterialTheme.colorScheme.primary,
+                    color = activeTheme.primary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
 Text(
     "مجموع هزینه امروز",
-    color = MaterialTheme.colorScheme.onSurfaceVariant
+    color = activeTheme.secondary
 )
                 Text(
                     displayMoney(todayExpenses),
@@ -4347,13 +4347,13 @@ Text(
                 )
 Text(
     "باقی‌مانده بودجه",
-    color = MaterialTheme.colorScheme.onSurfaceVariant
+    color = activeTheme.secondary
 )
                 Text(
                     if (dailyLimit > 0) displayMoney(remaining)
                 
             else "سقف بودجه تعیین نشده",
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = activeTheme.secondary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -4362,7 +4362,7 @@ Text(
     if (dailyLimit > 0)
         "درصد مصرف: ${(todayExpenses.toDouble() / dailyLimit * 100).toInt()}٪"
     else "درصد مصرف: نامشخص",
-    color = MaterialTheme.colorScheme.onSurface,
+    color = activeTheme.primary,
     fontSize = 14.sp,
     fontWeight = FontWeight.Bold
 )
@@ -4375,8 +4375,8 @@ Text(
                     color = if (todayExpenses >= dailyLimit && dailyLimit > 0)
     MaterialTheme.colorScheme.error
 else
-    MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+    activeTheme.primary,
+trackColor = activeTheme.secondary.copy(alpha = 0.15f)
                 )
 
                 if (dailyLimit > 0 && todayExpenses > dailyLimit) {
