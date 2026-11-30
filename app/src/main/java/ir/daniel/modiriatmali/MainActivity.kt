@@ -2406,60 +2406,59 @@ colors = NavigationDrawerItemDefaults.colors(
                     actions = {
                         IconButton(
                             onClick = {
-                                scope.launch {
-                                    repeat(3) {
-                                        bellRotation.animateTo(
-                                            targetValue = 18f,
-                                            animationSpec = tween(
-                                                durationMillis = 60,
-                                                easing = FastOutSlowInEasing
-                                            )
-                                        )
-                                        bellRotation.animateTo(
-                                            targetValue = -18f,
-                                            animationSpec = tween(
-                                                durationMillis = 60,
-                                                easing = FastOutSlowInEasing
-                                            )
-                                        )
-                                    }
 
-                                    bellRotation.animateTo(
-                                        targetValue = 0f,
-                                        animationSpec = tween(80)
-                                    )
+actions = {
+    if (page == "خانه") {
+        IconButton(
+            onClick = {
+                scope.launch {
+                    repeat(4) {
+                        bellRotation.animateTo(
+                            targetValue = 25f,
+                            animationSpec = tween(100)
+                        )
+                        bellRotation.animateTo(
+                            targetValue = -25f,
+                            animationSpec = tween(100)
+                        )
+                    }
 
-                                    navigateTo("مرکز اعلان‌ها")
-                                }
-                            }
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.TopEnd
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Notifications,
-                                    contentDescription = "مرکز اعلان‌ها",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .size(27.dp)
-                                        .graphicsLayer {
-                                            rotationZ = bellRotation.value
-                                        }
-                                )
+                    bellRotation.animateTo(
+                        targetValue = 0f,
+                        animationSpec = tween(100)
+                    )
 
-                                if (unreadNotificationCount > 0) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(9.dp)
-                                            .background(
-                                                MaterialTheme.colorScheme.error,
-                                                CircleShape
-                                            )
-                                    )
-                                }
-                            }
+                    navigateTo("مرکز اعلان‌ها")
+                }
+            }
+        ) {
+            Box(contentAlignment = Alignment.TopEnd) {
+                Icon(
+                    imageVector = Icons.Default.Notifications,
+                    contentDescription = "مرکز اعلان‌ها",
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier
+                        .size(29.dp)
+                        .graphicsLayer {
+                            rotationZ = bellRotation.value
                         }
-                    },
+                )
+
+                if (unreadNotificationCount > 0) {
+                    Box(
+                        modifier = Modifier
+                            .size(9.dp)
+                            .background(
+                                MaterialTheme.colorScheme.error,
+                                CircleShape
+                            )
+                    )
+                }
+            }
+        }
+    }
+},
+
                     
                     colors = TopAppBarDefaults.topAppBarColors(
     containerColor = Color.Transparent
