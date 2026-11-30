@@ -2893,9 +2893,9 @@ QuickAction("ثبت هزینه", Icons.Default.RemoveCircle, activeTheme.seconda
         val selected = transactionFilter == type
 
         val chipColor = when (type) {
-            "درآمد" -> MaterialTheme.colorScheme.tertiary
-            "هزینه" -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.primary
+    "درآمد" -> activeTheme.primary
+    "هزینه" -> activeTheme.secondary
+    else -> activeTheme.primary
         }
 
         FilterChip(
