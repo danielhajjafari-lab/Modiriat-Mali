@@ -2857,9 +2857,10 @@ Text(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                    RoundedCornerShape(16.dp)
-                )
+                    .background(
+    activeTheme.primary.copy(alpha = 0.08f),
+    RoundedCornerShape(16.dp)
+)
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
