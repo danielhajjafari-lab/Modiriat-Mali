@@ -3046,16 +3046,15 @@ alerts.forEach { alert ->
         }
     )
                         }
-                        "پس‌انداز" -> {
-    SavingsScreen(db, refresh) {
+                        "پس‌انداز"پس‌انداز" -> {
+    SavingsScreen(db, refresh, activeTheme) {
         refresh++
     }
-                        }
-                        "قرض و بدهی" -> {
-    DebtScreen(db, refresh) {
+                    }"قرض و بدهی" -> {
+    DebtScreen(db, refresh, activeTheme) {
         refresh++
     }
-                        }
+                    }
                         "مدیریت بانک‌ها" -> {
     BankManagementScreen(db, refresh) {
         refresh++
@@ -5927,6 +5926,7 @@ var historyStage by remember { mutableStateOf(0) }
 private fun DebtScreen(
     db: FinanceDb,
     refresh: Int,
+    activeTheme: AppThemePreset,
     onChanged: () -> Unit
 ) {
     var person by remember { mutableStateOf("") }
@@ -5965,7 +5965,7 @@ private fun DebtScreen(
                     "ثبت قرض و بدهی",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = activeTheme.primary
                 )
 
                 Text("نوع حساب")
@@ -6036,7 +6036,7 @@ private fun DebtScreen(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = MaterialTheme.colorScheme.primary
+                        color = activeTheme.primary
                     )
                 }
             }
@@ -6059,7 +6059,7 @@ private fun DebtScreen(
                     displayMoney(totalRemaining),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = activeTheme.primary
                 )
 
                 Text("تعداد حساب‌ها: ${debts.size}")
@@ -6070,7 +6070,7 @@ private fun DebtScreen(
             "فهرست قرض و بدهی‌ها",
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = activeTheme.primary
         )
 
         if (debts.isEmpty()) {
@@ -6099,7 +6099,7 @@ private fun DebtScreen(
 
                     Text(
                         debt.type,
-                        color = MaterialTheme.colorScheme.primary
+                        color = activeTheme.primary
                     )
 
                     Text("مبلغ اولیه: ${displayMoney(debt.amount)}")
@@ -6117,7 +6117,7 @@ private fun DebtScreen(
 
                     Text(
                         "تاریخ ثبت: ${debt.date}",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = activeTheme.secondary
                     )
 
                     HorizontalDivider()
@@ -6355,6 +6355,7 @@ private fun BankManagementScreen(
 private fun SavingsScreen(
     db: FinanceDb,
     refresh: Int,
+    activeTheme: AppThemePreset,
     onChanged: () -> Unit
 ) {
     var title by remember { mutableStateOf("") }
@@ -6385,7 +6386,7 @@ private fun SavingsScreen(
                     "ایجاد هدف پس‌انداز",
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = activeTheme.primary
                 )
 
                 OutlinedTextField(
@@ -6429,7 +6430,7 @@ private fun SavingsScreen(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = MaterialTheme.colorScheme.primary
+                        color = activeTheme.primary
                     )
                 }
             }
@@ -6439,7 +6440,7 @@ private fun SavingsScreen(
             "هدف‌های پس‌انداز من",
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = activeTheme.primary
         )
 
         if (goals.isEmpty()) {
@@ -6483,7 +6484,7 @@ private fun SavingsScreen(
 
                     Text(
                         "پیشرفت: ${(progress * 100).toInt()}٪",
-                        color = MaterialTheme.colorScheme.primary
+                        color = activeTheme.primary
                     )
 
                     OutlinedTextField(
