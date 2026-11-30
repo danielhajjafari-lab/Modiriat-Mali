@@ -4136,11 +4136,11 @@ val accent = if (isIncome) {
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 Text(
-                    item.category,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
-                )
+    item.category,
+    color = activeTheme.primary,
+    fontWeight = FontWeight.Bold,
+    fontSize = 15.sp
+)
 
                 Text(
                     displayDate(item.date),
