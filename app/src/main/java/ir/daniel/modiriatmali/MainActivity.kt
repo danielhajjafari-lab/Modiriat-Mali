@@ -3801,14 +3801,16 @@ private fun AdvancedTransactionSearch(
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 focusedBorderColor = activeTheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                focusedLabelColor = activeTheme.primary,
-                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                cursorColor = activeTheme.primary
+                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+unfocusedLabelColor = activeTheme.secondary,
             )
         )
 
-        Text("نوع تراکنش", color = MaterialTheme.colorScheme.onSurface)
+        Text(
+    "نوع تراکنش",
+    color = activeTheme.primary,
+    fontWeight = FontWeight.Bold
+)
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -3823,7 +3825,7 @@ else
                         contentColor = if (selectedType == type)
                             MaterialTheme.colorScheme.onPrimary
                         else
-                            MaterialTheme.colorScheme.onSurfaceVariant
+    activeTheme.secondary
                     ),
                     modifier = Modifier.weight(1f)
                 ) {
@@ -3842,10 +3844,8 @@ else
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 focusedBorderColor = activeTheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                focusedLabelColor = activeTheme.primary,
-                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                cursorColor = activeTheme.primary
+                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+unfocusedLabelColor = activeTheme.secondary,
             )
         )
 
@@ -3859,10 +3859,8 @@ else
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 focusedBorderColor = activeTheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                focusedLabelColor = activeTheme.primary,
-                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                cursorColor = activeTheme.primary
+                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+unfocusedLabelColor = activeTheme.secondary,
             )
         )
 
@@ -3881,10 +3879,8 @@ else
                     focusedTextColor = MaterialTheme.colorScheme.onSurface,
                     unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                     focusedBorderColor = activeTheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                    focusedLabelColor = activeTheme.primary,
-                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    cursorColor = activeTheme.primary
+                    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+unfocusedLabelColor = activeTheme.secondary,
                 )
             )
 
@@ -3900,10 +3896,8 @@ else
                     focusedTextColor = MaterialTheme.colorScheme.onSurface,
                     unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                     focusedBorderColor = activeTheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                    focusedLabelColor = activeTheme.primary,
-                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    cursorColor = activeTheme.primary
+                    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+unfocusedLabelColor = activeTheme.secondary,
                 )
             )
         }
