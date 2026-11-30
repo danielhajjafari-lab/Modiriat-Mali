@@ -2785,7 +2785,7 @@ Text(
                 ) {
                     Text(
                         "درآمد",
-                        color = Green,
+                        color = activeTheme.primary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -2821,7 +2821,7 @@ Text(
                 ) {
                     Text(
                         "هزینه",
-                        color = Red,
+                        color = activeTheme.secondary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
