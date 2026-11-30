@@ -1176,6 +1176,102 @@ fun setSmsBankRuleEnabled(id: Long, enabled: Boolean): Boolean {
         arrayOf(id.toString())
     ) > 0
 }
+
+fun addNotification(
+    title: String,
+    message: String,
+    targetPage: String = "خانه"
+): Long {
+    if (title.isBlank() || message.isBlank()) return -1L
+
+    val values = ContentValues().apply {
+        put("title", title.trim())
+        put("message", message.trim())
+        put("target_page", targetPage)
+        put("created_at", System.currentTimeMillis())
+        put("is_read", 0)
+    }
+
+    return writableDatabase.insert(
+        "app_notifications",
+        null,
+        values
+    )
+}
+
+fun getNotifications(): List<AppNotification> {
+    val result = mutableListOf<AppNotification>()
+
+    readableDatabase.rawQuery(
+        """
+        SELECT id, title, message, target_page, created_at, is_read
+        FROM app_notifications
+        ORDER BY id DESC
+        """.trimIndent(),
+        null
+    ).use { cursor ->
+        while (cursor.moveToNext()) {
+            result.add(
+                AppNotification(
+                    id = cursor.getLong(0),
+                    title = cursor.getString(1),
+                    message = cursor.getString(2),
+                    targetPage = cursor.getString(3),
+                    createdAt = cursor.getLong(4),
+                    isRead = cursor.getInt(5) == 1
+                )
+            )
+        }
+    }
+
+    return result
+}
+
+fun getUnreadNotificationCount(): Int {
+    readableDatabase.rawQuery(
+        "SELECT COUNT(*) FROM app_notifications WHERE is_read = 0",
+        null
+    ).use { cursor ->
+        return if (cursor.moveToFirst()) cursor.getInt(0) else 0
+    }
+}
+
+fun markNotificationAsRead(id: Long): Boolean {
+    val values = ContentValues().apply {
+        put("is_read", 1)
+    }
+
+    return writableDatabase.update(
+        "app_notifications",
+        values,
+        "id = ?",
+        arrayOf(id.toString())
+    ) > 0
+}
+
+fun markAllNotificationsAsRead(): Boolean {
+    val values = ContentValues().apply {
+        put("is_read", 1)
+    }
+
+    writableDatabase.update(
+        "app_notifications",
+        values,
+        "is_read = 0",
+        null
+    )
+
+    return true
+}
+
+fun deleteNotification(id: Long): Boolean {
+    return writableDatabase.delete(
+        "app_notifications",
+        "id = ?",
+        arrayOf(id.toString())
+    ) > 0
+}
+
     fun all(): List<MoneyTransaction> {
         val result = mutableListOf<MoneyTransaction>()
 
