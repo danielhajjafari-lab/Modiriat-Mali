@@ -4123,7 +4123,7 @@ private fun TransactionRow(
                     Icon(
                         Icons.Default.Delete,
                         contentDescription = "حذف",
-                        tint = MaterialTheme.colorScheme.error
+                        tint = activeTheme.secondary
                     )
                 }
             }
