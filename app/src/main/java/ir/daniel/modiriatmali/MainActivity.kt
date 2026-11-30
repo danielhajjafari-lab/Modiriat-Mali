@@ -3720,7 +3720,6 @@ private fun AdvancedTransactionSearch(
     activeTheme: AppThemePreset,
     onEdit: (MoneyTransaction) -> Unit,
     onDelete: (MoneyTransaction) -> Unit
-)
 ) {
     var searchText by remember { mutableStateOf("") }
     var categoryText by remember { mutableStateOf("") }
@@ -3893,21 +3892,22 @@ private fun AdvancedTransactionSearch(
         } else {
             filtered.forEach { item ->
                 TransactionRow(
-                    item = item,
-                    onEdit = { onEdit(item) },
-                    onDelete = { onDelete(item) }
-                )
+    item = item,
+    activeTheme = activeTheme,
+    onEdit = { onEdit(item) },
+    onDelete = { onDelete(item) }
+)
             }
         }
     }
 }
 
 @Composable
-TransactionRow(
-    item = item,
-    activeTheme = activeTheme,
-    onEdit = { onEdit(item) },
-    onDelete = { onDelete(item) }
+private fun SummaryCard(
+    title: String,
+    amount: String,
+    color: Color,
+    modifier: Modifier
 ) {
     val isIncome = title.contains("درآمد")
     val darkColor = if (isIncome) {
