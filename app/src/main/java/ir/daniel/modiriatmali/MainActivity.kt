@@ -1421,14 +1421,20 @@ class BudgetAlertWorker(
         return try {
             playBudgetAlert(applicationContext, alert)
 
-            val today = SimpleDateFormat(
-                "yyyy/MM/dd",
-                Locale("fa", "IR")
-            ).format(Date())
+val today = SimpleDateFormat(
+    "yyyy/MM/dd",
+    Locale("fa", "IR")
+).format(Date())
 
-            FinanceDb(applicationContext)
-                .markBudgetAlertTriggered(alertId, today)
+val notificationDb = FinanceDb(applicationContext)
 
+notificationDb.addNotification(
+    title = "هشدار بودجه",
+    message = "مصرف هزینه روزانه به آستانه ${alert.percentage}٪ رسیده است.",
+    targetPage = "بودجه‌بندی"
+)
+
+notificationDb.markBudgetAlertTriggered(alertId, today)
             Result.success()
         } catch (e: Exception) {
             Result.retry()
