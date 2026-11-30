@@ -120,6 +120,7 @@ data class AppThemePreset(
     val id: String,
     val name: String,
     val description: String,
+    val icon: String,
     val background: Color,
     val surface: Color,
     val primary: Color,
