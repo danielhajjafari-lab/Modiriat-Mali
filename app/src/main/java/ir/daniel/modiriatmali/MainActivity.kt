@@ -5274,19 +5274,26 @@ launcherIcons.forEach { item ->
         }
     }
 }
-        appThemePresets.forEach { preset ->
+
+appThemePresets.chunked(2).forEach { themeRow ->
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        themeRow.forEach { preset ->
             val selected = selectedThemeId == preset.id
+
             val descriptionColor = if (
-    preset.id == "light" || preset.id == "ocean"
-) {
-    Color(0xFF555555)
-} else {
-    Color(0xFFB8B8C8)
+                preset.id == "light" || preset.id == "ocean"
+            ) {
+                Color(0xFF555555)
+            } else {
+                Color(0xFFB8B8C8)
             }
 
             Card(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .weight(1f)
                     .clickable {
                         onThemeSelected(preset.id)
                     },
@@ -5302,94 +5309,90 @@ launcherIcons.forEach { item ->
                 } else null
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(85.dp)
+                            .background(
+                                preset.background,
+                                RoundedCornerShape(12.dp)
+                            ),
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            preset.name,
-                            color = preset.primary,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp
+                            preset.icon,
+                            fontSize = 42.sp
                         )
 
                         if (selected) {
                             Icon(
                                 Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = preset.primary
+                                contentDescription = "تم انتخاب‌شده",
+                                tint = preset.primary,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(5.dp)
                             )
                         }
                     }
 
                     Text(
-    preset.description,
-    color = descriptionColor
-)
-                    
+                        preset.name,
+                        color = preset.primary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Text(
+                        preset.description,
+                        color = descriptionColor,
+                        fontSize = 10.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
+                    )
 
                     Row(
-    modifier = Modifier
-        .fillMaxWidth()
-        .height(72.dp)
-        .background(
-            preset.background,
-            RoundedCornerShape(12.dp)
-        )
-        .padding(10.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween
-) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(7.dp)
-    ) {
-        Box(
-            Modifier
-                .width(90.dp)
-                .height(9.dp)
-                .background(
-                    preset.primary,
-                    RoundedCornerShape(8.dp)
-                )
-        )
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(7.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .background(
+                                    preset.primary,
+                                    RoundedCornerShape(8.dp)
+                                )
+                        )
 
-        Box(
-            Modifier
-                .width(58.dp)
-                .height(7.dp)
-                .background(
-                    preset.secondary,
-                    RoundedCornerShape(8.dp)
-                )
-        )
-    }
-
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .background(
-                preset.surface,
-                RoundedCornerShape(12.dp)
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            Modifier
-                .size(20.dp)
-                .background(
-                    preset.primary,
-                    RoundedCornerShape(50)
-                )
-        )
-    }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .background(
+                                    preset.secondary,
+                                    RoundedCornerShape(8.dp)
+                                )
+                        )
                     }
                 }
             }
         }
+
+        if (themeRow.size == 1) {
+            Spacer(modifier = Modifier.weight(1f))
+        }
+    }
+}  
     }
 }
 @Composable
