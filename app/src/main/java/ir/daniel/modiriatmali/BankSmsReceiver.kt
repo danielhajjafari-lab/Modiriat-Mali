@@ -52,7 +52,12 @@ val parsed = BankSmsParser.parse(
         )
 
         if (smsId <= 0L) return
-
+db.addNotification(
+    title = "تراکنش بانکی جدید",
+    message = "${parsed.bankName} - ${parsed.type} - " +
+        "${NumberFormat.getInstance(Locale("fa", "IR")).format(parsed.amountToman)} تومان",
+    targetPage = "پیامک:$smsId"
+)
         showNotification(
             context = context,
             bankName = parsed.bankName,
