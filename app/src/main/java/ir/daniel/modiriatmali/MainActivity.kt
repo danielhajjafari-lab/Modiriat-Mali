@@ -4076,9 +4076,7 @@ private fun TransactionRow(
     MaterialTheme.colorScheme.primary
 } else {
     MaterialTheme.colorScheme.secondary
- } else {
-        MaterialTheme.colorScheme.error
-    }
+ }
 
     val accentBackground = accent.copy(alpha = 0.12f)
 
