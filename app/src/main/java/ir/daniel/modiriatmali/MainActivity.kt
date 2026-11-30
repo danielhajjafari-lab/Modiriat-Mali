@@ -6427,6 +6427,9 @@ private fun SavingsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Card(
+            colors = CardDefaults.cardColors(
+    containerColor = activeTheme.surface
+),
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp)
         ) {
@@ -6446,7 +6449,16 @@ private fun SavingsScreen(
                     onValueChange = { title = it },
                     label = { Text("عنوان هدف؛ مثلاً خرید گوشی") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                 )
 
                 OutlinedTextField(
@@ -6456,10 +6468,22 @@ private fun SavingsScreen(
                     },
                     label = { Text("مبلغ هدف به تومان") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                 )
 
                 Button(
+                    colors = ButtonDefaults.buttonColors(
+    containerColor = activeTheme.primary
+),
                     onClick = {
                         val amount = target.toLongOrNull()
 
@@ -6510,6 +6534,9 @@ private fun SavingsScreen(
             ).coerceIn(0f, 1f)
 
             Card(
+                colors = CardDefaults.cardColors(
+    containerColor = activeTheme.surface
+),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp)
             ) {
@@ -6517,7 +6544,7 @@ private fun SavingsScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
+                    Text(color = activeTheme.primary
                         goal.title,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -6529,11 +6556,14 @@ private fun SavingsScreen(
                         "مانده تا هدف: ${displayMoney((goal.target - goal.saved).coerceAtLeast(0L))}"
                     )
 
-                    LinearProgressIndicator(
+                                        LinearProgressIndicator(
                         progress = { progress },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ProgressIndicatorDefaults.colors(
+                            color = activeTheme.primary,
+                            trackColor = activeTheme.secondary.copy(alpha = 0.20f)
+                        )
                     )
-
                     Text(
                         "پیشرفت: ${(progress * 100).toInt()}٪",
                         color = activeTheme.primary
@@ -6546,7 +6576,16 @@ private fun SavingsScreen(
                         },
                         label = { Text("مبلغ پس‌انداز فعلی به تومان") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                     )
 
                     Row(
@@ -6554,6 +6593,9 @@ private fun SavingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Button(
+                            colors = ButtonDefaults.buttonColors(
+    containerColor = activeTheme.primary
+),
                             onClick = {
                                 editingId = goal.id
                                 val amount = savedAmount.toLongOrNull()
@@ -6567,6 +6609,9 @@ private fun SavingsScreen(
                         }
 
                         Button(
+                            colors = ButtonDefaults.buttonColors(
+    containerColor = activeTheme.primary
+),
                             onClick = {
                                 val amount = savedAmount.toLongOrNull()
                                 if (editingId != goal.id || amount == null) {
