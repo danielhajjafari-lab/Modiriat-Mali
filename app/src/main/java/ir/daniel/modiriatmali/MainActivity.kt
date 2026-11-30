@@ -4094,8 +4094,8 @@ val accent = if (isIncome) {
                 RoundedCornerShape(20.dp)
             ),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
+    containerColor = activeTheme.surface
+),
         shape = RoundedCornerShape(20.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
