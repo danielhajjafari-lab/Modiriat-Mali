@@ -6919,7 +6919,7 @@ private fun SmsBankRulesScreen(
     runCatching { db.getSmsBankRules() }
 }
 val rules = rulesResult.getOrElse { emptyList() }
-
+var expandedBanks by remember { mutableStateOf(setOf<String>()) }
     var editingId by remember { mutableLongStateOf(-1L) }
     var bankName by remember { mutableStateOf("") }
     var senderKeyword by remember { mutableStateOf("") }
@@ -7229,79 +7229,113 @@ var testResult by remember { mutableStateOf("") }
             fontWeight = FontWeight.Bold
         )
 
-        rules.forEach { rule ->
-            Card(
+        
+rules.groupBy { it.bankName }.forEach { (groupBankName, bankRules) ->
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    groupBankName,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Switch(
+                    checked = bankRules.all { it.enabled },
+                    onCheckedChange = { isEnabled ->
+                        bankRules.forEach {
+                            db.setSmsBankRuleEnabled(it.id, isEnabled)
+                        }
+                        onChanged()
+                    }
+                )
+            }
+
+            OutlinedButton(
+                onClick = {
+                    expandedBanks =
+                        if (groupBankName in expandedBanks) {
+                            expandedBanks - groupBankName
+                        } else {
+                            expandedBanks + groupBankName
+                        }
+                },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            rule.bankName,
-                            fontWeight = FontWeight.Bold
-                        )
+                Text(
+                    if (groupBankName in expandedBanks)
+                        "بستن تنظیمات این بانک"
+                    else
+                        "مدیریت تنظیمات این بانک"
+                )
+            }
 
-                        Switch(
-                            checked = rule.enabled,
-                            onCheckedChange = {
-                                db.setSmsBankRuleEnabled(rule.id, it)
-                                onChanged()
-                            }
-                        )
-                    }
-
-                    Text(
-                        if (rule.isDefault)
-                            "بانک پیش‌فرض"
-                        else
-                            "بانک اضافه‌شده توسط شما"
-                    )
-
-                    Text("واحد مبلغ: ${rule.unit}")
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = {
-                                editingId = rule.id
-                                bankName = rule.bankName
-                                senderKeyword = rule.senderKeyword
-                                incomeKeywords = rule.incomeKeywords
-                                expenseKeywords = rule.expenseKeywords
-                                amountStart = rule.amountStart
-                                amountEnd = rule.amountEnd
-                                unit = rule.unit
-                                balanceKeyword = rule.balanceKeyword
-                                enabled = rule.enabled
-                                message = ""
-                            }
+            if (groupBankName in expandedBanks) {
+                bankRules.forEach { rule ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("ویرایش")
-                        }
+                            Text(
+                                if (rule.isDefault)
+                                    "قانون پیش‌فرض"
+                                else
+                                    "قانون سفارشی",
+                                fontWeight = FontWeight.Bold
+                            )
 
-                        if (!rule.isDefault) {
-                            OutlinedButton(
-                                onClick = {
-                                    db.deleteSmsBankRule(rule.id)
-                                    if (editingId == rule.id) {
-                                        clearForm()
-                                    }
-                                    onChanged()
-                                }
+                            Text("واحد مبلغ: ${rule.unit}")
+                            Text(if (rule.enabled) "فعال" else "غیرفعال")
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("حذف")
+                                OutlinedButton(
+                                    onClick = {
+                                        editingId = rule.id
+                                        bankName = rule.bankName
+                                        senderKeyword = rule.senderKeyword
+                                        incomeKeywords = rule.incomeKeywords
+                                        expenseKeywords = rule.expenseKeywords
+                                        amountStart = rule.amountStart
+                                        amountEnd = rule.amountEnd
+                                        unit = rule.unit
+                                        balanceKeyword = rule.balanceKeyword
+                                        enabled = rule.enabled
+                                        message = ""
+                                    }
+                                ) {
+                                    Text("ویرایش")
+                                }
+
+                                if (!rule.isDefault) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            db.deleteSmsBankRule(rule.id)
+                                            if (editingId == rule.id) {
+                                                clearForm()
+                                            }
+                                            onChanged()
+                                        }
+                                    ) {
+                                        Text("حذف")
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
     }
 }
