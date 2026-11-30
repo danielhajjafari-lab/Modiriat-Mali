@@ -2675,12 +2675,12 @@ Text(
     Card(
     modifier = Modifier.fillMaxWidth(),
     colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = activeTheme.surface
     ),
     shape = RoundedCornerShape(24.dp),
     border = androidx.compose.foundation.BorderStroke(
         1.dp,
-        MaterialTheme.colorScheme.outlineVariant
+        activeTheme.primary.copy(alpha = 0.30f)
     ),
     elevation = CardDefaults.cardElevation(
         defaultElevation = 5.dp
