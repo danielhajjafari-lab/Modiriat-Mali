@@ -6142,11 +6142,11 @@ private fun DebtScreen(
                         color = activeTheme.primary
                     )
 
-                    Text("مبلغ اولیه: ${displayMoney(debt.amount)}")
-                    Text("پرداخت‌شده: ${displayMoney(debt.remaining)}")
+                                        Text("مبلغ اولیه: ${displayMoney(debt.amount)}")
+                    Text("پرداخت‌شده: ${displayMoney(debt.paid)}")
 
                     Text(
-                        "مانده: ${displayMoney(debt.amount)}",
+                        "مانده: ${displayMoney(debt.remaining)}",
                         fontWeight = FontWeight.Bold,
                         color = if (debt.remaining > 0L) Red else Green
                     )
