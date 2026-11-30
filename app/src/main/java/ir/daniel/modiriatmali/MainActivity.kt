@@ -4068,6 +4068,7 @@ tint.copy(alpha = 0.95f)
 @Composable
 private fun TransactionRow(
     item: MoneyTransaction,
+    activeTheme: AppThemePreset,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
