@@ -5955,6 +5955,9 @@ private fun DebtScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Card(
+            colors = CardDefaults.cardColors(
+    containerColor = activeTheme.surface
+),
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp)
         ) {
@@ -5994,6 +5997,15 @@ private fun DebtScreen(
                     label = { Text("نام شخص") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+),
                 )
 
                 OutlinedTextField(
@@ -6004,6 +6016,15 @@ private fun DebtScreen(
                     label = { Text("مبلغ به تومان") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+),
                 )
 
                 OutlinedTextField(
@@ -6011,9 +6032,21 @@ private fun DebtScreen(
                     onValueChange = { note = it },
                     label = { Text("توضیحات (اختیاری)") },
                     modifier = Modifier.fillMaxWidth()
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+),
                 )
 
                 Button(
+                    colors = ButtonDefaults.buttonColors(
+    containerColor = activeTheme.primary
+),
                     onClick = {
                         val value = amount.toLongOrNull()
 
@@ -6044,6 +6077,9 @@ private fun DebtScreen(
         }
 
         Card(
+            colors = CardDefaults.cardColors(
+    containerColor = activeTheme.surface
+),
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp)
         ) {
@@ -6085,6 +6121,9 @@ private fun DebtScreen(
 
         debts.forEach { debt ->
             Card(
+                colors = CardDefaults.cardColors(
+    containerColor = activeTheme.surface
+),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp)
             ) {
@@ -6130,6 +6169,15 @@ private fun DebtScreen(
                                 put(
                                     debt.id,
                                     toEnglishDigits(it).filter(Char::isDigit)
+                                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+),
                                 )
                             }
                         },
@@ -6139,6 +6187,9 @@ private fun DebtScreen(
                     )
 
                     Button(
+                        colors = ButtonDefaults.buttonColors(
+    containerColor = activeTheme.primary
+),
                         onClick = {
                             val paid = paidInputs[debt.id]?.toLongOrNull()
 
