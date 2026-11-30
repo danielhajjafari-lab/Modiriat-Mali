@@ -4281,15 +4281,15 @@ private fun BudgetScreen(
     modifier = Modifier.fillMaxWidth(),
     singleLine = true,
     colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary
+    )
 )
-
 
                                 Button(
                     onClick = {
