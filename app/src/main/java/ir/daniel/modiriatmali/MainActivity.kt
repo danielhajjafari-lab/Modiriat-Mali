@@ -3803,6 +3803,8 @@ private fun AdvancedTransactionSearch(
                 focusedBorderColor = activeTheme.primary,
                 unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
 unfocusedLabelColor = activeTheme.secondary,
+                focusedLabelColor = activeTheme.primary,
+cursorColor = activeTheme.primary
             )
         )
 
@@ -3846,6 +3848,8 @@ else
                 focusedBorderColor = activeTheme.primary,
                 unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
 unfocusedLabelColor = activeTheme.secondary,
+                focusedLabelColor = activeTheme.primary,
+cursorColor = activeTheme.primary
             )
         )
 
@@ -3861,6 +3865,8 @@ unfocusedLabelColor = activeTheme.secondary,
                 focusedBorderColor = activeTheme.primary,
                 unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
 unfocusedLabelColor = activeTheme.secondary,
+                focusedLabelColor = activeTheme.primary,
+cursorColor = activeTheme.primary
             )
         )
 
@@ -3881,6 +3887,8 @@ unfocusedLabelColor = activeTheme.secondary,
                     focusedBorderColor = activeTheme.primary,
                     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
 unfocusedLabelColor = activeTheme.secondary,
+                    focusedLabelColor = activeTheme.primary,
+cursorColor = activeTheme.primary
                 )
             )
 
@@ -3898,6 +3906,8 @@ unfocusedLabelColor = activeTheme.secondary,
                     focusedBorderColor = activeTheme.primary,
                     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
 unfocusedLabelColor = activeTheme.secondary,
+                    focusedLabelColor = activeTheme.primary,
+cursorColor = activeTheme.primary
                 )
             )
         }
