@@ -234,6 +234,14 @@ data class PendingBankSms(
     val amount: Long,
     val receivedAt: Long
 )
+data class AppNotification(
+    val id: Long,
+    val title: String,
+    val message: String,
+    val targetPage: String,
+    val createdAt: Long,
+    val isRead: Boolean
+)
 data class SmsBankRule(
     val id: Long,
     val bankName: String,
@@ -260,9 +268,22 @@ private fun createPendingBankSmsTable(db: SQLiteDatabase) {
         """.trimIndent()
     )
 }
-
+private fun createNotificationsTable(db: SQLiteDatabase) {
+    db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS app_notifications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            message TEXT NOT NULL,
+            target_page TEXT NOT NULL DEFAULT 'خانه',
+            created_at INTEGER NOT NULL,
+            is_read INTEGER NOT NULL DEFAULT 0
+        )
+        """.trimIndent()
+    )
+}
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 10) {
+    SQLiteOpenHelper(context, "finance.db", null, 11) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -278,6 +299,7 @@ class FinanceDb(context: Context) :
         createBanksTable(db)
         createPendingBankSmsTable(db)
         createSmsBankRulesTable(db)
+        createNotificationsTable(db)
     }
 
  override fun onUpgrade(
@@ -359,6 +381,9 @@ if (oldVersion < 10) {
     )
 
     db.execSQL("DROP TABLE sms_bank_rules_old")
+}
+if (oldVersion < 11) {
+    createNotificationsTable(db)
 }
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
