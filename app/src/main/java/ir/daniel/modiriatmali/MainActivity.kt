@@ -3616,12 +3616,14 @@ private fun CategoryManager(
                     message = "این دسته قبلاً وجود دارد."
                 }
             },
-            modifier = Modifier.fillMaxWidth()
-            colors = ButtonDefaults.buttonColors(
+            modifier = Modifier.fillMaxWidth(),
+colors = ButtonDefaults.buttonColors(
     containerColor = activeTheme.primary,
     contentColor = Color.White
 )
-        ) {
+) {
+    Text("افزودن دسته")
+        }
             Text("افزودن دسته")
         }
 
@@ -3637,15 +3639,15 @@ private fun CategoryManager(
 
         categories.forEach { name ->
     Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(18.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant
-        )
-    ) {
+    colors = CardDefaults.cardColors(
+        containerColor = activeTheme.surface
+    ),
+    shape = RoundedCornerShape(18.dp),
+    border = androidx.compose.foundation.BorderStroke(
+        1.dp,
+        activeTheme.primary.copy(alpha = 0.35f)
+    )
+) {
 
                 Row(
                     Modifier.fillMaxWidth().padding(8.dp),
@@ -3662,7 +3664,7 @@ private fun CategoryManager(
                             Icon(
                                 Icons.Default.Edit,
                                 "ویرایش",
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = activeTheme.primary
                             )
                         }
 
@@ -3680,7 +3682,7 @@ private fun CategoryManager(
                             Icon(
                                 Icons.Default.Delete,
                                 "حذف",
-                                tint = Red
+                                tint = activeTheme.secondary
                             )
                         }
                     }
@@ -3700,6 +3702,13 @@ private fun CategoryManager(
                     value = editText,
                     onValueChange = { editText = it },
                     label = { Text("نام جدید") },
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+),
                     singleLine = true
                 )
             },
@@ -3723,15 +3732,15 @@ private fun CategoryManager(
                         }
                     }
                 ) {
-                    Text("ذخیره")
+                    Text("ذخیره", color = activeTheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editingName = null }) {
-                    Text("انصراف")
+                    Text("انصراف", color = activeTheme.secondary)
                 }
             },
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = activeTheme.surface
         )
     }
 }
