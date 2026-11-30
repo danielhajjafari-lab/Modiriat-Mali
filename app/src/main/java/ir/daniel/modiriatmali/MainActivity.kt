@@ -2569,7 +2569,7 @@ border = androidx.compose.foundation.BorderStroke(
                 } else {
                     "مانده بودجه: ${displayMoney(dailyBudgetLimit - todayExpenses)}"
                 },color = if (budgetPercentage >= 100)
-    Red
+    MaterialTheme.colorScheme.error
 else
     MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium
