@@ -2709,7 +2709,7 @@ Text(
             ) {
                 Text(
                     "درآمد ماه",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = activeTheme.secondary.copy(alpha = 0.85f),
                     fontSize = 12.sp
                 )
 
@@ -2723,7 +2723,7 @@ Text(
 
                 Text(
                     "تومان",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = activeTheme.secondary.copy(alpha = 0.85f),
                     fontSize = 11.sp
                 )
             }
@@ -2735,7 +2735,7 @@ Text(
             ) {
                 Text(
                     "هزینه ماه",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = activeTheme.secondary.copy(alpha = 0.85f),
                     fontSize = 12.sp
                 )
 
@@ -2749,7 +2749,7 @@ Text(
 
                 Text(
                     "تومان",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = activeTheme.secondary.copy(alpha = 0.85f),
                     fontSize = 11.sp
                 )
             }
@@ -2850,8 +2850,8 @@ Text(
         }
 
         HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant
-        )
+    color = activeTheme.primary.copy(alpha = 0.25f)
+)
 
         Column(
             modifier = Modifier
@@ -2865,7 +2865,7 @@ Text(
         ) {
             Text(
                 "خالص این ماه",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = activeTheme.secondary,
                 fontSize = 13.sp
             )
 
@@ -2879,12 +2879,12 @@ Text(
         }
     }
     }
-                    Text("دسترسی سریع", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("دسترسی سریع", color = activeTheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         QuickAction("ثبت درآمد", Icons.Default.AddCircle, activeTheme.primary, Modifier.weight(1f)) { navigateTo("ثبت درآمد") }
 QuickAction("ثبت هزینه", Icons.Default.RemoveCircle, activeTheme.secondary, Modifier.weight(1f)) { navigateTo("ثبت هزینه") }
 }
-Text("تراکنش‌های اخیر", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+Text("تراکنش‌های اخیر", color = activeTheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -2913,15 +2913,15 @@ Text("تراکنش‌های اخیر", color = MaterialTheme.colorScheme.primary
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = chipColor.copy(alpha = 0.18f),
                 selectedLabelColor = chipColor,
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                containerColor = activeTheme.surface,
+                labelColor = activeTheme.secondary
             ),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
                 if (selected) {
                     chipColor
                 } else {
-                    MaterialTheme.colorScheme.outlineVariant
+                    activeTheme.primary.copy(alpha = 0.35f)
                 }
             )
         )
