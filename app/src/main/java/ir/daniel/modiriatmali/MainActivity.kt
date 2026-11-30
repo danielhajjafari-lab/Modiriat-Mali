@@ -2967,7 +2967,7 @@ if (transactions.isEmpty()) {
         }
 }
                 } else if (page == "ثبت درآمد" || page == "ثبت هزینه") {
-                    Text(page, color = MaterialTheme.colorScheme.primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(page, color = activeTheme.primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     TransactionForm(
     page = page,
     categories = db.getCategories(
@@ -3034,7 +3034,7 @@ alerts.forEach { alert ->
     navigateTo("خانه")
 })
                 } else {
-                    Text(page, color = MaterialTheme.colorScheme.primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                   Text(page, color = activeTheme.primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     when (page) {
                         "گزارش‌ها و PDF" -> {
     ReportScreen(
