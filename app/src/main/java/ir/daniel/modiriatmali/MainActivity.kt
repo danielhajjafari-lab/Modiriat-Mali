@@ -3048,11 +3048,9 @@ alerts.forEach { alert ->
     val appNotifications = db.getNotifications()
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
+    modifier = Modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(10.dp)
+){
         Text(
             "مرکز اعلان‌ها",
             fontSize = 21.sp,
