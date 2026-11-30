@@ -3046,15 +3046,16 @@ alerts.forEach { alert ->
         }
     )
                         }
-                        "پس‌انداز"پس‌انداز" -> {
-    SavingsScreen(db, refresh, activeTheme) {
-        refresh++
-    }
-                    }"قرض و بدهی" -> {
-    DebtScreen(db, refresh, activeTheme) {
-        refresh++
-    }
-                    }
+                                                "پس‌انداز" -> {
+                            SavingsScreen(db, refresh, activeTheme) {
+                                refresh++
+                            }
+                        }
+                        "قرض و بدهی" -> {
+                            DebtScreen(db, refresh, activeTheme) {
+                                refresh++
+                            }
+                        }
                         "مدیریت بانک‌ها" -> {
     BankManagementScreen(db, refresh) {
         refresh++
