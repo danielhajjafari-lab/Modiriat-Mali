@@ -2946,8 +2946,9 @@ if (transactions.isEmpty()) {
         .take(10)
         .forEach { item ->
             TransactionRow(
-                item = item,
-                onEdit = {
+    item = item,
+    activeTheme = activeTheme,
+    onEdit = {
                     editing = item
                     editAmount = item.amount.toString()
                     editCategory = item.category
@@ -3069,8 +3070,9 @@ alerts.forEach { alert ->
                         }
                                                 "جستجو و تاریخچه" -> {
                             AdvancedTransactionSearch(
-                                transactions = transactions,
-                                onEdit = { item ->
+    transactions = transactions,
+    activeTheme = activeTheme,
+    onEdit = { item ->
                                     editing = item
                                     editAmount = item.amount.toString()
                                     editCategory = item.category
@@ -3715,8 +3717,10 @@ else MaterialTheme.colorScheme.surfaceVariant
 @Composable
 private fun AdvancedTransactionSearch(
     transactions: List<MoneyTransaction>,
+    activeTheme: AppThemePreset,
     onEdit: (MoneyTransaction) -> Unit,
     onDelete: (MoneyTransaction) -> Unit
+)
 ) {
     var searchText by remember { mutableStateOf("") }
     var categoryText by remember { mutableStateOf("") }
@@ -3899,11 +3903,11 @@ private fun AdvancedTransactionSearch(
 }
 
 @Composable
-private fun SummaryCard(
-    title: String,
-    amount: String,
-    color: Color,
-    modifier: Modifier
+TransactionRow(
+    item = item,
+    activeTheme = activeTheme,
+    onEdit = { onEdit(item) },
+    onDelete = { onDelete(item) }
 ) {
     val isIncome = title.contains("درآمد")
     val darkColor = if (isIncome) {
