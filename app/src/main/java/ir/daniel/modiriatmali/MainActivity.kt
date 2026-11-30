@@ -3909,12 +3909,7 @@ private fun SummaryCard(
     color: Color,
     modifier: Modifier
 ) {
-    val isIncome = title.contains("درآمد")
-    val darkColor = if (isIncome) {
-        Color(0xFF003D3A)
-    } else {
-        Color(0xFF4A1028)
-    }
+    val darkColor = color.copy(alpha = 0.80f)
 
     Card(
         modifier = modifier
