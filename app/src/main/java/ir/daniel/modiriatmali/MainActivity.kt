@@ -3790,9 +3790,9 @@ private fun AdvancedTransactionSearch(
                     onClick = { selectedType = type },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (selectedType == type)
-                            MaterialTheme.colorScheme.primary
-                        else
-                            MaterialTheme.colorScheme.surfaceVariant,
+    activeTheme.primary
+else
+    activeTheme.surface,
                         contentColor = if (selectedType == type)
                             MaterialTheme.colorScheme.onPrimary
                         else
