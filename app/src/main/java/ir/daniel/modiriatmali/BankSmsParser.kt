@@ -98,41 +98,49 @@ object BankSmsParser {
 
         val enabledRules = rules.filter { it.enabled }
 
-        var rule = enabledRules.firstOrNull { item ->
+        val matchingRules = enabledRules.filter { item ->
 
-            val senderKeyword =
-                normalizeDigits(item.senderKeyword.trim())
+    val senderKeyword =
+        normalizeDigits(item.senderKeyword.trim())
 
-            val bankName =
-                normalizeDigits(item.bankName.trim())
+    val bankName =
+        normalizeDigits(item.bankName.trim())
 
-            (
-                senderKeyword.isNotBlank() &&
-                (
-                    senderNormalized.contains(
-                        senderKeyword,
-                        ignoreCase = true
-                    ) ||
-                    normalized.contains(
-                        senderKeyword,
-                        ignoreCase = true
-                    )
-                )
+    (
+        senderKeyword.isNotBlank() &&
+        (
+            senderNormalized.contains(
+                senderKeyword,
+                ignoreCase = true
             ) ||
-            (
-                bankName.isNotBlank() &&
-                (
-                    senderNormalized.contains(
-                        bankName,
-                        ignoreCase = true
-                    ) ||
-                    normalized.contains(
-                        bankName,
-                        ignoreCase = true
-                    )
-                )
+            normalized.contains(
+                senderKeyword,
+                ignoreCase = true
             )
-        }
+        )
+    ) ||
+    (
+        bankName.isNotBlank() &&
+        (
+            senderNormalized.contains(
+                bankName,
+                ignoreCase = true
+            ) ||
+            normalized.contains(
+                bankName,
+                ignoreCase = true
+            )
+        )
+    )
+}
+
+var rule = matchingRules.sortedWith(
+    compareByDescending<SmsBankRule> {
+        normalizeDigits(it.senderKeyword.trim()).length
+    }.thenBy {
+        if (it.isDefault) 1 else 0
+    }
+).firstOrNull()
 
         // شناسایی مهر ایران بدون وابستگی به شماره فرستنده ثابت
         if (rule == null) {
