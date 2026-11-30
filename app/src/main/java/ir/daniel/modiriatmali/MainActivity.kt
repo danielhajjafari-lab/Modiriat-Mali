@@ -2716,7 +2716,7 @@ Text(
                 Text(
                     NumberFormat.getInstance(Locale("fa", "IR"))
                         .format(monthlyIncome),
-                    color = Green,
+                    color = activeTheme.primary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -2793,7 +2793,7 @@ Text(
                     Text(
                         NumberFormat.getInstance(Locale("fa", "IR"))
                             .format(monthlyIncome) + " تومان",
-                        color = Green,
+                        color = activeTheme.primary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -2807,7 +2807,7 @@ Text(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(12.dp),
-                    color = Green,
+                    color = activeTheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
             }
@@ -2829,7 +2829,7 @@ Text(
                     Text(
                         NumberFormat.getInstance(Locale("fa", "IR"))
                             .format(monthlyExpenses) + " تومان",
-                        color = Red,
+                        color = activeTheme.secondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -2843,7 +2843,7 @@ Text(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(12.dp),
-                    color = Red,
+                    color = activeTheme.secondary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
             }
