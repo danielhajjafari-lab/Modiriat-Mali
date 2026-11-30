@@ -1888,7 +1888,7 @@ val drawerGroups = listOf(
         "تنظیمات"
     )
 )
-
+val unreadNotificationCount = db.getUnreadNotificationCount()
 val todayDate = SimpleDateFormat(
     "yyyy/MM/dd",
     Locale("fa", "IR")
@@ -2231,20 +2231,48 @@ drawerGroups.forEach { (groupTitle, groupPages) ->
 
             NavigationDrawerItem(
                 label = {
-    Text(
-        text = item,
-        fontSize = 13.sp,
-        fontWeight = if (page == item) {
-            FontWeight.Bold
-        } else {
-            FontWeight.Medium
-        },
-        color = if (page == item) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurface
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = item,
+            fontSize = 13.sp,
+            fontWeight = if (page == item) {
+                FontWeight.Bold
+            } else {
+                FontWeight.Medium
+            },
+            color = if (page == item) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            modifier = Modifier.weight(1f)
+        )
+
+        if (
+            item == "مرکز اعلان‌ها" &&
+            unreadNotificationCount > 0
+        ) {
+            Text(
+                text = unreadNotificationCount.toString(),
+                color = Color.White,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .background(
+                        MaterialTheme.colorScheme.error,
+                        RoundedCornerShape(20.dp)
+                    )
+                    .padding(
+                        horizontal = 8.dp,
+                        vertical = 3.dp
+                    )
+            )
         }
-    )
+    }
 },
                 selected = page == item,
                 shape = RoundedCornerShape(14.dp),
