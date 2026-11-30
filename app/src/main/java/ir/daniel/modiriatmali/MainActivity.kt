@@ -4021,7 +4021,7 @@ tint.copy(alpha = 0.95f)
                     Brush.linearGradient(
                         listOf(
                             backgroundColor,
-                            Color(0xFF081B2B),
+                            tint.copy(alpha = 0.55f),
                             backgroundColor
                         )
                     )
