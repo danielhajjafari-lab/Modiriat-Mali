@@ -3016,6 +3016,126 @@ alerts.forEach { alert ->
         refresh++
     }
 }
+                        "مرکز اعلان‌ها" -> {
+    val appNotifications = db.getNotifications()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            "مرکز اعلان‌ها",
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        val unreadCount = appNotifications.count { !it.isRead }
+
+        Text(
+            "تعداد اعلان‌ها: ${appNotifications.size} | خوانده‌نشده: $unreadCount",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        if (unreadCount > 0) {
+            OutlinedButton(
+                onClick = {
+                    db.markAllNotificationsAsRead()
+                    refresh++
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("خواندن همه اعلان‌ها")
+            }
+        }
+
+        if (appNotifications.isEmpty()) {
+            EmptyCard("هنوز اعلانی ثبت نشده است.")
+        } else {
+            appNotifications.forEach { notification ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor =
+                            if (notification.isRead) {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            }
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            notification.title,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        Text(
+                            notification.message,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Text(
+                            if (notification.isRead) {
+                                "خوانده‌شده"
+                            } else {
+                                "خوانده‌نشده"
+                            },
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 12.sp
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            TextButton(
+                                onClick = {
+                                    db.markNotificationAsRead(notification.id)
+                                    refresh++
+
+                                    if (notification.targetPage.startsWith("پیامک:")) {
+                                        val smsId = notification.targetPage
+                                            .substringAfter(":")
+                                            .toLongOrNull()
+
+                                        pendingSmsToCategorize =
+                                            db.getPendingSms()
+                                                .firstOrNull { it.id == smsId }
+                                    } else {
+                                        navigateTo(notification.targetPage)
+                                    }
+                                }
+                            ) {
+                                Text("مشاهده")
+                            }
+
+                            TextButton(
+                                onClick = {
+                                    db.deleteNotification(notification.id)
+                                    refresh++
+                                }
+                            ) {
+                                Text(
+                                    "حذف",
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+                        }
 
 "بودجه‌بندی" -> {
     BudgetScreen(db, transactions)
