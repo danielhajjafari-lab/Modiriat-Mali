@@ -3987,11 +3987,11 @@ private fun QuickAction(
     onClick: () -> Unit
 ) {
     val isIncome = label.contains("درآمد")
-    val backgroundColor = if (isIncome) {
-        Color(0xFF063C35)
-    } else {
-        Color(0xFF48152A)
-    }
+val backgroundColor = if (isIncome) {
+    tint.copy(alpha = 0.80f)
+} else {
+    tint.copy(alpha = 0.80f)
+}
 
     Card(
         modifier = modifier
