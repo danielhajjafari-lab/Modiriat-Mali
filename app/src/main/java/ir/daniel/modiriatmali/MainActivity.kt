@@ -2490,10 +2490,48 @@ Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween
 ) {
+    Box(contentAlignment = Alignment.TopEnd) {
     Text(
         "🔔",
-        fontSize = 23.sp
+        modifier = Modifier
+            .clickable {
+                scope.launch {
+                    repeat(4) {
+                        bellRotation.animateTo(
+                            25f,
+                            animationSpec = tween(100)
+                        )
+                        bellRotation.animateTo(
+                            -25f,
+                            animationSpec = tween(100)
+                        )
+                    }
+
+                    bellRotation.animateTo(
+                        0f,
+                        animationSpec = tween(100)
+                    )
+
+                    navigateTo("مرکز اعلان‌ها")
+                }
+            }
+            .graphicsLayer {
+                rotationZ = bellRotation.value
+            },
+        fontSize = 27.sp
     )
+
+    if (unreadNotificationCount > 0) {
+        Box(
+            modifier = Modifier
+                .size(9.dp)
+                .background(
+                    MaterialTheme.colorScheme.error,
+                    CircleShape
+                )
+        )
+    }
+    }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
