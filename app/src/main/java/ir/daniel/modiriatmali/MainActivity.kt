@@ -2973,6 +2973,7 @@ if (transactions.isEmpty()) {
     categories = db.getCategories(
         if (page == "ثبت درآمد") "درآمد" else "هزینه"
     ),
+    activeTheme = activeTheme,
     onSave = { amount, category, note ->
     val transactionType =
         if (page == "ثبت درآمد") "درآمد" else "هزینه"
@@ -3366,6 +3367,7 @@ shape = RoundedCornerShape(24.dp)
 private fun TransactionForm(
     page: String,
     categories: List<String>,
+    activeTheme: AppThemePreset,
     onSave: (Long, String, String) -> Unit
 ) {
     var amountText by remember { mutableStateOf("") }
@@ -3386,16 +3388,16 @@ private fun TransactionForm(
         label = {
     Text(
     "مبلغ به تومان",
-    color = MaterialTheme.colorScheme.primary
+    color = activeTheme.primary
 )
 },
 modifier = Modifier.fillMaxWidth(),
 shape = RoundedCornerShape(16.dp),
 colors = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = MaterialTheme.colorScheme.primary,
-    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f)
     focusedLabelColor = MaterialTheme.colorScheme.primary,
-    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    unfocusedLabelColor = activeTheme.secondary,
     cursorColor = MaterialTheme.colorScheme.primary,
     focusedTextColor = MaterialTheme.colorScheme.onSurface,
 unfocusedTextColor = MaterialTheme.colorScheme.onSurface
@@ -3515,7 +3517,9 @@ unfocusedTextColor = MaterialTheme.colorScheme.onSurface
     .fillMaxWidth(),
 shape = RoundedCornerShape(18.dp),
 colors = ButtonDefaults.buttonColors(
-    containerColor = MaterialTheme.colorScheme.primary,
+    containerColor = activeTheme.primary,
+    contentColor = Color.White
+),
 contentColor = MaterialTheme.colorScheme.onPrimary
 ),
 elevation = ButtonDefaults.buttonElevation(
@@ -3531,7 +3535,7 @@ elevation = ButtonDefaults.buttonElevation(
 
     Text(
         "مبلغ‌ها به تومان ثبت می‌شوند و روی همین گوشی ذخیره می‌مانند.",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = activeTheme.secondary,
         fontSize = 12.sp
     )
 }
