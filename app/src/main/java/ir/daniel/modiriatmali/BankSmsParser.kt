@@ -1,3 +1,4 @@
+
 package ir.daniel.modiriatmali
 
 data class BankSmsProfile(
@@ -31,6 +32,18 @@ object BankSmsParser {
         """(?<!\d)\d[\d,٬.]*"""
     )
 
+    private val signedAmountRegex = Regex(
+        """(?<!\d)(\d[\d,٬.]*)\s*([+-])\s*$"""
+    )
+
+    private val mehrAmountRegex = Regex(
+        """(?m)^\s*\d[\d,٬]*-\s*$"""
+    )
+
+    private val mehrDateRegex = Regex(
+        """(?m)^\s*\d{4}/\d{1,2}/\d{1,2}-\d{1,2}:\d{2}\s*$"""
+    )
+
     fun normalizeDigits(value: String): String {
         val persian = "۰۱۲۳۴۵۶۷۸۹"
         val arabic = "٠١٢٣٤٥٦٧٨٩"
@@ -43,9 +56,15 @@ object BankSmsParser {
                 char in arabic ->
                     ('0'.code + arabic.indexOf(char)).toChar()
 
+                char == 'ي' -> 'ی'
+                char == 'ك' -> 'ک'
                 else -> char
             }
         }.joinToString("")
+            .replace("\u200e", "")
+            .replace("\u200f", "")
+            .replace("\u202a", "")
+            .replace("\u202c", "")
     }
 
     private fun splitKeywords(value: String): List<String> {
@@ -53,6 +72,19 @@ object BankSmsParser {
             .split(",", "،", "\n", ";")
             .map { it.trim() }
             .filter { it.isNotBlank() }
+    }
+
+    private fun amountToToman(
+        amount: Long,
+        unit: String
+    ): Long? {
+        val result = when (unit) {
+            "ریال" -> amount / 10L
+            "تومان" -> amount
+            else -> return null
+        }
+
+        return result.takeIf { it > 0L }
     }
 
     fun parse(
@@ -66,14 +98,13 @@ object BankSmsParser {
 
         val enabledRules = rules.filter { it.enabled }
 
-        val rule = enabledRules.firstOrNull { item ->
-            val senderKeyword = normalizeDigits(
-                item.senderKeyword.trim()
-            )
+        var rule = enabledRules.firstOrNull { item ->
 
-            val bankName = normalizeDigits(
-                item.bankName.trim()
-            )
+            val senderKeyword =
+                normalizeDigits(item.senderKeyword.trim())
+
+            val bankName =
+                normalizeDigits(item.bankName.trim())
 
             (
                 senderKeyword.isNotBlank() &&
@@ -101,35 +132,38 @@ object BankSmsParser {
                     )
                 )
             )
-        } ?: return null
-
-        val incomeWords = splitKeywords(
-            rule.incomeKeywords
-        ).ifEmpty {
-            defaultIncomeWords
         }
 
-        val expenseWords = splitKeywords(
-            rule.expenseKeywords
-        ).ifEmpty {
-            defaultExpenseWords
+        // شناسایی مهر ایران بدون وابستگی به شماره فرستنده ثابت
+        if (rule == null) {
+
+            val senderDigits =
+                senderNormalized.filter { it.isDigit() }
+
+            val senderLooksNumeric =
+                senderDigits.length >= 8 &&
+                senderNormalized.all {
+                    it.isDigit() || it == '+' || it.isWhitespace()
+                }
+
+            val hasMehrFormat =
+                senderLooksNumeric &&
+                normalized.contains("مانده") &&
+                mehrAmountRegex.containsMatchIn(normalized) &&
+                mehrDateRegex.containsMatchIn(normalized)
+
+            if (hasMehrFormat) {
+                rule = enabledRules.firstOrNull { item ->
+                    item.isDefault &&
+                    normalizeDigits(item.bankName).contains("مهر")
+                }
+            }
         }
 
-        val isIncome = incomeWords.any {
-            normalized.contains(it, ignoreCase = true)
-        }
+        val selectedRule = rule ?: return null
 
-        val isExpense = expenseWords.any {
-            normalized.contains(it, ignoreCase = true)
-        }
-
-        if (isIncome == isExpense) return null
-
-        val type = if (isIncome) "درآمد" else "هزینه"
-
-        val balanceKeyword = normalizeDigits(
-            rule.balanceKeyword.trim()
-        )
+        val balanceKeyword =
+            normalizeDigits(selectedRule.balanceKeyword.trim())
 
         val lines = normalized.lines().filter { line ->
             line.isNotBlank() &&
@@ -142,39 +176,104 @@ object BankSmsParser {
             )
         }
 
-        val startKeyword = normalizeDigits(
-            rule.amountStart.trim()
-        )
+        // تشخیص مبلغ علامت‌دار برای بانک ملی و مهر ایران
+        if (selectedRule.isDefault) {
 
-        val endKeyword = normalizeDigits(
-            rule.amountEnd.trim()
-        )
+            val bankName =
+                normalizeDigits(selectedRule.bankName)
 
-        val transactionWords = if (isIncome) {
-            incomeWords
-        } else {
-            expenseWords
-        }
+            val isNationalOrMehr =
+                bankName.contains("ملی") ||
+                bankName.contains("مهر")
 
-                var amount: Long? = null
+            if (isNationalOrMehr) {
 
-        val candidateLines = if (startKeyword.isNotBlank()) {
-            lines.filter {
-                it.contains(startKeyword, ignoreCase = true)
-            }
-        } else {
-            val triggerIndex = lines.indexOfFirst { line ->
-                transactionWords.any {
-                    line.contains(it, ignoreCase = true)
+                for (line in lines) {
+
+                    val match =
+                        signedAmountRegex.find(line)
+                            ?: continue
+
+                    val rawAmount = match.groupValues[1]
+                    val sign = match.groupValues[2]
+
+                    val amount = rawAmount
+                        .replace(",", "")
+                        .replace("٬", "")
+                        .replace(".", "")
+                        .toLongOrNull()
+                        ?: continue
+
+                    if (amount <= 0L) continue
+
+                    val amountToman =
+                        amountToToman(amount, selectedRule.unit)
+                            ?: return null
+
+                    return ParsedBankSms(
+                        bankName = selectedRule.bankName,
+                        type = if (sign == "+") "درآمد" else "هزینه",
+                        amountToman = amountToman
+                    )
                 }
             }
-
-            if (triggerIndex < 0) return null
-
-            lines.drop(triggerIndex).take(3)
         }
 
+        // روش عمومی برای سایر بانک‌ها و الگوهای دستی
+        val incomeWords =
+            splitKeywords(selectedRule.incomeKeywords)
+                .ifEmpty { defaultIncomeWords }
+
+        val expenseWords =
+            splitKeywords(selectedRule.expenseKeywords)
+                .ifEmpty { defaultExpenseWords }
+
+        val isIncome = incomeWords.any {
+            normalized.contains(it, ignoreCase = true)
+        }
+
+        val isExpense = expenseWords.any {
+            normalized.contains(it, ignoreCase = true)
+        }
+
+        if (isIncome == isExpense) return null
+
+        val type =
+            if (isIncome) "درآمد" else "هزینه"
+
+        val startKeyword =
+            normalizeDigits(selectedRule.amountStart.trim())
+
+        val endKeyword =
+            normalizeDigits(selectedRule.amountEnd.trim())
+
+        val transactionWords =
+            if (isIncome) incomeWords else expenseWords
+
+        val candidateLines =
+            if (startKeyword.isNotBlank()) {
+
+                lines.filter {
+                    it.contains(startKeyword, ignoreCase = true)
+                }
+
+            } else {
+
+                val triggerIndex = lines.indexOfFirst { line ->
+                    transactionWords.any {
+                        line.contains(it, ignoreCase = true)
+                    }
+                }
+
+                if (triggerIndex < 0) return null
+
+                lines.drop(triggerIndex).take(3)
+            }
+
+        var amount: Long? = null
+
         for (line in candidateLines) {
+
             var candidate = line
 
             if (startKeyword.isNotBlank()) {
@@ -185,16 +284,21 @@ object BankSmsParser {
             }
 
             if (endKeyword.isNotBlank()) {
-                if (!candidate.contains(endKeyword, ignoreCase = true)) {
+
+                if (!candidate.contains(
+                        endKeyword,
+                        ignoreCase = true
+                    )
+                ) {
                     continue
                 }
 
                 candidate = candidate.substringBefore(endKeyword)
             }
 
-            val amountText = numberRegex.find(candidate)
-                ?.value
-                ?: continue
+            val amountText =
+                numberRegex.find(candidate)?.value
+                    ?: continue
 
             val parsedNumber = amountText
                 .replace(",", "")
@@ -210,16 +314,12 @@ object BankSmsParser {
 
         val finalAmount = amount ?: return null
 
-        val amountToman = when (rule.unit) {
-            "ریال" -> finalAmount / 10L
-            "تومان" -> finalAmount
-            else -> return null
-        }
-
-        if (amountToman <= 0L) return null
+        val amountToman =
+            amountToToman(finalAmount, selectedRule.unit)
+                ?: return null
 
         return ParsedBankSms(
-            bankName = rule.bankName,
+            bankName = selectedRule.bankName,
             type = type,
             amountToman = amountToman
         )
