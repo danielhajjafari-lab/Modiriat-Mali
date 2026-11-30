@@ -3816,7 +3816,7 @@ else
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 focusedBorderColor = activeTheme.primary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                focusedLabelColor = activeTheme.primary,
                 unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 cursorColor = activeTheme.primary
             )
