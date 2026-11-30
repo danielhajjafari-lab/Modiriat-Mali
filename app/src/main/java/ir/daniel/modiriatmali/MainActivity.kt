@@ -2660,14 +2660,14 @@ Text(
     SummaryCard(
         "مجموع درآمد",
         NumberFormat.getInstance(Locale("fa", "IR")).format(income),
-        Green,
+        activeTheme.primary,
         Modifier.weight(1f)
     )
 
     SummaryCard(
         "مجموع هزینه",
         NumberFormat.getInstance(Locale("fa", "IR")).format(expenses),
-        Red,
+        activeTheme.secondary,
         Modifier.weight(1f)
     )
                     }
