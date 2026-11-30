@@ -3218,7 +3218,11 @@ alerts.forEach { alert ->
                         }
 
 "بودجه‌بندی" -> {
-    BudgetScreen(db, transactions)
+    BudgetScreen(
+        db = db,
+        transactions = transactions,
+        activeTheme = activeTheme
+    )
 }
 
 "تنظیم هشدارها" -> {
@@ -4217,7 +4221,8 @@ val accent = if (isIncome) {
 @Composable
 private fun BudgetScreen(
     db: FinanceDb,
-    transactions: List<MoneyTransaction>
+    transactions: List<MoneyTransaction>,
+    activeTheme: AppThemePreset
 ) {
     var limitText by remember {
         mutableStateOf(db.getDailyLimit().takeIf { it > 0 }?.toString() ?: "")
@@ -4251,7 +4256,7 @@ private fun BudgetScreen(
     ) {
         Card(
             colors = CardDefaults.cardColors(
-    containerColor = MaterialTheme.colorScheme.surface
+    containerColor = activeTheme.surface
 ),
             shape = RoundedCornerShape(24.dp)
         ) {
@@ -4261,7 +4266,7 @@ private fun BudgetScreen(
             ) {
                 Text(
                     "سقف هزینه روزانه",
-                    color = MaterialTheme.colorScheme.primary,
+                    color = activeTheme.primary
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
