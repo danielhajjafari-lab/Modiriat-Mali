@@ -2694,7 +2694,7 @@ Text(
     ) {
         Text(
             "عملکرد این ماه",
-            color = MaterialTheme.colorScheme.primary,
+            color = activeTheme.primary,
             fontSize = 18.sp,
             fontWeight = FontWeight.ExtraBold
         )
@@ -2756,7 +2756,7 @@ Text(
         }
 
         HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant
+            color = activeTheme.primary.copy(alpha = 0.25f)
         )
 
         val maxMonthlyValue = maxOf(
@@ -2771,7 +2771,7 @@ Text(
         ) {
             Text(
                 "نمودار درآمد و هزینه",
-                color = MaterialTheme.colorScheme.onSurface,
+                color = activeTheme.primary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -2808,7 +2808,7 @@ Text(
                         .fillMaxWidth()
                         .height(12.dp),
                     color = activeTheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    trackColor = activeTheme.primary.copy(alpha = 0.12f)
                 )
             }
 
@@ -2844,7 +2844,7 @@ Text(
                         .fillMaxWidth()
                         .height(12.dp),
                     color = activeTheme.secondary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    trackColor = activeTheme.secondary.copy(alpha = 0.12f)
                 )
             }
         }
