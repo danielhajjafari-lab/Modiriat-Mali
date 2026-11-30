@@ -4266,7 +4266,7 @@ private fun BudgetScreen(
             ) {
                 Text(
                     "سقف هزینه روزانه",
-                    color = activeTheme.primary
+                    color = activeTheme.primary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -4281,15 +4281,15 @@ private fun BudgetScreen(
     modifier = Modifier.fillMaxWidth(),
     singleLine = true,
     colors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        focusedLabelColor = MaterialTheme.colorScheme.primary,
-        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        cursorColor = MaterialTheme.colorScheme.primary
-    )
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
 )
+
 
                                 Button(
                     onClick = {
@@ -4303,7 +4303,7 @@ private fun BudgetScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
+                        containerColor = activeTheme.surface
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
@@ -4321,7 +4321,7 @@ private fun BudgetScreen(
 
         Card(
             colors = CardDefaults.cardColors(
-    containerColor = MaterialTheme.colorScheme.surface
+    containerColor = activeTheme.surface
 ),
             shape = RoundedCornerShape(24.dp)
         ) {
