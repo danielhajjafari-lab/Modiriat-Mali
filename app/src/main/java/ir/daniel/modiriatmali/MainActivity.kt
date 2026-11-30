@@ -6663,8 +6663,8 @@ private fun ReportScreen(
 
     Column(
         modifier = Modifier
-    .fillMaxWidth()
-    .padding(16.dp),
+            .fillMaxWidth()
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
@@ -6672,20 +6672,30 @@ private fun ReportScreen(
             fontSize = 21.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.End
+            textAlign = TextAlign.End,
+            color = activeTheme.primary
         )
 
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            )
+        ) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("خلاصه عملکرد ماه", fontWeight = FontWeight.Bold)
+                Text(
+                    "خلاصه عملکرد ماه",
+                    fontWeight = FontWeight.Bold,
+                    color = activeTheme.primary
+                )
 
                 Text("مجموع درآمد: ${displayMoney(income)}", color = Green)
                 Text("مجموع هزینه: ${displayMoney(expenses)}", color = Red)
 
-                HorizontalDivider()
+                HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.35f))
 
                 Text(
                     "مانده نهایی: ${displayMoney(balance)}",
@@ -6693,13 +6703,19 @@ private fun ReportScreen(
                     color = if (balance >= 0) Green else Red
                 )
 
-                Text("تعداد تراکنش‌ها: ${transactions.size}")
+                Text(
+                    "تعداد تراکنش‌ها: ${transactions.size}",
+                    color = activeTheme.secondary
+                )
             }
         }
 
         Button(
             onClick = onExport,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = activeTheme.primary
+            )
         ) {
             Text("ذخیره گزارش به صورت PDF")
         }
@@ -6707,19 +6723,31 @@ private fun ReportScreen(
         Text(
             "جزئیات تراکنش‌های این ماه",
             fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = activeTheme.primary
         )
 
         if (transactions.isEmpty()) {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
+            ) {
                 Text(
                     "هنوز تراکنشی در این ماه ثبت نشده است.",
-                    modifier = Modifier.padding(18.dp)
+                    modifier = Modifier.padding(18.dp),
+                    color = activeTheme.secondary
                 )
             }
         } else {
             transactions.sortedByDescending { it.date }.forEach { item ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = activeTheme.surface
+                    )
+                ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -6730,16 +6758,25 @@ private fun ReportScreen(
                             color = if (item.type == "درآمد") Green else Red
                         )
 
-                        Text("مبلغ: ${displayMoney(item.amount)}")
-                        Text("دسته‌بندی: ${item.category}")
+                        Text(
+                            "مبلغ: ${displayMoney(item.amount)}",
+                            color = activeTheme.primary
+                        )
+                        Text(
+                            "دسته‌بندی: ${item.category}",
+                            color = activeTheme.secondary
+                        )
 
                         if (item.note.isNotBlank()) {
-                            Text("توضیحات: ${item.note}")
+                            Text(
+                                "توضیحات: ${item.note}",
+                                color = activeTheme.secondary
+                            )
                         }
 
                         Text(
                             "تاریخ: ${displayDate(item.date)}",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = activeTheme.secondary.copy(alpha = 0.75f)
                         )
                     }
                 }
