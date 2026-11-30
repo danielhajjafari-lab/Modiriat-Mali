@@ -5991,56 +5991,56 @@ private fun DebtScreen(
                     )
                 }
 
-                OutlinedTextField(
+                                OutlinedTextField(
                     value = person,
                     onValueChange = { person = it },
                     label = { Text("نام شخص") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-),
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = activeTheme.secondary,
+                        cursorColor = activeTheme.primary
+                    )
                 )
 
-                OutlinedTextField(
+                                OutlinedTextField(
                     value = amount,
                     onValueChange = {
                         amount = toEnglishDigits(it).filter(Char::isDigit)
                     },
                     label = { Text("مبلغ به تومان") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-),
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = activeTheme.secondary,
+                        cursorColor = activeTheme.primary
+                    )
                 )
 
-                OutlinedTextField(
+                                OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
                     label = { Text("توضیحات (اختیاری)") },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-),
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = activeTheme.secondary,
+                        cursorColor = activeTheme.primary
+                    )
                 )
 
                 Button(
@@ -6162,28 +6162,28 @@ private fun DebtScreen(
 
                     HorizontalDivider()
 
-                    OutlinedTextField(
+                                        OutlinedTextField(
                         value = paidInputs[debt.id] ?: debt.paid.toString(),
                         onValueChange = {
                             paidInputs = paidInputs.toMutableMap().apply {
                                 put(
                                     debt.id,
                                     toEnglishDigits(it).filter(Char::isDigit)
-                                    colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-),
                                 )
                             }
                         },
                         label = { Text("مجموع پرداخت یا دریافت‌شده") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = activeTheme.primary,
+                            unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                            focusedLabelColor = activeTheme.primary,
+                            unfocusedLabelColor = activeTheme.secondary,
+                            cursorColor = activeTheme.primary
+                        )
                     )
 
                     Button(
