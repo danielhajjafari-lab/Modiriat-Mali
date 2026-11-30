@@ -2624,9 +2624,9 @@ Row(
     verticalAlignment = Alignment.CenterVertically
 ) {
     Text(
-        "💳",
-        fontSize = 48.sp
-    )
+    activeTheme.icon,
+    fontSize = 48.sp
+)
 
     Text(
         "موجودی کل  ◉",
