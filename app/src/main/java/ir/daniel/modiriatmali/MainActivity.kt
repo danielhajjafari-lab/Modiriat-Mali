@@ -6894,6 +6894,9 @@ val rules = rulesResult.getOrElse { emptyList() }
     var balanceKeyword by remember { mutableStateOf("موجودی") }
     var enabled by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf("") }
+    var sampleSender by remember { mutableStateOf("") }
+var sampleSms by remember { mutableStateOf("") }
+var testResult by remember { mutableStateOf("") }
 
     fun clearForm() {
         editingId = -1L
@@ -7019,6 +7022,90 @@ val rules = rulesResult.getOrElse { emptyList() }
                     onValueChange = { balanceKeyword = it },
                     label = {
                         Text("کلمه موجودی برای نادیده‌گرفتن مبلغ")
+                        Divider()
+
+Text(
+    "آزمایش تنظیمات با پیامک نمونه",
+    fontWeight = FontWeight.Bold
+)
+
+OutlinedTextField(
+    value = sampleSender,
+    onValueChange = { sampleSender = it },
+    label = { Text("شماره یا نام فرستنده نمونه") },
+    modifier = Modifier.fillMaxWidth(),
+    singleLine = true
+)
+
+OutlinedTextField(
+    value = sampleSms,
+    onValueChange = {
+        sampleSms = it
+        testResult = ""
+    },
+    label = { Text("متن کامل پیامک نمونه") },
+    modifier = Modifier.fillMaxWidth(),
+    minLines = 3
+)
+
+OutlinedButton(
+    onClick = {
+        if (bankName.isBlank()) {
+            testResult = "ابتدا نام بانک را وارد کن."
+        } else if (sampleSms.isBlank()) {
+            testResult = "متن پیامک نمونه را وارد کن."
+        } else {
+            val testRule = SmsBankRule(
+                id = editingId,
+                bankName = bankName.trim(),
+                senderKeyword = senderKeyword,
+                incomeKeywords = incomeKeywords,
+                expenseKeywords = expenseKeywords,
+                amountStart = amountStart,
+                amountEnd = amountEnd,
+                unit = unit,
+                balanceKeyword = balanceKeyword,
+                enabled = enabled,
+                isDefault = rules.firstOrNull {
+                    it.id == editingId
+                }?.isDefault ?: false
+            )
+
+            val result = BankSmsParser.parse(
+                sender = sampleSender,
+                message = sampleSms,
+                rules = listOf(testRule)
+            )
+
+            testResult = if (result != null) {
+                val formattedAmount =
+                    NumberFormat.getInstance(
+                        Locale("fa", "IR")
+                    ).format(result.amountToman)
+
+                "تشخیص موفق بود\n" +
+                    "بانک: ${result.bankName}\n" +
+                    "نوع: ${result.type}\n" +
+                    "مبلغ: $formattedAmount تومان"
+            } else {
+                "پیامک تشخیص داده نشد. کلمات شناسایی، نوع تراکنش و محدوده مبلغ را بررسی کن."
+            }
+        }
+    },
+    modifier = Modifier.fillMaxWidth()
+) {
+    Text("آزمایش پیامک")
+}
+
+if (testResult.isNotBlank()) {
+    Text(
+        testResult,
+        color = if (testResult.startsWith("تشخیص موفق"))
+            Color(0xFF36D399)
+        else
+            MaterialTheme.colorScheme.error
+    )
+}
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
