@@ -4072,9 +4072,11 @@ private fun TransactionRow(
 ) {
     val isIncome = item.type == "درآمد"
 
-    val accent = if (isIncome) {
-        MaterialTheme.colorScheme.tertiary
-    } else {
+ val accent = if (isIncome) {
+    MaterialTheme.colorScheme.primary
+} else {
+    MaterialTheme.colorScheme.secondary
+ } else {
         MaterialTheme.colorScheme.error
     }
 
