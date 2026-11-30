@@ -3063,8 +3063,8 @@ alerts.forEach { alert ->
     }
                         }
                         "تنظیم پیامک بانک‌ها" -> {
-    SmsBankRulesScreen(db, refresh) {
-        refresh++
+    SmsBankRulesScreen(db, refresh, activeTheme) {
+    refresh++
     }
                         }
                         "ماشین‌حساب" -> {
@@ -7492,6 +7492,7 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
 private fun SmsBankRulesScreen(
     db: FinanceDb,
     refresh: Int,
+    activeTheme: AppThemePreset,
     onChanged: () -> Unit
 ) {
     val rulesResult = remember(refresh) {
