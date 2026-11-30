@@ -3882,10 +3882,10 @@ else
         }
 
         Text(
-            "تعداد نتایج: ${filtered.size}",
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold
-        )
+    "تعداد نتایج: ${filtered.size}",
+    color = activeTheme.primary,
+    fontWeight = FontWeight.Bold
+)
 
         if (filtered.isEmpty()) {
             EmptyCard("تراکنشی با این مشخصات پیدا نشد.")
