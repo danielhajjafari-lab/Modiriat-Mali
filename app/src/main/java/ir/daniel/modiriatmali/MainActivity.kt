@@ -6544,11 +6544,12 @@ private fun SavingsScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(color = activeTheme.primary
-                        goal.title,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text(
+    goal.title,
+    fontSize = 18.sp,
+    fontWeight = FontWeight.Bold,
+    color = activeTheme.primary
+)
 
                     Text("مبلغ هدف: ${displayMoney(goal.target)}")
                     Text("پس‌انداز شده: ${displayMoney(goal.saved)}")
