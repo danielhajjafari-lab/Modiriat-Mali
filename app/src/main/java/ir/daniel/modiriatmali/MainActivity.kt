@@ -2403,59 +2403,6 @@ colors = NavigationDrawerItemDefaults.colors(
                         }
                     },
                     
-
-actions = {
-    if (page == "خانه") {
-        IconButton(
-            onClick = {
-                scope.launch {
-                    repeat(4) {
-                        bellRotation.animateTo(
-                            25f,
-                            animationSpec = tween(100)
-                        )
-                        bellRotation.animateTo(
-                            -25f,
-                            animationSpec = tween(100)
-                        )
-                    }
-
-                    bellRotation.animateTo(
-                        0f,
-                        animationSpec = tween(100)
-                    )
-
-                    navigateTo("مرکز اعلان‌ها")
-                }
-            }
-        ) {
-            Box(contentAlignment = Alignment.TopEnd) {
-                Icon(
-                    imageVector = Icons.Default.Notifications,
-                    contentDescription = "مرکز اعلان‌ها",
-                    tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier
-                        .size(29.dp)
-                        .graphicsLayer {
-                            rotationZ = bellRotation.value
-                        }
-                )
-
-                if (unreadNotificationCount > 0) {
-                    Box(
-                        modifier = Modifier
-                            .size(9.dp)
-                            .background(
-                                MaterialTheme.colorScheme.error,
-                                CircleShape
-                            )
-                    )
-                }
-            }
-        }
-    }
-},
-                    
                     colors = TopAppBarDefaults.topAppBarColors(
     containerColor = Color.Transparent
 )
