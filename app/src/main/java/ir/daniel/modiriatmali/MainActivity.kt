@@ -2872,7 +2872,7 @@ Text(
             Text(
                 NumberFormat.getInstance(Locale("fa", "IR"))
                     .format(monthlyBalance) + " تومان",
-                color = if (monthlyBalance >= 0) Green else Red,
+                color = if (monthlyBalance >= 0) activeTheme.primary else activeTheme.secondary,
                 fontSize = 21.sp,
                 fontWeight = FontWeight.ExtraBold
             )
