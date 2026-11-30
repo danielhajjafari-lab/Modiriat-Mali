@@ -3091,8 +3091,11 @@ alerts.forEach { alert ->
                             )
                                                 }
                         "دسته‌بندی‌ها" -> {
-    CategoryManager(db) {
-        refresh++
+    CategoryManager(
+    db = db,
+    activeTheme = activeTheme
+) {
+    refresh++
     }
 }
                         "مرکز اعلان‌ها" -> {
@@ -3542,6 +3545,7 @@ elevation = ButtonDefaults.buttonElevation(
 @Composable
 private fun CategoryManager(
     db: FinanceDb,
+    activeTheme: AppThemePreset,
     onChanged: () -> Unit
 ) {
     var type by remember { mutableStateOf("هزینه") }
@@ -3560,9 +3564,11 @@ private fun CategoryManager(
             Button(
                 onClick = { type = "هزینه"; message = "" },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (type == "هزینه") MaterialTheme.colorScheme.primary
-else MaterialTheme.colorScheme.surfaceVariant
-                ),
+    containerColor = if (type == "هزینه")
+        activeTheme.primary else activeTheme.surface,
+    contentColor = if (type == "هزینه")
+        Color.White else MaterialTheme.colorScheme.onSurface
+),
                 modifier = Modifier.weight(1f)
             ) {
                 Text("دسته‌های هزینه")
@@ -3571,9 +3577,11 @@ else MaterialTheme.colorScheme.surfaceVariant
             Button(
                 onClick = { type = "درآمد"; message = "" },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (type == "درآمد") MaterialTheme.colorScheme.primary
-else MaterialTheme.colorScheme.surfaceVariant
-                ),
+    containerColor = if (type == "درآمد")
+        activeTheme.primary else activeTheme.surface,
+    contentColor = if (type == "درآمد")
+        Color.White else MaterialTheme.colorScheme.onSurface
+),
                 modifier = Modifier.weight(1f)
             ) {
                 Text("دسته‌های درآمد")
@@ -3585,6 +3593,13 @@ else MaterialTheme.colorScheme.surfaceVariant
             onValueChange = { newName = it; message = "" },
             label = { Text("نام دسته جدید") },
             modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+),
             singleLine = true
         )
 
@@ -3602,19 +3617,23 @@ else MaterialTheme.colorScheme.surfaceVariant
                 }
             },
             modifier = Modifier.fillMaxWidth()
+            colors = ButtonDefaults.buttonColors(
+    containerColor = activeTheme.primary,
+    contentColor = Color.White
+)
         ) {
             Text("افزودن دسته")
         }
 
         if (message.isNotBlank()) {
-            Text(message, color = MaterialTheme.colorScheme.primary)
+            Text(message, color = activeTheme.primary)
         }
 
         Text(
-            "فهرست دسته‌های ${type}",
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Bold
-        )
+    "فهرست دسته‌های ${type}",
+    color = activeTheme.primary,
+    fontWeight = FontWeight.Bold
+)
 
         categories.forEach { name ->
     Card(
