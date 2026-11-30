@@ -7258,8 +7258,6 @@ tempDatabase.delete()
 
     editor.apply()
 }
-
-
 @Composable
 private fun SmartSupportScreen(activeTheme: AppThemePreset) {
     var searchText by remember { mutableStateOf("") }
@@ -7273,12 +7271,8 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
     )
 
     val categories = listOf(
-        "همه",
-        "تراکنش‌ها",
-        "حساب‌ها",
-        "برنامه‌ریزی",
-        "امنیت",
-        "ابزارها"
+        "همه", "تراکنش‌ها", "حساب‌ها",
+        "برنامه‌ریزی", "امنیت", "ابزارها"
     )
 
     val helpItems = listOf(
@@ -7312,28 +7306,29 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
 
     val filteredItems = helpItems.filter { item ->
         (selectedCategory == "همه" || item.category == selectedCategory) &&
-        (
-            item.title.contains(searchText, ignoreCase = true) ||
-            item.answer.contains(searchText, ignoreCase = true) ||
-            item.category.contains(searchText, ignoreCase = true)
-        )
+            (
+                item.title.contains(searchText, ignoreCase = true) ||
+                item.answer.contains(searchText, ignoreCase = true) ||
+                item.category.contains(searchText, ignoreCase = true)
+            )
     }
 
     Column(
-    modifier = Modifier
-        .fillMaxWidth()
-        .padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp)
-) {
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Text(
             "پشتیبانی هوشمند",
             fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = activeTheme.primary
         )
 
         Text(
             "راهنمای استفاده از مدیریت مالی",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = activeTheme.secondary
         )
 
         OutlinedTextField(
@@ -7344,12 +7339,22 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
             },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("جستجو در راهنما") },
-            singleLine = true
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedBorderColor = activeTheme.primary,
+                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                focusedLabelColor = activeTheme.primary,
+                unfocusedLabelColor = activeTheme.secondary,
+                cursorColor = activeTheme.primary
+            )
         )
 
         Text(
             "دسته‌بندی آموزش‌ها",
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = activeTheme.primary
         )
 
         Row(
@@ -7363,7 +7368,13 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
                         selectedCategory = category
                         selectedQuestion = null
                     },
-                    label = { Text(category) }
+                    label = { Text(category) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        containerColor = activeTheme.surface,
+                        labelColor = activeTheme.secondary
+                    )
                 )
             }
         }
@@ -7371,7 +7382,7 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
         Text(
             "راهنمای آفلاین",
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = activeTheme.primary
         )
 
         filteredItems.forEach { item ->
@@ -7382,7 +7393,10 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
                         selectedQuestion =
                             if (selectedQuestion == item.title) null
                             else item.title
-                    }
+                    },
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -7390,64 +7404,90 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
                 ) {
                     Text(
                         item.category,
-                        color = MaterialTheme.colorScheme.primary
+                        color = activeTheme.secondary
                     )
 
                     Text(
                         item.title,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = activeTheme.primary
                     )
 
                     if (selectedQuestion == item.title) {
-                        Divider()
-                        Text(item.answer)
+                        HorizontalDivider(
+                            color = activeTheme.secondary.copy(alpha = 0.35f)
+                        )
+                        Text(
+                            item.answer,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
             }
         }
 
         if (filteredItems.isEmpty()) {
-            Text("موردی پیدا نشد.")
+            Text(
+                "موردی پیدا نشد.",
+                color = activeTheme.secondary
+            )
         }
 
-        Divider()
+        HorizontalDivider(
+            color = activeTheme.secondary.copy(alpha = 0.35f)
+        )
 
         Text(
             "سؤالات پرتکرار",
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = activeTheme.primary
         )
 
-        Text("چطور از اطلاعاتم نسخه پشتیبان بگیرم؟")
-        Text("از بخش پشتیبان‌گیری گزینه ایجاد فایل پشتیبان را انتخاب کن.")
+        Text(
+            "چطور از اطلاعاتم نسخه پشتیبان بگیرم؟",
+            color = activeTheme.primary
+        )
+        Text(
+            "از بخش پشتیبان‌گیری گزینه ایجاد فایل پشتیبان را انتخاب کن.",
+            color = activeTheme.secondary
+        )
 
-        Text("اگر رمز بخش خصوصی را فراموش کنم چه کنم؟")
-        Text("برای جلوگیری از ازدست‌رفتن دسترسی، قبل از فعال‌کردن قفل‌ها رمز خود را در جای امن نگهداری کن.")
+        Text(
+            "اگر رمز بخش خصوصی را فراموش کنم چه کنم؟",
+            color = activeTheme.primary
+        )
+        Text(
+            "برای جلوگیری از ازدست‌رفتن دسترسی، قبل از فعال‌کردن قفل‌ها رمز خود را در جای امن نگهداری کن.",
+            color = activeTheme.secondary
+        )
 
-        Divider()
+        HorizontalDivider(
+            color = activeTheme.secondary.copy(alpha = 0.35f)
+        )
 
         Text(
             "پشتیبانی آنلاین هوشمند",
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = activeTheme.primary
         )
 
         Text(
-            "اتصال دستیار آنلاین در مرحله بعد اضافه می‌شود."
+            "اتصال دستیار آنلاین در مرحله بعد اضافه می‌شود.",
+            color = activeTheme.secondary
         )
 
         Text(
             "تماس با سازنده",
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = activeTheme.primary
         )
 
         Text(
-            "اطلاعات تماس سازنده در نسخه بعدی اضافه می‌شود."
+            "اطلاعات تماس سازنده در نسخه بعدی اضافه می‌شود.",
+            color = activeTheme.secondary
         )
     }
 }
-
-
 @Composable
 private fun SmsBankRulesScreen(
     db: FinanceDb,
