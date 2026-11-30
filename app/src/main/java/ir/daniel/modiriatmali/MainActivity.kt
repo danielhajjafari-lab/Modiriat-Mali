@@ -3603,7 +3603,7 @@ private fun CategoryManager(
             singleLine = true
         )
 
-        Button(
+                Button(
             onClick = {
                 if (newName.isBlank()) {
                     message = "نام دسته را وارد کن."
@@ -3617,15 +3617,13 @@ private fun CategoryManager(
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-colors = ButtonDefaults.buttonColors(
-    containerColor = activeTheme.primary,
-    contentColor = Color.White
-)
-) {
-    Text("افزودن دسته")
-        }
+            colors = ButtonDefaults.buttonColors(
+                containerColor = activeTheme.primary,
+                contentColor = Color.White
+            )
+        ) {
             Text("افزودن دسته")
-        }
+                }
 
         if (message.isNotBlank()) {
             Text(message, color = activeTheme.primary)
