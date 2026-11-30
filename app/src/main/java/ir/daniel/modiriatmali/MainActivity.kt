@@ -2403,9 +2403,6 @@ colors = NavigationDrawerItemDefaults.colors(
                         }
                     },
                     
-                    actions = {
-                        IconButton(
-                            onClick = {
 
 actions = {
     if (page == "خانه") {
@@ -2414,17 +2411,17 @@ actions = {
                 scope.launch {
                     repeat(4) {
                         bellRotation.animateTo(
-                            targetValue = 25f,
+                            25f,
                             animationSpec = tween(100)
                         )
                         bellRotation.animateTo(
-                            targetValue = -25f,
+                            -25f,
                             animationSpec = tween(100)
                         )
                     }
 
                     bellRotation.animateTo(
-                        targetValue = 0f,
+                        0f,
                         animationSpec = tween(100)
                     )
 
@@ -2458,7 +2455,6 @@ actions = {
         }
     }
 },
-
                     
                     colors = TopAppBarDefaults.topAppBarColors(
     containerColor = Color.Transparent
