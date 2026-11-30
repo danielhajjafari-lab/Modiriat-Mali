@@ -3257,7 +3257,7 @@ alerts.forEach { alert ->
     )
 }
 "پشتیبانی هوشمند" -> {
-    SmartSupportScreen()
+    SmartSupportScreen(activeTheme = activeTheme)
 }
 "پشتیبان‌گیری" -> {
     BackupScreen(
@@ -7261,7 +7261,7 @@ tempDatabase.delete()
 
 
 @Composable
-private fun SmartSupportScreen() {
+private fun SmartSupportScreen(activeTheme: AppThemePreset) {
     var searchText by remember { mutableStateOf("") }
     var selectedQuestion by remember { mutableStateOf<String?>(null) }
     var selectedCategory by remember { mutableStateOf("همه") }
