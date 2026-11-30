@@ -3621,11 +3621,11 @@ private fun CategoryManager(
                 containerColor = activeTheme.primary,
                 contentColor = Color.White
             )
-        ) {
+                ) {
             Text("افزودن دسته")
-                        }
-            Text(message, color = activeTheme.primary)
         }
+
+        Text(message, color = activeTheme.primary)
 
         Text(
     "فهرست دسته‌های ${type}",
