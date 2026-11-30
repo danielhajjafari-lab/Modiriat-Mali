@@ -128,63 +128,65 @@ data class AppThemePreset(
 )
 
 
+
 private val appThemePresets = listOf(
-    // 1. لوکس و حرفه‌ای
     AppThemePreset(
         "royal", "لوکس و حرفه‌ای", "مشکی و طلایی لوکس",
+        "👑",
         Color(0xFF090806), Color(0xFF21190F),
         Color(0xFFFFC52E), Color(0xFFFFA000)
     ),
 
-    // 2. تیره و مدرن
     AppThemePreset(
         "neon", "تیره و مدرن", "سرمه‌ای و فیروزه‌ای",
+        "💠",
         Color(0xFF070B18), Color(0xFF111B32),
         Color(0xFF20E5D0), Color(0xFF368BFF)
     ),
 
-    // 3. ساده و مینیمال
     AppThemePreset(
         "light", "ساده و مینیمال", "سفید و سبز ملایم",
+        "🌿",
         Color(0xFFF4F7F5), Color(0xFFFFFFFF),
         Color(0xFF24B982), Color(0xFF68CFA5)
     ),
 
-    // 4. شیشه‌ای و جذاب
     AppThemePreset(
         "glass", "شیشه‌ای و جذاب", "بنفش و آبی شیشه‌ای",
+        "💎",
         Color(0xFF11102B), Color(0xFF211D48),
         Color(0xFF9D65FF), Color(0xFF32B9FF)
     ),
 
-    // 5. مدرن و مرتب
     AppThemePreset(
         "ocean", "مدرن و مرتب", "سفید و سبز فیروزه‌ای",
+        "🌊",
         Color(0xFFF0F7F7), Color(0xFFFFFFFF),
         Color(0xFF16BFA0), Color(0xFF278BDB)
     ),
 
-    // 6. رنگی و دوستانه
     AppThemePreset(
         "purple", "رنگی و دوستانه", "بنفش و رنگ‌های شاد",
+        "🦋",
         Color(0xFF17102D), Color(0xFF292047),
         Color(0xFFB16BFF), Color(0xFFFF65C3)
     ),
 
-    // 7. متفاوت و جسور
     AppThemePreset(
         "forest", "متفاوت و جسور", "مشکی و زرد طلایی",
+        "🪙",
         Color(0xFF080808), Color(0xFF191919),
         Color(0xFFFFD21F), Color(0xFFFFA900)
     ),
 
-    // 8. دیجیتال و تکنولوژیک
     AppThemePreset(
         "tech", "دیجیتال و تکنولوژیک", "آبی نئونی و بنفش",
+        "🚀",
         Color(0xFF030817), Color(0xFF0C1530),
         Color(0xFF00D9FF), Color(0xFF963BFF)
     )
 )
+
 
 
 
