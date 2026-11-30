@@ -3394,13 +3394,13 @@ private fun TransactionForm(
 modifier = Modifier.fillMaxWidth(),
 shape = RoundedCornerShape(16.dp),
 colors = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = MaterialTheme.colorScheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f)
-    focusedLabelColor = MaterialTheme.colorScheme.primary,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
     unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = MaterialTheme.colorScheme.primary,
+    cursorColor = activeTheme.primary,
     focusedTextColor = MaterialTheme.colorScheme.onSurface,
-unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
 ),
 singleLine = true
     )
@@ -3422,7 +3422,7 @@ Box(Modifier.fillMaxWidth()) {
                 Icon(
                     Icons.Default.ArrowDropDown,
                     contentDescription = "انتخاب دسته",
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = activeTheme.primary
                 )
             }
         },
@@ -3431,13 +3431,13 @@ Box(Modifier.fillMaxWidth()) {
             .clickable { expanded = true },
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-            focusedLabelColor = MaterialTheme.colorScheme.primary,
-            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-        ),
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+),
         singleLine = true
     )
 
@@ -3484,14 +3484,14 @@ OutlinedTextField(
     modifier = Modifier.fillMaxWidth(),
     shape = RoundedCornerShape(16.dp),
     colors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        focusedLabelColor = MaterialTheme.colorScheme.primary,
-        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        cursorColor = MaterialTheme.colorScheme.primary,
-        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-    )
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary,
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+)
 )
 
 
@@ -3520,8 +3520,7 @@ colors = ButtonDefaults.buttonColors(
     containerColor = activeTheme.primary,
     contentColor = Color.White
 ),
-contentColor = MaterialTheme.colorScheme.onPrimary
-),
+        
 elevation = ButtonDefaults.buttonElevation(
     defaultElevation = 5.dp
 )
