@@ -4113,10 +4113,10 @@ val accent = if (isIncome) {
             ) {
                 IconButton(onClick = onEdit) {
                     Icon(
-                        Icons.Default.Edit,
-                        contentDescription = "ویرایش",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
+    Icons.Default.Edit,
+    contentDescription = "ویرایش",
+    tint = activeTheme.primary
+)
                 }
 
                 IconButton(onClick = onDelete) {
