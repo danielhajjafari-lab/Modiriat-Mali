@@ -2856,7 +2856,6 @@ Text(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
                     .background(
     activeTheme.primary.copy(alpha = 0.08f),
     RoundedCornerShape(16.dp)
