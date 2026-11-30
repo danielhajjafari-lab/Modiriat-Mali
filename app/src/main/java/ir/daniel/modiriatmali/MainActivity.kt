@@ -6951,32 +6951,51 @@ private fun BackupScreen(
     var showConfirm by remember { mutableStateOf(false) }
 
     Column(
-    modifier = Modifier
-        .fillMaxWidth()
-        .padding(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
             "پشتیبان‌گیری اطلاعات",
             fontSize = 22.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = activeTheme.primary
         )
 
-        Text(
-            "از اطلاعات مالی و تنظیمات برنامه یک فایل پشتیبان تهیه کن.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            )
+        ) {
+            Text(
+                "از اطلاعات مالی و تنظیمات برنامه یک فایل پشتیبان تهیه کن.",
+                modifier = Modifier.padding(16.dp),
+                color = activeTheme.secondary
+            )
+        }
 
         Button(
             onClick = onCreateBackup,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = activeTheme.primary
+            )
         ) {
             Text("ایجاد فایل پشتیبان")
         }
 
         OutlinedButton(
             onClick = { showConfirm = true },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = activeTheme.primary
+            ),
+            border = BorderStroke(
+                1.dp,
+                activeTheme.primary
+            )
         ) {
             Text("بازیابی اطلاعات از فایل")
         }
@@ -6984,22 +7003,39 @@ private fun BackupScreen(
         if (message.isNotBlank()) {
             Text(
                 message,
-                color = MaterialTheme.colorScheme.primary
+                color = activeTheme.primary
             )
         }
 
-        Text(
-            "توجه: بازیابی، اطلاعات فعلی برنامه را با اطلاعات فایل پشتیبان جایگزین می‌کند.",
-            color = MaterialTheme.colorScheme.error
-        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            )
+        ) {
+            Text(
+                "توجه: بازیابی، اطلاعات فعلی برنامه را با اطلاعات فایل پشتیبان جایگزین می‌کند.",
+                modifier = Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.error
+            )
+        }
     }
 
     if (showConfirm) {
         AlertDialog(
             onDismissRequest = { showConfirm = false },
-            title = { Text("تأیید بازیابی") },
+            containerColor = activeTheme.surface,
+            title = {
+                Text(
+                    "تأیید بازیابی",
+                    color = activeTheme.primary
+                )
+            },
             text = {
-                Text("با بازیابی، اطلاعات مالی فعلی جایگزین می‌شوند. ادامه می‌دهی؟")
+                Text(
+                    "با بازیابی، اطلاعات مالی فعلی جایگزین می‌شوند. ادامه می‌دهی؟",
+                    color = activeTheme.secondary
+                )
             },
             confirmButton = {
                 TextButton(
@@ -7008,21 +7044,25 @@ private fun BackupScreen(
                         onRestore()
                     }
                 ) {
-                    Text("ادامه")
+                    Text(
+                        "ادامه",
+                        color = activeTheme.primary
+                    )
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showConfirm = false }
                 ) {
-                    Text("انصراف")
+                    Text(
+                        "انصراف",
+                        color = activeTheme.secondary
+                    )
                 }
             }
         )
     }
 }
-
-
 private fun createFinanceBackup(
     context: Context,
     db: FinanceDb,
