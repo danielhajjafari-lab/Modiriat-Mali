@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
@@ -1597,6 +1598,9 @@ val currency = themePreferences.getString("currency", "تومان") ?: "توما
     val dateFormat = themePreferences.getString("date_format", "شمسی") ?: "شمسی"
 var page by remember {
     mutableStateOf("خانه")
+}
+val bellRotation = remember {
+    Animatable(0f)
 }
 var pageHistory by remember {
     mutableStateOf(listOf<String>())
