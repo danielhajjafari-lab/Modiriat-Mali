@@ -4150,10 +4150,10 @@ val accent = if (isIncome) {
 
                 if (item.note.isNotBlank()) {
                     Text(
-                        item.note,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
-                    )
+    item.note,
+    color = activeTheme.secondary.copy(alpha = 0.85f),
+    fontSize = 12.sp
+)
                 }
 
                 Box(
