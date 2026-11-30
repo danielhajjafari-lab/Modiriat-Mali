@@ -323,13 +323,50 @@ if (oldVersion < 8) {
 if (oldVersion < 9) {
     createSmsBankRulesTable(db)
 }
+if (oldVersion < 10) {
+    db.execSQL("ALTER TABLE sms_bank_rules RENAME TO sms_bank_rules_old")
+
+    db.execSQL(
+        """
+        CREATE TABLE sms_bank_rules (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            bank_name TEXT NOT NULL,
+            sender_keyword TEXT NOT NULL DEFAULT '',
+            income_keywords TEXT NOT NULL DEFAULT '',
+            expense_keywords TEXT NOT NULL DEFAULT '',
+            amount_start TEXT NOT NULL DEFAULT '',
+            amount_end TEXT NOT NULL DEFAULT '',
+            unit TEXT NOT NULL DEFAULT 'ریال',
+            balance_keyword TEXT NOT NULL DEFAULT '',
+            enabled INTEGER NOT NULL DEFAULT 1,
+            is_default INTEGER NOT NULL DEFAULT 0
+        )
+        """.trimIndent()
+    )
+
+    db.execSQL(
+        """
+        INSERT INTO sms_bank_rules (
+            id, bank_name, sender_keyword, income_keywords,
+            expense_keywords, amount_start, amount_end, unit,
+            balance_keyword, enabled, is_default
+        )
+        SELECT id, bank_name, sender_keyword, income_keywords,
+               expense_keywords, amount_start, amount_end, unit,
+               balance_keyword, enabled, is_default
+        FROM sms_bank_rules_old
+        """.trimIndent()
+    )
+
+    db.execSQL("DROP TABLE sms_bank_rules_old")
+}
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
     db.execSQL(
         """
         CREATE TABLE IF NOT EXISTS sms_bank_rules (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            bank_name TEXT NOT NULL UNIQUE,
+            bank_name TEXT NOT NULL,
             sender_keyword TEXT NOT NULL DEFAULT '',
             income_keywords TEXT NOT NULL DEFAULT '',
             expense_keywords TEXT NOT NULL DEFAULT '',
