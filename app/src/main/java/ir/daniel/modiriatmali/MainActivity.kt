@@ -2742,7 +2742,7 @@ Text(
                 Text(
                     NumberFormat.getInstance(Locale("fa", "IR"))
                         .format(monthlyExpenses),
-                    color = Red,
+                    color = activeTheme.secondary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
