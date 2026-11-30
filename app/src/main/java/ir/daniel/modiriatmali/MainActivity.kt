@@ -7016,42 +7016,6 @@ var testResult by remember { mutableStateOf("") }
                         label = { Text("تومان") }
                     )
                 }
-
-                OutlinedTextField(
-                    value = balanceKeyword,
-                    onValueChange = { balanceKeyword = it },
-                    label = {
-                        Text("کلمه موجودی برای نادیده‌گرفتن مبلغ")
-                        Divider()
-
-Text(
-    "آزمایش تنظیمات با پیامک نمونه",
-    fontWeight = FontWeight.Bold
-)
-
-OutlinedTextField(
-    value = sampleSender,
-    onValueChange = { sampleSender = it },
-    label = { Text("شماره یا نام فرستنده نمونه") },
-    modifier = Modifier.fillMaxWidth(),
-    singleLine = true
-)
-
-OutlinedTextField(
-    value = sampleSms,
-    onValueChange = {
-        sampleSms = it
-        testResult = ""
-    },
-    label = { Text("متن کامل پیامک نمونه") },
-    modifier = Modifier.fillMaxWidth(),
-    minLines = 3
-)
-
-OutlinedButton(
-    onClick = {
-        if (bankName.isBlank()) {
-
                 OutlinedTextField(
                     value = balanceKeyword,
                     onValueChange = { balanceKeyword = it },
@@ -7145,7 +7109,6 @@ OutlinedButton(
                             MaterialTheme.colorScheme.error
                     )
                 }
-
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
