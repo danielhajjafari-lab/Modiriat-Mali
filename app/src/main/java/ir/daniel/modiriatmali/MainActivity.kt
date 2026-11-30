@@ -4143,10 +4143,10 @@ val accent = if (isIncome) {
 )
 
                 Text(
-                    displayDate(item.date),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp
-                )
+    displayDate(item.date),
+    color = activeTheme.secondary.copy(alpha = 0.75f),
+    fontSize = 11.sp
+)
 
                 if (item.note.isNotBlank()) {
                     Text(
