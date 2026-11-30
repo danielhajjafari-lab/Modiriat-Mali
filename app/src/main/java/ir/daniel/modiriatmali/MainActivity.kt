@@ -6910,6 +6910,9 @@ var testResult by remember { mutableStateOf("") }
         balanceKeyword = "موجودی"
         enabled = true
         message = ""
+                sampleSender = ""
+        sampleSms = ""
+        testResult = ""
     }
 
         Column(
