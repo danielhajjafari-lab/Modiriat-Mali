@@ -3039,12 +3039,13 @@ alerts.forEach { alert ->
                     when (page) {
                         "گزارش‌ها و PDF" -> {
     ReportScreen(
-        transactions = monthlyTransactions,
-        month = currentMonth,
-        onExport = {
-            pdfLauncher.launch("گزارش مالی $currentMonth.pdf")
-        }
-    )
+    transactions = monthlyTransactions,
+    month = currentMonth,
+    activeTheme = activeTheme,
+    onExport = {
+        pdfLauncher.launch("گزارش مالی $currentMonth.pdf")
+    }
+)
                         }
                                                 "پس‌انداز" -> {
                             SavingsScreen(db, refresh, activeTheme) {
@@ -6647,6 +6648,7 @@ private fun SavingsScreen(
 private fun ReportScreen(
     transactions: List<MoneyTransaction>,
     month: String,
+    activeTheme: AppThemePreset,
     onExport: () -> Unit
 ) {
     val income = transactions
