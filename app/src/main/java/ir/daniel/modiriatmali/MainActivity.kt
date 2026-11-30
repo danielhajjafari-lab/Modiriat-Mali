@@ -6558,13 +6558,11 @@ private fun SavingsScreen(
                     )
 
                                         LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ProgressIndicatorDefaults.colors(
-                            color = activeTheme.primary,
-                            trackColor = activeTheme.secondary.copy(alpha = 0.20f)
-                        )
-                    )
+    progress = progress,
+    modifier = Modifier.fillMaxWidth(),
+    color = activeTheme.primary,
+    trackColor = activeTheme.secondary.copy(alpha = 0.20f)
+)
                     Text(
                         "پیشرفت: ${(progress * 100).toInt()}٪",
                         color = activeTheme.primary
