@@ -2368,7 +2368,7 @@ ModalNavigationDrawer(
         Text(
             "مدیریت مالی",
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = activeTheme.primary
         )
     }
 },
@@ -2515,10 +2515,19 @@ Row(
         ),
         shape = RoundedCornerShape(20.dp),
 border = androidx.compose.foundation.BorderStroke(
-    1.dp,
-    MaterialTheme.colorScheme.outlineVariant
-)
-) {
+
+if (dailyBudgetLimit > 0L) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = activeTheme.surface
+        ),
+        shape = RoundedCornerShape(20.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            activeTheme.secondary.copy(alpha = 0.35f)
+        )
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2527,25 +2536,25 @@ border = androidx.compose.foundation.BorderStroke(
         ) {
             Text(
                 "بودجه روزانه",
-                color = MaterialTheme.colorScheme.primary,
+                color = activeTheme.primary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
 
             Row(
-    modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.SpaceBetween
-) {
-    Text(
-        "مصرف‌شده: ${budgetPercentage}٪",
-        color = budgetColor,
-        fontWeight = FontWeight.Bold
-    )
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    "مصرف‌شده: ${budgetPercentage}٪",
+                    color = budgetColor,
+                    fontWeight = FontWeight.Bold
+                )
 
-    Text(
-        "سقف: ${displayMoney(dailyBudgetLimit)}",
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+                Text(
+                    "سقف: ${displayMoney(dailyBudgetLimit)}",
+                    color = activeTheme.secondary
+                )
             }
 
             LinearProgressIndicator(
@@ -2554,7 +2563,7 @@ border = androidx.compose.foundation.BorderStroke(
                     .fillMaxWidth()
                     .height(10.dp),
                 color = budgetColor,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                trackColor = activeTheme.secondary.copy(alpha = 0.20f)
             )
 
             Text(
@@ -2562,15 +2571,18 @@ border = androidx.compose.foundation.BorderStroke(
                     "بودجه امروز به پایان رسیده است."
                 } else {
                     "مانده بودجه: ${displayMoney(dailyBudgetLimit - todayExpenses)}"
-                },color = if (budgetPercentage >= 100)
-    MaterialTheme.colorScheme.error
-else
-    MaterialTheme.colorScheme.onSurface,
+                },
+                color = if (budgetPercentage >= 100) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    activeTheme.secondary
+                },
                 fontWeight = FontWeight.Medium
             )
         }
     }
-                    }
+}
+
                     Card(
     modifier = Modifier
         .fillMaxWidth()
