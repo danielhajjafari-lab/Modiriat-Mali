@@ -3254,6 +3254,7 @@ alerts.forEach { alert ->
             themePreferences.edit()
                 .putString("theme_id", themeId)
                 .apply()
+                activeTheme = activeTheme
         },
         selectedIconId = selectedIconId,
         onIconSelected = { iconId ->
@@ -5391,7 +5392,8 @@ private fun AppThemeScreen(
     selectedThemeId: String,
     onThemeSelected: (String) -> Unit,
     selectedIconId: String,
-    onIconSelected: (String) -> Unit
+    onIconSelected: (String) -> Unit,
+    activeTheme: AppThemePreset
 ) {
     Column(
         modifier = Modifier
@@ -5401,14 +5403,14 @@ private fun AppThemeScreen(
     ) {
         Text(
             "شخصی‌سازی ظاهر برنامه",
-            color = MaterialTheme.colorScheme.primary,
+            color = activeTheme.primary
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold
         )
 
         Text(
             "قالب مورد علاقه‌ات رو انتخاب کن.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = activeTheme.secondary
         )
 Text(
     "انتخاب آیکون برنامه",
@@ -5447,7 +5449,7 @@ launcherIcons.forEach { item ->
             )
         } else null,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = activeTheme.surface
         )
     ) {
         Row(
