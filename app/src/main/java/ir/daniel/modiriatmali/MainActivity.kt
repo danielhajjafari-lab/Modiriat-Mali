@@ -39,6 +39,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
@@ -7971,5 +7972,34 @@ private fun SmsBankRulesScreen(
                                             },
                                             colors = outlinedButtonColors,
                                             border = outlinedButtonBorder
-                                        ) {
+                                                                                Text("ویرایش")
+                                        }
+
+                                        if (!rule.isDefault) {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    db.deleteSmsBankRule(rule.id)
+
+                                                    if (editingId == rule.id) {
+                                                        clearForm()
+                                                    }
+
+                                                    onChanged()
+                                                },
+                                                colors = outlinedButtonColors,
+                                                border = outlinedButtonBorder
+                                            ) {
+                                                Text("حذف")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+                                            }
                                             
