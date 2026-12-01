@@ -4404,6 +4404,8 @@ trackColor = activeTheme.secondary.copy(alpha = 0.15f)
         }
     }
 }
+                        
+
 @Composable
 private fun BudgetAlertsScreen(
     db: FinanceDb,
@@ -4411,32 +4413,48 @@ private fun BudgetAlertsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
     var alerts by remember { mutableStateOf(db.getBudgetAlerts()) }
     var percentage by remember { mutableStateOf("85") }
     var alertType by remember { mutableStateOf("صدا") }
     var duration by remember { mutableStateOf("5") }
-    var editingAlert by remember {
-    mutableStateOf<BudgetAlert?>(null)
-    }
-var soundUri by remember {
-    mutableStateOf("")
-}
+    var editingAlert by remember { mutableStateOf<BudgetAlert?>(null) }
+    var soundUri by remember { mutableStateOf("") }
 
-val soundPicker = rememberLauncherForActivityResult(
-    contract = ActivityResultContracts.OpenDocument()
-) { uri ->
-    if (uri != null) {
-        try {
-            context.contentResolver.takePersistableUriPermission(
-                uri,
-                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
-            soundUri = uri.toString()
-        } catch (e: Exception) {
-            soundUri = uri.toString()
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary
+    )
+
+    val outlineColors = ButtonDefaults.outlinedButtonColors(
+        contentColor = activeTheme.primary
+    )
+
+    val outlineBorder = androidx.compose.foundation.BorderStroke(
+        1.dp,
+        activeTheme.primary.copy(alpha = 0.65f)
+    )
+
+    val soundPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+                soundUri = uri.toString()
+            } catch (e: Exception) {
+                soundUri = uri.toString()
+            }
         }
     }
-}
 
     Column(
         modifier = Modifier
@@ -4446,17 +4464,17 @@ val soundPicker = rememberLauncherForActivityResult(
     ) {
         Text(
             "تنظیم هشدارهای بودجه",
-            color = MaterialTheme.colorScheme.primary,
+            color = activeTheme.primary,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold
         )
 
         Text(
             "برای هر درصد مصرف بودجه می‌توانی هشدار جداگانه بسازی.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = activeTheme.secondary
         )
 
-                OutlinedTextField(
+        OutlinedTextField(
             value = percentage,
             onValueChange = {
                 percentage = it.filter(Char::isDigit).take(3)
@@ -4464,19 +4482,11 @@ val soundPicker = rememberLauncherForActivityResult(
             label = { Text("درصد هشدار (۱ تا ۱۰۰)") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                focusedLabelColor = MaterialTheme.colorScheme.primary,
-                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                cursorColor = MaterialTheme.colorScheme.primary
-            )
+            shape = RoundedCornerShape(16.dp),
+            colors = fieldColors
         )
 
-                OutlinedTextField(
+        OutlinedTextField(
             value = duration,
             onValueChange = {
                 duration = it.filter(Char::isDigit).take(2)
@@ -4484,48 +4494,42 @@ val soundPicker = rememberLauncherForActivityResult(
             label = { Text("مدت هشدار به ثانیه") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                focusedLabelColor = MaterialTheme.colorScheme.primary,
-                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                cursorColor = MaterialTheme.colorScheme.primary
-            )
+            shape = RoundedCornerShape(16.dp),
+            colors = fieldColors
         )
 
         Text(
-    "نوع هشدار",
-    color = MaterialTheme.colorScheme.onSurface
-)
+            "نوع هشدار",
+            color = activeTheme.primary,
+            fontWeight = FontWeight.Bold
+        )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             listOf("صدا", "فقط لرزش", "بی‌صدا").forEach { type ->
                 FilterChip(
                     selected = alertType == type,
                     onClick = { alertType = type },
                     label = { Text(type) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        containerColor = activeTheme.surface,
+                        labelColor = activeTheme.secondary
                     )
                 )
             }
-                }
-        
+        }
+
         if (alertType == "صدا") {
-                        OutlinedButton(
+            OutlinedButton(
                 onClick = {
                     soundPicker.launch(arrayOf("audio/*"))
                 },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary
-                )
+                colors = outlineColors,
+                border = outlineBorder
             ) {
                 Text(
                     if (soundUri.isBlank()) {
@@ -4539,7 +4543,7 @@ val soundPicker = rememberLauncherForActivityResult(
             if (soundUri.isNotBlank()) {
                 Text(
                     "صدای دلخواه انتخاب شده است",
-                    color = MaterialTheme.colorScheme.tertiary
+                    color = activeTheme.secondary
                 )
 
                 OutlinedButton(
@@ -4559,10 +4563,9 @@ val soundPicker = rememberLauncherForActivityResult(
                             )
                         }
                     },
-                                        modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.primary
-                    )
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = outlineColors,
+                    border = outlineBorder
                 ) {
                     Text("پخش آزمایشی صدا 🔊")
                 }
@@ -4602,78 +4605,83 @@ val soundPicker = rememberLauncherForActivityResult(
                     percentage = "85"
                     duration = "5"
                     alertType = "صدا"
-                                        soundUri = ""
+                    soundUri = ""
                 }
             },
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = activeTheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             )
         ) {
-            Text(if (editingAlert != null) "ذخیره ویرایش" else "افزودن هشدار")
+            Text(
+                if (editingAlert != null) "ذخیره ویرایش"
+                else "افزودن هشدار"
+            )
         }
 
-if (editingAlert != null) {
-    OutlinedButton(
-        onClick = {
-            editingAlert = null
-            percentage = "85"
-            duration = "5"
-            alertType = "صدا"
-            soundUri = ""
-        },
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary
-        )
-    ) {
-        Text("لغو ویرایش")
-    }
-}
+        if (editingAlert != null) {
+            OutlinedButton(
+                onClick = {
+                    editingAlert = null
+                    percentage = "85"
+                    duration = "5"
+                    alertType = "صدا"
+                    soundUri = ""
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = outlineColors,
+                border = outlineBorder
+            ) {
+                Text("لغو ویرایش")
+            }
+        }
+
         Text(
-    "هشدارهای ثبت‌شده",
-    color = MaterialTheme.colorScheme.primary,
-    fontSize = 18.sp
-)
+            "هشدارهای ثبت‌شده",
+            color = activeTheme.primary,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
 
         if (alerts.isEmpty()) {
             Text(
-    "هنوز هشداری ثبت نشده است.",
-    color = MaterialTheme.colorScheme.onSurfaceVariant
-)
+                "هنوز هشداری ثبت نشده است.",
+                color = activeTheme.secondary
+            )
         }
 
         alerts.forEach { alert ->
             Card(
-    modifier = Modifier.fillMaxWidth(),
-    colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surface
-    ),
-    shape = RoundedCornerShape(20.dp),
-    border = androidx.compose.foundation.BorderStroke(
-        1.dp,
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-    )
-) {
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                shape = RoundedCornerShape(20.dp),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    activeTheme.primary.copy(alpha = 0.35f)
+                )
+            ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         "${alert.percentage}٪ مصرف بودجه",
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = activeTheme.primary,
                         fontSize = 16.sp,
-fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold
                     )
 
                     Text(
                         "نوع: ${alert.alertType} | مدت: ${alert.durationSeconds} ثانیه",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = activeTheme.secondary
                     )
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Switch(
                             checked = alert.enabled,
@@ -4689,20 +4697,22 @@ fontWeight = FontWeight.Bold
                         )
 
                         Spacer(modifier = Modifier.weight(1f))
-TextButton(
-    onClick = {
-        editingAlert = alert
-        percentage = alert.percentage.toString()
-        alertType = alert.alertType
-        duration = alert.durationSeconds.toString()
-        soundUri = alert.soundUri
-    }
-) {
-    Text(
-    "ویرایش",
-    color = MaterialTheme.colorScheme.primary
-)
-}
+
+                        TextButton(
+                            onClick = {
+                                editingAlert = alert
+                                percentage = alert.percentage.toString()
+                                alertType = alert.alertType
+                                duration = alert.durationSeconds.toString()
+                                soundUri = alert.soundUri
+                            }
+                        ) {
+                            Text(
+                                "ویرایش",
+                                color = activeTheme.primary
+                            )
+                        }
+
                         TextButton(
                             onClick = {
                                 db.deleteBudgetAlert(alert.id)
@@ -4710,9 +4720,9 @@ TextButton(
                             }
                         ) {
                             Text(
-    "حذف",
-    color = Red
-)
+                                "حذف",
+                                color = Red
+                            )
                         }
                     }
                 }
