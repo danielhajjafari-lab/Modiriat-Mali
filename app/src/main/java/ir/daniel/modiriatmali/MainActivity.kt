@@ -6228,6 +6228,7 @@ private fun DebtScreen(
         }
     }
 }
+
 @Composable
 private fun BankManagementScreen(
     db: FinanceDb,
@@ -6250,6 +6251,21 @@ private fun BankManagementScreen(
         )
     }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary
+    )
+
+    val buttonColors = ButtonDefaults.buttonColors(
+        containerColor = activeTheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -6258,7 +6274,10 @@ private fun BankManagementScreen(
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            )
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -6268,7 +6287,7 @@ private fun BankManagementScreen(
                     "افزودن حساب بانکی",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = activeTheme.primary
                 )
 
                 OutlinedTextField(
@@ -6276,7 +6295,8 @@ private fun BankManagementScreen(
                     onValueChange = { name = it },
                     label = { Text("نام بانک") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    colors = fieldColors
                 )
 
                 OutlinedTextField(
@@ -6284,7 +6304,8 @@ private fun BankManagementScreen(
                     onValueChange = { accountNumber = it },
                     label = { Text("شماره حساب یا کارت (اختیاری)") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    colors = fieldColors
                 )
 
                 OutlinedTextField(
@@ -6294,7 +6315,8 @@ private fun BankManagementScreen(
                     },
                     label = { Text("موجودی اولیه به تومان") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    colors = fieldColors
                 )
 
                 Button(
@@ -6313,7 +6335,8 @@ private fun BankManagementScreen(
                             message = "ثبت حساب انجام نشد."
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = buttonColors
                 ) {
                     Text("افزودن بانک")
                 }
@@ -6321,7 +6344,7 @@ private fun BankManagementScreen(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = MaterialTheme.colorScheme.primary
+                        color = activeTheme.primary
                     )
                 }
             }
@@ -6330,17 +6353,24 @@ private fun BankManagementScreen(
         Text(
             "حساب‌های بانکی",
             fontSize = 19.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = activeTheme.primary
         )
 
         if (banks.isEmpty()) {
-            Text("هنوز حساب بانکی ثبت نشده است.")
+            Text(
+                "هنوز حساب بانکی ثبت نشده است.",
+                color = activeTheme.secondary
+            )
         }
 
         banks.forEach { bank ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -6349,11 +6379,15 @@ private fun BankManagementScreen(
                     Text(
                         bank.name,
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = activeTheme.primary
                     )
 
                     if (bank.accountNumber.isNotBlank()) {
-                        Text("شماره حساب: ${bank.accountNumber}")
+                        Text(
+                            "شماره حساب: ${bank.accountNumber}",
+                            color = activeTheme.secondary
+                        )
                     }
 
                     OutlinedTextField(
@@ -6368,7 +6402,8 @@ private fun BankManagementScreen(
                         },
                         label = { Text("موجودی به تومان") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        colors = fieldColors
                     )
 
                     Button(
@@ -6384,7 +6419,8 @@ private fun BankManagementScreen(
                                 message = "به‌روزرسانی انجام نشد."
                             }
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = buttonColors
                     ) {
                         Text("ذخیره موجودی")
                     }
@@ -6407,6 +6443,8 @@ private fun BankManagementScreen(
         }
     }
 }
+
+
 @Composable
 private fun SavingsScreen(
     db: FinanceDb,
