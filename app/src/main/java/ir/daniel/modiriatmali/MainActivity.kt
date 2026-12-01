@@ -6726,15 +6726,17 @@ private fun SavingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedTextColor = activeTheme.secondary,
+    unfocusedTextColor = activeTheme.secondary,
+    focusedContainerColor = activeTheme.surface,
+    unfocusedContainerColor = activeTheme.surface,
     focusedBorderColor = activeTheme.primary,
     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
     focusedLabelColor = activeTheme.primary,
     unfocusedLabelColor = activeTheme.secondary,
     cursorColor = activeTheme.primary
-)
-                )
+)                
+                    )
 
                 OutlinedTextField(
                     value = target,
@@ -6795,12 +6797,19 @@ private fun SavingsScreen(
         )
 
         if (goals.isEmpty()) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "هنوز هدفی ثبت نکرده‌ای.",
-                    modifier = Modifier.padding(18.dp)
-                )
-            }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = activeTheme.surface
+        )
+    ) {
+        Text(
+            "هنوز هدفی ثبت نکرده‌ای.",
+            modifier = Modifier.padding(18.dp),
+            color = activeTheme.secondary
+        )
+    }
+        }
         }
 
         goals.forEach { goal ->
@@ -6852,15 +6861,16 @@ private fun SavingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedTextColor = activeTheme.secondary,
+    unfocusedTextColor = activeTheme.secondary,
+    focusedContainerColor = activeTheme.surface,
+    unfocusedContainerColor = activeTheme.surface,
     focusedBorderColor = activeTheme.primary,
     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
     focusedLabelColor = activeTheme.primary,
     unfocusedLabelColor = activeTheme.secondary,
     cursorColor = activeTheme.primary
 )
-                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -6911,7 +6921,7 @@ private fun SavingsScreen(
                             onChanged()
                         }
                     ) {
-                        Text("حذف این هدف", color = MaterialTheme.colorScheme.error)
+                        Text("حذف این هدف", color = activeTheme.secondary)
                     }
                 }
             }
