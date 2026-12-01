@@ -4835,14 +4835,16 @@ private fun PrivateSectionLockScreen(
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = activeTheme.primary,
-        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-        focusedLabelColor = activeTheme.primary,
-        unfocusedLabelColor = activeTheme.secondary,
-        cursorColor = activeTheme.primary,
-        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-    )
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary,
+    focusedTextColor = activeTheme.secondary,
+    unfocusedTextColor = activeTheme.secondary,
+    focusedContainerColor = activeTheme.surface,
+    unfocusedContainerColor = activeTheme.surface
+)
 
     Column(
         modifier = Modifier
@@ -4989,13 +4991,13 @@ private fun PrivateSectionLockScreen(
         }
 
         if (message.isNotBlank()) {
-            Text(
-                message,
-                color = if (messageIsSuccess)
-                    Green
-                else
-                    MaterialTheme.colorScheme.error
-            )
+    Text(
+        message,
+        color = if (messageIsSuccess)
+            Green
+        else
+            activeTheme.secondary
+    )
         }
 
         HorizontalDivider(
@@ -5034,10 +5036,10 @@ private fun PrivateSectionLockScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        name,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Medium
-                    )
+    name,
+    color = activeTheme.secondary,
+    fontWeight = FontWeight.Medium
+)
 
                     Switch(
                         checked = lockStates[key] == true,
