@@ -7299,7 +7299,7 @@ private fun BackupScreen(
             Text(
                 "توجه: بازیابی، اطلاعات فعلی برنامه را با اطلاعات فایل پشتیبان جایگزین می‌کند.",
                 modifier = Modifier.padding(16.dp),
-                color = MaterialTheme.colorScheme.error
+                color = activeTheme.secondary
             )
         }
     }
