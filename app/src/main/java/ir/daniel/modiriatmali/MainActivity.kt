@@ -2358,8 +2358,7 @@ ModalNavigationDrawer(
         }
     }
 ) {
-    Scaffold(
-        
+    
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
