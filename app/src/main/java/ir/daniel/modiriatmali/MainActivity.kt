@@ -3241,7 +3241,10 @@ alerts.forEach { alert ->
 }
 
 "تنظیمات" -> {
-    SettingsScreen(themePreferences)
+    SettingsScreen(
+    preferences = themePreferences,
+    activeTheme = activeTheme
+)
 }
 
 "شخصی‌سازی" -> {
@@ -5090,9 +5093,11 @@ private fun EmptyCard(message: String) {
         }
     }
 }
+
 @Composable
 private fun SettingsScreen(
-    preferences: android.content.SharedPreferences
+    preferences: android.content.SharedPreferences,
+    activeTheme: AppThemePreset
 ) {
     var currency by remember {
         mutableStateOf(preferences.getString("currency", "تومان") ?: "تومان")
@@ -5122,6 +5127,17 @@ private fun SettingsScreen(
         "پس‌انداز"
     )
 
+    val fieldCardColors = CardDefaults.cardColors(
+        containerColor = activeTheme.surface
+    )
+
+    val chipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = activeTheme.primary,
+        selectedLabelColor = Color.White,
+        containerColor = activeTheme.surface,
+        labelColor = activeTheme.secondary
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -5132,39 +5148,62 @@ private fun SettingsScreen(
             "تنظیمات عمومی",
             fontSize = 21.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = activeTheme.primary
         )
 
-        Card {
+        Card(
+            colors = fieldCardColors,
+            shape = RoundedCornerShape(20.dp),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                activeTheme.primary.copy(alpha = 0.35f)
+            )
+        ) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("واحد پول", fontWeight = FontWeight.Bold)
+                Text(
+                    "واحد پول",
+                    fontWeight = FontWeight.Bold,
+                    color = activeTheme.primary
+                )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = currency == "تومان",
                         onClick = {
                             currency = "تومان"
-                            preferences.edit().putString("currency", currency).apply()
+                            preferences.edit()
+                                .putString("currency", currency)
+                                .apply()
                         },
-                        label = { Text("تومان") }
+                        label = { Text("تومان") },
+                        colors = chipColors
                     )
 
                     FilterChip(
                         selected = currency == "ریال",
                         onClick = {
                             currency = "ریال"
-                            preferences.edit().putString("currency", currency).apply()
+                            preferences.edit()
+                                .putString("currency", currency)
+                                .apply()
                         },
-                        label = { Text("ریال") }
+                        label = { Text("ریال") },
+                        colors = chipColors
                     )
                 }
 
-                HorizontalDivider()
+                HorizontalDivider(
+                    color = activeTheme.secondary.copy(alpha = 0.35f)
+                )
 
-                Text("صفحه شروع برنامه", fontWeight = FontWeight.Bold)
+                Text(
+                    "صفحه شروع برنامه",
+                    fontWeight = FontWeight.Bold,
+                    color = activeTheme.primary
+                )
 
                 startPages.forEach { item ->
                     Row(
@@ -5175,70 +5214,116 @@ private fun SettingsScreen(
                             selected = startPage == item,
                             onClick = {
                                 startPage = item
-                                preferences.edit().putString("start_page", item).apply()
-                            }
+                                preferences.edit()
+                                    .putString("start_page", item)
+                                    .apply()
+                            },
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = activeTheme.primary,
+                                unselectedColor = activeTheme.secondary
+                            )
                         )
-                        Text(item)
+
+                        Text(
+                            item,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
 
-                HorizontalDivider()
+                HorizontalDivider(
+                    color = activeTheme.secondary.copy(alpha = 0.35f)
+                )
 
-                Text("تأیید قبل از حذف اطلاعات", fontWeight = FontWeight.Bold)
+                Text(
+                    "تأیید قبل از حذف اطلاعات",
+                    fontWeight = FontWeight.Bold,
+                    color = activeTheme.primary
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(if (confirmDelete) "فعال" else "غیرفعال")
+                    Text(
+                        if (confirmDelete) "فعال" else "غیرفعال",
+                        color = activeTheme.secondary
+                    )
+
                     Switch(
                         checked = confirmDelete,
                         onCheckedChange = {
                             confirmDelete = it
-                            preferences.edit().putBoolean("confirm_delete", it).apply()
-                        }
+                            preferences.edit()
+                                .putBoolean("confirm_delete", it)
+                                .apply()
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = activeTheme.primary,
+                            uncheckedThumbColor = activeTheme.secondary
+                        )
                     )
                 }
 
-                HorizontalDivider()
+                HorizontalDivider(
+                    color = activeTheme.secondary.copy(alpha = 0.35f)
+                )
 
-                Text("فرمت تاریخ", fontWeight = FontWeight.Bold)
+                Text(
+                    "فرمت تاریخ",
+                    fontWeight = FontWeight.Bold,
+                    color = activeTheme.primary
+                )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = dateFormat == "شمسی",
                         onClick = {
                             dateFormat = "شمسی"
-                            preferences.edit().putString("date_format", dateFormat).apply()
+                            preferences.edit()
+                                .putString("date_format", dateFormat)
+                                .apply()
                         },
-                        label = { Text("شمسی") }
+                        label = { Text("شمسی") },
+                        colors = chipColors
                     )
 
                     FilterChip(
                         selected = dateFormat == "میلادی",
                         onClick = {
                             dateFormat = "میلادی"
-                            preferences.edit().putString("date_format", dateFormat).apply()
+                            preferences.edit()
+                                .putString("date_format", dateFormat)
+                                .apply()
                         },
-                        label = { Text("میلادی") }
+                        label = { Text("میلادی") },
+                        colors = chipColors
                     )
                 }
 
-                HorizontalDivider()
+                HorizontalDivider(
+                    color = activeTheme.secondary.copy(alpha = 0.35f)
+                )
 
                 Button(
                     onClick = { showResetDialog = true },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = Color.White
                     )
                 ) {
                     Text("بازنشانی تنظیمات")
                 }
 
                 if (message.isNotBlank()) {
-                    Text(message, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        message,
+                        color = activeTheme.primary
+                    )
                 }
             }
         }
@@ -5246,10 +5331,20 @@ private fun SettingsScreen(
 
     if (showResetDialog) {
         AlertDialog(
-            onDismissRequest = { showResetDialog = false },
-            title = { Text("بازنشانی تنظیمات") },
+            onDismissRequest = {
+                showResetDialog = false
+            },
+            title = {
+                Text(
+                    "بازنشانی تنظیمات",
+                    color = activeTheme.primary
+                )
+            },
             text = {
-                Text("تنظیمات عمومی به حالت پیش‌فرض برگردند؟ اطلاعات مالی حذف نمی‌شوند.")
+                Text(
+                    "تنظیمات عمومی به حالت پیش‌فرض برگردند؟ اطلاعات مالی حذف نمی‌شوند.",
+                    color = activeTheme.secondary
+                )
             },
             confirmButton = {
                 TextButton(
@@ -5269,17 +5364,29 @@ private fun SettingsScreen(
                         showResetDialog = false
                     }
                 ) {
-                    Text("بله، بازنشانی کن")
+                    Text(
+                        "بله، بازنشانی کن",
+                        color = activeTheme.primary
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text("انصراف")
+                TextButton(
+                    onClick = {
+                        showResetDialog = false
+                    }
+                ) {
+                    Text(
+                        "انصراف",
+                        color = activeTheme.secondary
+                    )
                 }
-            }
+            },
+            containerColor = activeTheme.surface
         )
     }
 }
+
 @Composable
 private fun AppThemeScreen(
     selectedThemeId: String,
