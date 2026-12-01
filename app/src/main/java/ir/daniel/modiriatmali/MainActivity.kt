@@ -3059,8 +3059,8 @@ alerts.forEach { alert ->
                             }
                         }
                         "مدیریت بانک‌ها" -> {
-    BankManagementScreen(db, refresh) {
-        refresh++
+    BankManagementScreen(db, refresh, activeTheme) {
+    refresh++
     }
                         }
                         "تنظیم پیامک بانک‌ها" -> {
@@ -6232,6 +6232,7 @@ private fun DebtScreen(
 private fun BankManagementScreen(
     db: FinanceDb,
     refresh: Int,
+    activeTheme: AppThemePreset,
     onChanged: () -> Unit
 ) {
     var name by remember { mutableStateOf("") }
