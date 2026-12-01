@@ -6747,15 +6747,16 @@ private fun SavingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedTextColor = activeTheme.secondary,
+    unfocusedTextColor = activeTheme.secondary,
+    focusedContainerColor = activeTheme.surface,
+    unfocusedContainerColor = activeTheme.surface,
     focusedBorderColor = activeTheme.primary,
     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
     focusedLabelColor = activeTheme.primary,
     unfocusedLabelColor = activeTheme.secondary,
     cursorColor = activeTheme.primary
 )
-                )
 
                 Button(
                     colors = ButtonDefaults.buttonColors(
@@ -7819,13 +7820,15 @@ private fun SmsBankRulesScreen(
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedTextColor = activeTheme.secondary,
+        unfocusedTextColor = activeTheme.secondary,
         focusedBorderColor = activeTheme.primary,
         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
         focusedLabelColor = activeTheme.primary,
         unfocusedLabelColor = activeTheme.secondary,
         cursorColor = activeTheme.primary
+        focusedContainerColor = activeTheme.surface,
+unfocusedContainerColor = activeTheme.surface,
     )
 
     val outlinedButtonColors = ButtonDefaults.outlinedButtonColors(
@@ -7860,7 +7863,7 @@ private fun SmsBankRulesScreen(
                 "خطا در خواندن تنظیمات بانک‌ها: ${
                     rulesResult.exceptionOrNull()?.message ?: "خطای نامشخص"
                 }",
-                color = MaterialTheme.colorScheme.error
+                color = activeTheme.secondary
             )
         }
 
@@ -7942,7 +7945,7 @@ private fun SmsBankRulesScreen(
                         label = { Text("ریال") },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            selectedLabelColor = Color.White,
                             containerColor = activeTheme.surface,
                             labelColor = activeTheme.secondary
                         )
@@ -7954,7 +7957,7 @@ private fun SmsBankRulesScreen(
                         label = { Text("تومان") },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            selectedLabelColor = Color.White,
                             containerColor = activeTheme.surface,
                             labelColor = activeTheme.secondary
                         )
@@ -8059,7 +8062,7 @@ private fun SmsBankRulesScreen(
                         color = if (testResult.startsWith("تشخیص موفق"))
                             Color(0xFF36D399)
                         else
-                            MaterialTheme.colorScheme.error
+                            activeTheme.secondary
                     )
                 }
 
@@ -8114,7 +8117,7 @@ private fun SmsBankRulesScreen(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        contentColor = Color.White
                     )
                 ) {
                     Text(
