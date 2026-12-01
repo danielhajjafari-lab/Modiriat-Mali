@@ -3247,24 +3247,26 @@ alerts.forEach { alert ->
 }
 
 "شخصی‌سازی" -> {
-    AppThemeScreen(
-        selectedThemeId = selectedThemeId,
-        onThemeSelected = { themeId ->
-            selectedThemeId = themeId
-            themePreferences.edit()
-                .putString("theme_id", themeId)
-                .apply()
-                activeTheme = activeTheme
-        },
-        selectedIconId = selectedIconId,
-        onIconSelected = { iconId ->
-            selectedIconId = iconId
-            themePreferences.edit()
-                .putString("icon_id", iconId)
-                .apply()
-            applyLauncherIcon(context, iconId)
-        }
-    )
+    
+AppThemeScreen(
+    selectedThemeId = selectedThemeId,
+    onThemeSelected = { themeId ->
+        selectedThemeId = themeId
+        themePreferences.edit()
+            .putString("theme_id", themeId)
+            .apply()
+    },
+    selectedIconId = selectedIconId,
+    onIconSelected = { iconId ->
+        selectedIconId = iconId
+        themePreferences.edit()
+            .putString("icon_id", iconId)
+            .apply()
+        applyLauncherIcon(context, iconId)
+    },
+    activeTheme = activeTheme
+)
+
 }
 "پشتیبانی هوشمند" -> {
     SmartSupportScreen(activeTheme = activeTheme)
@@ -5414,7 +5416,7 @@ private fun AppThemeScreen(
         )
 Text(
     "انتخاب آیکون برنامه",
-    color = MaterialTheme.colorScheme.primary,
+    color = activeTheme.primary
     fontSize = 19.sp,
     fontWeight = FontWeight.Bold
 )
@@ -5445,7 +5447,7 @@ launcherIcons.forEach { item ->
         border = if (selected) {
             androidx.compose.foundation.BorderStroke(
                 2.dp,
-                MaterialTheme.colorScheme.primary
+                activeTheme.primary
             )
         } else null,
         colors = CardDefaults.cardColors(
@@ -5464,7 +5466,7 @@ launcherIcons.forEach { item ->
                 Icon(
     item.third,
     contentDescription = null,
-    tint = MaterialTheme.colorScheme.primary,
+    tint = activeTheme.primary
     modifier = Modifier.size(40.dp)
 )
                 
@@ -5475,7 +5477,7 @@ launcherIcons.forEach { item ->
                 Icon(
                     Icons.Default.CheckCircle,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = activeTheme.primary
                 )
             }
         }
