@@ -2620,16 +2620,28 @@ Row(
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically
 ) {
-    Text(
-    activeTheme.icon,
-    fontSize = 48.sp
-)
+    Box(
+        modifier = Modifier
+            .size(58.dp)
+            .background(
+                activeTheme.primary.copy(alpha = 0.20f),
+                CircleShape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Default.AccountBalanceWallet,
+            contentDescription = "کیف پول",
+            tint = activeTheme.primary,
+            modifier = Modifier.size(38.dp)
+        )
+    }
 
     Text(
-        "موجودی کل  ◉",
-        color = Color.White.copy(alpha = 0.95f),
-        fontSize = 15.sp,
-        fontWeight = FontWeight.Medium
+        "موجودی کل",
+        color = Color.White,
+        fontSize = 16.sp,
+        fontWeight = FontWeight.Bold
     )
 }
 
@@ -4047,7 +4059,6 @@ private fun AdvancedTransactionSearch(
         }
     }
 }
-
 @Composable
 private fun SummaryCard(
     title: String,
@@ -4056,20 +4067,19 @@ private fun SummaryCard(
     modifier: Modifier
 ) {
     val isIncome = title.contains("درآمد")
-val darkColor = color.copy(alpha = 0.80f)
+
     Card(
-        modifier = modifier
-            .shadow(
-                12.dp,
-                RoundedCornerShape(24.dp),
-                ambientColor = color.copy(alpha = 0.65f),
-                spotColor = color
-            ),
+        modifier = modifier.shadow(
+            12.dp,
+            RoundedCornerShape(22.dp),
+            ambientColor = color.copy(alpha = 0.45f),
+            spotColor = color
+        ),
         colors = CardDefaults.cardColors(
             containerColor = Color.Transparent
         ),
-        shape = RoundedCornerShape(24.dp),
-        border = androidx.compose.foundation.BorderStroke(
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(
             1.5.dp,
             color.copy(alpha = 0.9f)
         )
@@ -4079,51 +4089,64 @@ val darkColor = color.copy(alpha = 0.80f)
                 .fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-    listOf(
-        color.copy(alpha = 0.45f),
-        darkColor,
-        Color.Black.copy(alpha = 0.72f)
-    )
-)
+                        listOf(
+                            color.copy(alpha = 0.45f),
+                            color.copy(alpha = 0.75f),
+                            Color.Black.copy(alpha = 0.85f)
+                        )
+                    )
                 )
-                .padding(horizontal = 14.dp, vertical = 16.dp)
+                .padding(14.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(9.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-    if (isIncome) "↑" else "↓",
-    color = color,
-    fontSize = 24.sp,
-    fontWeight = FontWeight.ExtraBold,
-    modifier = Modifier.padding(bottom = 2.dp)
-)
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .background(
+                            color.copy(alpha = 0.22f),
+                            CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (isIncome) {
+                            Icons.Default.TrendingUp
+                        } else {
+                            Icons.Default.TrendingDown
+                        },
+                        contentDescription = null,
+                        tint = color,
+                        modifier = Modifier.size(25.dp)
+                    )
+                }
+
                 Text(
                     title,
-                    color = Color.White.copy(alpha = 0.92f),
-                    fontSize = 13.sp
+                    color = Color.White,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
                 )
 
                 Text(
                     amount,
                     color = Color.White,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 18.sp
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.ExtraBold
                 )
 
                 Text(
                     "تومان",
-                    color = color.copy(alpha = 0.9f),
+                    color = color,
                     fontSize = 12.sp
                 )
             }
         }
     }
 }
-
-
 @Composable
 private fun QuickAction(
     label: String,
