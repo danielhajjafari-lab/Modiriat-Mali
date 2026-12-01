@@ -3444,6 +3444,7 @@ deleting?.let { item ->
 }
 }
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TransactionForm(
@@ -3459,7 +3460,17 @@ private fun TransactionForm(
     var note by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
 
-
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = activeTheme.secondary,
+        unfocusedTextColor = activeTheme.secondary,
+        focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary
+    )
 
     OutlinedTextField(
         value = amountText,
@@ -3468,80 +3479,64 @@ private fun TransactionForm(
             error = ""
         },
         label = {
-    Text(
-    "مبلغ به تومان",
-    color = activeTheme.primary
-)
-},
-modifier = Modifier.fillMaxWidth(),
-shape = RoundedCornerShape(16.dp),
-colors = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary,
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-),
-singleLine = true
-    )
-
-    
-
-Box(Modifier.fillMaxWidth()) {
-    OutlinedTextField(
-        value = category,
-        onValueChange = {},
-        readOnly = true,
-        label = {
-            Text(
-                if (page == "ثبت درآمد") "دسته درآمد" else "دسته هزینه"
-            )
+            Text("مبلغ به تومان", color = activeTheme.secondary)
         },
-        trailingIcon = {
-            IconButton(onClick = { expanded = true }) {
-                Icon(
-                    Icons.Default.ArrowDropDown,
-                    contentDescription = "انتخاب دسته",
-                    tint = activeTheme.primary
-                )
-            }
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { expanded = true },
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-),
+        colors = fieldColors,
         singleLine = true
     )
 
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false }
-    ) {
-        categories.forEach { item ->
-            DropdownMenuItem(
-                text = { Text(item) },
-                onClick = {
-                    category = item
-                    customCategory = ""
-                    expanded = false
-                    error = ""
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = category,
+            onValueChange = {},
+            readOnly = true,
+            label = {
+                Text(
+                    if (page == "ثبت درآمد") "دسته درآمد" else "دسته هزینه",
+                    color = activeTheme.secondary
+                )
+            },
+            trailingIcon = {
+                IconButton(onClick = { expanded = true }) {
+                    Icon(
+                        Icons.Default.ArrowDropDown,
+                        contentDescription = "انتخاب دسته",
+                        tint = activeTheme.primary
+                    )
                 }
-            )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = true },
+            shape = RoundedCornerShape(16.dp),
+            colors = fieldColors,
+            singleLine = true
+        )
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            categories.forEach { item ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            item,
+                            color = activeTheme.secondary
+                        )
+                    },
+                    onClick = {
+                        category = item
+                        customCategory = ""
+                        expanded = false
+                        error = ""
+                    }
+                )
+            }
         }
     }
-}
-
-
 
     if (category == "سایر") {
         OutlinedTextField(
@@ -3550,34 +3545,29 @@ Box(Modifier.fillMaxWidth()) {
                 customCategory = it
                 error = ""
             },
-            label = { Text("نام دسته دلخواه") },
+            label = {
+                Text("نام دسته دلخواه", color = activeTheme.secondary)
+            },
             modifier = Modifier.fillMaxWidth(),
+            colors = fieldColors,
             singleLine = true
         )
     }
 
-    
-OutlinedTextField(
-    value = note,
-    onValueChange = { note = it },
-    label = {
-        Text("توضیحات (اختیاری)")
-    },
-    modifier = Modifier.fillMaxWidth(),
-    shape = RoundedCornerShape(16.dp),
-    colors = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary,
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-)
-)
+    OutlinedTextField(
+        value = note,
+        onValueChange = { note = it },
+        label = {
+            Text("توضیحات (اختیاری)", color = activeTheme.secondary)
+        },
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = fieldColors
+    )
 
-
-    if (error.isNotBlank()) Text(error, color = Red)
+    if (error.isNotBlank()) {
+        Text(error, color = Red)
+    }
 
     Button(
         onClick = {
@@ -3588,31 +3578,31 @@ OutlinedTextField(
             when {
                 amount == null || amount <= 0 ->
                     error = "مبلغ معتبر وارد کن."
+
                 category.isBlank() ->
                     error = "لطفاً یک دسته انتخاب کن."
+
                 finalCategory.isBlank() ->
                     error = "نام دسته دلخواه را وارد کن."
+
                 else -> onSave(amount, finalCategory, note.trim())
             }
         },
-        modifier = Modifier
-    .fillMaxWidth(),
-shape = RoundedCornerShape(18.dp),
-colors = ButtonDefaults.buttonColors(
-    containerColor = activeTheme.primary,
-    contentColor = Color.White
-),
-        
-elevation = ButtonDefaults.buttonElevation(
-    defaultElevation = 5.dp
-)
-) {
-    Text(
-        "ذخیره تراکنش",
-        fontWeight = FontWeight.Bold
-    )
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = activeTheme.primary,
+            contentColor = Color.White
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 5.dp
+        )
+    ) {
+        Text(
+            "ذخیره تراکنش",
+            fontWeight = FontWeight.Bold
+        )
     }
-    
 
     Text(
         "مبلغ‌ها به تومان ثبت می‌شوند و روی همین گوشی ذخیره می‌مانند.",
