@@ -7496,10 +7496,11 @@ private fun SmsBankRulesScreen(
     onChanged: () -> Unit
 ) {
     val rulesResult = remember(refresh) {
-    runCatching { db.getSmsBankRules() }
-}
-val rules = rulesResult.getOrElse { emptyList() }
-var expandedBanks by remember { mutableStateOf(setOf<String>()) }
+        runCatching { db.getSmsBankRules() }
+    }
+    val rules = rulesResult.getOrElse { emptyList() }
+
+    var expandedBanks by remember { mutableStateOf(setOf<String>()) }
     var editingId by remember { mutableLongStateOf(-1L) }
     var bankName by remember { mutableStateOf("") }
     var senderKeyword by remember { mutableStateOf("") }
@@ -7512,8 +7513,8 @@ var expandedBanks by remember { mutableStateOf(setOf<String>()) }
     var enabled by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf("") }
     var sampleSender by remember { mutableStateOf("") }
-var sampleSms by remember { mutableStateOf("") }
-var testResult by remember { mutableStateOf("") }
+    var sampleSms by remember { mutableStateOf("") }
+    var testResult by remember { mutableStateOf("") }
 
     fun clearForm() {
         editingId = -1L
@@ -7527,12 +7528,31 @@ var testResult by remember { mutableStateOf("") }
         balanceKeyword = "موجودی"
         enabled = true
         message = ""
-                sampleSender = ""
+        sampleSender = ""
         sampleSms = ""
         testResult = ""
     }
 
-        Column(
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary
+    )
+
+    val outlinedButtonColors = ButtonDefaults.outlinedButtonColors(
+        contentColor = activeTheme.primary
+    )
+
+    val outlinedButtonBorder = BorderStroke(
+        1.dp,
+        activeTheme.primary.copy(alpha = 0.65f)
+    )
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
@@ -7541,37 +7561,39 @@ var testResult by remember { mutableStateOf("") }
         Text(
             "تنظیم پیامک بانک‌ها",
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = activeTheme.primary
         )
 
         Text(
-            "برای تشخیص پیامک هر بانک، کلمات و محدوده مبلغ را مشخص کن."
+            "برای تشخیص پیامک هر بانک، کلمات و محدوده مبلغ را مشخص کن.",
+            color = activeTheme.secondary
         )
+
         if (rulesResult.isFailure) {
-    Text(
-        "خطا در خواندن تنظیمات بانک‌ها: ${
-            rulesResult.exceptionOrNull()?.message ?: "خطای نامشخص"
-        }",
-        color = MaterialTheme.colorScheme.error
-    )
+            Text(
+                "خطا در خواندن تنظیمات بانک‌ها: ${
+                    rulesResult.exceptionOrNull()?.message ?: "خطای نامشخص"
+                }",
+                color = MaterialTheme.colorScheme.error
+            )
         }
 
         Card(
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-    containerColor = activeTheme.surface
-)
-            modifier = Modifier.fillMaxWidth()
+                containerColor = activeTheme.surface
+            )
         ) {
             Column(
                 modifier = Modifier.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    if (editingId > 0)
-                        "ویرایش بانک"
-                    else
-                        "افزودن یا تنظیم بانک",
-                    fontWeight = FontWeight.Bold
+                    if (editingId > 0) "ویرایش بانک"
+                    else "افزودن یا تنظیم بانک",
+                    fontWeight = FontWeight.Bold,
+                    color = activeTheme.primary
                 )
 
                 OutlinedTextField(
@@ -7580,15 +7602,7 @@ var testResult by remember { mutableStateOf("") }
                     label = { Text("نام بانک") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
+                    colors = fieldColors
                 )
 
                 OutlinedTextField(
@@ -7597,86 +7611,42 @@ var testResult by remember { mutableStateOf("") }
                     label = { Text("کلمه شناسایی فرستنده پیامک") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
+                    colors = fieldColors
                 )
 
                 OutlinedTextField(
                     value = incomeKeywords,
                     onValueChange = { incomeKeywords = it },
-                    label = {
-                        Text("کلمات واریز (با ویرگول جدا کن)")
-                        colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    label = { Text("کلمات واریز (با ویرگول جدا کن)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = fieldColors
                 )
 
                 OutlinedTextField(
                     value = expenseKeywords,
                     onValueChange = { expenseKeywords = it },
-                    label = {
-                        Text("کلمات برداشت (با ویرگول جدا کن)")
-                        colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    label = { Text("کلمات برداشت (با ویرگول جدا کن)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = fieldColors
                 )
 
                 OutlinedTextField(
                     value = amountStart,
                     onValueChange = { amountStart = it },
                     label = { Text("عبارت قبل از مبلغ") },
-                    modifier = Modifier.fillMaxWidth()
-                    colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = fieldColors
                 )
 
                 OutlinedTextField(
                     value = amountEnd,
                     onValueChange = { amountEnd = it },
                     label = { Text("عبارت بعد از مبلغ") },
-                    modifier = Modifier.fillMaxWidth()
-                    colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = fieldColors
                 )
 
-                Text("واحد مبلغ")
+                Text("واحد مبلغ", color = activeTheme.primary)
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -7684,50 +7654,46 @@ var testResult by remember { mutableStateOf("") }
                     FilterChip(
                         selected = unit == "ریال",
                         onClick = { unit = "ریال" },
-                        label = { Text("ریال") }
+                        label = { Text("ریال") },
                         colors = FilterChipDefaults.filterChipColors(
-    selectedContainerColor = activeTheme.primary,
-    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-    containerColor = activeTheme.surface,
-    labelColor = activeTheme.secondary
-)
+                            selectedContainerColor = activeTheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = activeTheme.surface,
+                            labelColor = activeTheme.secondary
+                        )
                     )
 
                     FilterChip(
                         selected = unit == "تومان",
                         onClick = { unit = "تومان" },
-                        label = { Text("تومان") }
+                        label = { Text("تومان") },
                         colors = FilterChipDefaults.filterChipColors(
-    selectedContainerColor = activeTheme.primary,
-    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-    containerColor = activeTheme.surface,
-    labelColor = activeTheme.secondary
-)
+                            selectedContainerColor = activeTheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = activeTheme.surface,
+                            labelColor = activeTheme.secondary
+                        )
                     )
                 }
+
                 OutlinedTextField(
                     value = balanceKeyword,
                     onValueChange = { balanceKeyword = it },
                     label = {
                         Text("کلمه موجودی برای نادیده‌گرفتن مبلغ")
-                        colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = fieldColors
                 )
 
-                Divider()
+                HorizontalDivider(
+                    color = activeTheme.secondary.copy(alpha = 0.35f)
+                )
 
                 Text(
                     "آزمایش تنظیمات با پیامک نمونه",
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = activeTheme.primary
                 )
 
                 OutlinedTextField(
@@ -7736,15 +7702,7 @@ var testResult by remember { mutableStateOf("") }
                     label = { Text("شماره یا نام فرستنده نمونه") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
+                    colors = fieldColors
                 )
 
                 OutlinedTextField(
@@ -7752,32 +7710,17 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = {
                         sampleSms = it
                         testResult = ""
-                        colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
                     },
                     label = { Text("متن کامل پیامک نمونه") },
                     modifier = Modifier.fillMaxWidth(),
-                    minLines = 3
+                    minLines = 3,
+                    colors = fieldColors
                 )
 
                 OutlinedButton(
                     onClick = {
                         if (bankName.isBlank()) {
                             testResult = "ابتدا نام بانک را وارد کن."
-                            colors = ButtonDefaults.outlinedButtonColors(
-    contentColor = activeTheme.primary
-),
-border = BorderStroke(
-    1.dp,
-    activeTheme.primary.copy(alpha = 0.65f)
-)
                         } else if (sampleSms.isBlank()) {
                             testResult = "متن پیامک نمونه را وارد کن."
                         } else {
@@ -7818,7 +7761,9 @@ border = BorderStroke(
                             }
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = outlinedButtonColors,
+                    border = outlinedButtonBorder
                 ) {
                     Text("آزمایش پیامک")
                 }
@@ -7838,7 +7783,10 @@ border = BorderStroke(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("فعال بودن تشخیص پیامک")
+                    Text(
+                        "فعال بودن تشخیص پیامک",
+                        color = activeTheme.secondary
+                    )
 
                     Switch(
                         checked = enabled,
@@ -7878,27 +7826,24 @@ border = BorderStroke(
                             }
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = activeTheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     Text(
-                        if (editingId > 0)
-                            "ذخیره تغییرات"
-                        else
-                            "افزودن بانک"
+                        if (editingId > 0) "ذخیره تغییرات"
+                        else "افزودن بانک"
                     )
                 }
 
                 if (editingId > 0) {
                     OutlinedButton(
                         onClick = { clearForm() },
-                        modifier = Modifier.fillMaxWidth()
-                        colors = ButtonDefaults.outlinedButtonColors(
-    contentColor = activeTheme.primary
-),
-border = BorderStroke(
-    1.dp,
-    activeTheme.primary.copy(alpha = 0.65f)
-)
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = outlinedButtonColors,
+                        border = outlinedButtonBorder
                     ) {
                         Text("لغو ویرایش")
                     }
@@ -7907,7 +7852,7 @@ border = BorderStroke(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = MaterialTheme.colorScheme.primary
+                        color = activeTheme.primary
                     )
                 }
             }
@@ -7916,137 +7861,115 @@ border = BorderStroke(
         Text(
             "بانک‌های ثبت‌شده",
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = activeTheme.primary
         )
 
-        
-rules.groupBy { it.bankName }.forEach { (groupBankName, bankRules) ->
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
+        rules.groupBy { it.bankName }.forEach { (groupBankName, bankRules) ->
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
             ) {
-                Text(
-                    groupBankName,
-                    fontWeight = FontWeight.Bold
-                )
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            groupBankName,
+                            fontWeight = FontWeight.Bold,
+                            color = activeTheme.primary
+                        )
 
-                Switch(
-                    checked = bankRules.all { it.enabled },
-                    onCheckedChange = { isEnabled ->
-                        bankRules.forEach {
-                            db.setSmsBankRuleEnabled(it.id, isEnabled)
-                        }
-                        onChanged()
-                    }
-                )
-            }
-
-            OutlinedButton(
-                onClick = {
-                    expandedBanks =
-                        if (groupBankName in expandedBanks) {
-                            expandedBanks - groupBankName
-                            colors = ButtonDefaults.outlinedButtonColors(
-    contentColor = activeTheme.primary
-),
-border = BorderStroke(
-    1.dp,
-    activeTheme.primary.copy(alpha = 0.65f)
-)
-                        } else {
-                            expandedBanks + groupBankName
-                        }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    if (groupBankName in expandedBanks)
-                        "بستن تنظیمات این بانک"
-                    else
-                        "مدیریت تنظیمات این بانک"
-                )
-            }
-
-            if (groupBankName in expandedBanks) {
-                bankRules.forEach { rule ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                if (rule.isDefault)
-                                    "قانون پیش‌فرض"
-                                else
-                                    "قانون سفارشی",
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            Text("واحد مبلغ: ${rule.unit}")
-                            Text(if (rule.enabled) "فعال" else "غیرفعال")
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                OutlinedButton(
-                                    onClick = {
-                                        editingId = rule.id
-                                        bankName = rule.bankName
-                                        senderKeyword = rule.senderKeyword
-                                        incomeKeywords = rule.incomeKeywords
-                                        expenseKeywords = rule.expenseKeywords
-                                        amountStart = rule.amountStart
-                                        amountEnd = rule.amountEnd
-                                        unit = rule.unit
-                                        balanceKeyword = rule.balanceKeyword
-                                        enabled = rule.enabled
-                                        message = ""
-                                        colors = ButtonDefaults.outlinedButtonColors(
-    contentColor = activeTheme.primary
-),
-border = BorderStroke(
-    1.dp,
-    activeTheme.primary.copy(alpha = 0.65f)
-)
-                                    }
-                                ) {
-                                    Text("ویرایش")
+                        Switch(
+                            checked = bankRules.all { it.enabled },
+                            onCheckedChange = { isEnabled ->
+                                bankRules.forEach {
+                                    db.setSmsBankRuleEnabled(it.id, isEnabled)
                                 }
-
-                                if (!rule.isDefault) {
-                                    OutlinedButton(
-                                        onClick = {
-                                            db.deleteSmsBankRule(rule.id)
-                                            if (editingId == rule.id) {
-                                                clearForm()
-                                                colors = ButtonDefaults.outlinedButtonColors(
-    contentColor = activeTheme.primary
-),
-border = BorderStroke(
-    1.dp,
-    activeTheme.primary.copy(alpha = 0.65f)
-)
-                                            }
-                                            onChanged()
-                                        }
-                                    ) {
-                                        Text("حذف")
-                                    }
-                                }
+                                onChanged()
                             }
-                        }
+                        )
                     }
-                }
-            }
-        }
-    }
-}
 
-    }
-}
+                    OutlinedButton(
+                        onClick = {
+                            expandedBanks =
+                                if (groupBankName in expandedBanks) {
+                                    expandedBanks - groupBankName
+                                } else {
+                                    expandedBanks + groupBankName
+                                }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = outlinedButtonColors,
+                        border = outlinedButtonBorder
+                    ) {
+                        Text(
+                            if (groupBankName in expandedBanks)
+                                "بستن تنظیمات این بانک"
+                            else
+                                "مدیریت تنظیمات این بانک"
+                        )
+                    }
+
+                    if (groupBankName in expandedBanks) {
+                        bankRules.forEach { rule ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = activeTheme.surface
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        if (rule.isDefault)
+                                            "قانون پیش‌فرض"
+                                        else
+                                            "قانون سفارشی",
+                                        fontWeight = FontWeight.Bold,
+                                        color = activeTheme.primary
+                                    )
+
+                                    Text(
+                                        "واحد مبلغ: ${rule.unit}",
+                                        color = activeTheme.secondary
+                                    )
+                                    Text(
+                                        if (rule.enabled) "فعال" else "غیرفعال",
+                                        color = activeTheme.secondary
+                                    )
+
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                editingId = rule.id
+                                                bankName = rule.bankName
+                                                senderKeyword = rule.senderKeyword
+                                                incomeKeywords = rule.incomeKeywords
+                                                expenseKeywords = rule.expenseKeywords
+                                                amountStart = rule.amountStart
+                                                amountEnd = rule.amountEnd
+                                                unit = rule.unit
+                                                balanceKeyword = rule.balanceKeyword
+                                                enabled = rule.enabled
+                                                message = ""
+                                                sampleSender = ""
+                                                sampleSms = ""
+                                                testResult = ""
+                                            },
+                                            colors = outlinedButtonColors,
+                                            border = outlinedButtonBorder
+                                        ) {
+                                            
