@@ -5259,9 +5259,9 @@ private fun SettingsScreen(
                         )
 
                         Text(
-                            item,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+    item,
+    color = activeTheme.secondary
+)
                     }
                 }
 
@@ -5346,9 +5346,9 @@ private fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = Color.White
-                    )
+    containerColor = activeTheme.secondary,
+    contentColor = Color.White
+)
                 ) {
                     Text("بازنشانی تنظیمات")
                 }
