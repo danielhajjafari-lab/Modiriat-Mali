@@ -2933,12 +2933,19 @@ Text("تراکنش‌های اخیر", color = activeTheme.primary, fontWeight =
 }
 
 if (transactions.isEmpty()) {
-    EmptyCard("هنوز تراکنشی ثبت نشده است.")
+    EmptyCard(
+    message = "هنوز تراکنشی ثبت نشده است.",
+    activeTheme = activeTheme
+)
 } else if (filteredTransactions.isEmpty()) {
     EmptyCard(
-        if (transactionFilter == "درآمد") {
-            "هنوز درآمدی ثبت نشده است."
-        } else {
+    message = if (transactionFilter == "درآمد") {
+        "هنوز درآمدی ثبت نشده است."
+    } else {
+        "هنوز هزینه‌ای ثبت نشده است."
+    },
+    activeTheme = activeTheme
+) else {
             "هنوز هزینه‌ای ثبت نشده است."
         }
     )
@@ -3133,8 +3140,10 @@ alerts.forEach { alert ->
         }
 
         if (appNotifications.isEmpty()) {
-            EmptyCard("هنوز اعلانی ثبت نشده است.")
-        } else {
+            EmptyCard(
+    message = "هنوز اعلانی ثبت نشده است.",
+    activeTheme = activeTheme
+)else {
             appNotifications.forEach { notification ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -3288,8 +3297,10 @@ AppThemeScreen(
 )
 }
 
-else -> EmptyCard("این بخش هنوز در دست ساخت است. اطلاعات مالی شما در این نسخه در بخش ثبت تراکنش‌ها ذخیره می‌شود.")
-                        
+else -> EmptyCard(
+    message = "این بخش هنوز در دست ساخت است. اطلاعات مالی شما در این نسخه در بخش ثبت تراکنش‌ها ذخیره می‌شود.",
+    activeTheme = activeTheme
+)                  
     
                     }
                 }
@@ -3937,8 +3948,10 @@ cursorColor = activeTheme.primary
 )
 
         if (filtered.isEmpty()) {
-            EmptyCard("تراکنشی با این مشخصات پیدا نشد.")
-        } else {
+            EmptyCard(
+    message = "تراکنشی با این مشخصات پیدا نشد.",
+    activeTheme = activeTheme
+)else {
             filtered.forEach { item ->
                 TransactionRow(
     item = item,
