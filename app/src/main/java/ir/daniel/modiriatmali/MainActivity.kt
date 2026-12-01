@@ -1,4 +1,4 @@
-package ir.daniel.modiriatmali
+qpackage ir.daniel.modiriatmali
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.Data
@@ -6179,6 +6179,18 @@ private fun DebtScreen(
 
     val totalRemaining = debts.sumOf { it.remaining }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = activeTheme.secondary,
+        unfocusedTextColor = activeTheme.secondary,
+        focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -6187,8 +6199,8 @@ private fun DebtScreen(
     ) {
         Card(
             colors = CardDefaults.cardColors(
-    containerColor = activeTheme.surface
-),
+                containerColor = activeTheme.surface
+            ),
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp)
         ) {
@@ -6203,7 +6215,7 @@ private fun DebtScreen(
                     color = activeTheme.primary
                 )
 
-                Text("نوع حساب")
+                Text("نوع حساب", color = activeTheme.secondary)
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -6222,24 +6234,16 @@ private fun DebtScreen(
                     )
                 }
 
-                                OutlinedTextField(
+                OutlinedTextField(
                     value = person,
                     onValueChange = { person = it },
                     label = { Text("نام شخص") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        focusedBorderColor = activeTheme.primary,
-                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
-                        unfocusedLabelColor = activeTheme.secondary,
-                        cursorColor = activeTheme.primary
-                    )
+                    colors = fieldColors
                 )
 
-                                OutlinedTextField(
+                OutlinedTextField(
                     value = amount,
                     onValueChange = {
                         amount = toEnglishDigits(it).filter(Char::isDigit)
@@ -6247,37 +6251,22 @@ private fun DebtScreen(
                     label = { Text("مبلغ به تومان") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        focusedBorderColor = activeTheme.primary,
-                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
-                        unfocusedLabelColor = activeTheme.secondary,
-                        cursorColor = activeTheme.primary
-                    )
+                    colors = fieldColors
                 )
 
-                                OutlinedTextField(
+                OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
                     label = { Text("توضیحات (اختیاری)") },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        focusedBorderColor = activeTheme.primary,
-                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
-                        unfocusedLabelColor = activeTheme.secondary,
-                        cursorColor = activeTheme.primary
-                    )
+                    colors = fieldColors
                 )
 
                 Button(
                     colors = ButtonDefaults.buttonColors(
-    containerColor = activeTheme.primary
-),
+                        containerColor = activeTheme.primary,
+                        contentColor = Color.White
+                    ),
                     onClick = {
                         val value = amount.toLongOrNull()
 
@@ -6309,8 +6298,8 @@ private fun DebtScreen(
 
         Card(
             colors = CardDefaults.cardColors(
-    containerColor = activeTheme.surface
-),
+                containerColor = activeTheme.surface
+            ),
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp)
         ) {
@@ -6320,7 +6309,8 @@ private fun DebtScreen(
             ) {
                 Text(
                     "مجموع مانده حساب‌ها",
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = activeTheme.secondary
                 )
 
                 Text(
@@ -6330,7 +6320,10 @@ private fun DebtScreen(
                     color = activeTheme.primary
                 )
 
-                Text("تعداد حساب‌ها: ${debts.size}")
+                Text(
+                    "تعداد حساب‌ها: ${debts.size}",
+                    color = activeTheme.secondary
+                )
             }
         }
 
@@ -6342,10 +6335,16 @@ private fun DebtScreen(
         )
 
         if (debts.isEmpty()) {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
+            ) {
                 Text(
                     "هنوز هیچ قرض یا بدهی ثبت نکرده‌ای.",
-                    modifier = Modifier.padding(18.dp)
+                    modifier = Modifier.padding(18.dp),
+                    color = activeTheme.secondary
                 )
             }
         }
@@ -6353,8 +6352,8 @@ private fun DebtScreen(
         debts.forEach { debt ->
             Card(
                 colors = CardDefaults.cardColors(
-    containerColor = activeTheme.surface
-),
+                    containerColor = activeTheme.surface
+                ),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp)
             ) {
@@ -6365,25 +6364,36 @@ private fun DebtScreen(
                     Text(
                         debt.person,
                         fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = activeTheme.primary
                     )
 
                     Text(
                         debt.type,
-                        color = activeTheme.primary
+                        color = activeTheme.secondary
                     )
 
-                                        Text("مبلغ اولیه: ${displayMoney(debt.amount)}")
-                    Text("پرداخت‌شده: ${displayMoney(debt.paid)}")
+                    Text(
+                        "مبلغ اولیه: ${displayMoney(debt.amount)}",
+                        color = activeTheme.secondary
+                    )
+
+                    Text(
+                        "پرداخت‌شده: ${displayMoney(debt.paid)}",
+                        color = activeTheme.secondary
+                    )
 
                     Text(
                         "مانده: ${displayMoney(debt.remaining)}",
                         fontWeight = FontWeight.Bold,
-                        color = if (debt.remaining > 0L) Red else Green
+                        color = activeTheme.primary
                     )
 
                     if (debt.note.isNotBlank()) {
-                        Text("توضیحات: ${debt.note}")
+                        Text(
+                            "توضیحات: ${debt.note}",
+                            color = activeTheme.secondary
+                        )
                     }
 
                     Text(
@@ -6393,7 +6403,7 @@ private fun DebtScreen(
 
                     HorizontalDivider()
 
-                                        OutlinedTextField(
+                    OutlinedTextField(
                         value = paidInputs[debt.id] ?: debt.paid.toString(),
                         onValueChange = {
                             paidInputs = paidInputs.toMutableMap().apply {
@@ -6406,21 +6416,14 @@ private fun DebtScreen(
                         label = { Text("مجموع پرداخت یا دریافت‌شده") },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                            focusedBorderColor = activeTheme.primary,
-                            unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                            focusedLabelColor = activeTheme.primary,
-                            unfocusedLabelColor = activeTheme.secondary,
-                            cursorColor = activeTheme.primary
-                        )
+                        colors = fieldColors
                     )
 
                     Button(
                         colors = ButtonDefaults.buttonColors(
-    containerColor = activeTheme.primary
-),
+                            containerColor = activeTheme.primary,
+                            contentColor = Color.White
+                        ),
                         onClick = {
                             val paid = paidInputs[debt.id]?.toLongOrNull()
 
@@ -6448,7 +6451,7 @@ private fun DebtScreen(
                     ) {
                         Text(
                             "حذف این حساب",
-                            color = MaterialTheme.colorScheme.error
+                            color = activeTheme.secondary
                         )
                     }
                 }
