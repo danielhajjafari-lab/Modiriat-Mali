@@ -3110,7 +3110,47 @@ Row(
         navigateTo("ثبت هزینه")
     }
 }
-Text("تراکنش‌های اخیر", color = activeTheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(10.dp)
+) {
+    val recentIcon = when (activeTheme.id) {
+        "royal" -> Icons.Default.ReceiptLong
+        "neon" -> Icons.Default.History
+        "light" -> Icons.Default.ListAlt
+        "glass" -> Icons.Default.AutoGraph
+        "ocean" -> Icons.Default.Receipt
+        "purple" -> Icons.Default.History
+        "forest" -> Icons.Default.AccountBalanceWallet
+        "tech" -> Icons.Default.Analytics
+        else -> Icons.Default.ReceiptLong
+    }
+
+    Box(
+        modifier = Modifier
+            .size(38.dp)
+            .clip(
+                if (activeTheme.id == "neon") RoundedCornerShape(13.dp)
+                else RoundedCornerShape(11.dp)
+            )
+            .background(activeTheme.primary.copy(alpha = 0.15f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = recentIcon,
+            contentDescription = "تراکنش‌های اخیر",
+            tint = activeTheme.primary,
+            modifier = Modifier.size(23.dp)
+        )
+    }
+
+    Text(
+        "تراکنش‌های اخیر",
+        color = activeTheme.primary,
+        fontWeight = FontWeight.Bold,
+        fontSize = 18.sp
+    )
+}
                     Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(8.dp)
