@@ -2932,31 +2932,29 @@ Text("تراکنش‌های اخیر", color = activeTheme.primary, fontWeight =
     transactionFilter == "همه" || it.type == transactionFilter
 }
 
+
 if (transactions.isEmpty()) {
     EmptyCard(
-    message = "هنوز تراکنشی ثبت نشده است.",
-    activeTheme = activeTheme
-)
+        message = "هنوز تراکنشی ثبت نشده است.",
+        activeTheme = activeTheme
+    )
 } else if (filteredTransactions.isEmpty()) {
     EmptyCard(
-    message = if (transactionFilter == "درآمد") {
-        "هنوز درآمدی ثبت نشده است."
-    } else {
-        "هنوز هزینه‌ای ثبت نشده است."
-    },
-    activeTheme = activeTheme
-) else {
+        message = if (transactionFilter == "درآمد") {
+            "هنوز درآمدی ثبت نشده است."
+        } else {
             "هنوز هزینه‌ای ثبت نشده است."
-        }
+        },
+        activeTheme = activeTheme
     )
 } else {
     filteredTransactions
         .take(10)
         .forEach { item ->
             TransactionRow(
-    item = item,
-    activeTheme = activeTheme,
-    onEdit = {
+                item = item,
+                activeTheme = activeTheme,
+                onEdit = {
                     editing = item
                     editAmount = item.amount.toString()
                     editCategory = item.category
@@ -2974,6 +2972,7 @@ if (transactions.isEmpty()) {
             )
         }
 }
+
                 } else if (page == "ثبت درآمد" || page == "ثبت هزینه") {
                     Text(page, color = activeTheme.primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     TransactionForm(
@@ -3139,92 +3138,82 @@ alerts.forEach { alert ->
             }
         }
 
-        if (appNotifications.isEmpty()) {
-            EmptyCard(
-    message = "هنوز اعلانی ثبت نشده است.",
-    activeTheme = activeTheme
-)else {
-            appNotifications.forEach { notification ->
-                Card(
+        
+if (appNotifications.isEmpty()) {
+    EmptyCard(
+        message = "هنوز اعلانی ثبت نشده است.",
+        activeTheme = activeTheme
+    )
+} else {
+    appNotifications.forEach { notification ->
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    notification.title,
+                    fontWeight = FontWeight.Bold,
+                    color = activeTheme.primary
+                )
+
+                Text(
+                    notification.message,
+                    color = activeTheme.secondary
+                )
+
+                Text(
+                    if (notification.isRead) {
+                        "خوانده‌شده"
+                    } else {
+                        "خوانده‌نشده"
+                    },
+                    color = activeTheme.primary,
+                    fontSize = 12.sp
+                )
+
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor =
-                            if (notification.isRead) {
-                                MaterialTheme.colorScheme.surfaceVariant
-                            } else {
-                                MaterialTheme.colorScheme.primaryContainer
-                            }
-                    )
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    if (!notification.isRead) {
+                        TextButton(
+                            onClick = {
+                                db.markNotificationAsRead(notification.id)
+                                refresh++
+                            }
+                        ) {
+                            Text(
+                                "خواندم",
+                                color = activeTheme.primary
+                            )
+                        }
+                    }
+
+                    TextButton(
+                        onClick = {
+                            db.deleteNotification(notification.id)
+                            refresh++
+                        }
                     ) {
                         Text(
-                            notification.title,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            "حذف",
+                            color = activeTheme.secondary
                         )
-
-                        Text(
-                            notification.message,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        Text(
-                            if (notification.isRead) {
-                                "خوانده‌شده"
-                            } else {
-                                "خوانده‌نشده"
-                            },
-                            color = MaterialTheme.colorScheme.primary,
-                            fontSize = 12.sp
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            TextButton(
-                                onClick = {
-                                    db.markNotificationAsRead(notification.id)
-                                    refresh++
-
-                                    if (notification.targetPage.startsWith("پیامک:")) {
-                                        val smsId = notification.targetPage
-                                            .substringAfter(":")
-                                            .toLongOrNull()
-
-                                        pendingSmsToCategorize =
-                                            db.getPendingSms()
-                                                .firstOrNull { it.id == smsId }
-                                    } else {
-                                        navigateTo(notification.targetPage)
-                                    }
-                                }
-                            ) {
-                                Text("مشاهده")
-                            }
-
-                            TextButton(
-                                onClick = {
-                                    db.deleteNotification(notification.id)
-                                    refresh++
-                                }
-                            ) {
-                                Text(
-                                    "حذف",
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        }
                     }
                 }
             }
         }
     }
+}
+
                         }
 
 "بودجه‌بندی" -> {
@@ -3947,20 +3936,23 @@ cursorColor = activeTheme.primary
     fontWeight = FontWeight.Bold
 )
 
-        if (filtered.isEmpty()) {
-            EmptyCard(
-    message = "تراکنشی با این مشخصات پیدا نشد.",
-    activeTheme = activeTheme
-)else {
-            filtered.forEach { item ->
-                TransactionRow(
-    item = item,
-    activeTheme = activeTheme,
-    onEdit = { onEdit(item) },
-    onDelete = { onDelete(item) }
-)
-            }
-        }
+
+if (filtered.isEmpty()) {
+    EmptyCard(
+        message = "تراکنشی با این مشخصات پیدا نشد.",
+        activeTheme = activeTheme
+    )
+} else {
+    filtered.forEach { item ->
+        TransactionRow(
+            item = item,
+            activeTheme = activeTheme,
+            onEdit = { onEdit(item) },
+            onDelete = { onDelete(item) }
+        )
+    }
+}
+
     }
 }
 
