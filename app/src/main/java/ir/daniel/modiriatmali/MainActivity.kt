@@ -1,4 +1,4 @@
-qpackage ir.daniel.modiriatmali
+package ir.daniel.modiriatmali
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.Data
@@ -7624,18 +7624,28 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
             modifier = Modifier.fillMaxWidth(),
             label = { Text("جستجو در راهنما") },
             singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = activeTheme.secondary,
-unfocusedTextColor = activeTheme.secondary,
-                focusedBorderColor = activeTheme.primary,
-                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                focusedLabelColor = activeTheme.primary,
-                unfocusedLabelColor = activeTheme.secondary,
-                cursorColor = activeTheme.primary
-                focusedContainerColor = activeTheme.surface,
-unfocusedContainerColor = activeTheme.surface,
-            )
-        )
+            OutlinedTextField(
+    value = searchText,
+    onValueChange = {
+        searchText = it
+        selectedQuestion = null
+    },
+    modifier = Modifier.fillMaxWidth(),
+    label = { Text("جستجو در راهنما") },
+    singleLine = true,
+    colors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = activeTheme.secondary,
+        unfocusedTextColor = activeTheme.secondary,
+        focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary
+    )
+)
+        
 
         Text(
             "دسته‌بندی آموزش‌ها",
