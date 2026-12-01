@@ -3660,9 +3660,15 @@ private fun CategoryManager(
         OutlinedTextField(
             value = newName,
             onValueChange = { newName = it; message = "" },
-            label = { Text("نام دسته جدید") },
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
+            label = {
+    Text("نام دسته جدید", color = activeTheme.secondary)
+},
+modifier = Modifier.fillMaxWidth(),
+colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = activeTheme.secondary,
+    unfocusedTextColor = activeTheme.secondary,
+    focusedContainerColor = activeTheme.surface,
+    unfocusedContainerColor = activeTheme.surface,
     focusedBorderColor = activeTheme.primary,
     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
     focusedLabelColor = activeTheme.primary,
