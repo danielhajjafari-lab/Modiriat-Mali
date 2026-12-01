@@ -3292,89 +3292,153 @@ else -> EmptyCard(
                 }
             }
 
-            editing?.let { item ->
-                AlertDialog(
-                    onDismissRequest = { editing = null },
-                    title = { Text("ویرایش تراکنش", color = MaterialTheme.colorScheme.primary) },
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(
-    if (item.type == "درآمد") "نوع: درآمد" else "نوع: هزینه",
-    color = MaterialTheme.colorScheme.onSurfaceVariant
-)
-                            OutlinedTextField(
-                                value = editAmount,
-                                onValueChange = { editAmount = toEnglishDigits(it).filter(Char::isDigit); editError = "" },
-                                label = { Text("مبلغ به تومان") },
-                                singleLine = true
-                            )
-                            OutlinedTextField(
-                                value = editCategory,
-                                onValueChange = { editCategory = it; editError = "" },
-                                label = { Text("دسته یا دلیل") },
-                                singleLine = true
-                            )
-                            OutlinedTextField(
-                                value = editNote,
-                                onValueChange = { editNote = it },
-                                label = { Text("توضیحات") }
-                            )
-                            if (editError.isNotBlank()) Text(editError, color = Red)
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            val amount = editAmount.toLongOrNull()
-                            when {
-                                amount == null || amount <= 0 -> editError = "مبلغ معتبر وارد کن."
-                                editCategory.isBlank() -> editError = "دسته یا دلیل را وارد کن."
-                                else -> {
-                                    db.update(item.copy(
-                                        amount = amount,
-                                        category = editCategory.trim(),
-                                        note = editNote.trim()
-                                    ))
-                                    refresh++
-                                    editing = null
-                                }
-                            }
-                        }) { Text("ذخیره تغییرات") }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { editing = null }) { Text("انصراف") }
-                    },
-                    containerColor = MaterialTheme.colorScheme.surface,
-tonalElevation = 8.dp,
-shape = RoundedCornerShape(24.dp)
+            
+editing?.let { item ->
+    AlertDialog(
+        onDismissRequest = { editing = null },
+        title = {
+            Text(
+                "ویرایش تراکنش",
+                color = activeTheme.primary
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    if (item.type == "درآمد") "نوع: درآمد" else "نوع: هزینه",
+                    color = activeTheme.secondary
                 )
-            }
 
-            deleting?.let { item ->
-                AlertDialog(
-                    onDismissRequest = { deleting = null },
-                    title = { Text("حذف تراکنش", color = Red) },
-                    text = {
-                        Text(
-                            "از حذف این ${item.type} به مبلغ ${displayMoney(item.amount)
-                            } مطمئنی؟ این کار قابل بازگشت نیست.",
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                OutlinedTextField(
+                    value = editAmount,
+                    onValueChange = {
+                        editAmount = toEnglishDigits(it).filter(Char::isDigit)
+                        editError = ""
                     },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            db.delete(item.id)
-                            refresh++
-                            deleting = null
-                        }) { Text("بله، حذف شود", color = Red) }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { deleting = null }) { Text("انصراف") }
-                    },
-                    containerColor = MaterialTheme.colorScheme.surface,
-tonalElevation = 8.dp,
-shape = RoundedCornerShape(24.dp)
+                    label = { Text("مبلغ به تومان") },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = activeTheme.primary,
+                        unfocusedTextColor = activeTheme.secondary,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = activeTheme.secondary,
+                        cursorColor = activeTheme.primary
+                    )
                 )
+
+                OutlinedTextField(
+                    value = editCategory,
+                    onValueChange = {
+                        editCategory = it
+                        editError = ""
+                    },
+                    label = { Text("دسته یا دلیل") },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = activeTheme.primary,
+                        unfocusedTextColor = activeTheme.secondary,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = activeTheme.secondary,
+                        cursorColor = activeTheme.primary
+                    )
+                )
+
+                OutlinedTextField(
+                    value = editNote,
+                    onValueChange = { editNote = it },
+                    label = { Text("توضیحات") },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = activeTheme.primary,
+                        unfocusedTextColor = activeTheme.secondary,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = activeTheme.secondary,
+                        cursorColor = activeTheme.primary
+                    )
+                )
+
+                if (editError.isNotBlank()) {
+                    Text(editError, color = Red)
+                }
             }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val amount = editAmount.toLongOrNull()
+                    when {
+                        amount == null || amount <= 0 ->
+                            editError = "مبلغ معتبر وارد کن."
+
+                        editCategory.isBlank() ->
+                            editError = "دسته یا دلیل را وارد کن."
+
+                        else -> {
+                            db.update(
+                                item.copy(
+                                    amount = amount,
+                                    category = editCategory.trim(),
+                                    note = editNote.trim()
+                                )
+                            )
+                            refresh++
+                            editing = null
+                        }
+                    }
+                }
+            ) {
+                Text("ذخیره تغییرات", color = activeTheme.primary)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { editing = null }) {
+                Text("انصراف", color = activeTheme.secondary)
+            }
+        },
+        containerColor = activeTheme.surface,
+        tonalElevation = 8.dp,
+        shape = RoundedCornerShape(24.dp)
+    )
+}
+
+deleting?.let { item ->
+    AlertDialog(
+        onDismissRequest = { deleting = null },
+        title = {
+            Text("حذف تراکنش", color = Red)
+        },
+        text = {
+            Text(
+                "از حذف این ${item.type} به مبلغ ${displayMoney(item.amount)} مطمئنی؟ این کار قابل بازگشت نیست.",
+                color = activeTheme.secondary
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    db.delete(item.id)
+                    refresh++
+                    deleting = null
+                }
+            ) {
+                Text("بله، حذف شود", color = Red)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { deleting = null }) {
+                Text("انصراف", color = activeTheme.primary)
+            }
+        },
+        containerColor = activeTheme.surface,
+        tonalElevation = 8.dp,
+        shape = RoundedCornerShape(24.dp)
+    )
+}
         }
     }
 }
