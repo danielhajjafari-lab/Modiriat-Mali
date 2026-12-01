@@ -3636,7 +3636,7 @@ private fun CategoryManager(
     containerColor = if (type == "هزینه")
         activeTheme.primary else activeTheme.surface,
     contentColor = if (type == "هزینه")
-        Color.White else MaterialTheme.colorScheme.onSurface
+        Color.White else activeTheme.secondary
 ),
                 modifier = Modifier.weight(1f)
             ) {
@@ -3649,7 +3649,7 @@ private fun CategoryManager(
     containerColor = if (type == "درآمد")
         activeTheme.primary else activeTheme.surface,
     contentColor = if (type == "درآمد")
-        Color.White else MaterialTheme.colorScheme.onSurface
+        Color.White else activeTheme.secondary
 ),
                 modifier = Modifier.weight(1f)
             ) {
@@ -3752,7 +3752,7 @@ private fun CategoryManager(
                         }
                     }
 
-                    Text(name, color = MaterialTheme.colorScheme.onSurface)
+                    Text(name, color = activeTheme.secondary)
                 }
             }
         }
@@ -3761,13 +3761,21 @@ private fun CategoryManager(
     editingName?.let { oldName ->
         AlertDialog(
             onDismissRequest = { editingName = null },
-            title = { Text("تغییر نام دسته") },
+            title = {
+    Text("تغییر نام دسته", color = activeTheme.primary)
+},
             text = {
                 OutlinedTextField(
                     value = editText,
                     onValueChange = { editText = it },
-                    label = { Text("نام جدید") },
-                    colors = OutlinedTextFieldDefaults.colors(
+                    label = {
+    Text("نام جدید", color = activeTheme.secondary)
+},
+colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = activeTheme.secondary,
+    unfocusedTextColor = activeTheme.secondary,
+    focusedContainerColor = activeTheme.surface,
+    unfocusedContainerColor = activeTheme.surface,
     focusedBorderColor = activeTheme.primary,
     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
     focusedLabelColor = activeTheme.primary,
