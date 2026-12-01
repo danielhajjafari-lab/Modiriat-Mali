@@ -4064,24 +4064,32 @@ private fun SummaryCard(
     title: String,
     amount: String,
     color: Color,
-    modifier: Modifier
+    modifier: Modifier,
+    themeId: String
 ) {
     val isIncome = title.contains("درآمد")
+    val isRoyal = themeId == "royal"
+    val isNeon = themeId == "neon"
+    val cardShape = if (isRoyal) {
+        RoundedCornerShape(18.dp)
+    } else {
+        RoundedCornerShape(24.dp)
+    }
 
     Card(
         modifier = modifier.shadow(
-            12.dp,
-            RoundedCornerShape(22.dp),
-            ambientColor = color.copy(alpha = 0.45f),
-            spotColor = color
+            elevation = if (isNeon) 16.dp else 10.dp,
+            shape = cardShape,
+            ambientColor = color.copy(alpha = if (isNeon) 0.65f else 0.35f),
+            spotColor = color.copy(alpha = 0.7f)
         ),
         colors = CardDefaults.cardColors(
             containerColor = Color.Transparent
         ),
-        shape = RoundedCornerShape(22.dp),
+        shape = cardShape,
         border = BorderStroke(
-            1.5.dp,
-            color.copy(alpha = 0.9f)
+            width = if (isRoyal || isNeon) 2.dp else 1.dp,
+            color = color.copy(alpha = if (isRoyal || isNeon) 0.95f else 0.65f)
         )
     ) {
         Box(
@@ -4089,11 +4097,25 @@ private fun SummaryCard(
                 .fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        listOf(
-                            color.copy(alpha = 0.45f),
-                            color.copy(alpha = 0.75f),
-                            Color.Black.copy(alpha = 0.85f)
-                        )
+                        if (isRoyal) {
+                            listOf(
+                                Color(0xFF3A2A0A),
+                                Color(0xFF17120A),
+                                Color(0xFF090806)
+                            )
+                        } else if (isNeon) {
+                            listOf(
+                                Color(0xFF12364A),
+                                Color(0xFF101D35),
+                                Color(0xFF070B18)
+                            )
+                        } else {
+                            listOf(
+                                color.copy(alpha = 0.45f),
+                                color.copy(alpha = 0.75f),
+                                Color.Black.copy(alpha = 0.85f)
+                            )
+                        }
                     )
                 )
                 .padding(14.dp)
@@ -4105,10 +4127,21 @@ private fun SummaryCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(if (isRoyal || isNeon) 44.dp else 38.dp)
                         .background(
-                            color.copy(alpha = 0.22f),
-                            CircleShape
+                            color.copy(alpha = if (isNeon) 0.20f else 0.16f),
+                            if (isRoyal) RoundedCornerShape(12.dp) else CircleShape
+                        )
+                        .then(
+                            if (isNeon) {
+                                Modifier.border(
+                                    1.dp,
+                                    color.copy(alpha = 0.75f),
+                                    CircleShape
+                                )
+                            } else {
+                                Modifier
+                            }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -4120,7 +4153,7 @@ private fun SummaryCard(
                         },
                         contentDescription = null,
                         tint = color,
-                        modifier = Modifier.size(25.dp)
+                        modifier = Modifier.size(if (isRoyal || isNeon) 28.dp else 25.dp)
                     )
                 }
 
