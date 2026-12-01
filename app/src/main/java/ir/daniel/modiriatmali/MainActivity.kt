@@ -2084,288 +2084,282 @@ if (pendingPrivatePage != null) {
     )
 }
 
-
-
-                ModalNavigationDrawer(
-            drawerState = drawerState,
-            drawerContent = {
-                ModalDrawerSheet(
-    modifier = Modifier
-        .fillMaxHeight()
-        .width(280.dp),
-    drawerContainerColor = activeTheme.surface,
-    drawerContentColor = MaterialTheme.colorScheme.onSurface
-) {
-                    
-
+ModalNavigationDrawer(
+    drawerState = drawerState,
+    drawerContent = {
+        ModalDrawerSheet(
+            modifier = Modifier
+                .fillMaxHeight()
+                .width(280.dp),
+            drawerContainerColor = activeTheme.surface,
+            drawerContentColor = activeTheme.secondary
+        ) {
+            Column(
+                Modifier
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    activeTheme.primary,
+                                    activeTheme.secondary
+                                )
+                            ),
+                            RoundedCornerShape(20.dp)
+                        )
+                        .padding(18.dp)
+                ) {
                     Column(
-                        Modifier.fillMaxHeight()
-                            .verticalScroll(rememberScrollState())
-                            .padding(vertical = 8.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Box(
-    modifier = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 12.dp, vertical = 8.dp)
-        .background(
-            Brush.linearGradient(
-    colors = listOf(
-        MaterialTheme.colorScheme.primary,
-        MaterialTheme.colorScheme.secondary
-    )
-),
-            RoundedCornerShape(20.dp)
-        )
-        .padding(18.dp)
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Text(
-            "مدیریت مالی",
-            color = Color.White,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
-        Text(
-            "همه ابزارهای مالی شما",
-            color = Color(0xFFBDEBFF),
-            fontSize = 12.sp
-        )
-    }
-}
-
-
-drawerGroups.forEach { (groupTitle, groupPages) ->
-
-    val isExpanded = groupTitle != "خانه" && groupTitle in expandedDrawerGroups
-
-    Row(
-    modifier = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 10.dp, vertical = 7.dp)
-        .background(
-            if (isExpanded) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-            },
-            RoundedCornerShape(16.dp)
-        )
-        .clickable {
-            if (groupTitle == "خانه") {
-                navigateTo("خانه")
-                scope.launch {
-                    drawerState.close()
+                        Text(
+                            "مدیریت مالی",
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            "همه ابزارهای مالی شما",
+                            color = Color.White.copy(alpha = 0.8f),
+                            fontSize = 12.sp
+                        )
+                    }
                 }
-            } else {
-                expandedDrawerGroups =
+
+                drawerGroups.forEach { (groupTitle, groupPages) ->
+                    val isExpanded =
+                        groupTitle != "خانه" && groupTitle in expandedDrawerGroups
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 7.dp)
+                            .background(
+                                if (isExpanded) {
+                                    activeTheme.primary.copy(alpha = 0.12f)
+                                } else {
+                                    activeTheme.secondary.copy(alpha = 0.08f)
+                                },
+                                RoundedCornerShape(16.dp)
+                            )
+                            .clickable {
+                                if (groupTitle == "خانه") {
+                                    navigateTo("خانه")
+                                    scope.launch {
+                                        drawerState.close()
+                                    }
+                                } else {
+                                    expandedDrawerGroups =
+                                        if (isExpanded) {
+                                            expandedDrawerGroups - groupTitle
+                                        } else {
+                                            expandedDrawerGroups + groupTitle
+                                        }
+                                }
+                            }
+                            .padding(horizontal = 14.dp, vertical = 15.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = when (groupTitle) {
+                                "خانه" -> Icons.Default.Home
+                                "تراکنش‌ها" -> Icons.Default.SwapHoriz
+                                "حساب‌ها و بانک‌ها" -> Icons.Default.AccountBalance
+                                "قرض و بدهی" -> Icons.Default.Favorite
+                                "پس‌انداز" -> Icons.Default.Savings
+                                "بودجه و هشدارها" -> Icons.Default.PieChart
+                                "گزارش‌ها" -> Icons.Default.Assessment
+                                "ابزارها" -> Icons.Default.Calculate
+                                else -> Icons.Default.Settings
+                            },
+                            contentDescription = null,
+                            tint = if (isExpanded || groupTitle == "خانه") {
+                                activeTheme.primary
+                            } else {
+                                activeTheme.secondary
+                            },
+                            modifier = Modifier.size(25.dp)
+                        )
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Text(
+                            text = groupTitle,
+                            modifier = Modifier.weight(1f),
+                            fontSize = 15.sp,
+                            fontWeight = if (isExpanded || groupTitle == "خانه") {
+                                FontWeight.ExtraBold
+                            } else {
+                                FontWeight.SemiBold
+                            },
+                            color = if (isExpanded || groupTitle == "خانه") {
+                                activeTheme.primary
+                            } else {
+                                activeTheme.secondary
+                            }
+                        )
+
+                        if (groupTitle != "خانه") {
+                            Icon(
+                                imageVector = if (isExpanded) {
+                                    Icons.Default.ExpandLess
+                                } else {
+                                    Icons.Default.ExpandMore
+                                },
+                                contentDescription = null,
+                                tint = if (isExpanded) {
+                                    activeTheme.primary
+                                } else {
+                                    activeTheme.secondary
+                                },
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 18.dp),
+                        thickness = 0.7.dp,
+                        color = activeTheme.secondary.copy(alpha = 0.25f)
+                    )
+
                     if (isExpanded) {
-                        expandedDrawerGroups - groupTitle
-                    } else {
-                        expandedDrawerGroups + groupTitle
+                        groupPages.forEach { item ->
+                            NavigationDrawerItem(
+                                label = {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = item,
+                                            fontSize = 13.sp,
+                                            fontWeight = if (page == item) {
+                                                FontWeight.Bold
+                                            } else {
+                                                FontWeight.Medium
+                                            },
+                                            color = if (page == item) {
+                                                activeTheme.primary
+                                            } else {
+                                                activeTheme.secondary
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+
+                                        if (
+                                            item == "مرکز اعلان‌ها" &&
+                                            unreadNotificationCount > 0
+                                        ) {
+                                            Text(
+                                                text = unreadNotificationCount.toString(),
+                                                color = Color.White,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier
+                                                    .background(
+                                                        MaterialTheme.colorScheme.error,
+                                                        RoundedCornerShape(20.dp)
+                                                    )
+                                                    .padding(
+                                                        horizontal = 8.dp,
+                                                        vertical = 3.dp
+                                                    )
+                                            )
+                                        }
+                                    }
+                                },
+                                selected = page == item,
+                                onClick = {
+                                    val lockKey = when (item) {
+                                        "گزارش‌ها و PDF" -> "lock_reports"
+                                        "قرض و بدهی" -> "lock_debts"
+                                        "جستجو و تاریخچه" -> "lock_history"
+                                        "پس‌انداز" -> "lock_savings"
+                                        "مدیریت بانک‌ها" -> "lock_banks"
+                                        "ماشین‌حساب" -> "lock_calculator"
+                                        else -> null
+                                    }
+
+                                    if (
+                                        lockKey != null &&
+                                        themePreferences.getBoolean(lockKey, false)
+                                    ) {
+                                        pendingPrivatePage = item
+                                        privatePinInput = ""
+                                        privatePinError = ""
+                                    } else {
+                                        navigateTo(item)
+                                        scope.launch {
+                                            drawerState.close()
+                                        }
+                                    }
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = when (item) {
+                                            "ثبت درآمد" -> Icons.Default.AddCircle
+                                            "ثبت هزینه" -> Icons.Default.RemoveCircle
+                                            "جستجو و تاریخچه" -> Icons.Default.ReceiptLong
+                                            "قرض و بدهی" -> Icons.Default.Favorite
+                                            "پس‌انداز" -> Icons.Default.Savings
+                                            "مدیریت بانک‌ها" -> Icons.Default.AccountBalance
+                                            "بودجه‌بندی" -> Icons.Default.BarChart
+                                            "تنظیم هشدارها" -> Icons.Default.Paid
+                                            "گزارش‌ها و PDF" -> Icons.Default.Assessment
+                                            "ماشین‌حساب" -> Icons.Default.Calculate
+                                            "قفل بخش‌های خصوصی" -> Icons.Default.CreditCard
+                                            "شخصی‌سازی" -> Icons.Default.AccountBalanceWallet
+                                            "پشتیبانی هوشمند" -> Icons.Default.CheckCircle
+                                            "پشتیبان‌گیری" -> Icons.Default.ArrowDropDown
+                                            "تنظیمات" -> Icons.Default.Settings
+                                            else -> Icons.Default.Circle
+                                        },
+                                        contentDescription = null,
+                                        modifier = Modifier.size(21.dp),
+                                        tint = if (page == item) {
+                                            activeTheme.primary
+                                        } else {
+                                            activeTheme.secondary
+                                        }
+                                    )
+                                },
+                                modifier = Modifier
+                                    .padding(
+                                        start = 24.dp,
+                                        end = 10.dp,
+                                        top = 3.dp,
+                                        bottom = 3.dp
+                                    )
+                                    .heightIn(min = 52.dp),
+                                colors = NavigationDrawerItemDefaults.colors(
+                                    selectedContainerColor =
+                                        activeTheme.primary.copy(alpha = 0.15f),
+                                    unselectedContainerColor = Color.Transparent,
+                                    selectedIconColor = activeTheme.primary,
+                                    unselectedIconColor = activeTheme.secondary,
+                                    selectedTextColor = activeTheme.primary,
+                                    unselectedTextColor = activeTheme.secondary
+                                )
+                            )
+                        }
                     }
-            }
-        }
-        .padding(horizontal = 14.dp, vertical = 15.dp),
-    verticalAlignment = Alignment.CenterVertically
-) {
-    Icon(
-        imageVector = when (groupTitle) {
-            "خانه" -> Icons.Default.Home
-            "تراکنش‌ها" -> Icons.Default.SwapHoriz
-            "حساب‌ها و بانک‌ها" -> Icons.Default.AccountBalance
-            "قرض و بدهی" -> Icons.Default.Favorite
-            "پس‌انداز" -> Icons.Default.Savings
-            "بودجه و هشدارها" -> Icons.Default.PieChart
-            "گزارش‌ها" -> Icons.Default.Assessment
-            "ابزارها" -> Icons.Default.Calculate
-            else -> Icons.Default.Settings
-        },
-        contentDescription = null,
-        tint = if (isExpanded || groupTitle == "خانه") {
-    MaterialTheme.colorScheme.primary
-} else {
-    MaterialTheme.colorScheme.onSurfaceVariant
-},
-        modifier = Modifier.size(25.dp)
-    )
-
-    Spacer(modifier = Modifier.width(12.dp))
-
-    Text(
-    text = groupTitle,
-    modifier = Modifier.weight(1f),
-    fontSize = 15.sp,
-    fontWeight = if (isExpanded || groupTitle == "خانه") {
-        FontWeight.ExtraBold
-    } else {
-        FontWeight.SemiBold
-    },
-    color = if (isExpanded || groupTitle == "خانه") {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-)
-
-    if (groupTitle != "خانه") {
-    Icon(
-        imageVector = if (isExpanded) {
-            Icons.Default.ExpandLess
-        } else {
-            Icons.Default.ExpandMore
-        },
-        contentDescription = null,
-        tint = if (isExpanded) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        modifier = Modifier.size(22.dp)
-    )
-    }
-    
-    }
-
-    HorizontalDivider(
-    modifier = Modifier.padding(horizontal = 18.dp),
-    thickness = 0.7.dp,
-    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-)
-
-    if (isExpanded) {
-        groupPages.forEach { item ->
-
-            NavigationDrawerItem(
-                label = {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            text = item,
-            fontSize = 13.sp,
-            fontWeight = if (page == item) {
-                FontWeight.Bold
-            } else {
-                FontWeight.Medium
-            },
-            color = if (page == item) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            modifier = Modifier.weight(1f)
-        )
-
-        if (
-            item == "مرکز اعلان‌ها" &&
-            unreadNotificationCount > 0
-        ) {
-            Text(
-                text = unreadNotificationCount.toString(),
-                color = Color.White,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .background(
-                        MaterialTheme.colorScheme.error,
-                        RoundedCornerShape(20.dp)
-                    )
-                    .padding(
-                        horizontal = 8.dp,
-                        vertical = 3.dp
-                    )
-            )
-        }
-    }
-},
-                selected = page == item,
-                shape = RoundedCornerShape(14.dp),
-                onClick = {
-                    val lockKey = when (item) {
-                        "گزارش‌ها و PDF" -> "lock_reports"
-                        "قرض و بدهی" -> "lock_debts"
-                        "جستجو و تاریخچه" -> "lock_history"
-                        "پس‌انداز" -> "lock_savings"
-                        "مدیریت بانک‌ها" -> "lock_banks"
-                        "ماشین‌حساب" -> "lock_calculator"
-                        else -> null
-                    }
-
-                    if (
-                        lockKey != null &&
-                        themePreferences.getBoolean(lockKey, false)
-                    ) {
-                        pendingPrivatePage = item
-                        privatePinInput = ""
-                        privatePinError = ""
-                    } else {
-                        navigateTo(item)
-                    }
-
-                    scope.launch {
-                        drawerState.close()
-                    }
-                },icon = {
-    Icon(
-        imageVector = when (item) {
-            "ثبت درآمد" -> Icons.Default.AddCircle
-            "ثبت هزینه" -> Icons.Default.RemoveCircle
-            "دسته‌بندی‌ها" -> Icons.Default.PieChart
-            "جستجو و تاریخچه" -> Icons.Default.ReceiptLong
-            "قرض و بدهی" -> Icons.Default.Favorite
-            "پس‌انداز" -> Icons.Default.Savings
-            "مدیریت بانک‌ها" -> Icons.Default.AccountBalance
-            "بودجه‌بندی" -> Icons.Default.BarChart
-            "تنظیم هشدارها" -> Icons.Default.Paid
-            "گزارش‌ها و PDF" -> Icons.Default.Assessment
-            "ماشین‌حساب" -> Icons.Default.Calculate
-            "قفل بخش‌های خصوصی" -> Icons.Default.CreditCard
-            "شخصی‌سازی" -> Icons.Default.AccountBalanceWallet
-            "پشتیبانی هوشمند" -> Icons.Default.CheckCircle
-            "پشتیبان‌گیری" -> Icons.Default.ArrowDropDown
-            "تنظیمات" -> Icons.Default.Settings
-            else -> Icons.Default.Circle
-        },
-        contentDescription = null,
-        modifier = Modifier.size(21.dp),
-        tint = if (page == item) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        }
-    )
-},
-                modifier = Modifier
-    .padding(
-        start = 24.dp,
-        end = 10.dp,
-        top = 3.dp,
-        bottom = 3.dp
-    )
-    .heightIn(min = 52.dp),
-colors = NavigationDrawerItemDefaults.colors(
-    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-    unselectedContainerColor = Color.Transparent,
-    selectedIconColor = MaterialTheme.colorScheme.primary,
-    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    selectedTextColor = MaterialTheme.colorScheme.primary,
-    unselectedTextColor = MaterialTheme.colorScheme.onSurface
-)
-            )
-        }
-    }
-}
-
                 }
             }
-            }
-        ) {
+        }
+    }
+) {
+    Scaffold(
+        
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
