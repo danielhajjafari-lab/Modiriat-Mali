@@ -7615,7 +7615,7 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
             color = activeTheme.secondary
         )
 
-        OutlinedTextField(
+                OutlinedTextField(
             value = searchText,
             onValueChange = {
                 searchText = it
@@ -7624,27 +7624,18 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
             modifier = Modifier.fillMaxWidth(),
             label = { Text("جستجو در راهنما") },
             singleLine = true,
-            OutlinedTextField(
-    value = searchText,
-    onValueChange = {
-        searchText = it
-        selectedQuestion = null
-    },
-    modifier = Modifier.fillMaxWidth(),
-    label = { Text("جستجو در راهنما") },
-    singleLine = true,
-    colors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = activeTheme.secondary,
-        unfocusedTextColor = activeTheme.secondary,
-        focusedContainerColor = activeTheme.surface,
-        unfocusedContainerColor = activeTheme.surface,
-        focusedBorderColor = activeTheme.primary,
-        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-        focusedLabelColor = activeTheme.primary,
-        unfocusedLabelColor = activeTheme.secondary,
-        cursorColor = activeTheme.primary
-    )
-)
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = activeTheme.secondary,
+                unfocusedTextColor = activeTheme.secondary,
+                focusedContainerColor = activeTheme.surface,
+                unfocusedContainerColor = activeTheme.surface,
+                focusedBorderColor = activeTheme.primary,
+                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                focusedLabelColor = activeTheme.primary,
+                unfocusedLabelColor = activeTheme.secondary,
+                cursorColor = activeTheme.primary
+            )
+        )
         
 
         Text(
