@@ -4798,23 +4798,33 @@ private fun PrivateSectionLockScreen(
 
     var lockStates by remember {
         mutableStateOf(
-            sections.associate { (name, key) ->
+            sections.associate { (_, key) ->
                 key to preferences.getBoolean(key, false)
             }
         )
     }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary,
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+    )
+
     Column(
-    modifier = Modifier
-        .fillMaxWidth()
-        .padding(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
             "قفل بخش‌های خصوصی",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = activeTheme.primary
         )
 
         Text(
@@ -4822,7 +4832,7 @@ private fun PrivateSectionLockScreen(
                 "رمز چهاررقمی شما تنظیم شده است."
             else
                 "برای فعال‌کردن قفل، ابتدا یک رمز چهاررقمی بسازید.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = activeTheme.secondary
         )
 
         if (pinConfigured) {
@@ -4836,14 +4846,12 @@ private fun PrivateSectionLockScreen(
                 },
                 label = { Text("رمز فعلی") },
                 singleLine = true,
-                visualTransformation =
-                    androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                keyboardOptions =
-                    androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType =
-                            androidx.compose.ui.text.input.KeyboardType.Number
-                    ),
-                modifier = Modifier.fillMaxWidth()
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                ),
+                modifier = Modifier.fillMaxWidth(),
+                colors = fieldColors
             )
         }
 
@@ -4859,14 +4867,12 @@ private fun PrivateSectionLockScreen(
                 Text(if (pinConfigured) "رمز جدید" else "رمز چهاررقمی")
             },
             singleLine = true,
-            visualTransformation =
-                androidx.compose.ui.text.input.PasswordVisualTransformation(),
-            keyboardOptions =
-                androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType =
-                        androidx.compose.ui.text.input.KeyboardType.Number
-                ),
-            modifier = Modifier.fillMaxWidth()
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            colors = fieldColors
         )
 
         OutlinedTextField(
@@ -4879,14 +4885,12 @@ private fun PrivateSectionLockScreen(
             },
             label = { Text("تکرار رمز") },
             singleLine = true,
-            visualTransformation =
-                androidx.compose.ui.text.input.PasswordVisualTransformation(),
-            keyboardOptions =
-                androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType =
-                        androidx.compose.ui.text.input.KeyboardType.Number
-                ),
-            modifier = Modifier.fillMaxWidth()
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            colors = fieldColors
         )
 
         Button(
@@ -4941,9 +4945,17 @@ private fun PrivateSectionLockScreen(
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = activeTheme.primary,
+                contentColor = Color.White
+            )
         ) {
-            Text(if (pinConfigured) "تغییر رمز" else "ذخیره رمز")
+            Text(
+                if (pinConfigured) "تغییر رمز" else "ذخیره رمز",
+                fontWeight = FontWeight.Bold
+            )
         }
 
         if (message.isNotBlank()) {
@@ -4956,17 +4968,33 @@ private fun PrivateSectionLockScreen(
             )
         }
 
-        HorizontalDivider()
+        HorizontalDivider(
+            color = activeTheme.secondary.copy(alpha = 0.35f)
+        )
 
         Text(
             "انتخاب بخش‌های قفل‌شونده",
             fontWeight = FontWeight.Bold,
-            fontSize = 18.sp
+            fontSize = 18.sp,
+            color = activeTheme.primary
+        )
+
+        Text(
+            "بخش‌هایی را که می‌خواهی با رمز محافظت شوند فعال کن.",
+            color = activeTheme.secondary
         )
 
         sections.forEach { (name, key) ->
             Card(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                shape = RoundedCornerShape(18.dp),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    activeTheme.primary.copy(alpha = 0.35f)
+                )
             ) {
                 Row(
                     modifier = Modifier
@@ -4975,7 +5003,11 @@ private fun PrivateSectionLockScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(name)
+                    Text(
+                        name,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium
+                    )
 
                     Switch(
                         checked = lockStates[key] == true,
@@ -4988,7 +5020,13 @@ private fun PrivateSectionLockScreen(
                             lockStates = lockStates.toMutableMap().apply {
                                 put(key, enabled)
                             }
-                        }
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = activeTheme.primary,
+                            uncheckedThumbColor = activeTheme.secondary,
+                            uncheckedTrackColor = activeTheme.surface
+                        )
                     )
                 }
             }
@@ -4997,7 +5035,7 @@ private fun PrivateSectionLockScreen(
         if (!pinConfigured) {
             Text(
                 "ابتدا رمز چهاررقمی بساز تا کلیدهای قفل فعال شوند.",
-                color = MaterialTheme.colorScheme.secondary
+                color = activeTheme.secondary
             )
         }
     }
