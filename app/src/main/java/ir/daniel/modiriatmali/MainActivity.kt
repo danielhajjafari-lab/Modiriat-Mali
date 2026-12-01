@@ -4337,6 +4337,7 @@ private fun SummaryCard(
         }
     }
 }
+
 @Composable
 private fun QuickAction(
     label: String,
@@ -4346,13 +4347,22 @@ private fun QuickAction(
     themeId: String,
     onClick: () -> Unit
 ) {
+    val isIncome = label.contains("درآمد")
     val isRoyal = themeId == "royal"
     val isNeon = themeId == "neon"
 
-    val cardShape = if (isRoyal) {
-        RoundedCornerShape(18.dp)
-    } else {
-        RoundedCornerShape(24.dp)
+    val displayIcon = when {
+        isRoyal && isIncome -> Icons.Default.AccountBalance
+        isRoyal && !isIncome -> Icons.Default.ReceiptLong
+        isNeon && isIncome -> Icons.Default.Paid
+        isNeon && !isIncome -> Icons.Default.CreditCard
+        else -> icon
+    }
+
+    val cardShape = when {
+        isRoyal -> RoundedCornerShape(18.dp)
+        isNeon -> RoundedCornerShape(28.dp)
+        else -> RoundedCornerShape(24.dp)
     }
 
     val backgroundColors = when {
@@ -4411,21 +4421,34 @@ private fun QuickAction(
                     modifier = Modifier
                         .size(if (isRoyal || isNeon) 62.dp else 56.dp)
                         .background(
-                            tint.copy(alpha = if (isNeon) 0.20f else 0.18f),
-                            if (isRoyal) {
-                                RoundedCornerShape(15.dp)
+                            tint.copy(
+                                alpha = if (isNeon) 0.20f else 0.18f
+                            ),
+                            when {
+                                isRoyal -> RoundedCornerShape(15.dp)
+                                isNeon -> RoundedCornerShape(20.dp)
+                                else -> CircleShape
+                            }
+                        )
+                        .then(
+                            if (isNeon) {
+                                Modifier.border(
+                                    1.5.dp,
+                                    tint.copy(alpha = 0.85f),
+                                    RoundedCornerShape(20.dp)
+                                )
                             } else {
-                                CircleShape
+                                Modifier
                             }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = icon,
+                        imageVector = displayIcon,
                         contentDescription = label,
                         tint = tint,
                         modifier = Modifier.size(
-                            if (isRoyal || isNeon) 34.dp else 30.dp
+                            if (isRoyal || isNeon) 36.dp else 30.dp
                         )
                     )
                 }
@@ -4441,6 +4464,7 @@ private fun QuickAction(
         }
     }
 }
+
 @Composable
 private fun TransactionRow(
     item: MoneyTransaction,
