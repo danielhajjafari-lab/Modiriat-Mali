@@ -2731,20 +2731,45 @@ Card(
     )
            }
                     
-    Card(
-    modifier = Modifier.fillMaxWidth(),
+    
+Card(
+    modifier = Modifier
+        .fillMaxWidth()
+        .shadow(
+            elevation = when {
+                isNeonTheme -> 16.dp
+                isRoyalTheme -> 12.dp
+                else -> 5.dp
+            },
+            shape = when {
+                isRoyalTheme -> RoundedCornerShape(18.dp)
+                isNeonTheme -> RoundedCornerShape(28.dp)
+                else -> RoundedCornerShape(24.dp)
+            },
+            ambientColor = activeTheme.primary.copy(
+                alpha = if (isNeonTheme) 0.55f else 0.25f
+            ),
+            spotColor = activeTheme.secondary.copy(alpha = 0.35f)
+        ),
     colors = CardDefaults.cardColors(
         containerColor = activeTheme.surface
     ),
-    shape = RoundedCornerShape(24.dp),
-    border = androidx.compose.foundation.BorderStroke(
-        1.dp,
-        activeTheme.primary.copy(alpha = 0.30f)
+    shape = when {
+        isRoyalTheme -> RoundedCornerShape(18.dp)
+        isNeonTheme -> RoundedCornerShape(28.dp)
+        else -> RoundedCornerShape(24.dp)
+    },
+    border = BorderStroke(
+        width = if (isRoyalTheme || isNeonTheme) 2.dp else 1.dp,
+        color = activeTheme.primary.copy(
+            alpha = if (isRoyalTheme || isNeonTheme) 0.75f else 0.30f
+        )
     ),
     elevation = CardDefaults.cardElevation(
         defaultElevation = 5.dp
     )
 ) {
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
