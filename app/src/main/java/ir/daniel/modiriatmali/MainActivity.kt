@@ -2665,21 +2665,23 @@ Text(
                     
                         
                     
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+           Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
     SummaryCard(
         "مجموع درآمد",
         NumberFormat.getInstance(Locale("fa", "IR")).format(income),
         activeTheme.primary,
-        Modifier.weight(1f)
+        Modifier.weight(1f),
+        activeTheme.id
     )
 
     SummaryCard(
         "مجموع هزینه",
         NumberFormat.getInstance(Locale("fa", "IR")).format(expenses),
         activeTheme.secondary,
-        Modifier.weight(1f)
+        Modifier.weight(1f),
+        activeTheme.id
     )
-                    }
+           }
                     
     Card(
     modifier = Modifier.fillMaxWidth(),
@@ -4186,31 +4188,52 @@ private fun QuickAction(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     tint: Color,
     modifier: Modifier,
+    themeId: String,
     onClick: () -> Unit
 ) {
-    val isIncome = label.contains("درآمد")
-val backgroundColor = if (isIncome) {
-    tint.copy(alpha = 0.80f)
-} else {
-    tint.copy(alpha = 0.80f)
-}
+    val isRoyal = themeId == "royal"
+    val isNeon = themeId == "neon"
+
+    val cardShape = if (isRoyal) {
+        RoundedCornerShape(18.dp)
+    } else {
+        RoundedCornerShape(24.dp)
+    }
+
+    val backgroundColors = when {
+        isRoyal -> listOf(
+            Color(0xFF49350D),
+            Color(0xFF21190F),
+            Color(0xFF100D08)
+        )
+        isNeon -> listOf(
+            Color(0xFF123C50),
+            Color(0xFF10243C),
+            Color(0xFF081326)
+        )
+        else -> listOf(
+            tint.copy(alpha = 0.80f),
+            tint.copy(alpha = 0.55f),
+            tint.copy(alpha = 0.80f)
+        )
+    }
 
     Card(
         modifier = modifier
             .shadow(
-                14.dp,
-                RoundedCornerShape(24.dp),
-                ambientColor = tint.copy(alpha = 0.6f),
+                elevation = if (isNeon) 16.dp else 10.dp,
+                shape = cardShape,
+                ambientColor = tint.copy(alpha = 0.55f),
                 spotColor = tint
             )
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = Color.Transparent
         ),
-        shape = RoundedCornerShape(24.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            1.7.dp,
-tint.copy(alpha = 0.95f)
+        shape = cardShape,
+        border = BorderStroke(
+            if (isRoyal || isNeon) 2.dp else 1.dp,
+            tint.copy(alpha = 0.9f)
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 6.dp
@@ -4220,13 +4243,7 @@ tint.copy(alpha = 0.95f)
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.linearGradient(
-                        listOf(
-                            backgroundColor,
-                            tint.copy(alpha = 0.55f),
-                            backgroundColor
-                        )
-                    )
+                    Brush.linearGradient(backgroundColors)
                 )
                 .padding(vertical = 20.dp, horizontal = 12.dp)
         ) {
@@ -4237,18 +4254,24 @@ tint.copy(alpha = 0.95f)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
+                        .size(if (isRoyal || isNeon) 62.dp else 56.dp)
                         .background(
-                            tint.copy(alpha = 0.22f),
-                            CircleShape
+                            tint.copy(alpha = if (isNeon) 0.20f else 0.18f),
+                            if (isRoyal) {
+                                RoundedCornerShape(15.dp)
+                            } else {
+                                CircleShape
+                            }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        icon,
-                        contentDescription = null,
+                        imageVector = icon,
+                        contentDescription = label,
                         tint = tint,
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier.size(
+                            if (isRoyal || isNeon) 34.dp else 30.dp
+                        )
                     )
                 }
 
@@ -4263,9 +4286,6 @@ tint.copy(alpha = 0.95f)
         }
     }
 }
-
-
-
 @Composable
 private fun TransactionRow(
     item: MoneyTransaction,
