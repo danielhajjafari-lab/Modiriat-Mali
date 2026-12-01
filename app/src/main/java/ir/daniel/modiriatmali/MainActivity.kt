@@ -3215,6 +3215,7 @@ if (appNotifications.isEmpty()) {
 }
 
                         }
+                        }
 
 "بودجه‌بندی" -> {
     BudgetScreen(
