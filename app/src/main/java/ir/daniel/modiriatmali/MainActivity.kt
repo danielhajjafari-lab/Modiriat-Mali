@@ -3234,7 +3234,10 @@ alerts.forEach { alert ->
 )
 }
 "قفل بخش‌های خصوصی" -> {
-    PrivateSectionLockScreen(themePreferences)
+    PrivateSectionLockScreen(
+    preferences = themePreferences,
+    activeTheme = activeTheme
+)
 }
 
 "تنظیمات" -> {
@@ -4768,7 +4771,8 @@ private fun hashPrivatePin(pin: String, salt: String): String {
 
 @Composable
 private fun PrivateSectionLockScreen(
-    preferences: android.content.SharedPreferences
+    preferences: android.content.SharedPreferences,
+    activeTheme: AppThemePreset
 ) {
     val sections = listOf(
         "گزارش‌ها و PDF" to "lock_reports",
