@@ -39,6 +39,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
@@ -2890,10 +2891,36 @@ Text(
         }
     }
     }
-                    Text("دسترسی سریع", color = activeTheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        QuickAction("ثبت درآمد", Icons.Default.AddCircle, activeTheme.primary, Modifier.weight(1f)) { navigateTo("ثبت درآمد") }
-QuickAction("ثبت هزینه", Icons.Default.RemoveCircle, activeTheme.secondary, Modifier.weight(1f)) { navigateTo("ثبت هزینه") }
+                    Text(
+    "دسترسی سریع",
+    color = activeTheme.primary,
+    fontWeight = FontWeight.Bold,
+    fontSize = 18.sp
+)
+
+Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(10.dp)
+) {
+    QuickAction(
+        "ثبت درآمد",
+        Icons.Default.AddCircle,
+        activeTheme.primary,
+        Modifier.weight(1f),
+        activeTheme.id
+    ) {
+        navigateTo("ثبت درآمد")
+    }
+
+    QuickAction(
+        "ثبت هزینه",
+        Icons.Default.RemoveCircle,
+        activeTheme.secondary,
+        Modifier.weight(1f),
+        activeTheme.id
+    ) {
+        navigateTo("ثبت هزینه")
+    }
 }
 Text("تراکنش‌های اخیر", color = activeTheme.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Row(
