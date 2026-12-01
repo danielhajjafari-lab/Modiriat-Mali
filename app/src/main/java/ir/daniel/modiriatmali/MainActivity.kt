@@ -3228,7 +3228,10 @@ alerts.forEach { alert ->
 }
 
 "تنظیم هشدارها" -> {
-    BudgetAlertsScreen(db)
+    BudgetAlertsScreen(
+    db = db,
+    activeTheme = activeTheme
+)
 }
 "قفل بخش‌های خصوصی" -> {
     PrivateSectionLockScreen(themePreferences)
@@ -4402,7 +4405,10 @@ trackColor = activeTheme.secondary.copy(alpha = 0.15f)
     }
 }
 @Composable
-private fun BudgetAlertsScreen(db: FinanceDb) {
+private fun BudgetAlertsScreen(
+    db: FinanceDb,
+    activeTheme: AppThemePreset
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var alerts by remember { mutableStateOf(db.getBudgetAlerts()) }
