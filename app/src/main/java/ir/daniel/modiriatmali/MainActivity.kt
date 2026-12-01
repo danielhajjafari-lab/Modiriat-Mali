@@ -7557,6 +7557,9 @@ var testResult by remember { mutableStateOf("") }
         }
 
         Card(
+            colors = CardDefaults.cardColors(
+    containerColor = activeTheme.surface
+)
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -7576,7 +7579,16 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = { bankName = it },
                     label = { Text("نام بانک") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                 )
 
                 OutlinedTextField(
@@ -7584,7 +7596,16 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = { senderKeyword = it },
                     label = { Text("کلمه شناسایی فرستنده پیامک") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                 )
 
                 OutlinedTextField(
@@ -7592,6 +7613,15 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = { incomeKeywords = it },
                     label = {
                         Text("کلمات واریز (با ویرگول جدا کن)")
+                        colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -7601,6 +7631,15 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = { expenseKeywords = it },
                     label = {
                         Text("کلمات برداشت (با ویرگول جدا کن)")
+                        colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -7610,6 +7649,15 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = { amountStart = it },
                     label = { Text("عبارت قبل از مبلغ") },
                     modifier = Modifier.fillMaxWidth()
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                 )
 
                 OutlinedTextField(
@@ -7617,6 +7665,15 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = { amountEnd = it },
                     label = { Text("عبارت بعد از مبلغ") },
                     modifier = Modifier.fillMaxWidth()
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                 )
 
                 Text("واحد مبلغ")
@@ -7628,12 +7685,24 @@ var testResult by remember { mutableStateOf("") }
                         selected = unit == "ریال",
                         onClick = { unit = "ریال" },
                         label = { Text("ریال") }
+                        colors = FilterChipDefaults.filterChipColors(
+    selectedContainerColor = activeTheme.primary,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+    containerColor = activeTheme.surface,
+    labelColor = activeTheme.secondary
+)
                     )
 
                     FilterChip(
                         selected = unit == "تومان",
                         onClick = { unit = "تومان" },
                         label = { Text("تومان") }
+                        colors = FilterChipDefaults.filterChipColors(
+    selectedContainerColor = activeTheme.primary,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+    containerColor = activeTheme.surface,
+    labelColor = activeTheme.secondary
+)
                     )
                 }
                 OutlinedTextField(
@@ -7641,6 +7710,15 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = { balanceKeyword = it },
                     label = {
                         Text("کلمه موجودی برای نادیده‌گرفتن مبلغ")
+                        colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -7657,7 +7735,16 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = { sampleSender = it },
                     label = { Text("شماره یا نام فرستنده نمونه") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                 )
 
                 OutlinedTextField(
@@ -7665,6 +7752,15 @@ var testResult by remember { mutableStateOf("") }
                     onValueChange = {
                         sampleSms = it
                         testResult = ""
+                        colors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = activeTheme.primary,
+    unfocusedLabelColor = activeTheme.secondary,
+    cursorColor = activeTheme.primary
+)
                     },
                     label = { Text("متن کامل پیامک نمونه") },
                     modifier = Modifier.fillMaxWidth(),
@@ -7675,6 +7771,13 @@ var testResult by remember { mutableStateOf("") }
                     onClick = {
                         if (bankName.isBlank()) {
                             testResult = "ابتدا نام بانک را وارد کن."
+                            colors = ButtonDefaults.outlinedButtonColors(
+    contentColor = activeTheme.primary
+),
+border = BorderStroke(
+    1.dp,
+    activeTheme.primary.copy(alpha = 0.65f)
+)
                         } else if (sampleSms.isBlank()) {
                             testResult = "متن پیامک نمونه را وارد کن."
                         } else {
@@ -7789,6 +7892,13 @@ var testResult by remember { mutableStateOf("") }
                     OutlinedButton(
                         onClick = { clearForm() },
                         modifier = Modifier.fillMaxWidth()
+                        colors = ButtonDefaults.outlinedButtonColors(
+    contentColor = activeTheme.primary
+),
+border = BorderStroke(
+    1.dp,
+    activeTheme.primary.copy(alpha = 0.65f)
+)
                     ) {
                         Text("لغو ویرایش")
                     }
@@ -7842,6 +7952,13 @@ rules.groupBy { it.bankName }.forEach { (groupBankName, bankRules) ->
                     expandedBanks =
                         if (groupBankName in expandedBanks) {
                             expandedBanks - groupBankName
+                            colors = ButtonDefaults.outlinedButtonColors(
+    contentColor = activeTheme.primary
+),
+border = BorderStroke(
+    1.dp,
+    activeTheme.primary.copy(alpha = 0.65f)
+)
                         } else {
                             expandedBanks + groupBankName
                         }
@@ -7890,6 +8007,13 @@ rules.groupBy { it.bankName }.forEach { (groupBankName, bankRules) ->
                                         balanceKeyword = rule.balanceKeyword
                                         enabled = rule.enabled
                                         message = ""
+                                        colors = ButtonDefaults.outlinedButtonColors(
+    contentColor = activeTheme.primary
+),
+border = BorderStroke(
+    1.dp,
+    activeTheme.primary.copy(alpha = 0.65f)
+)
                                     }
                                 ) {
                                     Text("ویرایش")
@@ -7901,6 +8025,13 @@ rules.groupBy { it.bankName }.forEach { (groupBankName, bankRules) ->
                                             db.deleteSmsBankRule(rule.id)
                                             if (editingId == rule.id) {
                                                 clearForm()
+                                                colors = ButtonDefaults.outlinedButtonColors(
+    contentColor = activeTheme.primary
+),
+border = BorderStroke(
+    1.dp,
+    activeTheme.primary.copy(alpha = 0.65f)
+)
                                             }
                                             onChanged()
                                         }
