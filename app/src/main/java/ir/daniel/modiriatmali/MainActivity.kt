@@ -2858,13 +2858,47 @@ Card(
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            "عملکرد این ماه",
-            color = activeTheme.primary,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
+                val performanceIcon = when (activeTheme.id) {
+            "royal" -> Icons.Default.AccountBalance
+            "neon" -> Icons.Default.BarChart
+            "light" -> Icons.Default.TrendingUp
+            "glass" -> Icons.Default.BarChart
+            "ocean" -> Icons.Default.TrendingUp
+            "purple" -> Icons.Default.BarChart
+            "forest" -> Icons.Default.AccountBalance
+            "tech" -> Icons.Default.TrendingUp
+            else -> Icons.Default.BarChart
+        }
 
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(
+                        if (isNeonTheme) RoundedCornerShape(13.dp)
+                        else RoundedCornerShape(11.dp)
+                    )
+                    .background(activeTheme.primary.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = performanceIcon,
+                    contentDescription = "عملکرد ماهانه",
+                    tint = activeTheme.primary,
+                    modifier = Modifier.size(23.dp)
+                )
+            }
+
+            Text(
+                "عملکرد این ماه",
+                color = activeTheme.primary,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
