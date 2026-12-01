@@ -5046,19 +5046,23 @@ private fun PrivateSectionLockScreen(
     }
 }
 
+
 @Composable
-private fun EmptyCard(message: String) {
+private fun EmptyCard(
+    message: String,
+    activeTheme: AppThemePreset
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = activeTheme.surface
         ),
         shape = RoundedCornerShape(24.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            activeTheme.primary.copy(alpha = 0.35f)
         )
     ) {
         Column(
@@ -5072,7 +5076,7 @@ private fun EmptyCard(message: String) {
                 modifier = Modifier
                     .size(58.dp)
                     .background(
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        activeTheme.primary.copy(alpha = 0.12f),
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -5080,14 +5084,14 @@ private fun EmptyCard(message: String) {
                 Icon(
                     Icons.Default.ReceiptLong,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = activeTheme.primary,
                     modifier = Modifier.size(30.dp)
                 )
             }
 
             Text(
                 message,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = activeTheme.secondary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center
@@ -5095,6 +5099,7 @@ private fun EmptyCard(message: String) {
         }
     }
 }
+
 
 @Composable
 private fun SettingsScreen(
