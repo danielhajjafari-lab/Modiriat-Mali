@@ -2506,15 +2506,6 @@ Row(
     }
 }
 
-                
-                    if (dailyBudgetLimit > 0L) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(20.dp),
-border = androidx.compose.foundation.BorderStroke(
 
 if (dailyBudgetLimit > 0L) {
     Card(
