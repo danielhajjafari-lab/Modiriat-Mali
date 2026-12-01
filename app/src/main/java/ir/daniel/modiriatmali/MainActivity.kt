@@ -5405,7 +5405,7 @@ private fun AppThemeScreen(
     ) {
         Text(
             "شخصی‌سازی ظاهر برنامه",
-            color = activeTheme.primary
+            color = activeTheme.primary,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold
         )
@@ -5414,197 +5414,207 @@ private fun AppThemeScreen(
             "قالب مورد علاقه‌ات رو انتخاب کن.",
             color = activeTheme.secondary
         )
-Text(
-    "انتخاب آیکون برنامه",
-    color = activeTheme.primary
-    fontSize = 19.sp,
-    fontWeight = FontWeight.Bold
-)
 
-
-val launcherIcons = listOf(
-    Triple("wallet", "کیف پول", Icons.Default.AccountBalanceWallet),
-    Triple("chart", "نمودار", Icons.Default.BarChart),
-    Triple("coin", "سکه", Icons.Default.Paid),
-    Triple("bank", "بانک", Icons.Default.AccountBalance),
-    Triple("savings", "پس‌انداز", Icons.Default.Savings),
-    Triple("receipt", "رسید مالی", Icons.Default.ReceiptLong),
-    Triple("calculator", "ماشین‌حساب", Icons.Default.Calculate),
-    Triple("card", "کارت بانکی", Icons.Default.CreditCard)
-
-)
-
-
-launcherIcons.forEach { item ->
-    val selected = selectedIconId == item.first
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                onIconSelected(item.first)
-            },
-        border = if (selected) {
-            androidx.compose.foundation.BorderStroke(
-                2.dp,
-                activeTheme.primary
-            )
-        } else null,
-        colors = CardDefaults.cardColors(
-            containerColor = activeTheme.surface
+        Text(
+            "انتخاب آیکون برنامه",
+            color = activeTheme.primary,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
         )
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp).fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(
-    item.third,
-    contentDescription = null,
-    tint = activeTheme.primary
-    modifier = Modifier.size(40.dp)
-)
-                
-                Text(item.second)
-            }
 
-            if (selected) {
-                Icon(
-                    Icons.Default.CheckCircle,
-                    contentDescription = null,
-                    tint = activeTheme.primary
-                )
-            }
-        }
-    }
-}
+        val launcherIcons = listOf(
+            Triple("wallet", "کیف پول", Icons.Default.AccountBalanceWallet),
+            Triple("chart", "نمودار", Icons.Default.BarChart),
+            Triple("coin", "سکه", Icons.Default.Paid),
+            Triple("bank", "بانک", Icons.Default.AccountBalance),
+            Triple("savings", "پس‌انداز", Icons.Default.Savings),
+            Triple("receipt", "رسید مالی", Icons.Default.ReceiptLong),
+            Triple("calculator", "ماشین‌حساب", Icons.Default.Calculate),
+            Triple("card", "کارت بانکی", Icons.Default.CreditCard)
+        )
 
-appThemePresets.chunked(2).forEach { themeRow ->
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        themeRow.forEach { preset ->
-            val selected = selectedThemeId == preset.id
-
-            val descriptionColor = if (
-                preset.id == "light" || preset.id == "ocean"
-            ) {
-                Color(0xFF555555)
-            } else {
-                Color(0xFFB8B8C8)
-            }
+        launcherIcons.forEach { item ->
+            val selected = selectedIconId == item.first
 
             Card(
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .clickable {
-                        onThemeSelected(preset.id)
+                        onIconSelected(item.first)
                     },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = preset.surface
-                ),
                 border = if (selected) {
                     androidx.compose.foundation.BorderStroke(
                         2.dp,
-                        preset.primary
+                        activeTheme.primary
                     )
-                } else null
+                } else null,
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
             ) {
-                Column(
+                Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                        .padding(16.dp)
+                        .fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(85.dp)
-                            .background(
-                                preset.background,
-                                RoundedCornerShape(12.dp)
-                            ),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            preset.icon,
-                            fontSize = 42.sp
+                        Icon(
+                            item.third,
+                            contentDescription = null,
+                            tint = activeTheme.primary,
+                            modifier = Modifier.size(40.dp)
                         )
 
-                        if (selected) {
-                            Icon(
-                                Icons.Default.CheckCircle,
-                                contentDescription = "تم انتخاب‌شده",
-                                tint = preset.primary,
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(5.dp)
-                            )
-                        }
+                        Text(
+                            item.second,
+                            color = activeTheme.secondary
+                        )
                     }
 
-                    Text(
-                        preset.name,
-                        color = preset.primary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Text(
-                        preset.description,
-                        color = descriptionColor,
-                        fontSize = 10.sp,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(7.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .background(
-                                    preset.primary,
-                                    RoundedCornerShape(8.dp)
-                                )
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .background(
-                                    preset.secondary,
-                                    RoundedCornerShape(8.dp)
-                                )
+                    if (selected) {
+                        Icon(
+                            Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = activeTheme.primary
                         )
                     }
                 }
             }
         }
 
-        if (themeRow.size == 1) {
-            Spacer(modifier = Modifier.weight(1f))
+        Text(
+            "انتخاب تم برنامه",
+            color = activeTheme.primary,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        appThemePresets.chunked(2).forEach { themeRow ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                themeRow.forEach { preset ->
+                    val selected = selectedThemeId == preset.id
+
+                    val descriptionColor = if (
+                        preset.id == "light" || preset.id == "ocean"
+                    ) {
+                        Color(0xFF555555)
+                    } else {
+                        Color(0xFFB8B8C8)
+                    }
+
+                    Card(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable {
+                                onThemeSelected(preset.id)
+                            },
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = preset.surface
+                        ),
+                        border = if (selected) {
+                            androidx.compose.foundation.BorderStroke(
+                                2.dp,
+                                activeTheme.primary
+                            )
+                        } else null
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(85.dp)
+                                    .background(
+                                        preset.background,
+                                        RoundedCornerShape(12.dp)
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    preset.icon,
+                                    fontSize = 42.sp
+                                )
+
+                                if (selected) {
+                                    Icon(
+                                        Icons.Default.CheckCircle,
+                                        contentDescription = "تم انتخاب‌شده",
+                                        tint = preset.primary,
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .padding(5.dp)
+                                    )
+                                }
+                            }
+
+                            Text(
+                                preset.name,
+                                color = preset.primary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
+
+                            Text(
+                                preset.description,
+                                color = descriptionColor,
+                                fontSize = 10.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2
+                            )
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(7.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .background(
+                                            preset.primary,
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                )
+
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .background(
+                                            preset.secondary,
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (themeRow.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
         }
     }
-}  
-    }
 }
-    
+
 @Composable
 private fun FinanceCalculator(activeTheme: AppThemePreset) {
     val calculatorPrefs = LocalContext.current.getSharedPreferences(
