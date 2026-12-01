@@ -2507,31 +2507,87 @@ Row(
     }
 }
 
-
 if (dailyBudgetLimit > 0L) {
+    val budgetRoyal = activeTheme.id == "royal"
+    val budgetNeon = activeTheme.id == "neon"
+
+    val budgetShape = when {
+        budgetRoyal -> RoundedCornerShape(18.dp)
+        budgetNeon -> RoundedCornerShape(28.dp)
+        else -> RoundedCornerShape(20.dp)
+    }
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = if (budgetNeon) 14.dp else 6.dp,
+                shape = budgetShape,
+                ambientColor = activeTheme.primary.copy(
+                    alpha = if (budgetNeon) 0.45f else 0.20f
+                ),
+                spotColor = activeTheme.secondary.copy(alpha = 0.30f)
+            ),
         colors = CardDefaults.cardColors(
             containerColor = activeTheme.surface
         ),
-        shape = RoundedCornerShape(20.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            activeTheme.secondary.copy(alpha = 0.35f)
+        shape = budgetShape,
+        border = BorderStroke(
+            width = if (budgetRoyal || budgetNeon) 2.dp else 1.dp,
+            color = activeTheme.primary.copy(
+                alpha = if (budgetRoyal || budgetNeon) 0.75f else 0.35f
+            )
         )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = when {
+                            budgetRoyal -> listOf(
+                                Color(0xFF38290B),
+                                Color(0xFF21190F),
+                                Color(0xFF100D08)
+                            )
+                            budgetNeon -> listOf(
+                                Color(0xFF12364A),
+                                Color(0xFF111B32),
+                                Color(0xFF070B18)
+                            )
+                            else -> listOf(
+                                activeTheme.surface,
+                                activeTheme.background
+                            )
+                        }
+                    )
+                )
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                "بودجه روزانه",
-                color = activeTheme.primary,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = when {
+                        budgetRoyal -> Icons.Default.AccountBalance
+                        budgetNeon -> Icons.Default.Speed
+                        else -> Icons.Default.PieChart
+                    },
+                    contentDescription = "بودجه روزانه",
+                    tint = activeTheme.primary,
+                    modifier = Modifier.size(27.dp)
+                )
+
+                Text(
+                    "بودجه روزانه",
+                    color = activeTheme.primary,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -2545,7 +2601,7 @@ if (dailyBudgetLimit > 0L) {
 
                 Text(
                     "سقف: ${displayMoney(dailyBudgetLimit)}",
-                    color = activeTheme.secondary
+                    color = Color.White
                 )
             }
 
@@ -2553,9 +2609,9 @@ if (dailyBudgetLimit > 0L) {
                 progress = { budgetProgress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(10.dp),
+                    .height(if (budgetNeon) 13.dp else 10.dp),
                 color = budgetColor,
-                trackColor = activeTheme.secondary.copy(alpha = 0.20f)
+                trackColor = activeTheme.secondary.copy(alpha = 0.22f)
             )
 
             Text(
@@ -2567,7 +2623,7 @@ if (dailyBudgetLimit > 0L) {
                 color = if (budgetPercentage >= 100) {
                     MaterialTheme.colorScheme.error
                 } else {
-                    activeTheme.secondary
+                    Color.White
                 },
                 fontWeight = FontWeight.Medium
             )
