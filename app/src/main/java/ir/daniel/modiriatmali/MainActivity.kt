@@ -3628,29 +3628,51 @@ private fun CategoryManager(
         db.getCategories(type)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = activeTheme.secondary,
+        unfocusedTextColor = activeTheme.secondary,
+        focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary
+    )
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Button(
-                onClick = { type = "هزینه"; message = "" },
+                onClick = {
+                    type = "هزینه"
+                    message = ""
+                },
                 colors = ButtonDefaults.buttonColors(
-    containerColor = if (type == "هزینه")
-        activeTheme.primary else activeTheme.surface,
-    contentColor = if (type == "هزینه")
-        Color.White else activeTheme.secondary
-),
+                    containerColor = if (type == "هزینه")
+                        activeTheme.primary else activeTheme.surface,
+                    contentColor = if (type == "هزینه")
+                        Color.White else activeTheme.secondary
+                ),
                 modifier = Modifier.weight(1f)
             ) {
                 Text("دسته‌های هزینه")
             }
 
             Button(
-                onClick = { type = "درآمد"; message = "" },
+                onClick = {
+                    type = "درآمد"
+                    message = ""
+                },
                 colors = ButtonDefaults.buttonColors(
-    containerColor = if (type == "درآمد")
-        activeTheme.primary else activeTheme.surface,
-    contentColor = if (type == "درآمد")
-        Color.White else activeTheme.secondary
-),
+                    containerColor = if (type == "درآمد")
+                        activeTheme.primary else activeTheme.surface,
+                    contentColor = if (type == "درآمد")
+                        Color.White else activeTheme.secondary
+                ),
                 modifier = Modifier.weight(1f)
             ) {
                 Text("دسته‌های درآمد")
@@ -3659,26 +3681,22 @@ private fun CategoryManager(
 
         OutlinedTextField(
             value = newName,
-            onValueChange = { newName = it; message = "" },
+            onValueChange = {
+                newName = it
+                message = ""
+            },
             label = {
-    Text("نام دسته جدید", color = activeTheme.secondary)
-},
-modifier = Modifier.fillMaxWidth(),
-colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = activeTheme.secondary,
-    unfocusedTextColor = activeTheme.secondary,
-    focusedContainerColor = activeTheme.surface,
-    unfocusedContainerColor = activeTheme.surface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-),
+                Text(
+                    "نام دسته جدید",
+                    color = activeTheme.secondary
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = fieldColors,
             singleLine = true
         )
 
-                        Button(
+        Button(
             onClick = {
                 if (newName.isBlank()) {
                     message = "نام دسته را وارد کن."
@@ -3696,32 +3714,39 @@ colors = OutlinedTextFieldDefaults.colors(
                 containerColor = activeTheme.primary,
                 contentColor = Color.White
             )
-                ) {
+        ) {
             Text("افزودن دسته")
         }
 
-        Text(message, color = activeTheme.primary)
+        if (message.isNotBlank()) {
+            Text(
+                message,
+                color = activeTheme.primary
+            )
+        }
 
         Text(
-    "فهرست دسته‌های ${type}",
-    color = activeTheme.primary,
-    fontWeight = FontWeight.Bold
-)
+            "فهرست دسته‌های $type",
+            color = activeTheme.primary,
+            fontWeight = FontWeight.Bold
+        )
 
         categories.forEach { name ->
-    Card(
-    colors = CardDefaults.cardColors(
-        containerColor = activeTheme.surface
-    ),
-    shape = RoundedCornerShape(18.dp),
-    border = androidx.compose.foundation.BorderStroke(
-        1.dp,
-        activeTheme.primary.copy(alpha = 0.35f)
-    )
-) {
-
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                shape = RoundedCornerShape(18.dp),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    activeTheme.primary.copy(alpha = 0.35f)
+                )
+            ) {
                 Row(
-                    Modifier.fillMaxWidth().padding(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -3734,7 +3759,7 @@ colors = OutlinedTextFieldDefaults.colors(
                         ) {
                             Icon(
                                 Icons.Default.Edit,
-                                "ویرایش",
+                                contentDescription = "ویرایش",
                                 tint = activeTheme.primary
                             )
                         }
@@ -3752,13 +3777,16 @@ colors = OutlinedTextFieldDefaults.colors(
                         ) {
                             Icon(
                                 Icons.Default.Delete,
-                                "حذف",
+                                contentDescription = "حذف",
                                 tint = activeTheme.secondary
                             )
                         }
                     }
 
-                    Text(name, color = activeTheme.secondary)
+                    Text(
+                        name,
+                        color = activeTheme.secondary
+                    )
                 }
             }
         }
@@ -3766,28 +3794,28 @@ colors = OutlinedTextFieldDefaults.colors(
 
     editingName?.let { oldName ->
         AlertDialog(
-            onDismissRequest = { editingName = null },
+            onDismissRequest = {
+                editingName = null
+            },
             title = {
-    Text("تغییر نام دسته", color = activeTheme.primary)
-},
+                Text(
+                    "تغییر نام دسته",
+                    color = activeTheme.primary
+                )
+            },
             text = {
                 OutlinedTextField(
                     value = editText,
-                    onValueChange = { editText = it },
+                    onValueChange = {
+                        editText = it
+                    },
                     label = {
-    Text("نام جدید", color = activeTheme.secondary)
-},
-colors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = activeTheme.secondary,
-    unfocusedTextColor = activeTheme.secondary,
-    focusedContainerColor = activeTheme.surface,
-    unfocusedContainerColor = activeTheme.surface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-),
+                        Text(
+                            "نام جدید",
+                            color = activeTheme.secondary
+                        )
+                    },
+                    colors = fieldColors,
                     singleLine = true
                 )
             },
@@ -3795,7 +3823,8 @@ colors = OutlinedTextFieldDefaults.colors(
                 TextButton(
                     onClick = {
                         if (editText.isNotBlank()) {
-                            if (db.renameCategory(
+                            if (
+                                db.renameCategory(
                                     type,
                                     oldName,
                                     editText.trim()
@@ -3806,17 +3835,28 @@ colors = OutlinedTextFieldDefaults.colors(
                                 message = "نام دسته تغییر کرد."
                                 editingName = null
                             } else {
-                                message = "تغییر نام انجام نشد؛ شاید نام تکراری باشد."
+                                message =
+                                    "تغییر نام انجام نشد؛ شاید نام تکراری باشد."
                             }
                         }
                     }
                 ) {
-                    Text("ذخیره", color = activeTheme.primary)
+                    Text(
+                        "ذخیره",
+                        color = activeTheme.primary
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { editingName = null }) {
-                    Text("انصراف", color = activeTheme.secondary)
+                TextButton(
+                    onClick = {
+                        editingName = null
+                    }
+                ) {
+                    Text(
+                        "انصراف",
+                        color = activeTheme.secondary
+                    )
                 }
             },
             containerColor = activeTheme.surface
