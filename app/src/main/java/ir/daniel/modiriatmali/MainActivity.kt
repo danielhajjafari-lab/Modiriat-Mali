@@ -3214,15 +3214,30 @@ Row(
                     fontWeight = FontWeight.Bold
                 )
             },
+            shape = when (activeTheme.id) {
+                "royal" -> RoundedCornerShape(12.dp)
+                "neon" -> RoundedCornerShape(16.dp)
+                else -> FilterChipDefaults.shape
+            },
             colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = chipColor.copy(alpha = 0.18f),
+                selectedContainerColor = when (activeTheme.id) {
+                    "royal" -> Color(0xFF49350D)
+                    "neon" -> Color(0xFF103C49)
+                    else -> chipColor.copy(alpha = 0.18f)
+                },
                 selectedLabelColor = chipColor,
-                containerColor = activeTheme.surface,
+                containerColor = when (activeTheme.id) {
+                    "royal" -> Color(0xFF21190F)
+                    "neon" -> Color(0xFF111B32)
+                    else -> activeTheme.surface
+                },
                 labelColor = activeTheme.secondary
             ),
             border = androidx.compose.foundation.BorderStroke(
-                1.dp,
-                if (selected) {
+                width = if (
+                    selected && (activeTheme.id == "royal" || activeTheme.id == "neon")
+                ) 1.8.dp else 1.dp,
+                color = if (selected) {
                     chipColor
                 } else {
                     activeTheme.primary.copy(alpha = 0.35f)
