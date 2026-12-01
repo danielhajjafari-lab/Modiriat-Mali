@@ -3871,153 +3871,140 @@ private fun AdvancedTransactionSearch(
             matchesMin && matchesMax
     }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = activeTheme.secondary,
+        unfocusedTextColor = activeTheme.secondary,
+        focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = activeTheme.secondary,
+        cursorColor = activeTheme.primary
+    )
+
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-                OutlinedTextField(
+        OutlinedTextField(
             value = searchText,
             onValueChange = { searchText = it },
-            label = { Text("جست‌وجو در مبلغ، توضیحات و دسته") },
+            label = {
+                Text(
+                    "جست‌وجو در مبلغ، توضیحات و دسته",
+                    color = activeTheme.secondary
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                focusedBorderColor = activeTheme.primary,
-                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-unfocusedLabelColor = activeTheme.secondary,
-                focusedLabelColor = activeTheme.primary,
-cursorColor = activeTheme.primary
-            )
+            colors = fieldColors
         )
 
         Text(
-    "نوع تراکنش",
-    color = activeTheme.primary,
-    fontWeight = FontWeight.Bold
-)
+            "نوع تراکنش",
+            color = activeTheme.primary,
+            fontWeight = FontWeight.Bold
+        )
+
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf("همه", "درآمد", "هزینه").forEach { type ->
-                                Button(
+                Button(
                     onClick = { selectedType = type },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (selectedType == type)
-    activeTheme.primary
-else
-    activeTheme.surface,
-                        contentColor = if (selectedType == type)
-                            MaterialTheme.colorScheme.onPrimary
+                            activeTheme.primary
                         else
-    activeTheme.secondary
+                            activeTheme.surface,
+                        contentColor = if (selectedType == type)
+                            Color.White
+                        else
+                            activeTheme.secondary
                     ),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(type)
-                                }
+                }
             }
         }
 
-                OutlinedTextField(
+        OutlinedTextField(
             value = categoryText,
             onValueChange = { categoryText = it },
-            label = { Text("فیلتر دسته‌بندی") },
+            label = {
+                Text("فیلتر دسته‌بندی", color = activeTheme.secondary)
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                focusedBorderColor = activeTheme.primary,
-                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-unfocusedLabelColor = activeTheme.secondary,
-                focusedLabelColor = activeTheme.primary,
-cursorColor = activeTheme.primary
-            )
+            colors = fieldColors
         )
 
-                OutlinedTextField(
+        OutlinedTextField(
             value = dateText,
             onValueChange = { dateText = it },
-            label = { Text("تاریخ (مثلاً ۱۴۰۵/۰۸)") },
+            label = {
+                Text(
+                    "تاریخ (مثلاً ۱۴۰۵/۰۸)",
+                    color = activeTheme.secondary
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                focusedBorderColor = activeTheme.primary,
-                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-unfocusedLabelColor = activeTheme.secondary,
-                focusedLabelColor = activeTheme.primary,
-cursorColor = activeTheme.primary
-            )
+            colors = fieldColors
         )
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-                        OutlinedTextField(
+            OutlinedTextField(
                 value = minAmount,
                 onValueChange = {
                     minAmount = toEnglishDigits(it).filter(Char::isDigit)
                 },
-                label = { Text("حداقل مبلغ") },
+                label = {
+                    Text("حداقل مبلغ", color = activeTheme.secondary)
+                },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    focusedBorderColor = activeTheme.primary,
-                    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-unfocusedLabelColor = activeTheme.secondary,
-                    focusedLabelColor = activeTheme.primary,
-cursorColor = activeTheme.primary
-                )
+                colors = fieldColors
             )
 
-                        OutlinedTextField(
+            OutlinedTextField(
                 value = maxAmount,
                 onValueChange = {
                     maxAmount = toEnglishDigits(it).filter(Char::isDigit)
                 },
-                label = { Text("حداکثر مبلغ") },
+                label = {
+                    Text("حداکثر مبلغ", color = activeTheme.secondary)
+                },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    focusedBorderColor = activeTheme.primary,
-                    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-unfocusedLabelColor = activeTheme.secondary,
-                    focusedLabelColor = activeTheme.primary,
-cursorColor = activeTheme.primary
-                )
+                colors = fieldColors
             )
         }
 
         Text(
-    "تعداد نتایج: ${filtered.size}",
-    color = activeTheme.primary,
-    fontWeight = FontWeight.Bold
-)
-
-
-if (filtered.isEmpty()) {
-    EmptyCard(
-        message = "تراکنشی با این مشخصات پیدا نشد.",
-        activeTheme = activeTheme
-    )
-} else {
-    filtered.forEach { item ->
-        TransactionRow(
-            item = item,
-            activeTheme = activeTheme,
-            onEdit = { onEdit(item) },
-            onDelete = { onDelete(item) }
+            "تعداد نتایج: ${filtered.size}",
+            color = activeTheme.primary,
+            fontWeight = FontWeight.Bold
         )
-    }
-}
 
+        if (filtered.isEmpty()) {
+            EmptyCard(
+                message = "تراکنشی با این مشخصات پیدا نشد.",
+                activeTheme = activeTheme
+            )
+        } else {
+            filtered.forEach { item ->
+                TransactionRow(
+                    item = item,
+                    activeTheme = activeTheme,
+                    onEdit = { onEdit(item) },
+                    onDelete = { onDelete(item) }
+                )
+            }
+        }
     }
 }
 
