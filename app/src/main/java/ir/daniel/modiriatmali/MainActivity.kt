@@ -3126,21 +3126,59 @@ Row(
         else -> Icons.Default.ReceiptLong
     }
 
+    val recentIconShape = when (activeTheme.id) {
+        "royal" -> RoundedCornerShape(12.dp)
+        "neon" -> RoundedCornerShape(14.dp)
+        else -> RoundedCornerShape(11.dp)
+    }
+
     Box(
         modifier = Modifier
-            .size(38.dp)
-            .clip(
-                if (activeTheme.id == "neon") RoundedCornerShape(13.dp)
-                else RoundedCornerShape(11.dp)
+            .size(
+                when (activeTheme.id) {
+                    "royal" -> 42.dp
+                    "neon" -> 44.dp
+                    else -> 38.dp
+                }
             )
-            .background(activeTheme.primary.copy(alpha = 0.15f)),
+            .shadow(
+                elevation = when (activeTheme.id) {
+                    "royal" -> 8.dp
+                    "neon" -> 12.dp
+                    else -> 0.dp
+                },
+                shape = recentIconShape,
+                ambientColor = activeTheme.primary.copy(alpha = 0.55f),
+                spotColor = activeTheme.secondary.copy(alpha = 0.45f)
+            )
+            .clip(recentIconShape)
+            .background(
+                when (activeTheme.id) {
+                    "royal" -> Color(0xFF2A210F)
+                    "neon" -> Color(0xFF10283A)
+                    else -> activeTheme.primary.copy(alpha = 0.15f)
+                }
+            )
+            .then(
+                if (activeTheme.id == "neon" || activeTheme.id == "royal") {
+                    Modifier.border(
+                        width = 1.3.dp,
+                        color = activeTheme.primary.copy(alpha = 0.85f),
+                        shape = recentIconShape
+                    )
+                } else {
+                    Modifier
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = recentIcon,
             contentDescription = "تراکنش‌های اخیر",
             tint = activeTheme.primary,
-            modifier = Modifier.size(23.dp)
+            modifier = Modifier.size(
+                if (activeTheme.id == "royal" || activeTheme.id == "neon") 25.dp else 23.dp
+            )
         )
     }
 
