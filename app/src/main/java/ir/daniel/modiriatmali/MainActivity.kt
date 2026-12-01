@@ -3067,9 +3067,8 @@ alerts.forEach { alert ->
     SmsBankRulesScreen(db, refresh, activeTheme) {
     refresh++
     }
-                        }
-                        "ماشین‌حساب" -> {
-    FinanceCalculator()
+                        }"ماشین‌حساب" -> {
+    FinanceCalculator(activeTheme = activeTheme)
                         }
                                                 "جستجو و تاریخچه" -> {
                             AdvancedTransactionSearch(
@@ -5601,12 +5600,16 @@ appThemePresets.chunked(2).forEach { themeRow ->
 }  
     }
 }
+    
 @Composable
-private fun FinanceCalculator() {
+private fun FinanceCalculator(activeTheme: AppThemePreset) {
     val calculatorPrefs = LocalContext.current.getSharedPreferences(
         "calculator_history",
         Context.MODE_PRIVATE
     )
+
+    val scope = rememberCoroutineScope()
+    val handleOffset = remember { Animatable(0f) }
 
     var calculationHistory by remember {
         mutableStateOf(
@@ -5621,7 +5624,8 @@ private fun FinanceCalculator() {
             }.getOrDefault(emptyList())
         )
     }
-var historyStage by remember { mutableStateOf(0) }
+
+    var historyStage by remember { mutableStateOf(0) }
     var display by remember { mutableStateOf("0") }
     var storedValue by remember { mutableStateOf<Double?>(null) }
     var pendingOperator by remember { mutableStateOf<String?>(null) }
@@ -5675,7 +5679,8 @@ var historyStage by remember { mutableStateOf(0) }
 
             "⌫" -> {
                 if (!startNewNumber && display != "خطا") {
-                    display = if (display.length <= 1 ||
+                    display = if (
+                        display.length <= 1 ||
                         (display.length == 2 && display.startsWith("-"))
                     ) {
                         "0"
@@ -5703,7 +5708,8 @@ var historyStage by remember { mutableStateOf(0) }
             "+", "−", "×", "÷" -> {
                 val current = display.toDoubleOrNull() ?: return
 
-                if (storedValue != null &&
+                if (
+                    storedValue != null &&
                     pendingOperator != null &&
                     !startNewNumber
                 ) {
@@ -5790,16 +5796,19 @@ var historyStage by remember { mutableStateOf(0) }
     )
 
     Column(
-    modifier = Modifier
-        .fillMaxSize()
-        .animateContentSize(
-    animationSpec = tween(durationMillis = 450)
-)
-.padding(12.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .animateContentSize(
+                animationSpec = tween(
+                    durationMillis = 350,
+                    easing = FastOutSlowInEasing
+                )
+            )
+            .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-    
-        // حافظه کشویی
+
+        // پنل تاریخچه کشویی
         if (historyStage > 0) {
             Card(
                 modifier = Modifier
@@ -5809,9 +5818,19 @@ var historyStage by remember { mutableStateOf(0) }
                         else Modifier.height(58.dp)
                     )
                     .animateContentSize(
-    animationSpec = tween(durationMillis = 750)
-),
-                shape = RoundedCornerShape(18.dp)
+                        animationSpec = tween(
+                            durationMillis = 350,
+                            easing = FastOutSlowInEasing
+                        )
+                    ),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                border = BorderStroke(
+                    1.dp,
+                    activeTheme.primary.copy(alpha = 0.35f)
+                )
             ) {
                 if (historyStage == 1) {
                     Column(
@@ -5824,12 +5843,19 @@ var historyStage by remember { mutableStateOf(0) }
                         if (calculationHistory.isNotEmpty()) {
                             Text(
                                 calculationHistory.first().first,
-                                fontSize = 13.sp
+                                fontSize = 13.sp,
+                                color = activeTheme.secondary
                             )
                             Text(
                                 "= ${calculationHistory.first().second}",
                                 fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = activeTheme.primary
+                            )
+                        } else {
+                            Text(
+                                "هنوز محاسبه‌ای ثبت نشده است",
+                                color = activeTheme.secondary
                             )
                         }
                     }
@@ -5841,7 +5867,14 @@ var historyStage by remember { mutableStateOf(0) }
                                 .padding(horizontal = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Text(
+                                "تاریخچه محاسبات",
+                                color = activeTheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+
                             Spacer(modifier = Modifier.weight(1f))
+
                             IconButton(
                                 onClick = {
                                     calculationHistory = emptyList()
@@ -5851,7 +5884,7 @@ var historyStage by remember { mutableStateOf(0) }
                                 Icon(
                                     Icons.Default.Delete,
                                     contentDescription = "پاک کردن حافظه",
-                                    tint = MaterialTheme.colorScheme.error
+                                    tint = activeTheme.secondary
                                 )
                             }
                         }
@@ -5867,7 +5900,7 @@ var historyStage by remember { mutableStateOf(0) }
                             if (calculationHistory.isEmpty()) {
                                 Text(
                                     "هنوز محاسبه‌ای ثبت نشده است",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = activeTheme.secondary
                                 )
                             }
 
@@ -5890,7 +5923,7 @@ var historyStage by remember { mutableStateOf(0) }
                                             }
                                             .padding(horizontal = 12.dp),
                                         fontSize = 24.sp,
-                                        color = MaterialTheme.colorScheme.error
+                                        color = activeTheme.secondary
                                     )
 
                                     Spacer(modifier = Modifier.weight(1f))
@@ -5898,17 +5931,24 @@ var historyStage by remember { mutableStateOf(0) }
                                     Column(
                                         horizontalAlignment = Alignment.End
                                     ) {
-                                        Text(item.first, fontSize = 14.sp)
+                                        Text(
+                                            item.first,
+                                            fontSize = 14.sp,
+                                            color = activeTheme.secondary
+                                        )
                                         Text(
                                             "= ${item.second}",
                                             fontSize = 17.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            color = activeTheme.primary
                                         )
                                     }
                                 }
 
                                 if (index < calculationHistory.lastIndex) {
-                                    HorizontalDivider()
+                                    HorizontalDivider(
+                                        color = activeTheme.secondary.copy(alpha = 0.25f)
+                                    )
                                 }
                             }
                         }
@@ -5917,11 +5957,18 @@ var historyStage by remember { mutableStateOf(0) }
             }
         }
 
-        // نمایشگر در حالت عادی
-        if (historyStage == 0) {
+        // نمایشگر ماشین‌حساب
+        if (historyStage < 2) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp)
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                border = BorderStroke(
+                    1.dp,
+                    activeTheme.primary.copy(alpha = 0.35f)
+                )
             ) {
                 Column(
                     modifier = Modifier
@@ -5937,7 +5984,7 @@ var historyStage by remember { mutableStateOf(0) }
                             ""
                         },
                         fontSize = 20.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = activeTheme.secondary,
                         textAlign = TextAlign.End,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -5948,6 +5995,7 @@ var historyStage by remember { mutableStateOf(0) }
                         display,
                         fontSize = 48.sp,
                         fontWeight = FontWeight.Bold,
+                        color = activeTheme.primary,
                         textAlign = TextAlign.End,
                         maxLines = 1,
                         modifier = Modifier.fillMaxWidth()
@@ -5956,69 +6004,64 @@ var historyStage by remember { mutableStateOf(0) }
             }
         }
 
-
-        // نمایشگر در مرحله اول
-        if (historyStage == 1) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                    horizontalAlignment = Alignment.End
-                ) {
-                    Text(
-                        if (storedValue != null && pendingOperator != null) {
-                            "${formatNumber(storedValue!!)} $pendingOperator " +
-                                if (startNewNumber) "" else display
-                        } else {
-                            ""
-                        },
-                        fontSize = 20.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        display,
-                        fontSize = 48.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.End,
-                        maxLines = 1,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        }
-        
-
-        // دستگیره کشویی
+        // دستگیره کشویی؛ حرکت مستقیم همراه انگشت
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(24.dp)
+                .height(30.dp)
+                .graphicsLayer {
+                    translationY = handleOffset.value
+                }
                 .pointerInput(historyStage) {
                     var totalDrag = 0f
+
                     detectVerticalDragGestures(
                         onVerticalDrag = { change, dragAmount ->
                             change.consume()
                             totalDrag += dragAmount
+
+                            scope.launch {
+                                handleOffset.snapTo(
+                                    (handleOffset.value + dragAmount)
+                                        .coerceIn(-90f, 90f)
+                                )
+                            }
                         },
                         onDragEnd = {
-                            if (totalDrag > 30f) {
-                                historyStage = (historyStage + 1).coerceAtMost(2)
-                            } else if (totalDrag < -30f) {
-                                historyStage = (historyStage - 1).coerceAtLeast(0)
+                            when {
+                                totalDrag > 35f -> {
+                                    historyStage = (historyStage + 1).coerceAtMost(2)
+                                }
+
+                                totalDrag < -35f -> {
+                                    historyStage = (historyStage - 1).coerceAtLeast(0)
+                                }
                             }
+
                             totalDrag = 0f
+
+                            scope.launch {
+                                handleOffset.animateTo(
+                                    targetValue = 0f,
+                                    animationSpec = tween(
+                                        durationMillis = 280,
+                                        easing = FastOutSlowInEasing
+                                    )
+                                )
+                            }
                         },
                         onDragCancel = {
                             totalDrag = 0f
+
+                            scope.launch {
+                                handleOffset.animateTo(
+                                    targetValue = 0f,
+                                    animationSpec = tween(
+                                        durationMillis = 280,
+                                        easing = FastOutSlowInEasing
+                                    )
+                                )
+                            }
                         }
                     )
                 },
@@ -6026,71 +6069,63 @@ var historyStage by remember { mutableStateOf(0) }
         ) {
             Box(
                 modifier = Modifier
-                    .width(46.dp)
-                    .height(5.dp)
+                    .width(52.dp)
+                    .height(6.dp)
                     .background(
-                        MaterialTheme.colorScheme.onSurfaceVariant,
+                        activeTheme.primary,
                         RoundedCornerShape(50)
                     )
             )
         }
+
         // صفحه کلید
         if (historyStage < 2) {
-        Column(
-    modifier = Modifier.weight(1f),
-    verticalArrangement = Arrangement.spacedBy(8.dp)
-) {
-    rows.forEach { row ->
-            Row(
-                modifier = Modifier
-    .weight(1f)
-    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                row.forEach { key ->
-                    Button(
-    onClick = { press(key) },
-    modifier = Modifier
-        .weight(1f)
-        .fillMaxHeight(),
-    shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = when (key) {
-                                "+", "−", "×", "÷", "=" ->
-                                    MaterialTheme.colorScheme.primary
-
-                                "AC" ->
-                                    MaterialTheme.colorScheme.errorContainer
-
-                                else ->
-                                    MaterialTheme.colorScheme.surfaceVariant
-                            },
-                            contentColor = when (key) {
-                                "+", "−", "×", "÷", "=" ->
-                                    MaterialTheme.colorScheme.onPrimary
-
-                                "AC" ->
-                                    MaterialTheme.colorScheme.onErrorContainer
-
-                                else ->
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
+                rows.forEach { row ->
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            key,
-                            fontSize = 25.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        row.forEach { key ->
+                            Button(
+                                onClick = { press(key) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
+                                shape = CircleShape,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = when (key) {
+                                        "+", "−", "×", "÷", "=" ->
+                                            activeTheme.primary
+
+                                        "AC" ->
+                                            activeTheme.secondary
+
+                                        else ->
+                                            activeTheme.surface
+                                    },
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(
+                                    key,
+                                    fontSize = 25.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
     }
 }
-}
-}
-        
+
 @Composable
 private fun DebtScreen(
     db: FinanceDb,
