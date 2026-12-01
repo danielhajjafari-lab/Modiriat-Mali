@@ -7950,6 +7950,7 @@ private fun SmsBankRulesScreen(
                                         color = activeTheme.secondary
                                     )
 
+                                    
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
@@ -7972,7 +7973,8 @@ private fun SmsBankRulesScreen(
                                             },
                                             colors = outlinedButtonColors,
                                             border = outlinedButtonBorder
-                                                                                Text("ویرایش")
+                                        ) {
+                                            Text("ویرایش")
                                         }
 
                                         if (!rule.isDefault) {
@@ -8001,5 +8003,5 @@ private fun SmsBankRulesScreen(
             }
         }
     }
-                                            }
-                                            
+}
+
