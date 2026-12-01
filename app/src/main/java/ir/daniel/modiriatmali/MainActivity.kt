@@ -4531,22 +4531,21 @@ private fun BudgetScreen(
         }
     }
 }
-
+ 
 @Composable
-private fun CategoryManager(
+private fun BudgetAlertsScreen(
     db: FinanceDb,
-    activeTheme: AppThemePreset,
-    onChanged: () -> Unit
+    activeTheme: AppThemePreset
 ) {
-    var type by remember { mutableStateOf("هزینه") }
     var refresh by remember { mutableIntStateOf(0) }
-    var newName by remember { mutableStateOf("") }
-    var editingName by remember { mutableStateOf<String?>(null) }
-    var editText by remember { mutableStateOf("") }
+    var percentageText by remember { mutableStateOf("") }
+    var alertType by remember { mutableStateOf("صدا") }
+    var durationText by remember { mutableStateOf("5") }
+    var vibration by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf("") }
 
-    val categories = remember(type, refresh) {
-        db.getCategories(type)
+    val alerts = remember(refresh) {
+        db.getBudgetAlerts()
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -4562,230 +4561,191 @@ private fun CategoryManager(
     )
 
     Column(
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            ),
+            shape = RoundedCornerShape(20.dp)
         ) {
-            Button(
-                onClick = {
-                    type = "هزینه"
-                    message = ""
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (type == "هزینه")
-                        activeTheme.primary else activeTheme.surface,
-                    contentColor = if (type == "هزینه")
-                        Color.White else activeTheme.secondary
-                ),
-                modifier = Modifier.weight(1f)
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text("دسته‌های هزینه")
-            }
-
-            Button(
-                onClick = {
-                    type = "درآمد"
-                    message = ""
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (type == "درآمد")
-                        activeTheme.primary else activeTheme.surface,
-                    contentColor = if (type == "درآمد")
-                        Color.White else activeTheme.secondary
-                ),
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("دسته‌های درآمد")
-            }
-        }
-
-        OutlinedTextField(
-            value = newName,
-            onValueChange = {
-                newName = it
-                message = ""
-            },
-            label = {
                 Text(
-                    "نام دسته جدید",
-                    color = activeTheme.secondary
+                    "افزودن هشدار بودجه",
+                    color = activeTheme.primary,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
                 )
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = fieldColors,
-            singleLine = true
-        )
 
-        Button(
-            onClick = {
-                if (newName.isBlank()) {
-                    message = "نام دسته را وارد کن."
-                } else if (db.addCategory(type, newName.trim())) {
-                    newName = ""
-                    refresh++
-                    onChanged()
-                    message = "دسته جدید اضافه شد."
-                } else {
-                    message = "این دسته قبلاً وجود دارد."
+                OutlinedTextField(
+                    value = percentageText,
+                    onValueChange = {
+                        percentageText = toEnglishDigits(it).filter(Char::isDigit)
+                        message = ""
+                    },
+                    label = { Text("درصد هشدار (۱ تا ۱۰۰)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                OutlinedTextField(
+                    value = alertType,
+                    onValueChange = { alertType = it },
+                    label = { Text("نوع هشدار") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                OutlinedTextField(
+                    value = durationText,
+                    onValueChange = {
+                        durationText = toEnglishDigits(it).filter(Char::isDigit)
+                    },
+                    label = { Text("مدت هشدار صوتی به ثانیه") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("لرزش گوشی", color = activeTheme.secondary)
+                    Switch(
+                        checked = vibration,
+                        onCheckedChange = { vibration = it }
+                    )
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = activeTheme.primary,
-                contentColor = Color.White
-            )
-        ) {
-            Text("افزودن دسته")
-        }
 
-        if (message.isNotBlank()) {
-            Text(
-                message,
-                color = activeTheme.primary
-            )
+                Button(
+                    onClick = {
+                        val percentage = percentageText.toIntOrNull()
+                        val duration = durationText.toIntOrNull() ?: 5
+
+                        if (percentage == null || percentage !in 1..100) {
+                            message = "درصد باید بین ۱ تا ۱۰۰ باشد."
+                        } else if (alertType.isBlank()) {
+                            message = "نوع هشدار را وارد کن."
+                        } else {
+                            val added = db.addBudgetAlert(
+                                percentage = percentage,
+                                alertType = alertType.trim(),
+                                durationSeconds = duration.coerceAtLeast(1),
+                                vibration = vibration
+                            )
+
+                            message = if (added) {
+                                percentageText = ""
+                                "هشدار اضافه شد."
+                            } else {
+                                "ثبت هشدار انجام نشد."
+                            }
+
+                            if (added) refresh++
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = activeTheme.primary,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("ثبت هشدار")
+                }
+
+                if (message.isNotBlank()) {
+                    Text(message, color = activeTheme.secondary)
+                }
+            }
         }
 
         Text(
-            "فهرست دسته‌های $type",
+            "هشدارهای ثبت‌شده",
             color = activeTheme.primary,
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
 
-        categories.forEach { name ->
+        if (alerts.isEmpty()) {
+            Text(
+                "هنوز هشداری ثبت نشده است.",
+                color = activeTheme.secondary
+            )
+        }
+
+        alerts.forEach { alert ->
             Card(
-                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 ),
-                shape = RoundedCornerShape(18.dp),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    activeTheme.primary.copy(alpha = 0.35f)
-                )
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row {
-                        IconButton(
-                            onClick = {
-                                editingName = name
-                                editText = name
-                            }
-                        ) {
-                            Icon(
-                                Icons.Default.Edit,
-                                contentDescription = "ویرایش",
-                                tint = activeTheme.primary
-                            )
-                        }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "${alert.percentage}٪ مصرف بودجه",
+                            color = activeTheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
 
-                        IconButton(
-                            onClick = {
-                                if (db.deleteCategory(type, name)) {
-                                    refresh++
-                                    onChanged()
-                                    message = "دسته حذف شد."
-                                } else {
-                                    message = "دسته «سایر» قابل حذف نیست."
-                                }
+                        Switch(
+                            checked = alert.enabled,
+                            onCheckedChange = {
+                                db.setBudgetAlertEnabled(alert.id, it)
+                                refresh++
                             }
-                        ) {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = "حذف",
-                                tint = activeTheme.secondary
-                            )
-                        }
+                        )
                     }
 
                     Text(
-                        name,
+                        "نوع هشدار: ${alert.alertType}",
                         color = activeTheme.secondary
                     )
+
+                    Text(
+                        "مدت: ${alert.durationSeconds} ثانیه",
+                        color = activeTheme.secondary
+                    )
+
+                    Text(
+                        if (alert.vibration) "لرزش فعال" else "لرزش غیرفعال",
+                        color = activeTheme.secondary
+                    )
+
+                    TextButton(
+                        onClick = {
+                            db.deleteBudgetAlert(alert.id)
+                            refresh++
+                        }
+                    ) {
+                        Text(
+                            "حذف هشدار",
+                            color = activeTheme.secondary
+                        )
+                    }
                 }
             }
         }
     }
-
-    editingName?.let { oldName ->
-        AlertDialog(
-            onDismissRequest = {
-                editingName = null
-            },
-            title = {
-                Text(
-                    "تغییر نام دسته",
-                    color = activeTheme.primary
-                )
-            },
-            text = {
-                OutlinedTextField(
-                    value = editText,
-                    onValueChange = {
-                        editText = it
-                    },
-                    label = {
-                        Text(
-                            "نام جدید",
-                            color = activeTheme.secondary
-                        )
-                    },
-                    colors = fieldColors,
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (editText.isNotBlank()) {
-                            if (
-                                db.renameCategory(
-                                    type,
-                                    oldName,
-                                    editText.trim()
-                                )
-                            ) {
-                                refresh++
-                                onChanged()
-                                message = "نام دسته تغییر کرد."
-                                editingName = null
-                            } else {
-                                message =
-                                    "تغییر نام انجام نشد؛ شاید نام تکراری باشد."
-                            }
-                        }
-                    }
-                ) {
-                    Text(
-                        "ذخیره",
-                        color = activeTheme.primary
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        editingName = null
-                    }
-                ) {
-                    Text(
-                        "انصراف",
-                        color = activeTheme.secondary
-                    )
-                }
-            },
-            containerColor = activeTheme.surface
-        )
-    }
 }
 
-@Composable 
 private fun createPrivatePinSalt(): String {
     val bytes = ByteArray(16)
     java.security.SecureRandom().nextBytes(bytes)
