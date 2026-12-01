@@ -4328,7 +4328,6 @@ val accent = if (isIncome) {
     }
 }
 
-
 @Composable
 private fun BudgetScreen(
     db: FinanceDb,
@@ -4336,7 +4335,9 @@ private fun BudgetScreen(
     activeTheme: AppThemePreset
 ) {
     var limitText by remember {
-        mutableStateOf(db.getDailyLimit().takeIf { it > 0 }?.toString() ?: "")
+        mutableStateOf(
+            db.getDailyLimit().takeIf { it > 0 }?.toString() ?: ""
+        )
     }
     var message by remember { mutableStateOf("") }
 
@@ -4348,7 +4349,7 @@ private fun BudgetScreen(
     val todayExpenses = transactions
         .filter {
             it.type == "هزینه" &&
-            it.date.startsWith(today)
+                it.date.startsWith(today)
         }
         .sumOf { it.amount }
 
@@ -4356,10 +4357,13 @@ private fun BudgetScreen(
     val remaining = (dailyLimit - todayExpenses).coerceAtLeast(0L)
 
     val progress = if (dailyLimit > 0) {
-        (todayExpenses.toFloat() / dailyLimit.toFloat()).coerceIn(0f, 1f)
+        (todayExpenses.toFloat() / dailyLimit.toFloat())
+            .coerceIn(0f, 1f)
     } else {
         0f
     }
+
+    val overBudget = dailyLimit > 0 && todayExpenses > dailyLimit
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -4367,8 +4371,8 @@ private fun BudgetScreen(
     ) {
         Card(
             colors = CardDefaults.cardColors(
-    containerColor = activeTheme.surface
-),
+                containerColor = activeTheme.surface
+            ),
             shape = RoundedCornerShape(24.dp)
         ) {
             Column(
@@ -4383,26 +4387,33 @@ private fun BudgetScreen(
                 )
 
                 OutlinedTextField(
-    value = limitText,
-    onValueChange = {
-        limitText = toEnglishDigits(it).filter(Char::isDigit)
-        message = ""
-    },
-    label = { Text("مبلغ به تومان") },
-    modifier = Modifier.fillMaxWidth(),
-    singleLine = true,
-    colors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-        focusedBorderColor = activeTheme.primary,
-        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-        focusedLabelColor = activeTheme.primary,
-        unfocusedLabelColor = activeTheme.secondary,
-        cursorColor = activeTheme.primary
-    )
-)
+                    value = limitText,
+                    onValueChange = {
+                        limitText = toEnglishDigits(it).filter(Char::isDigit)
+                        message = ""
+                    },
+                    label = {
+                        Text(
+                            "مبلغ به تومان",
+                            color = activeTheme.secondary
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = activeTheme.secondary,
+                        unfocusedTextColor = activeTheme.secondary,
+                        focusedContainerColor = activeTheme.surface,
+                        unfocusedContainerColor = activeTheme.surface,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = activeTheme.secondary,
+                        cursorColor = activeTheme.primary
+                    )
+                )
 
-                                Button(
+                Button(
                     onClick = {
                         val amount = limitText.toLongOrNull()
                         if (amount == null || amount <= 0L) {
@@ -4414,26 +4425,26 @@ private fun BudgetScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-    containerColor = activeTheme.primary,
-    contentColor = Color.White
-)
+                        containerColor = activeTheme.primary,
+                        contentColor = Color.White
+                    )
                 ) {
                     Text("ذخیره سقف روزانه")
-                                }
+                }
 
                 if (message.isNotBlank()) {
                     Text(
-    message,
-    color = activeTheme.primary
-)
+                        message,
+                        color = activeTheme.primary
+                    )
                 }
             }
         }
 
         Card(
             colors = CardDefaults.cardColors(
-    containerColor = activeTheme.surface
-),
+                containerColor = activeTheme.surface
+            ),
             shape = RoundedCornerShape(24.dp)
         ) {
             Column(
@@ -4446,64 +4457,75 @@ private fun BudgetScreen(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
-Text(
-    "مجموع هزینه امروز",
-    color = activeTheme.secondary
-)
+
+                Text(
+                    "مجموع هزینه امروز",
+                    color = activeTheme.secondary
+                )
+
                 Text(
                     displayMoney(todayExpenses),
-                    color = MaterialTheme.colorScheme.error,
+                    color = activeTheme.secondary,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
-Text(
-    "باقی‌مانده بودجه",
-    color = activeTheme.secondary
-)
+
                 Text(
-                    if (dailyLimit > 0) displayMoney(remaining)
-                
-            else "سقف بودجه تعیین نشده",
+                    "باقی‌مانده بودجه",
+                    color = activeTheme.secondary
+                )
+
+                Text(
+                    if (dailyLimit > 0) {
+                        displayMoney(remaining)
+                    } else {
+                        "سقف بودجه تعیین نشده"
+                    },
                     color = activeTheme.secondary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
-    if (dailyLimit > 0)
-        "درصد مصرف: ${(todayExpenses.toDouble() / dailyLimit * 100).toInt()}٪"
-    else "درصد مصرف: نامشخص",
-    color = activeTheme.primary,
-    fontSize = 14.sp,
-    fontWeight = FontWeight.Bold
-)
+                    if (dailyLimit > 0) {
+                        "درصد مصرف: ${
+                            (todayExpenses.toDouble() / dailyLimit * 100).toInt()
+                        }٪"
+                    } else {
+                        "درصد مصرف: نامشخص"
+                    },
+                    color = activeTheme.primary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
 
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier
-    .fillMaxWidth()
-    .height(10.dp),
-                    color = if (todayExpenses >= dailyLimit && dailyLimit > 0)
-    MaterialTheme.colorScheme.error
-else
-    activeTheme.primary,
-trackColor = activeTheme.secondary.copy(alpha = 0.15f)
+                        .fillMaxWidth()
+                        .height(10.dp),
+                    color = if (overBudget) {
+                        activeTheme.secondary
+                    } else {
+                        activeTheme.primary
+                    },
+                    trackColor = activeTheme.secondary.copy(alpha = 0.15f)
                 )
 
-                if (dailyLimit > 0 && todayExpenses > dailyLimit) {
-    Text(
-        "هشدار: از سقف هزینه روزانه عبور کرده‌ای!",
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                MaterialTheme.colorScheme.errorContainer,
-                RoundedCornerShape(12.dp)
-            )
-            .padding(12.dp),
-        color = MaterialTheme.colorScheme.onErrorContainer,
-        fontWeight = FontWeight.Bold,
-        fontSize = 13.sp
-    )
+                if (overBudget) {
+                    Text(
+                        "هشدار: از سقف هزینه روزانه عبور کرده‌ای!",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                activeTheme.secondary.copy(alpha = 0.15f),
+                                RoundedCornerShape(12.dp)
+                            )
+                            .padding(12.dp),
+                        color = activeTheme.secondary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
                 }
             }
         }
