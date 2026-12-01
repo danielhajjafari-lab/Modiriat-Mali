@@ -7624,13 +7624,15 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
             label = { Text("جستجو در راهنما") },
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedTextColor = activeTheme.secondary,
+unfocusedTextColor = activeTheme.secondary,
                 focusedBorderColor = activeTheme.primary,
                 unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
                 focusedLabelColor = activeTheme.primary,
                 unfocusedLabelColor = activeTheme.secondary,
                 cursorColor = activeTheme.primary
+                focusedContainerColor = activeTheme.surface,
+unfocusedContainerColor = activeTheme.surface,
             )
         )
 
@@ -7654,7 +7656,7 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
                     label = { Text(category) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedLabelColor = Color.White,
                         containerColor = activeTheme.surface,
                         labelColor = activeTheme.secondary
                     )
@@ -7702,7 +7704,7 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
                         )
                         Text(
                             item.answer,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = activeTheme.secondary
                         )
                     }
                 }
