@@ -2489,23 +2489,49 @@ Row(
             fontWeight = FontWeight.Bold
         )
 
-        Text(
-            "💳",
-            modifier = Modifier.clickable {
-                val lockKey = "lock_banks"
+                val bankIcon = when (activeTheme.id) {
+            "royal" -> Icons.Default.AccountBalance
+            "neon" -> Icons.Default.CreditCard
+            "light" -> Icons.Default.AccountBalanceWallet
+            "glass" -> Icons.Default.AccountBalance
+            "ocean" -> Icons.Default.CreditCard
+            "purple" -> Icons.Default.AccountBalanceWallet
+            "forest" -> Icons.Default.AccountBalance
+            "tech" -> Icons.Default.CreditCard
+            else -> Icons.Default.AccountBalanceWallet
+        }
 
-                if (themePreferences.getBoolean(lockKey, false)) {
-                    pendingPrivatePage = "مدیریت بانک‌ها"
-                    privatePinInput = ""
-                    privatePinError = ""
-                } else {
-                    navigateTo("مدیریت بانک‌ها")
-                }
-            },
-            fontSize = 27.sp
-        )
-    }
-}
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(
+                    when (activeTheme.id) {
+                        "royal" -> RoundedCornerShape(14.dp)
+                        "neon" -> RoundedCornerShape(18.dp)
+                        else -> CircleShape
+                    }
+                )
+                .background(activeTheme.primary.copy(alpha = 0.14f))
+                .clickable {
+                    val lockKey = "lock_banks"
+
+                    if (themePreferences.getBoolean(lockKey, false)) {
+                        pendingPrivatePage = "مدیریت بانک‌ها"
+                        privatePinInput = ""
+                        privatePinError = ""
+                    } else {
+                        navigateTo("مدیریت بانک‌ها")
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = bankIcon,
+                contentDescription = "مدیریت بانک‌ها",
+                tint = activeTheme.primary,
+                modifier = Modifier.size(27.dp)
+            )
+        }
 
 if (dailyBudgetLimit > 0L) {
     val budgetRoyal = activeTheme.id == "royal"
