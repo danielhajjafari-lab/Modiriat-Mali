@@ -2575,38 +2575,59 @@ if (dailyBudgetLimit > 0L) {
     }
 }
 
-                    Card(
+val isRoyalTheme = activeTheme.id == "royal"
+val isNeonTheme = activeTheme.id == "neon"
+
+val balanceCardShape = when {
+    isRoyalTheme -> RoundedCornerShape(18.dp)
+    isNeonTheme -> RoundedCornerShape(28.dp)
+    else -> RoundedCornerShape(24.dp)
+}
+
+Card(
     modifier = Modifier
         .fillMaxWidth()
-                .shadow(
-            14.dp,
-            RoundedCornerShape(24.dp),
-            ambientColor = activeTheme.primary.copy(alpha = 0.45f),
-spotColor = activeTheme.primary.copy(alpha = 0.45f)
+        .shadow(
+            elevation = if (isNeonTheme) 18.dp else 12.dp,
+            shape = balanceCardShape,
+            ambientColor = activeTheme.primary.copy(
+                alpha = if (isNeonTheme) 0.65f else 0.40f
+            ),
+            spotColor = activeTheme.secondary.copy(alpha = 0.55f)
         ),
     colors = CardDefaults.cardColors(
         containerColor = Color.Transparent
     ),
-    shape = RoundedCornerShape(24.dp),
-    border = androidx.compose.foundation.BorderStroke(
-        1.5.dp,
-        activeTheme.primary.copy(alpha = 0.85f)
+    shape = balanceCardShape,
+    border = BorderStroke(
+        width = if (isRoyalTheme || isNeonTheme) 2.dp else 1.5.dp,
+        color = activeTheme.primary.copy(alpha = 0.9f)
     ),
-    elevation = CardDefaults.cardElevation(
-        defaultElevation = 8.dp
-    )
+    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .background(
                 Brush.linearGradient(
-    colors = listOf(
-        activeTheme.primary.copy(alpha = 0.45f),
-        activeTheme.background,
-        activeTheme.secondary.copy(alpha = 0.45f)
-    )
-)
+                    colors = when {
+                        isRoyalTheme -> listOf(
+                            Color(0xFF49350D),
+                            Color(0xFF21190F),
+                            Color(0xFF090806)
+                        )
+                        isNeonTheme -> listOf(
+                            Color(0xFF123C50),
+                            Color(0xFF10243C),
+                            Color(0xFF070B18)
+                        )
+                        else -> listOf(
+                            activeTheme.primary.copy(alpha = 0.45f),
+                            activeTheme.background,
+                            activeTheme.secondary.copy(alpha = 0.45f)
+                        )
+                    }
+                )
             )
             .padding(20.dp)
     ) {
@@ -2615,57 +2636,83 @@ spotColor = activeTheme.primary.copy(alpha = 0.45f)
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            
-Row(
-    modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically
-) {
-    Box(
-        modifier = Modifier
-            .size(58.dp)
-            .background(
-                activeTheme.primary.copy(alpha = 0.20f),
-                CircleShape
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            Icons.Default.AccountBalanceWallet,
-            contentDescription = "کیف پول",
-            tint = activeTheme.primary,
-            modifier = Modifier.size(38.dp)
-        )
-    }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(
+                            when {
+                                isRoyalTheme -> 62.dp
+                                isNeonTheme -> 66.dp
+                                else -> 58.dp
+                            }
+                        )
+                        .background(
+                            color = activeTheme.primary.copy(
+                                alpha = if (isNeonTheme) 0.22f else 0.18f
+                            ),
+                            shape = when {
+                                isRoyalTheme -> RoundedCornerShape(16.dp)
+                                isNeonTheme -> RoundedCornerShape(20.dp)
+                                else -> CircleShape
+                            }
+                        )
+                        .then(
+                            if (isNeonTheme) {
+                                Modifier.border(
+                                    1.5.dp,
+                                    activeTheme.primary.copy(alpha = 0.85f),
+                                    RoundedCornerShape(20.dp)
+                                )
+                            } else {
+                                Modifier
+                            }
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (isRoyalTheme) {
+                            Icons.Default.AccountBalance
+                        } else {
+                            Icons.Default.AccountBalanceWallet
+                        },
+                        contentDescription = "کیف پول",
+                        tint = activeTheme.primary,
+                        modifier = Modifier.size(
+                            if (isRoyalTheme || isNeonTheme) 40.dp else 36.dp
+                        )
+                    )
+                }
 
-    Text(
-        "موجودی کل",
-        color = Color.White,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.Bold
-    )
-}
+                Text(
+                    "موجودی کل",
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             Text(
-    NumberFormat.getInstance(Locale("fa", "IR"))
-        .format(income - expenses),
-    color = Color.White,
-    fontSize = 29.sp,
-    fontWeight = FontWeight.ExtraBold
-)
+                NumberFormat.getInstance(Locale("fa", "IR"))
+                    .format(income - expenses),
+                color = Color.White,
+                fontSize = if (isRoyalTheme || isNeonTheme) 31.sp else 29.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
 
-Text(
-    "تومان",
-  color = Color.White.copy(alpha = 0.95f),
-    fontSize = 14.sp
-)
+            Text(
+                "تومان",
+                color = activeTheme.primary.copy(alpha = 0.95f),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
-                    }
-                    
-                    
-                        
-                    
+}
+
            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
     SummaryCard(
         "مجموع درآمد",
