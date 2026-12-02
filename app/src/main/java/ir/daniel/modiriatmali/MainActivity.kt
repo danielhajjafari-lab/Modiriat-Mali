@@ -2798,7 +2798,7 @@ if (dailyBudgetLimit > 0L) {
 
                 Text(
                     "سقف: ${displayMoney(dailyBudgetLimit)}",
-                    color = Color.White
+                    color = financeThemeTextPrimary(activeTheme)
                 )
             }
 
@@ -3224,7 +3224,7 @@ Card(
                             if (activeTheme.id == "royal" || activeTheme.id == "neon") 14.dp
                             else 12.dp
                         ),
-                    color = financeThemeTextPrimary(activeTheme),
+                    color = activeTheme.primary,
                     trackColor = activeTheme.primary.copy(
                         alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.12f
                     )
@@ -3265,7 +3265,7 @@ Card(
                             if (activeTheme.id == "royal" || activeTheme.id == "neon") 14.dp
                             else 12.dp
                         ),
-                    color = financeThemeTextSecondary(activeTheme),
+                    color = activeTheme.secondary,
                     trackColor = activeTheme.secondary.copy(
                         alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.12f
                     )
@@ -7862,7 +7862,7 @@ private fun SavingsScreen(
                     LinearProgressIndicator(
                         progress = progress,
                         modifier = Modifier.fillMaxWidth(),
-                        color = financeThemeTextPrimary(activeTheme),
+                        color = activeTheme.primary,
                         trackColor = activeTheme.secondary.copy(alpha = 0.20f)
                     )
 
