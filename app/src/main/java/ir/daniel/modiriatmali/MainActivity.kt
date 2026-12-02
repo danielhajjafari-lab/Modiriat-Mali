@@ -2597,8 +2597,8 @@ ModalNavigationDrawer(
         if (page == "ماشین‌حساب") Modifier
         else Modifier.verticalScroll(rememberScrollState())
     )
-    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+    .padding(if (compactHome) 10.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compactHome) 9.dp else 14.dp)
             ) {
                 if (page == "خانه") {
                 
@@ -2676,7 +2676,7 @@ Row(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 10.dp)
     ) {
         Text(
             " ",
@@ -2787,7 +2787,7 @@ if (dailyBudgetLimit > 0L) {
                     )
                 )
                 .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(if (compactHome) 8.dp else 12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -2914,7 +2914,7 @@ Card(
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -3056,7 +3056,7 @@ Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(homeCardPadding),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(if (compactHome) 10.dp else 16.dp)
     ) {
                 val performanceIcon = when (activeTheme.id) {
             "royal" -> Icons.Default.AccountBalance
@@ -3128,7 +3128,7 @@ Card(
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 12.dp)
         ) {
             Column(
                 modifier = Modifier.weight(1f),
@@ -3194,7 +3194,7 @@ Card(
 
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(if (compactHome) 9.dp else 14.dp)
         ) {
             Text(
                 "نمودار درآمد و هزینه",
@@ -3213,7 +3213,7 @@ Card(
                             else -> activeTheme.primary.copy(alpha = 0.08f)
                         }
                     )
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                    .padding(horizontal = if (compactHome) 7.dp else 10.dp, vertical = if (compactHome) 5.dp else 7.dp),
                 color = financeThemeTextPrimary(activeTheme),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
@@ -3434,7 +3434,7 @@ Row(
     Box(
         modifier = Modifier
             .size(
-                when (activeTheme.id) {
+                if (compactHome) 34.dp else when (activeTheme.id) {
                     "royal" -> 42.dp
                     "neon" -> 44.dp
                     else -> 38.dp
@@ -3476,7 +3476,7 @@ Row(
             contentDescription = "تراکنش‌های اخیر",
             tint = activeTheme.primary,
             modifier = Modifier.size(
-                if (activeTheme.id == "royal" || activeTheme.id == "neon") 25.dp else 23.dp
+                if (compactHome) 20.dp else if (activeTheme.id == "royal" || activeTheme.id == "neon") 25.dp else 23.dp
             )
         )
     }
@@ -3498,10 +3498,10 @@ Row(
                     else -> activeTheme.primary.copy(alpha = 0.07f)
                 }
             )
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+            .padding(horizontal = if (compactHome) 7.dp else 10.dp, vertical = if (compactHome) 5.dp else 7.dp),
         color = financeThemeTextPrimary(activeTheme),
         fontWeight = FontWeight.Bold,
-        fontSize = 18.sp
+        fontSize = if (compactHome) 16.sp else 18.sp
     )
 }
                     Row(
@@ -3529,7 +3529,7 @@ Row(
                     fontWeight = FontWeight.Bold
                 )
             },
-            modifier = Modifier.heightIn(min = 42.dp),
+            modifier = Modifier.heightIn(min = if (compactHome) 36.dp else 42.dp),
             shape = when (activeTheme.id) {
                 "royal" -> RoundedCornerShape(12.dp)
                 "neon" -> RoundedCornerShape(16.dp)
