@@ -6188,13 +6188,13 @@ private fun PrivateSectionLockScreen(
         }
 
         if (message.isNotBlank()) {
-    Text(
-        message,
-        color = if (messageIsSuccess)
-            Green
-        else
-            activeTheme.secondary
-    )
+            Text(
+                message,
+                color = if (messageIsSuccess)
+                    financeThemeIncomeColor(activeTheme)
+                else
+                    financeThemeExpenseColor(activeTheme)
+            )
         }
 
         HorizontalDivider(
@@ -6278,8 +6278,11 @@ private fun EmptyCard(
 ) {
     val isRoyal = activeTheme.id == "royal"
     val isNeon = activeTheme.id == "neon"
-    val isLight = activeTheme.id == "light"
+    val isLight = activeTheme.id == "light" || activeTheme.id == "ocean"
     val isGlass = activeTheme.id == "glass"
+    val isPurple = activeTheme.id == "purple"
+    val isForest = activeTheme.id == "forest"
+    val isTech = activeTheme.id == "tech"
     val emptyIcon = when (activeTheme.id) {
         "royal" -> Icons.Default.AccountBalance
         "neon" -> Icons.Default.Search
@@ -6296,6 +6299,9 @@ private fun EmptyCard(
         isNeon -> financeThemeShape(activeTheme, 26)
         isLight -> financeThemeShape(activeTheme, 16)
         isGlass -> financeThemeShape(activeTheme, 30)
+        isPurple -> financeThemeShape(activeTheme, 32)
+        isForest -> financeThemeShape(activeTheme, 14)
+        isTech -> financeThemeShape(activeTheme, 9)
         else -> financeThemeShape(activeTheme, 24)
     }
 
@@ -6320,6 +6326,12 @@ private fun EmptyCard(
                         listOf(Color(0xFF123747), Color(0xFF111B32), Color(0xFF0B1020))
                     ) else if (isGlass) Brush.linearGradient(
                         listOf(Color(0xFF44366F), Color(0xFF20284C))
+                    ) else if (isPurple) Brush.linearGradient(
+                        listOf(Color(0xFF70439A), Color(0xFF41265F), Color(0xFF211637))
+                    ) else if (isForest) Brush.linearGradient(
+                        listOf(Color(0xFF596B18), Color(0xFF2C3918), Color(0xFF151D12))
+                    ) else if (isTech) Brush.linearGradient(
+                        listOf(Color(0xFF2456B5), Color(0xFF29236F), Color(0xFF11152F))
                     ) else Brush.linearGradient(
                         listOf(activeTheme.surface, if (isLight) Color(0xFFF1F8F2) else activeTheme.surface)
                     )
