@@ -9104,7 +9104,15 @@ private fun SmartSupportScreen(
         HelpItem("امنیت", "قفل بخش‌های خصوصی", "وارد تنظیم قفل بخش‌های خصوصی شو. ابتدا رمز چهاررقمی را تنظیم کن؛ سپس بخش‌هایی را که می‌خواهی محافظت شوند انتخاب و ذخیره کن. رمز را در جای امن نگه دار."),
         HelpItem("امنیت", "پشتیبان‌گیری", "از بخش پشتیبان‌گیری، نسخه پشتیبان دستی تهیه کن و فایل را در محل امن نگه دار. پیش از بازیابی، فایل درست را انتخاب کن؛ بازیابی ممکن است اطلاعات فعلی را جایگزین کند."),
         HelpItem("ابزارها", "شخصی‌سازی", "از بخش شخصی‌سازی یکی از هشت تم را انتخاب کن. اندازه نوشته‌ها، چیدمان صفحه اصلی، تراکم کارت‌ها و آیکون برنامه نیز قابل تنظیم‌اند. نام برنامه ثابت است."),
-        HelpItem("ابزارها", "ماشین‌حساب", "از منوی برنامه وارد ماشین‌حساب شو. عملیات را با صفحه‌کلید انجام بده؛ کلیدهای حافظه MC، MR، M+ و M− برای پاک‌کردن، فراخوانی، افزودن و کم‌کردن مقدار حافظه هستند.")
+        HelpItem("ابزارها", "ماشین‌حساب", "از منوی برنامه وارد ماشین‌حساب شو. عملیات را با صفحه‌کلید انجام بده؛ کلیدهای حافظه MC، MR، M+ و M− برای پاک‌کردن، فراخوانی، افزودن و کم‌کردن مقدار حافظه هستند."),
+        HelpItem("تراکنش‌ها", "ویرایش یا حذف تراکنش", "وارد جستجو و تاریخچه شو، تراکنش موردنظر را با تاریخ، مبلغ یا دسته پیدا کن و آن را باز کن. گزینه ویرایش را برای اصلاح اطلاعات و گزینه حذف را برای پاک‌کردن انتخاب کن. قبل از حذف، مبلغ و تاریخ را دوباره بررسی کن."),
+        HelpItem("تراکنش‌ها", "ثبت درآمد نقدی", "در صفحه ثبت درآمد، نوع یا حساب دریافت را روی نقدی قرار بده، مبلغ و دسته درآمد را وارد کن و در صورت نیاز شخص یا دلیل دریافت را بنویس؛ سپس ذخیره کن."),
+        HelpItem("تراکنش‌ها", "ساخت دسته‌بندی سفارشی", "از بخش دسته‌بندی‌ها، افزودن دسته را انتخاب کن. نوع درآمد یا هزینه، نام، رنگ و آیکون را مشخص و ذخیره کن. دسته جدید پس از ذخیره در فرم ثبت تراکنش قابل انتخاب خواهد بود."),
+        HelpItem("حساب‌ها", "افزودن حساب نقدی", "از مدیریت بانک‌ها گزینه افزودن حساب را بزن و نوع حساب را نقدی انتخاب کن. نام دلخواه و موجودی اولیه را وارد و ذخیره کن؛ سپس هنگام ثبت درآمد یا هزینه، حساب نقدی را انتخاب کن."),
+        HelpItem("برنامه‌ریزی", "برداشت از پس‌انداز", "وارد بخش پس‌انداز شو، هدف موردنظر را انتخاب کن و گزینه برداشت را بزن. مبلغ برداشت و توضیح را وارد و ثبت کن. پس از ثبت، موجودی و درصد پیشرفت هدف به‌روزرسانی می‌شود."),
+        HelpItem("برنامه‌ریزی", "سوابق قرض و بدهی", "در بخش قرض و بدهی، مورد موردنظر را باز کن تا مبلغ اولیه، پرداخت‌ها یا دریافت‌های ثبت‌شده و مانده باقی‌مانده را ببینی. برای تسویه، عملیات پرداخت یا دریافت را از همان پرونده ثبت کن."),
+        HelpItem("امنیت", "بازیابی نسخه پشتیبان", "از بخش پشتیبان‌گیری گزینه بازیابی را انتخاب کن و فایل پشتیبان معتبر را مشخص کن. پیش از تأیید، مطمئن شو فایل درست است؛ بازیابی ممکن است اطلاعات فعلی را جایگزین کند. بهتر است ابتدا از اطلاعات فعلی هم نسخه پشتیبان بگیری."),
+        HelpItem("ابزارها", "مرکز اعلان‌ها", "از منوی برنامه وارد مرکز اعلان‌ها شو تا هشدارها و پیام‌های برنامه را ببینی. اعلان را باز کن تا جزئیات و در صورت وجود، مسیر رفتن به بخش مرتبط را مشاهده کنی.")
     )
 
     val faqCategories = listOf("همه", "تراکنش‌ها", "پیامک بانکی", "حساب‌ها", "پس‌انداز و بدهی", "گزارش و امنیت", "ابزارها")
@@ -9435,15 +9443,20 @@ private fun SmartSupportScreen(
                     val allHelpQuestions = (quickQuestions + helpItems.map { it.title }).distinct()
                     val visibleQuestions = allHelpQuestions.filter { question ->
                         val normalizedQuestion = normalizeFaqSearch(question)
-                        val relatedHelp = helpItems.firstOrNull { it.title == question }
-                        val searchableContent = if (relatedHelp != null) {
-                            normalizedQuestion + " " + normalizeFaqSearch(relatedHelp.answer)
-                        } else {
-                            val related = helpItems.firstOrNull {
-                                normalizeFaqSearch(it.title).contains(normalizedQuestion) ||
-                                    normalizedQuestion.contains(normalizeFaqSearch(it.title))
+                        val questionDestination = smartSupportDestination(question)
+                        val relatedHelp = helpItems.filter { item ->
+                            item.title == question ||
+                                (questionDestination != null &&
+                                    smartSupportDestination(item.title) == questionDestination)
+                        }
+                        val searchableContent = buildString {
+                            append(normalizedQuestion)
+                            relatedHelp.forEach { item ->
+                                append(" ")
+                                append(normalizeFaqSearch(item.title))
+                                append(" ")
+                                append(normalizeFaqSearch(item.answer))
                             }
-                            normalizedQuestion + " " + (related?.let { normalizeFaqSearch(it.answer) } ?: "")
                         }
                         (selectedFaqCategory == "همه" || faqCategory(question) == selectedFaqCategory) &&
                             (normalizedFaqSearch.isBlank() ||
