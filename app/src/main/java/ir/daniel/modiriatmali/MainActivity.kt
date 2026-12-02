@@ -6422,6 +6422,22 @@ private fun AppThemeScreen(
     onIconSelected: (String) -> Unit,
     activeTheme: AppThemePreset
 ) {
+    val context = LocalContext.current
+    val personalizationPrefs = remember {
+        context.getSharedPreferences("finance_personalization", Context.MODE_PRIVATE)
+    }
+    var homeLayout by remember {
+        mutableStateOf(personalizationPrefs.getString("home_layout", "کارت‌های بزرگ") ?: "کارت‌های بزرگ")
+    }
+    var textScale by remember {
+        mutableStateOf(personalizationPrefs.getString("text_scale", "معمولی") ?: "معمولی")
+    }
+    var cardStyle by remember {
+        mutableStateOf(personalizationPrefs.getString("card_style", "متوسط") ?: "متوسط")
+    }
+    fun savePersonalization(key: String, value: String) {
+        personalizationPrefs.edit().putString(key, value).apply()
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -6632,6 +6648,96 @@ private fun AppThemeScreen(
                 }
             }
         }
+
+        HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.35f))
+
+        Text(
+            "تنظیم صفحه اصلی",
+            color = financeThemeTextPrimary(activeTheme),
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text("چیدمان کارت‌ها", color = financeThemeTextSecondary(activeTheme))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("کارت‌های بزرگ", "فشرده").forEach { option ->
+                FilterChip(
+                    selected = homeLayout == option,
+                    onClick = {
+                        homeLayout = option
+                        savePersonalization("home_layout", option)
+                    },
+                    label = { Text(option) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        Text("اندازه نوشته‌ها", color = financeThemeTextSecondary(activeTheme))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("کوچک", "معمولی", "بزرگ").forEach { option ->
+                FilterChip(
+                    selected = textScale == option,
+                    onClick = {
+                        textScale = option
+                        savePersonalization("text_scale", option)
+                    },
+                    label = { Text(option) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        Text("اندازه و فاصله کارت‌ها", color = financeThemeTextSecondary(activeTheme))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("جمع‌وجور", "متوسط", "باز").forEach { option ->
+                FilterChip(
+                    selected = cardStyle == option,
+                    onClick = {
+                        cardStyle = option
+                        savePersonalization("card_style", option)
+                    },
+                    label = { Text(option) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        OutlinedButton(
+            onClick = {
+                homeLayout = "کارت‌های بزرگ"
+                textScale = "معمولی"
+                cardStyle = "متوسط"
+                personalizationPrefs.edit()
+                    .putString("home_layout", homeLayout)
+                    .putString("text_scale", textScale)
+                    .putString("card_style", cardStyle)
+                    .apply()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary)
+        ) {
+            Text("بازگردانی تنظیمات شخصی‌سازی")
+        }
+        Text(
+            "این تنظیمات جدا از اطلاعات مالی ذخیره می‌شوند و با تغییر تم یا بستن برنامه باقی می‌مانند.",
+            color = financeThemeTextSecondary(activeTheme),
+            fontSize = 12.sp
+        )
     }
 }
 
