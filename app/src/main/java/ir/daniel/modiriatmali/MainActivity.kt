@@ -9399,9 +9399,21 @@ private fun SmartSupportScreen(
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                     ) {
+                    fun normalizeFaqSearch(value: String): String =
+                        value.trim()
+                            .lowercase()
+                            .replace('ي', 'ی')
+                            .replace('ك', 'ک')
+                            .replace("‌", " ")
+                            .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.]+"), " ")
+                            .replace(Regex("\\s+"), " ")
+
+                    val normalizedFaqSearch = normalizeFaqSearch(faqSearchText)
                     val visibleQuestions = quickQuestions.filter { question ->
+                        val normalizedQuestion = normalizeFaqSearch(question)
                         (selectedFaqCategory == "همه" || faqCategory(question) == selectedFaqCategory) &&
-                            (faqSearchText.isBlank() || question.contains(faqSearchText.trim(), ignoreCase = true))
+                            (normalizedFaqSearch.isBlank() ||
+                                normalizedQuestion.contains(normalizedFaqSearch))
                     }
                     if (visibleQuestions.isEmpty()) {
                         Text(
