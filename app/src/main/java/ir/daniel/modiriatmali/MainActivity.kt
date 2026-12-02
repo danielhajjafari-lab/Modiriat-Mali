@@ -9204,17 +9204,51 @@ private fun SmartSupportScreen(
             }
             if (showFaq) {
                 HorizontalDivider(color = activeTheme.primary.copy(alpha = 0.25f))
-                quickQuestions.forEach { question ->
-                    TextButton(
-                        onClick = { sendQuestion(question) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            question,
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 280.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    quickQuestions.forEachIndexed { index, question ->
+                        TextButton(
+                            onClick = { sendQuestion(question) },
                             modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Start,
-                            color = financeThemeTextPrimary(activeTheme)
-                        )
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.HelpOutline,
+                                    contentDescription = null,
+                                    tint = activeTheme.primary,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                                Text(
+                                    question,
+                                    modifier = Modifier.weight(1f),
+                                    textAlign = TextAlign.Start,
+                                    color = financeThemeTextPrimary(activeTheme),
+                                    lineHeight = 20.sp
+                                )
+                                Icon(
+                                    Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                    contentDescription = null,
+                                    tint = financeThemeTextSecondary(activeTheme),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                        if (index != quickQuestions.lastIndex) {
+                            HorizontalDivider(
+                                color = activeTheme.primary.copy(alpha = 0.10f),
+                                modifier = Modifier.padding(start = 28.dp)
+                            )
+                        }
                     }
                 }
             }
