@@ -9007,6 +9007,44 @@ private fun SmartSupportScreen(
             color = financeThemeTextSecondary(activeTheme)
         )
 
+        val commonQuestions = listOf(
+            "چرا پیامک بانکی ثبت نمی‌شود؟",
+            "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
+            "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟",
+            "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟",
+            "چطور از اطلاعاتم پشتیبان بگیرم؟",
+            "چطور یک تراکنش را پیدا کنم؟"
+        )
+
+        Text(
+            "سؤال‌های پرتکرار",
+            color = financeThemeTextPrimary(activeTheme),
+            fontWeight = FontWeight.Bold
+        )
+
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            commonQuestions.forEach { question ->
+                FilterChip(
+                    selected = searchText == question,
+                    onClick = {
+                        searchText = question
+                        selectedCategory = "همه"
+                        selectedQuestion = question
+                    },
+                    label = { Text(question, maxLines = 1) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
                 OutlinedTextField(
             value = searchText,
             onValueChange = {
