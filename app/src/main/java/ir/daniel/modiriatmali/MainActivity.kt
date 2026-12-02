@@ -9789,6 +9789,44 @@ private fun SmartSupportScreen(
                 }
             }
         }
+
+        if (messages.isEmpty() && supportMode == "آفلاین") {
+            Text(
+                "برای شروع، یکی از سؤال‌های پیشنهادی را انتخاب کن:",
+                modifier = Modifier.fillMaxWidth(),
+                color = financeThemeTextSecondary(activeTheme),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(
+                    "چطور درآمد ثبت کنم؟",
+                    "چرا پیامک بانکی ثبت نمی‌شود؟",
+                    "چطور پس‌انداز بسازم؟",
+                    "چطور گزارش PDF بگیرم؟"
+                ).forEach { suggestion ->
+                    FilterChip(
+                        selected = false,
+                        onClick = { sendQuestion(suggestion) },
+                        label = { Text(suggestion, maxLines = 1) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = activeTheme.surface,
+                            labelColor = financeThemeTextPrimary(activeTheme)
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = false,
+                            borderColor = activeTheme.primary.copy(alpha = 0.45f)
+                        )
+                    )
+                }
+            }
+        }
     }
 }
 @Composable
