@@ -1831,7 +1831,7 @@ val savedIconId = themePreferences.getString("icon_id", null)
 
 var selectedIconId by remember {
     mutableStateOf(
-        if (savedIconId == null || savedIconId == "wallet") "coin" else savedIconId
+        savedIconId?.takeIf { it in setOf("coin", "wallet", "bank", "savings", "chart") } ?: "coin"
     )
 }
 
@@ -6533,14 +6533,11 @@ private fun AppThemeScreen(
         )
 
         val launcherIcons = listOf(
-            Triple("wallet", "کیف پول", Icons.Default.AccountBalanceWallet),
-            Triple("chart", "نمودار", Icons.Default.BarChart),
             Triple("coin", "سکه", Icons.Default.Paid),
+            Triple("wallet", "کیف پول", Icons.Default.AccountBalanceWallet),
             Triple("bank", "بانک", Icons.Default.AccountBalance),
-            Triple("savings", "پس‌انداز", Icons.Default.Savings),
-            Triple("receipt", "رسید مالی", Icons.Default.ReceiptLong),
-            Triple("calculator", "ماشین‌حساب", Icons.Default.Calculate),
-            Triple("card", "کارت بانکی", Icons.Default.CreditCard)
+            Triple("savings", "قلک پس‌انداز", Icons.Default.Savings),
+            Triple("chart", "نمودار مالی", Icons.Default.BarChart)
         )
 
         launcherIcons.forEach { item ->
@@ -6574,12 +6571,20 @@ private fun AppThemeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            item.third,
-                            contentDescription = null,
-                            tint = activeTheme.primary,
-                            modifier = Modifier.size(40.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(68.dp)
+                                .clip(financeThemeShape(activeTheme, 16))
+                                .background(activeTheme.background),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                item.third,
+                                contentDescription = item.second,
+                                tint = activeTheme.primary,
+                                modifier = Modifier.size(56.dp)
+                            )
+                        }
 
                         Text(
                             item.second,
