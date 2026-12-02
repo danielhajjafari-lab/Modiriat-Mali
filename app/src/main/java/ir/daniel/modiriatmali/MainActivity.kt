@@ -8304,6 +8304,16 @@ private fun BankManagementScreen(
             banks.associate { it.id to it.balance.toString() }
         )
     }
+    var actualBalanceInputs by remember(refresh) {
+        mutableStateOf(emptyMap<Long, String>())
+    }
+    val reconciliationEntries = banks.mapNotNull { bank ->
+        actualBalanceInputs[bank.id]?.toLongOrNull()?.let { actual ->
+            bank to (actual - bank.balance)
+        }
+    }
+    val reconciliationMismatchCount = reconciliationEntries.count { it.second != 0L }
+    val totalReconciliationDifference = reconciliationEntries.sumOf { it.second }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
     focusedTextColor = activeTheme.secondary,
@@ -8436,6 +8446,34 @@ private fun BankManagementScreen(
                         fontSize = 12.sp
                     )
                 }
+                Divider(color = activeTheme.secondary.copy(alpha = 0.18f))
+                Text(
+                    "وضعیت تطبیق موجودی",
+                    fontWeight = FontWeight.Bold,
+                    color = financeThemeTextPrimary(activeTheme)
+                )
+                Text(
+                    "حساب‌های بررسی‌شده: ${reconciliationEntries.size} از ${banks.size}",
+                    color = financeThemeTextSecondary(activeTheme),
+                    fontSize = 12.sp
+                )
+                Text(
+                    if (reconciliationMismatchCount == 0 && reconciliationEntries.isNotEmpty()) {
+                        "همه حساب‌های بررسی‌شده با موجودی واقعی برابرند."
+                    } else {
+                        "حساب‌های دارای اختلاف: $reconciliationMismatchCount"
+                    },
+                    color = if (reconciliationMismatchCount == 0) financeThemeIncomeColor(activeTheme)
+                    else financeThemeExpenseColor(activeTheme),
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (reconciliationEntries.isNotEmpty()) {
+                    Text(
+                        "جمع اختلاف حساب‌های بررسی‌شده: ${displayMoney(totalReconciliationDifference)}",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 12.sp
+                    )
+                }
             }
         }
 
@@ -8532,11 +8570,60 @@ private fun BankManagementScreen(
                                 )
                             }
                         },
-                        label = { Text("موجودی به تومان") },
+                        label = { Text("موجودی ثبت‌شده به تومان") },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = fieldColors
                     )
+
+                    OutlinedTextField(
+                        value = actualBalanceInputs[bank.id] ?: "",
+                        onValueChange = {
+                            actualBalanceInputs = actualBalanceInputs.toMutableMap().apply {
+                                put(bank.id, toEnglishDigits(it).filter(Char::isDigit))
+                            }
+                        },
+                        label = { Text("موجودی واقعی از اپ بانک یا کارت‌خوان") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        colors = fieldColors
+                    )
+
+                    val actualBalance = actualBalanceInputs[bank.id]?.toLongOrNull()
+                    if (actualBalance != null) {
+                        val difference = actualBalance - bank.balance
+                        Text(
+                            when {
+                                difference > 0L -> "موجودی واقعی ${displayMoney(difference)} بیشتر است."
+                                difference < 0L -> "موجودی واقعی ${displayMoney(kotlin.math.abs(difference))} کمتر است."
+                                else -> "موجودی ثبت‌شده و واقعی برابرند."
+                            },
+                            color = if (difference == 0L) financeThemeIncomeColor(activeTheme)
+                            else financeThemeExpenseColor(activeTheme),
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            val actual = actualBalanceInputs[bank.id]?.toLongOrNull()
+                            if (actual == null) {
+                                message = "ابتدا موجودی واقعی حساب را وارد کن."
+                            } else if (db.updateBankBalance(bank.id, actual)) {
+                                balanceInputs = balanceInputs.toMutableMap().apply {
+                                    put(bank.id, actual.toString())
+                                }
+                                message = "موجودی واقعی با موفقیت تطبیق و ذخیره شد."
+                                onChanged()
+                            } else {
+                                message = "ذخیره موجودی واقعی انجام نشد."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("تطبیق و ذخیره موجودی واقعی")
+                    }
 
                     Button(
                         onClick = {
