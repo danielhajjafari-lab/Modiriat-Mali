@@ -9223,7 +9223,7 @@ private fun SmartSupportScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Icon(
-                                    Icons.AutoMirrored.Filled.HelpOutline,
+                                    Icons.Filled.HelpOutline,
                                     contentDescription = null,
                                     tint = activeTheme.primary,
                                     modifier = Modifier.size(19.dp)
@@ -9236,7 +9236,7 @@ private fun SmartSupportScreen(
                                     lineHeight = 20.sp
                                 )
                                 Icon(
-                                    Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                    Icons.Filled.KeyboardArrowLeft,
                                     contentDescription = null,
                                     tint = financeThemeTextSecondary(activeTheme),
                                     modifier = Modifier.size(18.dp)
