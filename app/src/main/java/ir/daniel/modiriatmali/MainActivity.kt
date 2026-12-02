@@ -5061,14 +5061,14 @@ private fun SummaryCard(
 
                 Text(
                     title,
-                    color = financeThemeTextPrimary(activeTheme),
+                    color = if (themeId == "light") Color(0xFF26352A) else Color.White,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
                     amount,
-                    color = financeThemeTextPrimary(activeTheme),
+                    color = if (themeId == "light") Color(0xFF26352A) else Color.White,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -5253,7 +5253,7 @@ private fun QuickAction(
 
                 Text(
                     label,
-                    color = financeThemeTextPrimary(activeTheme),
+                    color = if (themeId == "light") Color(0xFF26352A) else Color.White,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -10327,7 +10327,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                         color = if (testResult.startsWith("تشخیص موفق"))
                             financeThemeIncomeColor(activeTheme)
                         else
-                            financeThemeTextSecondary(activeTheme)
+                            financeThemeTextPrimary(activeTheme)
                     )
                 }
 
