@@ -2820,7 +2820,7 @@ if (dailyBudgetLimit > 0L) {
                 color = if (budgetPercentage >= 100) {
                     MaterialTheme.colorScheme.error
                 } else {
-                    Color.White
+                    financeThemeTextPrimary(activeTheme)
                 },
                 fontWeight = FontWeight.Medium
             )
@@ -5458,13 +5458,15 @@ private fun BudgetScreen(
                     progress = { progress },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(10.dp),
+                        .height(if (activeTheme.id == "royal" || activeTheme.id == "neon") 13.dp else 10.dp),
                     color = if (overBudget) {
                         activeTheme.secondary
                     } else {
                         activeTheme.primary
                     },
-                    trackColor = activeTheme.secondary.copy(alpha = 0.15f)
+                    trackColor = activeTheme.secondary.copy(
+                        alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.15f
+                    )
                 )
 
                 if (overBudget) {
@@ -7861,9 +7863,13 @@ private fun SavingsScreen(
 
                     LinearProgressIndicator(
                         progress = progress,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(if (activeTheme.id == "royal" || activeTheme.id == "neon") 13.dp else 10.dp),
                         color = activeTheme.primary,
-                        trackColor = activeTheme.secondary.copy(alpha = 0.20f)
+                        trackColor = activeTheme.secondary.copy(
+                            alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.20f
+                        )
                     )
 
                     Text(
