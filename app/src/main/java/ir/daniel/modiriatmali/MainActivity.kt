@@ -9184,68 +9184,152 @@ private fun SmartSupportScreen(
         }
 
         if (messages.isEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 20),
-                colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 28.dp, horizontal = 18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                Image(
+                    painter = painterResource(id = R.drawable.ic_support_robot),
+                    contentDescription = "ربات پشتیبان",
+                    modifier = Modifier.size(76.dp)
+                )
+                Card(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(
+                        topStart = 22.dp,
+                        topEnd = 22.dp,
+                        bottomStart = 22.dp,
+                        bottomEnd = 5.dp
+                    ),
+                    colors = CardDefaults.cardColors(
+                        containerColor = activeTheme.primary.copy(alpha = 0.10f)
+                    ),
+                    border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.25f))
                 ) {
-                    Text("🤖", fontSize = 54.sp)
-                    Text(
-                        "سلام! چطور می‌تونم کمکت کنم؟",
-                        fontWeight = FontWeight.Bold,
-                        color = financeThemeTextPrimary(activeTheme)
-                    )
-                    Text(
-                        "سؤالت را در کادر پایین بنویس یا از سؤالات پرتکرار استفاده کن.",
-                        color = financeThemeTextSecondary(activeTheme),
-                        textAlign = TextAlign.Center
-                    )
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            "سلام! 👋",
+                            fontWeight = FontWeight.Bold,
+                            color = activeTheme.primary,
+                            fontSize = 18.sp
+                        )
+                        Text(
+                            "هر سؤالی درباره برنامه داری همین‌جا بپرس؛ من کمکت می‌کنم 💚",
+                            color = financeThemeTextPrimary(activeTheme),
+                            lineHeight = 22.sp
+                        )
+                    }
                 }
             }
         } else {
             messages.forEach { (question, answer) ->
-                Card(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 18),
-                    colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        Text(
-                            "شما",
-                            fontWeight = FontWeight.Bold,
-                            color = activeTheme.primary
-                        )
-                        Text(question, color = financeThemeTextPrimary(activeTheme))
-                        HorizontalDivider(color = activeTheme.primary.copy(alpha = 0.25f))
-                        Text(
-                            "پاسخگوی آفلاین",
-                            fontWeight = FontWeight.Bold,
-                            color = activeTheme.primary
-                        )
-                        Text(
-                            answer,
-                            color = financeThemeTextSecondary(activeTheme),
-                            lineHeight = 21.sp
-                        )
-                        val destination = smartSupportDestination(question)
-                        if (destination != null) {
-                            OutlinedButton(
-                                onClick = { onNavigate(destination) },
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary),
-                                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.6f))
+                        Card(
+                            modifier = Modifier.widthIn(max = 300.dp),
+                            shape = RoundedCornerShape(
+                                topStart = 20.dp,
+                                topEnd = 20.dp,
+                                bottomStart = 20.dp,
+                                bottomEnd = 5.dp
+                            ),
+                            colors = CardDefaults.cardColors(
+                                containerColor = activeTheme.primary.copy(alpha = 0.18f)
+                            ),
+                            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.25f))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Text("رفتن به بخش مرتبط")
+                                Text(
+                                    "شما",
+                                    fontWeight = FontWeight.Bold,
+                                    color = activeTheme.primary,
+                                    fontSize = 11.sp
+                                )
+                                Text(
+                                    question,
+                                    color = financeThemeTextPrimary(activeTheme),
+                                    lineHeight = 21.sp
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(7.dp))
+                        Icon(
+                            Icons.Default.AccountCircle,
+                            contentDescription = "کاربر",
+                            tint = financeThemeTextSecondary(activeTheme),
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Start,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_support_robot),
+                            contentDescription = "ربات پشتیبان",
+                            modifier = Modifier.size(38.dp)
+                        )
+                        Spacer(Modifier.width(7.dp))
+                        Card(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(
+                                topStart = 20.dp,
+                                topEnd = 20.dp,
+                                bottomStart = 5.dp,
+                                bottomEnd = 20.dp
+                            ),
+                            colors = CardDefaults.cardColors(
+                                containerColor = activeTheme.surface
+                            ),
+                            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.25f))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(9.dp)
+                            ) {
+                                Text(
+                                    "پاسخگوی آفلاین",
+                                    fontWeight = FontWeight.Bold,
+                                    color = activeTheme.primary,
+                                    fontSize = 12.sp
+                                )
+                                Text(
+                                    answer,
+                                    color = financeThemeTextPrimary(activeTheme),
+                                    lineHeight = 22.sp
+                                )
+                                val destination = smartSupportDestination(question)
+                                if (destination != null) {
+                                    OutlinedButton(
+                                        onClick = { onNavigate(destination) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            contentColor = activeTheme.primary
+                                        ),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            activeTheme.primary.copy(alpha = 0.6f)
+                                        )
+                                    ) {
+                                        Text("رفتن به بخش مرتبط")
+                                    }
+                                }
                             }
                         }
                     }
