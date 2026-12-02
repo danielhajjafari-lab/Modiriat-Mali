@@ -2098,24 +2098,24 @@ val appColorScheme = if (selectedThemeId == "light" || selectedThemeId == "ocean
 } else {
     darkColorScheme(
         primary = activeTheme.primary,
-        onPrimary = Night,
+        onPrimary = financeThemeOnPrimary(activeTheme),
         primaryContainer = activeTheme.primary.copy(alpha = 0.19f),
-        onPrimaryContainer = activeTheme.primary,
+        onPrimaryContainer = financeThemeTextPrimary(activeTheme),
         secondary = activeTheme.secondary,
-        onSecondary = Night,
+        onSecondary = financeThemeOnPrimary(activeTheme),
         secondaryContainer = activeTheme.secondary.copy(alpha = 0.19f),
-        onSecondaryContainer = activeTheme.secondary,
+        onSecondaryContainer = financeThemeTextPrimary(activeTheme),
         tertiary = activeTheme.secondary,
-        onTertiary = Night,
+        onTertiary = financeThemeOnPrimary(activeTheme),
         background = activeTheme.background,
-        onBackground = Color.White,
+        onBackground = financeThemeTextPrimary(activeTheme),
         surface = activeTheme.surface,
-        onSurface = Color.White,
+        onSurface = financeThemeTextPrimary(activeTheme),
         surfaceVariant = activeTheme.secondary.copy(alpha = 0.12f),
         onSurfaceVariant = financeThemeTextSecondary(activeTheme),
         outline = activeTheme.primary.copy(alpha = 0.52f),
         error = Red,
-        onError = Night
+        onError = financeThemeOnPrimary(activeTheme)
     )
 }
 
