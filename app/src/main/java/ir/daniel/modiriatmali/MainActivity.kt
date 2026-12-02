@@ -137,8 +137,13 @@ data class AppThemePreset(
 private fun financeThemeShape(
     theme: AppThemePreset,
     base: Int = 20
+): RoundedCornerShape = financeThemeShape(theme.id, base)
+
+private fun financeThemeShape(
+    themeId: String,
+    base: Int = 20
 ): RoundedCornerShape {
-    val adjustment = when (theme.id) {
+    val adjustment = when (themeId) {
         "royal" -> -2
         "neon" -> -5
         "light" -> -7
@@ -4688,15 +4693,15 @@ private fun SummaryCard(
     val isTech = themeId == "tech"
     val isExpressive = isOcean || isPurple || isForest || isTech
     val cardShape = when {
-        isRoyal -> financeThemeShape(activeTheme, 18)
-        isNeon -> financeThemeShape(activeTheme, 28)
-        isLight -> financeThemeShape(activeTheme, 16)
-        isGlass -> financeThemeShape(activeTheme, 30)
-        isOcean -> financeThemeShape(activeTheme, 26)
-        isPurple -> financeThemeShape(activeTheme, 32)
-        isForest -> financeThemeShape(activeTheme, 14)
-        isTech -> financeThemeShape(activeTheme, 8)
-        else -> financeThemeShape(activeTheme, 24)
+        isRoyal -> financeThemeShape(themeId, 18)
+        isNeon -> financeThemeShape(themeId, 28)
+        isLight -> financeThemeShape(themeId, 16)
+        isGlass -> financeThemeShape(themeId, 30)
+        isOcean -> financeThemeShape(themeId, 26)
+        isPurple -> financeThemeShape(themeId, 32)
+        isForest -> financeThemeShape(themeId, 14)
+        isTech -> financeThemeShape(themeId, 8)
+        else -> financeThemeShape(themeId, 24)
     }
 
     Card(
@@ -4782,8 +4787,8 @@ private fun SummaryCard(
                         .size(if (isRoyal || isNeon) 44.dp else 38.dp)
                         .clip(
                             when {
-                                isRoyal -> financeThemeShape(activeTheme, 12)
-                                isNeon -> financeThemeShape(activeTheme, 15)
+                                isRoyal -> financeThemeShape(themeId, 12)
+                                isNeon -> financeThemeShape(themeId, 15)
                                 else -> CircleShape
                             }
                         )
@@ -4799,8 +4804,8 @@ private fun SummaryCard(
                                 Modifier.border(
                                     1.dp,
                                     color.copy(alpha = 0.80f),
-                                    if (isRoyal) financeThemeShape(activeTheme, 12)
-                                    else financeThemeShape(activeTheme, 15)
+                                    if (isRoyal) financeThemeShape(themeId, 12)
+                                    else financeThemeShape(themeId, 15)
                                 )
                             } else Modifier
                         ),
@@ -4883,15 +4888,15 @@ private fun QuickAction(
     }
 
     val cardShape = when {
-        isRoyal -> financeThemeShape(activeTheme, 18)
-        isNeon -> financeThemeShape(activeTheme, 28)
-        isLight -> financeThemeShape(activeTheme, 16)
-        isGlass -> financeThemeShape(activeTheme, 30)
-        isOcean -> financeThemeShape(activeTheme, 26)
-        isPurple -> financeThemeShape(activeTheme, 32)
-        isForest -> financeThemeShape(activeTheme, 14)
-        isTech -> financeThemeShape(activeTheme, 8)
-        else -> financeThemeShape(activeTheme, 24)
+        isRoyal -> financeThemeShape(themeId, 18)
+        isNeon -> financeThemeShape(themeId, 28)
+        isLight -> financeThemeShape(themeId, 16)
+        isGlass -> financeThemeShape(themeId, 30)
+        isOcean -> financeThemeShape(themeId, 26)
+        isPurple -> financeThemeShape(themeId, 32)
+        isForest -> financeThemeShape(themeId, 14)
+        isTech -> financeThemeShape(themeId, 8)
+        else -> financeThemeShape(themeId, 24)
     }
 
     val backgroundColors = when {
@@ -4969,12 +4974,12 @@ private fun QuickAction(
                             else if (isNeon) Color(0xFF103C49)
                             else tint.copy(alpha = 0.18f),
                             when {
-                                isRoyal -> financeThemeShape(activeTheme, 16)
-                                isNeon -> financeThemeShape(activeTheme, 22)
-                                isOcean -> financeThemeShape(activeTheme, 24)
+                                isRoyal -> financeThemeShape(themeId, 16)
+                                isNeon -> financeThemeShape(themeId, 22)
+                                isOcean -> financeThemeShape(themeId, 24)
                                 isPurple -> CircleShape
-                                isForest -> financeThemeShape(activeTheme, 12)
-                                isTech -> financeThemeShape(activeTheme, 6)
+                                isForest -> financeThemeShape(themeId, 12)
+                                isTech -> financeThemeShape(themeId, 6)
                                 else -> CircleShape
                             }
                         )
@@ -4984,9 +4989,9 @@ private fun QuickAction(
                                     1.5.dp,
                                     tint.copy(alpha = 0.85f),
                                     when {
-                                        isTech -> financeThemeShape(activeTheme, 6)
-                                        isForest -> financeThemeShape(activeTheme, 12)
-                                        isOcean -> financeThemeShape(activeTheme, 24)
+                                        isTech -> financeThemeShape(themeId, 6)
+                                        isForest -> financeThemeShape(themeId, 12)
+                                        isOcean -> financeThemeShape(themeId, 24)
                                         else -> CircleShape
                                     }
                                 )
