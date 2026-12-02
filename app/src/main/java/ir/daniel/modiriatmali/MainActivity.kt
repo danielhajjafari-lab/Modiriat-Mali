@@ -8962,15 +8962,27 @@ private fun BackupScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 20),
-            colors = CardDefaults.cardColors(
-                containerColor = activeTheme.surface
-            )
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
         ) {
-            Text(
-                "از اطلاعات مالی و تنظیمات برنامه یک فایل پشتیبان تهیه کن.",
+            Column(
                 modifier = Modifier.padding(backupPadding),
-                color = financeThemeTextSecondary(activeTheme)
-            )
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "از اطلاعات مالی و تنظیمات برنامه یک فایل پشتیبان تهیه کن.",
+                    color = financeThemeTextPrimary(activeTheme),
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "فایل شامل تراکنش‌ها، حساب‌ها، دسته‌بندی‌ها، پس‌انداز، قرض و بدهی و تنظیمات شخصی‌سازی است.",
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+                Text(
+                    "پشتیبان فقط با انتخاب خودت ذخیره می‌شود. فایل را در محل امن نگه دار؛ ممکن است اطلاعات مالی خصوصی داشته باشد.",
+                    color = financeThemeTextSecondary(activeTheme),
+                    fontSize = 12.sp
+                )
+            }
         }
 
         Button(
@@ -9012,7 +9024,7 @@ private fun BackupScreen(
             )
         ) {
             Text(
-                "توجه: بازیابی، اطلاعات فعلی برنامه را با اطلاعات فایل پشتیبان جایگزین می‌کند.",
+                "مهم: بازیابی، اطلاعات فعلی را جایگزین می‌کند. قبل از ادامه، تاریخ و نام فایل را بررسی کن و اگر اطلاعات فعلی برایت مهم است، ابتدا یک نسخه پشتیبان جداگانه بگیر.",
                 modifier = Modifier.padding(16.dp),
                 color = financeThemeTextSecondary(activeTheme)
             )
@@ -9031,7 +9043,7 @@ private fun BackupScreen(
             },
             text = {
                 Text(
-                    "با بازیابی، اطلاعات مالی فعلی جایگزین می‌شوند. ادامه می‌دهی؟",
+                    "با انتخاب فایل، ابتدا اعتبار و سلامت پایگاه داده بررسی می‌شود. اگر فایل معتبر باشد، اطلاعات مالی فعلی با نسخه داخل فایل جایگزین خواهد شد. مطمئنی؟",
                     color = financeThemeTextSecondary(activeTheme)
                 )
             },
@@ -9109,6 +9121,16 @@ private fun createFinanceBackup(
             zip.putNextEntry(ZipEntry("settings.properties"))
             settings.store(zip, "Finance App Backup")
             zip.closeEntry()
+
+            val backupInfo = Properties().apply {
+                setProperty("format", "1")
+                setProperty("app", "مدیریت مالی")
+                setProperty("createdAt", System.currentTimeMillis().toString())
+                setProperty("database", "finance.db")
+            }
+            zip.putNextEntry(ZipEntry("backup-info.properties"))
+            backupInfo.store(zip, "Finance App Backup Information")
+            zip.closeEntry()
         }
     } finally {
         db.writableDatabase
@@ -9123,30 +9145,78 @@ private fun restoreFinanceBackup(
 ) {
     val tempDatabase = File(context.cacheDir, "restore_finance.db")
     val settings = Properties()
+    val backupInfo = Properties()
     var databaseFound = false
+    var settingsFound = false
+    val seenEntries = mutableSetOf<String>()
+    val maxDatabaseBytes = 100L * 1024L * 1024L
+    val maxSettingsBytes = 2L * 1024L * 1024L
 
     val input = context.contentResolver.openInputStream(uri)
         ?: throw Exception("فایل قابل خواندن نیست.")
 
-    ZipInputStream(input).use { zip ->
-        var entry = zip.nextEntry
+    try {
+        ZipInputStream(input).use { zip ->
+            var entry = zip.nextEntry
 
-        while (entry != null) {
-            when (entry.name) {
-                "finance.db" -> {
-                    FileOutputStream(tempDatabase).use { output ->
-                        zip.copyTo(output)
+            while (entry != null) {
+                if (!seenEntries.add(entry.name)) {
+                    throw Exception("فایل پشتیبان ورودی تکراری دارد.")
+                }
+
+                when (entry.name) {
+                    "finance.db" -> {
+                        var copied = 0L
+                        FileOutputStream(tempDatabase).use { output ->
+                            val buffer = ByteArray(8192)
+                            while (true) {
+                                val count = zip.read(buffer)
+                                if (count < 0) break
+                                copied += count
+                                if (copied > maxDatabaseBytes) {
+                                    throw Exception("حجم پایگاه داده داخل فایل بیش از حد مجاز است.")
+                                }
+                                output.write(buffer, 0, count)
+                            }
+                            output.fd.sync()
+                        }
+                        databaseFound = true
                     }
-                    databaseFound = true
+
+                    "settings.properties" -> {
+                        val bytes = zip.readBytes()
+                        if (bytes.size.toLong() > maxSettingsBytes) {
+                            throw Exception("حجم تنظیمات داخل فایل بیش از حد مجاز است.")
+                        }
+                        settings.load(java.io.ByteArrayInputStream(bytes))
+                        settingsFound = true
+                    }
+
+                    "backup-info.properties" -> {
+                        val bytes = zip.readBytes()
+                        if (bytes.size.toLong() > 64L * 1024L) {
+                            throw Exception("اطلاعات شناسنامه فایل معتبر نیست.")
+                        }
+                        backupInfo.load(java.io.ByteArrayInputStream(bytes))
+                    }
                 }
 
-                "settings.properties" -> {
-                    settings.load(zip)
-                }
+                zip.closeEntry()
+                entry = zip.nextEntry
             }
+        }
+    } catch (e: Exception) {
+        tempDatabase.delete()
+        throw e
+    }
 
-            zip.closeEntry()
-            entry = zip.nextEntry
+    if (backupInfo.isNotEmpty) {
+        if (backupInfo.getProperty("app") != "مدیریت مالی" ||
+            backupInfo.getProperty("format") != "1" ||
+            backupInfo.getProperty("database") != "finance.db"
+        ) {
+            tempDatabase.delete()
+            throw Exception("این فایل متعلق به نسخه پشتیبان قابل پشتیبانی برنامه نیست.")
         }
     }
 
@@ -9186,7 +9256,7 @@ if (!hasTransactionsTable) {
     throw Exception("ساختار فایل پشتیبان معتبر نیست.")
 }
 
-if (settings.isEmpty) {
+if (!settingsFound || settings.isEmpty) {
     tempDatabase.delete()
     throw Exception("تنظیمات داخل فایل پشتیبان پیدا نشد.")
 }
