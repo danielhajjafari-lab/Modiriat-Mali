@@ -9071,6 +9071,7 @@ private fun SmartSupportScreen(
     var selectedCategory by remember { mutableStateOf("همه") }
     var showFaq by remember { mutableStateOf(false) }
     var selectedFaqCategory by remember { mutableStateOf("همه") }
+    var faqSearchText by remember { mutableStateOf("") }
     var supportMode by remember { mutableStateOf("آفلاین") }
     val messages = remember { mutableStateListOf<Pair<String, String>>() }
     val messageScrollState = rememberScrollState()
@@ -9338,6 +9339,37 @@ private fun SmartSupportScreen(
                         .heightIn(max = 340.dp)
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
+                    OutlinedTextField(
+                        value = faqSearchText,
+                        onValueChange = { faqSearchText = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("جستجو در سؤالات پرتکرار") },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = null,
+                                tint = activeTheme.primary
+                            )
+                        },
+                        trailingIcon = {
+                            if (faqSearchText.isNotEmpty()) {
+                                IconButton(onClick = { faqSearchText = "" }) {
+                                    Icon(Icons.Default.Close, contentDescription = "پاک کردن جستجو")
+                                }
+                            }
+                        },
+                        shape = financeThemeShape(activeTheme, 14),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = financeThemeTextPrimary(activeTheme),
+                            unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                            focusedBorderColor = activeTheme.primary,
+                            unfocusedBorderColor = activeTheme.primary.copy(alpha = 0.35f),
+                            focusedPlaceholderColor = financeThemeTextSecondary(activeTheme),
+                            unfocusedPlaceholderColor = financeThemeTextSecondary(activeTheme),
+                            cursorColor = activeTheme.primary
+                        )
+                    )
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -9367,8 +9399,18 @@ private fun SmartSupportScreen(
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                     ) {
-                    val visibleQuestions = quickQuestions.filter {
-                        selectedFaqCategory == "همه" || faqCategory(it) == selectedFaqCategory
+                    val visibleQuestions = quickQuestions.filter { question ->
+                        (selectedFaqCategory == "همه" || faqCategory(question) == selectedFaqCategory) &&
+                            (faqSearchText.isBlank() || question.contains(faqSearchText.trim(), ignoreCase = true))
+                    }
+                    if (visibleQuestions.isEmpty()) {
+                        Text(
+                            "سؤالی با این عبارت پیدا نشد. عبارت کوتاه‌تری بنویس یا دسته «همه» را انتخاب کن.",
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            color = financeThemeTextSecondary(activeTheme),
+                            textAlign = TextAlign.Center,
+                            lineHeight = 22.sp
+                        )
                     }
                     visibleQuestions.forEachIndexed { index, question ->
                         TextButton(
