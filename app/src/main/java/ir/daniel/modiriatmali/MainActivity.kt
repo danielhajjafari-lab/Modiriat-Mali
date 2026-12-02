@@ -8991,6 +8991,7 @@ private fun SmartSupportScreen(
     val filteredItems = helpItems.filter { item ->
         (selectedCategory == "همه" || item.category == selectedCategory) &&
             (
+                item.title == selectedQuestion ||
                 item.title.contains(searchText, ignoreCase = true) ||
                 item.answer.contains(searchText, ignoreCase = true) ||
                 item.category.contains(searchText, ignoreCase = true) ||
@@ -9017,12 +9018,12 @@ private fun SmartSupportScreen(
         )
 
         val commonQuestions = listOf(
-            "چرا پیامک بانکی ثبت نمی‌شود؟",
-            "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
-            "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟",
-            "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟",
-            "چطور از اطلاعاتم پشتیبان بگیرم؟",
-            "چطور یک تراکنش را پیدا کنم؟"
+            "چرا پیامک بانکی ثبت نمی‌شود؟" to "چرا پیامک بانکی ثبت نمی‌شود؟",
+            "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟" to "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
+            "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟" to "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟",
+            "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟" to "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟",
+            "چطور از اطلاعاتم پشتیبان بگیرم؟" to "پشتیبان‌گیری",
+            "چطور یک تراکنش را پیدا کنم؟" to "جستجو و تاریخچه"
         )
 
         Text(
@@ -9035,13 +9036,13 @@ private fun SmartSupportScreen(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            commonQuestions.forEach { question ->
+            commonQuestions.forEach { (question, targetTitle) ->
                 FilterChip(
-                    selected = searchText == question,
+                    selected = selectedQuestion == targetTitle,
                     onClick = {
                         searchText = question
                         selectedCategory = "همه"
-                        selectedQuestion = question
+                        selectedQuestion = targetTitle
                     },
                     label = { Text(question, maxLines = 1) },
                     colors = FilterChipDefaults.filterChipColors(
