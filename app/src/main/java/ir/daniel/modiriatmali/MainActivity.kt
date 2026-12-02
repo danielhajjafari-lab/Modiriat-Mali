@@ -4174,13 +4174,13 @@ private fun TransactionForm(
         label = {
             Text("مبلغ به تومان", color = financeThemeTextSecondary(activeTheme))
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
         shape = financeThemeShape(activeTheme, 16),
         colors = fieldColors,
         singleLine = true
     )
 
-    Box(Modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp)) {
         OutlinedTextField(
             value = category,
             onValueChange = {},
@@ -4241,7 +4241,7 @@ private fun TransactionForm(
             label = {
                 Text("نام دسته دلخواه", color = financeThemeTextSecondary(activeTheme))
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
             colors = fieldColors,
             singleLine = true
         )
@@ -4253,7 +4253,7 @@ private fun TransactionForm(
         label = {
             Text("توضیحات (اختیاری)", color = financeThemeTextSecondary(activeTheme))
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
         shape = financeThemeShape(activeTheme, 16),
         colors = fieldColors
     )
@@ -4334,10 +4334,10 @@ private fun CategoryManager(
     )
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(formSpacing)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy((formSpacing - 4.dp).coerceAtLeast(4.dp))
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
                 onClick = {
@@ -4439,7 +4439,7 @@ private fun CategoryManager(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(formInnerPadding),
+                        .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
