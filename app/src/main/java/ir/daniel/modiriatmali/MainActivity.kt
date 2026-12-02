@@ -6737,69 +6737,86 @@ private fun AppThemeScreen(
             Triple("coin", "سکه", Icons.Default.Paid),
             Triple("wallet", "کیف پول", Icons.Default.AccountBalanceWallet),
             Triple("bank", "بانک", Icons.Default.AccountBalance),
-            Triple("savings", "قلک پس‌انداز", Icons.Default.Savings),
-            Triple("chart", "نمودار مالی", Icons.Default.BarChart)
+            Triple("savings", "پس‌انداز", Icons.Default.Savings),
+            Triple("chart", "گزارش مالی", Icons.Default.BarChart)
         )
 
-        launcherIcons.forEach { item ->
-            val selected = selectedIconId == item.first
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        onIconSelected(item.first)
-                    },
-                border = if (selected) {
-                    androidx.compose.foundation.BorderStroke(
-                        2.dp,
-                        activeTheme.primary
-                    )
-                } else null,
-                shape = financeThemeShape(activeTheme, 20),
-            colors = CardDefaults.cardColors(
-                    containerColor = activeTheme.surface
-                )
+        launcherIcons.chunked(3).forEach { iconRow ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                iconRow.forEach { item ->
+                    val selected = selectedIconId == item.first
+                    Card(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(122.dp)
+                            .clickable { onIconSelected(item.first) },
+                        border = if (selected) {
+                            androidx.compose.foundation.BorderStroke(
+                                2.dp,
+                                activeTheme.primary
+                            )
+                        } else {
+                            androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                activeTheme.secondary.copy(alpha = 0.22f)
+                            )
+                        },
+                        shape = financeThemeShape(activeTheme, 18),
+                        colors = CardDefaults.cardColors(
+                            containerColor = activeTheme.surface
+                        )
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(68.dp)
-                                .clip(financeThemeShape(activeTheme, 16))
-                                .background(activeTheme.background),
+                                .fillMaxSize()
+                                .padding(9.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                item.third,
-                                contentDescription = item.second,
-                                tint = activeTheme.primary,
-                                modifier = Modifier.size(56.dp)
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(58.dp)
+                                        .clip(financeThemeShape(activeTheme, 15))
+                                        .background(activeTheme.background),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        item.third,
+                                        contentDescription = item.second,
+                                        tint = activeTheme.primary,
+                                        modifier = Modifier.size(43.dp)
+                                    )
+                                }
+                                Text(
+                                    item.second,
+                                    color = financeThemeTextPrimary(activeTheme),
+                                    fontSize = 12.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1
+                                )
+                            }
+                            if (selected) {
+                                Icon(
+                                    Icons.Default.CheckCircle,
+                                    contentDescription = "آیکون انتخاب‌شده",
+                                    tint = activeTheme.primary,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(19.dp)
+                                )
+                            }
                         }
-
-                        Text(
-                            item.second,
-                            color = financeThemeTextSecondary(activeTheme)
-                        )
                     }
-
-                    if (selected) {
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = activeTheme.primary
-                        )
-                    }
+                }
+                repeat(3 - iconRow.size) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
