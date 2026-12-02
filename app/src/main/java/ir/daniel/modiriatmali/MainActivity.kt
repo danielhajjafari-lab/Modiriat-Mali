@@ -5627,12 +5627,20 @@ private fun BudgetScreen(
         Locale("fa", "IR")
     ).format(Date())
 
-    val todayExpenses = transactions
-        .filter {
-            it.type == "هزینه" &&
-                it.date.startsWith(today)
-        }
+    val todayExpenseTransactions = transactions.filter {
+        it.type == "هزینه" && it.date.startsWith(today)
+    }
+    val todayExpenses = todayExpenseTransactions.sumOf { it.amount }
+    val monthPrefix = today.substringBeforeLast("/")
+    val monthExpenses = transactions
+        .filter { it.type == "هزینه" && it.date.startsWith(monthPrefix) }
         .sumOf { it.amount }
+    val todayExpenseCount = todayExpenseTransactions.size
+    val largestTodayExpense = todayExpenseTransactions.maxByOrNull { it.amount }
+    val topTodayCategory = todayExpenseTransactions
+        .groupBy { it.category.ifBlank { "بدون دسته‌بندی" } }
+        .maxByOrNull { entry -> entry.value.sumOf { it.amount } }
+    val overrun = (todayExpenses - (limitText.toLongOrNull() ?: 0L)).coerceAtLeast(0L)
 
     val dailyLimit = limitText.toLongOrNull() ?: 0L
     val remaining = (dailyLimit - todayExpenses).coerceAtLeast(0L)
@@ -5746,10 +5754,39 @@ private fun BudgetScreen(
 
                 Text(
                     displayMoney(todayExpenses),
-                    color = financeThemeTextSecondary(activeTheme),
+                    color = financeThemeTextPrimary(activeTheme),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("تعداد تراکنش‌های هزینه امروز", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    Text(todayExpenseCount.toString(), color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("مجموع هزینه این ماه", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    Text(displayMoney(monthExpenses), color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                }
+                if (largestTodayExpense != null) {
+                    Text(
+                        "بیشترین هزینه امروز: ${largestTodayExpense.category} — ${displayMoney(largestTodayExpense.amount)}",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 12.sp
+                    )
+                }
+                if (topTodayCategory != null) {
+                    Text(
+                        "پرهزینه‌ترین دسته امروز: ${topTodayCategory.key} — ${displayMoney(topTodayCategory.value.sumOf { it.amount })}",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 12.sp
+                    )
+                }
 
                 Text(
                     "باقی‌مانده بودجه",
@@ -5796,6 +5833,18 @@ private fun BudgetScreen(
                 )
 
                 if (overBudget) {
+                    Text(
+                        "میزان عبور از سقف: ${displayMoney(overrun)}",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                financeThemeExpenseColor(activeTheme).copy(alpha = 0.13f),
+                                financeThemeShape(activeTheme, 12)
+                            )
+                            .padding(12.dp),
+                        color = financeThemeExpenseColor(activeTheme),
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         "هشدار: از سقف هزینه روزانه عبور کرده‌ای!",
                         modifier = Modifier
