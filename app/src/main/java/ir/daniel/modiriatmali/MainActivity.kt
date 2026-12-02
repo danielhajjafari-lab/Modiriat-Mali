@@ -9070,6 +9070,7 @@ private fun SmartSupportScreen(
     val context = LocalContext.current
     var selectedCategory by remember { mutableStateOf("همه") }
     var showFaq by remember { mutableStateOf(false) }
+    var selectedFaqCategory by remember { mutableStateOf("همه") }
     var supportMode by remember { mutableStateOf("آفلاین") }
     val messages = remember { mutableStateListOf<Pair<String, String>>() }
     val messageScrollState = rememberScrollState()
@@ -9104,6 +9105,19 @@ private fun SmartSupportScreen(
         HelpItem("ابزارها", "شخصی‌سازی", "از بخش شخصی‌سازی یکی از هشت تم را انتخاب کن. اندازه نوشته‌ها، چیدمان صفحه اصلی، تراکم کارت‌ها و آیکون برنامه نیز قابل تنظیم‌اند. نام برنامه ثابت است."),
         HelpItem("ابزارها", "ماشین‌حساب", "از منوی برنامه وارد ماشین‌حساب شو. عملیات را با صفحه‌کلید انجام بده؛ کلیدهای حافظه MC، MR، M+ و M− برای پاک‌کردن، فراخوانی، افزودن و کم‌کردن مقدار حافظه هستند.")
     )
+
+    val faqCategories = listOf("همه", "تراکنش‌ها", "پیامک بانکی", "حساب‌ها", "پس‌انداز و بدهی", "گزارش و امنیت", "ابزارها")
+
+    fun faqCategory(question: String): String = when {
+        question.contains("پیامک") || question.contains("بانک") && question.contains("ثبت نمی‌شود") ||
+            question.contains("ریال") || question.contains("بلو") -> "پیامک بانکی"
+        question.contains("پس‌انداز") || question.contains("قرض") || question.contains("بدهی") -> "پس‌انداز و بدهی"
+        question.contains("حساب") || question.contains("موجودی") -> "حساب‌ها"
+        question.contains("PDF") || question.contains("پشتیبان") || question.contains("قفل") ||
+            question.contains("تم") || question.contains("هشدار") || question.contains("اعلان") -> "گزارش و امنیت"
+        question.contains("ماشین‌حساب") -> "ابزارها"
+        else -> "تراکنش‌ها"
+    }
 
     val quickQuestions = listOf(
         "چرا پیامک بانکی ثبت نمی‌شود؟",
@@ -9321,11 +9335,42 @@ private fun SmartSupportScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 280.dp)
-                        .verticalScroll(rememberScrollState())
+                        .heightIn(max = 340.dp)
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    quickQuestions.forEachIndexed { index, question ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        faqCategories.forEach { category ->
+                            TextButton(
+                                onClick = { selectedFaqCategory = category },
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    category,
+                                    color = if (selectedFaqCategory == category) activeTheme.primary
+                                        else financeThemeTextSecondary(activeTheme),
+                                    fontWeight = if (selectedFaqCategory == category) FontWeight.Bold
+                                        else FontWeight.Normal,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                    HorizontalDivider(color = activeTheme.primary.copy(alpha = 0.18f))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                    val visibleQuestions = quickQuestions.filter {
+                        selectedFaqCategory == "همه" || faqCategory(it) == selectedFaqCategory
+                    }
+                    visibleQuestions.forEachIndexed { index, question ->
                         TextButton(
                             onClick = { sendQuestion(question) },
                             modifier = Modifier.fillMaxWidth(),
@@ -9357,12 +9402,13 @@ private fun SmartSupportScreen(
                                 )
                             }
                         }
-                        if (index != quickQuestions.lastIndex) {
+                        if (index != visibleQuestions.lastIndex) {
                             HorizontalDivider(
                                 color = activeTheme.primary.copy(alpha = 0.10f),
                                 modifier = Modifier.padding(start = 28.dp)
                             )
                         }
+                    }
                     }
                 }
             }
