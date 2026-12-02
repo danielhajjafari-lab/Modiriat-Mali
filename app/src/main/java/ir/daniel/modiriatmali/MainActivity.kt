@@ -3622,6 +3622,7 @@ if (transactions.isEmpty()) {
         if (page == "ثبت درآمد") "درآمد" else "هزینه"
     ),
     activeTheme = activeTheme,
+    cardStylePreference = cardStylePreference,
     onSave = { amount, category, note ->
     val transactionType =
         if (page == "ثبت درآمد") "درآمد" else "هزینه"
@@ -3690,6 +3691,7 @@ alerts.forEach { alert ->
     transactions = monthlyTransactions,
     month = currentMonth,
     activeTheme = activeTheme,
+    cardStylePreference = cardStylePreference,
     onExport = {
         pdfLauncher.launch("گزارش مالی $currentMonth.pdf")
     }
@@ -3721,6 +3723,7 @@ alerts.forEach { alert ->
                             AdvancedTransactionSearch(
     transactions = transactions,
     activeTheme = activeTheme,
+    cardStylePreference = cardStylePreference,
     onEdit = { item ->
                                     editing = item
                                     editAmount = item.amount.toString()
@@ -4130,8 +4133,19 @@ private fun TransactionForm(
     page: String,
     categories: List<String>,
     activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
     onSave: (Long, String, String) -> Unit
 ) {
+    val formSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 12.dp
+    }
+    val formInnerPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 6.dp
+        "باز" -> 14.dp
+        else -> 10.dp
+    }
     var amountText by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("") }
     var customCategory by remember { mutableStateOf("") }
@@ -4320,10 +4334,10 @@ private fun CategoryManager(
     )
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(formSpacing)
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy((formSpacing - 4.dp).coerceAtLeast(4.dp))
         ) {
             Button(
                 onClick = {
@@ -4425,7 +4439,7 @@ private fun CategoryManager(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(8.dp),
+                        .padding(formInnerPadding),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -4547,9 +4561,15 @@ private fun CategoryManager(
 private fun AdvancedTransactionSearch(
     transactions: List<MoneyTransaction>,
     activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
     onEdit: (MoneyTransaction) -> Unit,
     onDelete: (MoneyTransaction) -> Unit
-) {
+ ) {
+    val searchSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 12.dp
+    }
     var searchText by remember { mutableStateOf("") }
     var categoryText by remember { mutableStateOf("") }
     var dateText by remember { mutableStateOf("") }
@@ -4603,7 +4623,7 @@ private fun AdvancedTransactionSearch(
     )
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(searchSpacing)
     ) {
         OutlinedTextField(
             value = searchText,
@@ -8100,8 +8120,19 @@ private fun ReportScreen(
     transactions: List<MoneyTransaction>,
     month: String,
     activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
     onExport: () -> Unit
 ) {
+    val reportPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val reportSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 20.dp
+        else -> 14.dp
+    }
     val income = transactions
         .filter { it.type == "درآمد" }
         .sumOf { it.amount }
@@ -8115,8 +8146,8 @@ private fun ReportScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(reportPadding),
+        verticalArrangement = Arrangement.spacedBy(reportSpacing)
     ) {
         Text(
             "گزارش مالی ماه $month",
@@ -8135,8 +8166,8 @@ private fun ReportScreen(
             )
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(reportPadding),
+                verticalArrangement = Arrangement.spacedBy(reportSpacing - 2.dp)
             ) {
                 Text(
                     "خلاصه عملکرد ماه",
@@ -8189,7 +8220,7 @@ private fun ReportScreen(
             ) {
                 Text(
                     "هنوز تراکنشی در این ماه ثبت نشده است.",
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier.padding(reportPadding),
                     color = financeThemeTextSecondary(activeTheme)
                 )
             }
@@ -8203,8 +8234,8 @@ private fun ReportScreen(
                     )
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier.padding(reportPadding - 2.dp),
+                        verticalArrangement = Arrangement.spacedBy((reportSpacing / 2).coerceAtLeast(4.dp))
                     ) {
                         Text(
                             item.type,
