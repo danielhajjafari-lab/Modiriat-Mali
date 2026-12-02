@@ -8496,6 +8496,27 @@ private fun ReportScreen(
         .sumOf { it.amount }
 
     val balance = income - expenses
+    val expenseTransactions = transactions.filter { it.type == "هزینه" }
+    val incomeTransactions = transactions.filter { it.type == "درآمد" }
+    val averageExpense = if (expenseTransactions.isNotEmpty()) expenses / expenseTransactions.size else 0L
+    val highestExpense = expenseTransactions.maxByOrNull { it.amount }
+    val categoryTotals = expenseTransactions
+        .groupBy { it.category.ifBlank { "بدون دسته" } }
+        .mapValues { entry -> entry.value.sumOf { it.amount } }
+        .toList()
+        .sortedByDescending { it.second }
+        .take(5)
+    var detailFilter by remember { mutableStateOf("همه") }
+    var detailSort by remember { mutableStateOf("جدیدترین") }
+    val visibleTransactions = transactions
+        .filter { detailFilter == "همه" || it.type == detailFilter }
+        .let { list ->
+            when (detailSort) {
+                "بیشترین مبلغ" -> list.sortedByDescending { it.amount }
+                "کمترین مبلغ" -> list.sortedBy { it.amount }
+                else -> list.sortedByDescending { it.date }
+            }
+        }
 
     Column(
         modifier = Modifier
@@ -8554,6 +8575,72 @@ private fun ReportScreen(
                     "تعداد تراکنش‌ها: ${transactions.size}",
                     color = financeThemeTextSecondary(activeTheme)
                 )
+                Text(
+                    "میانگین هر هزینه: ${displayMoney(averageExpense)}",
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+                Text(
+                    "تعداد درآمدها: ${incomeTransactions.size}  |  تعداد هزینه‌ها: ${expenseTransactions.size}",
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+                if (highestExpense != null) {
+                    HorizontalDivider(color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.25f))
+                    Text(
+                        "بیشترین هزینه: ${highestExpense.category} — ${displayMoney(highestExpense.amount)}",
+                        color = financeThemeExpenseColor(activeTheme),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        if (categoryTotals.isNotEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = financeThemeShape(activeTheme, 20),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(reportPadding),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "پنج دسته پرهزینه ماه",
+                        color = financeThemeTextPrimary(activeTheme),
+                        fontWeight = FontWeight.Bold
+                    )
+                    categoryTotals.forEachIndexed { index, pair ->
+                        val share = if (expenses > 0L) (pair.second.toFloat() / expenses).coerceIn(0f, 1f) else 0f
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    "${index + 1}. ${pair.first}",
+                                    color = financeThemeTextPrimary(activeTheme),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    displayMoney(pair.second),
+                                    color = financeThemeExpenseColor(activeTheme),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { share },
+                                modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                                color = financeThemeExpenseColor(activeTheme),
+                                trackColor = financeThemeExpenseColor(activeTheme).copy(alpha = 0.14f)
+                            )
+                            Text(
+                                "${(share * 100).toInt()}٪ از کل هزینه‌های ماه",
+                                color = financeThemeTextSecondary(activeTheme),
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -8574,6 +8661,50 @@ private fun ReportScreen(
             color = financeThemeTextPrimary(activeTheme)
         )
 
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            listOf("همه", "درآمد", "هزینه").forEach { type ->
+                FilterChip(
+                    selected = detailFilter == type,
+                    onClick = { detailFilter = type },
+                    label = { Text(type) },
+                    modifier = Modifier.weight(1f),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            listOf("جدیدترین", "بیشترین مبلغ", "کمترین مبلغ").forEach { sort ->
+                FilterChip(
+                    selected = detailSort == sort,
+                    onClick = { detailSort = sort },
+                    label = { Text(sort, fontSize = 11.sp) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.secondary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        Text(
+            "نمایش ${visibleTransactions.size} از ${transactions.size} تراکنش",
+            color = financeThemeTextSecondary(activeTheme),
+            fontSize = 12.sp
+        )
+
         if (transactions.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -8589,7 +8720,13 @@ private fun ReportScreen(
                 )
             }
         } else {
-            transactions.sortedByDescending { it.date }.forEach { item ->
+            if (visibleTransactions.isEmpty()) {
+                EmptyCard(
+                    message = "برای این نوع تراکنش موردی در این ماه ثبت نشده است.",
+                    activeTheme = activeTheme
+                )
+            }
+            visibleTransactions.forEach { item ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = financeThemeShape(activeTheme, 20),
