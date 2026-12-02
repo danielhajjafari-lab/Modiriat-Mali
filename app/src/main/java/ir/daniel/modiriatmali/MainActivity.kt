@@ -3072,12 +3072,12 @@ Card(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 10.dp)
         ) {
             Box(
                 modifier = Modifier
                     .size(
-                        if (isRoyalTheme || isNeonTheme) 44.dp else 38.dp
+                        if (compactHome) 34.dp else if (isRoyalTheme || isNeonTheme) 44.dp else 38.dp
                     )
                     .shadow(
                         elevation = if (isNeonTheme) 10.dp else if (isRoyalTheme) 6.dp else 0.dp,
@@ -3371,7 +3371,7 @@ Card(
                                     else -> activeTheme.primary.copy(alpha = 0.07f)
                                 }
                             )
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                             .padding(horizontal = if (compactHome) 9.dp else 12.dp, vertical = if (compactHome) 7.dp else 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.End
                     ) {
@@ -3411,7 +3411,7 @@ Row(
 }
 Row(
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(10.dp)
+    horizontalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 10.dp)
 ) {
     val recentIcon = when (activeTheme.id) {
         "royal" -> Icons.Default.ReceiptLong
