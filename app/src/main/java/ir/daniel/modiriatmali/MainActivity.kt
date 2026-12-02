@@ -3798,11 +3798,14 @@ if (appNotifications.isEmpty()) {
                 .fillMaxWidth()
                 .shadow(
                     elevation = if (activeTheme.id == "neon") 12.dp else 5.dp,
-                    shape = when (activeTheme.id) {
-                        "royal" -> RoundedCornerShape(15.dp)
-                        "neon" -> RoundedCornerShape(22.dp)
-                        else -> RoundedCornerShape(18.dp)
-                    },
+                    shape = financeThemeShape(
+                        activeTheme,
+                        when (cardStylePreference) {
+                            "جمع‌وجور" -> 14
+                            "باز" -> 24
+                            else -> 19
+                        }
+                    ),
                     ambientColor = activeTheme.primary.copy(alpha = 0.22f)
                 ),
             colors = CardDefaults.cardColors(
@@ -3810,11 +3813,14 @@ if (appNotifications.isEmpty()) {
                     Color.Transparent
                 } else activeTheme.surface
             ),
-            shape = when (activeTheme.id) {
-                "royal" -> RoundedCornerShape(15.dp)
-                "neon" -> RoundedCornerShape(22.dp)
-                else -> RoundedCornerShape(18.dp)
-            },
+            shape = financeThemeShape(
+                activeTheme,
+                when (cardStylePreference) {
+                    "جمع‌وجور" -> 14
+                    "باز" -> 24
+                    else -> 19
+                }
+            ),
             border = BorderStroke(
                 if (activeTheme.id == "royal" || activeTheme.id == "neon") 1.5.dp else 1.dp,
                 activeTheme.primary.copy(
@@ -3922,7 +3928,8 @@ if (appNotifications.isEmpty()) {
 "تنظیمات" -> {
     SettingsScreen(
     preferences = themePreferences,
-    activeTheme = activeTheme
+    activeTheme = activeTheme,
+    cardStylePreference = cardStylePreference
 )
 }
 
@@ -6196,8 +6203,24 @@ private fun EmptyCard(
 @Composable
 private fun SettingsScreen(
     preferences: android.content.SharedPreferences,
-    activeTheme: AppThemePreset
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط"
 ) {
+    val settingsOuterPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val settingsInnerPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val settingsSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 12.dp
+    }
     var currency by remember {
         mutableStateOf(preferences.getString("currency", "تومان") ?: "تومان")
     }
@@ -6240,8 +6263,8 @@ private fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+             .padding(settingsOuterPadding),
+        verticalArrangement = Arrangement.spacedBy(settingsSpacing)
     ) {
         Text(
             "تنظیمات عمومی",
@@ -6259,8 +6282,8 @@ private fun SettingsScreen(
             )
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(settingsInnerPadding),
+                verticalArrangement = Arrangement.spacedBy(settingsSpacing)
             ) {
                 Text(
                     "واحد پول",
