@@ -2114,12 +2114,24 @@ ModalNavigationDrawer(
                                 colors = when (activeTheme.id) {
                                     "royal" -> listOf(Color(0xFFFFC52E), Color(0xFF8A5A12), Color(0xFF21190F))
                                     "neon" -> listOf(Color(0xFF20E5D0), Color(0xFF176B91), Color(0xFF111B32))
+                                    "light" -> listOf(Color(0xFFE9F8F0), Color(0xFFBDEBD4), Color(0xFF7BCDA8))
+                                    "glass" -> listOf(Color(0xFF7048B8), Color(0xFF34306E), Color(0xFF1B1A42))
+                                    "ocean" -> listOf(Color(0xFF147D8A), Color(0xFF10516A), Color(0xFF09283D))
+                                    "purple" -> listOf(Color(0xFF70439A), Color(0xFF41265F), Color(0xFF211637))
+                                    "forest" -> listOf(Color(0xFF596B18), Color(0xFF2C3918), Color(0xFF151D12))
+                                    "tech" -> listOf(Color(0xFF2456B5), Color(0xFF29236F), Color(0xFF11152F))
                                     else -> listOf(activeTheme.primary, activeTheme.secondary)
                                 }
                             ),
                             when (activeTheme.id) {
                                 "royal" -> RoundedCornerShape(16.dp)
                                 "neon" -> RoundedCornerShape(26.dp)
+                                "light" -> RoundedCornerShape(18.dp)
+                                "glass" -> RoundedCornerShape(30.dp)
+                                "ocean" -> RoundedCornerShape(26.dp)
+                                "purple" -> RoundedCornerShape(32.dp)
+                                "forest" -> RoundedCornerShape(12.dp)
+                                "tech" -> RoundedCornerShape(8.dp)
                                 else -> RoundedCornerShape(20.dp)
                             }
                         )
@@ -2156,6 +2168,11 @@ ModalNavigationDrawer(
                                 when {
                                     isExpanded && activeTheme.id == "royal" -> Color(0xFF392A0D)
                                     isExpanded && activeTheme.id == "neon" -> Color(0xFF103B45)
+                                    isExpanded && activeTheme.id == "glass" -> Color(0xFF30265C)
+                                    isExpanded && activeTheme.id == "ocean" -> Color(0xFFDAF3F0)
+                                    isExpanded && activeTheme.id == "purple" -> Color(0xFF3B285B)
+                                    isExpanded && activeTheme.id == "forest" -> Color(0xFF30310E)
+                                    isExpanded && activeTheme.id == "tech" -> Color(0xFF182A59)
                                     isExpanded -> activeTheme.primary.copy(alpha = 0.12f)
                                     activeTheme.id == "royal" -> Color(0xFF17130D)
                                     activeTheme.id == "neon" -> Color(0xFF111B32)
@@ -2164,16 +2181,30 @@ ModalNavigationDrawer(
                                 when (activeTheme.id) {
                                     "royal" -> RoundedCornerShape(14.dp)
                                     "neon" -> RoundedCornerShape(20.dp)
+                                    "light" -> RoundedCornerShape(14.dp)
+                                    "glass" -> RoundedCornerShape(26.dp)
+                                    "ocean" -> RoundedCornerShape(24.dp)
+                                    "purple" -> RoundedCornerShape(28.dp)
+                                    "forest" -> RoundedCornerShape(12.dp)
+                                    "tech" -> RoundedCornerShape(7.dp)
                                     else -> RoundedCornerShape(16.dp)
                                 }
                             )
                             .then(
-                                if (activeTheme.id == "royal" || activeTheme.id == "neon") {
+                                if (activeTheme.id in setOf("royal", "neon", "glass", "ocean", "purple", "forest", "tech")) {
                                     Modifier.border(
                                         1.dp,
                                         activeTheme.primary.copy(alpha = if (isExpanded) 0.8f else 0.25f),
-                                        if (activeTheme.id == "royal") RoundedCornerShape(14.dp)
-                                        else RoundedCornerShape(20.dp)
+                                        when (activeTheme.id) {
+                                            "royal" -> RoundedCornerShape(14.dp)
+                                            "neon" -> RoundedCornerShape(20.dp)
+                                            "glass" -> RoundedCornerShape(26.dp)
+                                            "ocean" -> RoundedCornerShape(24.dp)
+                                            "purple" -> RoundedCornerShape(28.dp)
+                                            "forest" -> RoundedCornerShape(12.dp)
+                                            "tech" -> RoundedCornerShape(7.dp)
+                                            else -> RoundedCornerShape(16.dp)
+                                        }
                                     )
                                 } else Modifier
                             )
@@ -2376,12 +2407,23 @@ ModalNavigationDrawer(
                                 shape = when (activeTheme.id) {
                                     "royal" -> RoundedCornerShape(12.dp)
                                     "neon" -> RoundedCornerShape(18.dp)
+                                    "light" -> RoundedCornerShape(12.dp)
+                                    "glass" -> RoundedCornerShape(22.dp)
+                                    "ocean" -> RoundedCornerShape(20.dp)
+                                    "purple" -> RoundedCornerShape(24.dp)
+                                    "forest" -> RoundedCornerShape(10.dp)
+                                    "tech" -> RoundedCornerShape(6.dp)
                                     else -> RoundedCornerShape(12.dp)
                                 },
                                 colors = NavigationDrawerItemDefaults.colors(
                                     selectedContainerColor = when (activeTheme.id) {
                                         "royal" -> Color(0xFF392A0D)
                                         "neon" -> Color(0xFF103B45)
+                                        "glass" -> Color(0xFF30265C)
+                                        "ocean" -> Color(0xFFDAF3F0)
+                                        "purple" -> Color(0xFF3B285B)
+                                        "forest" -> Color(0xFF30310E)
+                                        "tech" -> Color(0xFF182A59)
                                         else -> activeTheme.primary.copy(alpha = 0.15f)
                                     },
                                     unselectedContainerColor = Color.Transparent,
