@@ -4618,26 +4618,39 @@ private fun SummaryCard(
     val isIncome = title.contains("درآمد")
     val isRoyal = themeId == "royal"
     val isNeon = themeId == "neon"
-    val cardShape = if (isRoyal) {
-        RoundedCornerShape(18.dp)
-    } else {
-        RoundedCornerShape(24.dp)
+    val isLight = themeId == "light"
+    val isGlass = themeId == "glass"
+    val cardShape = when {
+        isRoyal -> RoundedCornerShape(18.dp)
+        isNeon -> RoundedCornerShape(28.dp)
+        isLight -> RoundedCornerShape(16.dp)
+        isGlass -> RoundedCornerShape(30.dp)
+        else -> RoundedCornerShape(24.dp)
     }
 
     Card(
         modifier = modifier.shadow(
-            elevation = if (isNeon) 16.dp else 10.dp,
+            elevation = when {
+                isNeon -> 16.dp
+                isGlass -> 18.dp
+                isLight -> 3.dp
+                else -> 10.dp
+            },
             shape = cardShape,
-            ambientColor = color.copy(alpha = if (isNeon) 0.65f else 0.35f),
-            spotColor = color.copy(alpha = 0.7f)
+            ambientColor = color.copy(alpha = if (isNeon || isGlass) 0.45f else 0.20f),
+            spotColor = color.copy(alpha = if (isGlass) 0.55f else 0.35f)
         ),
         colors = CardDefaults.cardColors(
             containerColor = Color.Transparent
         ),
         shape = cardShape,
         border = BorderStroke(
-            width = if (isRoyal || isNeon) 2.dp else 1.dp,
-            color = color.copy(alpha = if (isRoyal || isNeon) 0.95f else 0.65f)
+            width = when {
+                isRoyal || isNeon -> 2.dp
+                isGlass -> 1.5.dp
+                else -> 1.dp
+            },
+            color = color.copy(alpha = if (isRoyal || isNeon || isGlass) 0.90f else 0.45f)
         )
     ) {
         Box(
@@ -4657,10 +4670,18 @@ private fun SummaryCard(
                                 Color(0xFF101D35),
                                 Color(0xFF070B18)
                             )
+                        } else if (isLight) {
+                            listOf(Color(0xFFFFFFFF), Color(0xFFF2F8F3), Color(0xFFE7F2E9))
+                        } else if (isGlass) {
+                            listOf(
+                                Color(0xFF40336D).copy(alpha = 0.96f),
+                                Color(0xFF29264F).copy(alpha = 0.98f),
+                                Color(0xFF171D3C)
+                            )
                         } else {
                             listOf(
-                                color.copy(alpha = 0.45f),
-                                color.copy(alpha = 0.75f),
+                                color.copy(alpha = 0.80f),
+                                color.copy(alpha = 0.55f),
                                 Color.Black.copy(alpha = 0.85f)
                             )
                         }
@@ -4716,14 +4737,14 @@ private fun SummaryCard(
 
                 Text(
                     title,
-                    color = Color.White,
+                    color = if (isLight) Color(0xFF26352A) else Color.White,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
                     amount,
-                    color = Color.White,
+                    color = if (isLight) Color(0xFF17291D) else Color.White,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -4750,18 +4771,26 @@ private fun QuickAction(
     val isIncome = label.contains("درآمد")
     val isRoyal = themeId == "royal"
     val isNeon = themeId == "neon"
+    val isLight = themeId == "light"
+    val isGlass = themeId == "glass"
 
     val displayIcon = when {
         isRoyal && isIncome -> Icons.Default.AccountBalance
         isRoyal && !isIncome -> Icons.Default.ReceiptLong
         isNeon && isIncome -> Icons.Default.Paid
         isNeon && !isIncome -> Icons.Default.CreditCard
+        isLight && isIncome -> Icons.Default.Savings
+        isLight && !isIncome -> Icons.Default.ShoppingCart
+        isGlass && isIncome -> Icons.Default.AutoAwesome
+        isGlass && !isIncome -> Icons.Default.Diamond
         else -> icon
     }
 
     val cardShape = when {
         isRoyal -> RoundedCornerShape(18.dp)
         isNeon -> RoundedCornerShape(28.dp)
+        isLight -> RoundedCornerShape(16.dp)
+        isGlass -> RoundedCornerShape(30.dp)
         else -> RoundedCornerShape(24.dp)
     }
 
@@ -4776,6 +4805,8 @@ private fun QuickAction(
             Color(0xFF10243C),
             Color(0xFF081326)
         )
+        isLight -> listOf(Color(0xFFFFFFFF), Color(0xFFF0F7F1), Color(0xFFE5F0E7))
+        isGlass -> listOf(Color(0xFF44366F), Color(0xFF29264F), Color(0xFF182044))
         else -> listOf(
             tint.copy(alpha = 0.80f),
             tint.copy(alpha = 0.55f),
@@ -4786,9 +4817,14 @@ private fun QuickAction(
     Card(
         modifier = modifier
             .shadow(
-                elevation = if (isNeon) 16.dp else 10.dp,
+                elevation = when {
+                    isNeon -> 16.dp
+                    isGlass -> 17.dp
+                    isLight -> 3.dp
+                    else -> 10.dp
+                },
                 shape = cardShape,
-                ambientColor = tint.copy(alpha = 0.55f),
+                ambientColor = tint.copy(alpha = if (isLight) 0.12f else 0.40f),
                 spotColor = tint
             )
             .clickable(onClick = onClick),
@@ -4797,8 +4833,8 @@ private fun QuickAction(
         ),
         shape = cardShape,
         border = BorderStroke(
-            if (isRoyal || isNeon) 2.dp else 1.dp,
-            tint.copy(alpha = 0.9f)
+            if (isRoyal || isNeon || isGlass) 1.6.dp else 1.dp,
+            tint.copy(alpha = if (isLight) 0.35f else 0.9f)
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 6.dp
@@ -4855,7 +4891,7 @@ private fun QuickAction(
 
                 Text(
                     label,
-                    color = Color.White,
+                    color = if (isLight) Color(0xFF26352A) else Color.White,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -4875,6 +4911,8 @@ private fun TransactionRow(
     val isIncome = item.type == "درآمد"
     val isRoyal = activeTheme.id == "royal"
     val isNeon = activeTheme.id == "neon"
+    val isLight = activeTheme.id == "light"
+    val isGlass = activeTheme.id == "glass"
 
     val accent = if (isIncome) activeTheme.primary else activeTheme.secondary
     val accentBackground = when {
@@ -4882,11 +4920,15 @@ private fun TransactionRow(
         isRoyal -> Color(0xFF302018)
         isNeon && isIncome -> Color(0xFF103C49)
         isNeon -> Color(0xFF302044)
+        isLight -> accent.copy(alpha = 0.10f)
+        isGlass -> accent.copy(alpha = 0.24f)
         else -> accent.copy(alpha = 0.12f)
     }
     val cardShape = when {
         isRoyal -> RoundedCornerShape(16.dp)
         isNeon -> RoundedCornerShape(22.dp)
+        isLight -> RoundedCornerShape(14.dp)
+        isGlass -> RoundedCornerShape(26.dp)
         else -> RoundedCornerShape(20.dp)
     }
     val transactionIcon = when {
@@ -4894,6 +4936,10 @@ private fun TransactionRow(
         isRoyal -> Icons.Default.ReceiptLong
         isNeon && isIncome -> Icons.Default.Paid
         isNeon -> Icons.Default.CreditCard
+        isLight && isIncome -> Icons.Default.Savings
+        isLight -> Icons.Default.ShoppingCart
+        isGlass && isIncome -> Icons.Default.AutoAwesome
+        isGlass -> Icons.Default.Diamond
         else -> if (isIncome) Icons.Default.TrendingUp else Icons.Default.TrendingDown
     }
 
@@ -4905,6 +4951,8 @@ private fun TransactionRow(
                 elevation = when {
                     isRoyal -> 9.dp
                     isNeon -> 14.dp
+                    isGlass -> 12.dp
+                    isLight -> 2.dp
                     else -> 5.dp
                 },
                 shape = cardShape,
@@ -4912,12 +4960,12 @@ private fun TransactionRow(
                 spotColor = accent.copy(alpha = 0.30f)
             ),
         colors = CardDefaults.cardColors(
-            containerColor = if (isRoyal || isNeon) Color.Transparent else activeTheme.surface
+            containerColor = if (isRoyal || isNeon || isGlass) Color.Transparent else activeTheme.surface
         ),
         shape = cardShape,
         border = BorderStroke(
-            width = if (isRoyal || isNeon) 1.6.dp else 1.dp,
-            color = accent.copy(alpha = if (isRoyal || isNeon) 0.8f else 0.45f)
+            width = if (isRoyal || isNeon || isGlass) 1.6.dp else 1.dp,
+            color = accent.copy(alpha = if (isRoyal || isNeon || isGlass) 0.8f else 0.35f)
         )
     ) {
         Box(
@@ -4931,6 +4979,10 @@ private fun TransactionRow(
                     } else if (isNeon) {
                         Brush.linearGradient(
                             listOf(Color(0xFF123747), Color(0xFF111B32), Color(0xFF0B1020))
+                        )
+                    } else if (isGlass) {
+                        Brush.linearGradient(
+                            listOf(Color(0xFF44366F), Color(0xFF20284C))
                         )
                     } else {
                         Brush.linearGradient(
@@ -5783,6 +5835,8 @@ private fun EmptyCard(
 ) {
     val isRoyal = activeTheme.id == "royal"
     val isNeon = activeTheme.id == "neon"
+    val isLight = activeTheme.id == "light"
+    val isGlass = activeTheme.id == "glass"
     val emptyIcon = when (activeTheme.id) {
         "royal" -> Icons.Default.AccountBalance
         "neon" -> Icons.Default.Search
@@ -5797,18 +5851,20 @@ private fun EmptyCard(
     val cardShape = when {
         isRoyal -> RoundedCornerShape(18.dp)
         isNeon -> RoundedCornerShape(26.dp)
+        isLight -> RoundedCornerShape(16.dp)
+        isGlass -> RoundedCornerShape(30.dp)
         else -> RoundedCornerShape(24.dp)
     }
 
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isRoyal || isNeon) Color.Transparent else activeTheme.surface
+            containerColor = if (isRoyal || isNeon || isGlass) Color.Transparent else activeTheme.surface
         ),
         shape = cardShape,
         border = BorderStroke(
-            if (isRoyal || isNeon) 1.6.dp else 1.dp,
-            activeTheme.primary.copy(alpha = if (isRoyal || isNeon) 0.75f else 0.35f)
+            if (isRoyal || isNeon || isGlass) 1.6.dp else 1.dp,
+            activeTheme.primary.copy(alpha = if (isRoyal || isNeon || isGlass) 0.75f else 0.35f)
         )
     ) {
         Column(
@@ -5819,7 +5875,11 @@ private fun EmptyCard(
                         listOf(Color(0xFF30240E), Color(0xFF17130D), Color(0xFF100E0B))
                     ) else if (isNeon) Brush.linearGradient(
                         listOf(Color(0xFF123747), Color(0xFF111B32), Color(0xFF0B1020))
-                    ) else Brush.linearGradient(listOf(activeTheme.surface, activeTheme.surface))
+                    ) else if (isGlass) Brush.linearGradient(
+                        listOf(Color(0xFF44366F), Color(0xFF20284C))
+                    ) else Brush.linearGradient(
+                        listOf(activeTheme.surface, if (isLight) Color(0xFFF1F8F2) else activeTheme.surface)
+                    )
                 )
                 .padding(vertical = 30.dp, horizontal = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -5827,10 +5887,14 @@ private fun EmptyCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(if (isRoyal || isNeon) 64.dp else 58.dp)
+                    .size(if (isRoyal || isNeon || isGlass) 64.dp else 58.dp)
                     .background(
-                        activeTheme.primary.copy(alpha = if (isRoyal) 0.20f else 0.12f),
-                        if (isRoyal) RoundedCornerShape(16.dp) else CircleShape
+                        activeTheme.primary.copy(alpha = if (isRoyal || isGlass) 0.20f else 0.12f),
+                        when {
+                            isRoyal -> RoundedCornerShape(16.dp)
+                            isGlass -> RoundedCornerShape(20.dp)
+                            else -> CircleShape
+                        }
                     )
                     .then(
                         if (isNeon) Modifier.border(1.5.dp, activeTheme.primary.copy(alpha = 0.8f), CircleShape)
