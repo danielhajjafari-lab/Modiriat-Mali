@@ -22,7 +22,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_wallet"
+            android:icon="@drawable/ic_launcher_wallet_new"
             android:label="مدیریت مالی">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -35,7 +35,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_chart"
+            android:icon="@drawable/ic_launcher_chart_new"
             android:label="مدیریت مالی">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -61,7 +61,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_bank"
+            android:icon="@drawable/ic_launcher_bank_new"
             android:label="مدیریت مالی">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -74,7 +74,7 @@
             android:targetActivity=".MainActivity"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_savings"
+            android:icon="@drawable/ic_launcher_savings_new"
             android:label="مدیریت مالی">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
