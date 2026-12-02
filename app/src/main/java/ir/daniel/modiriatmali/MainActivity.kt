@@ -59,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
@@ -2372,7 +2373,7 @@ ModalNavigationDrawer(
                                 shape = when (activeTheme.id) {
                                     "royal" -> RoundedCornerShape(12.dp)
                                     "neon" -> RoundedCornerShape(18.dp)
-                                    else -> NavigationDrawerItemDefaults.shape
+                                    else -> RoundedCornerShape(12.dp)
                                 },
                                 colors = NavigationDrawerItemDefaults.colors(
                                     selectedContainerColor = when (activeTheme.id) {
