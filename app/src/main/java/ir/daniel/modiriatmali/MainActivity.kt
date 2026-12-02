@@ -8842,6 +8842,52 @@ tempDatabase.delete()
 
     editor.apply()
 }
+private fun smartSupportDestination(question: String): String? {
+    val normalized = question
+        .trim()
+        .lowercase()
+        .replace('ي', 'ی')
+        .replace('ك', 'ک')
+        .replace("‌", " ")
+
+    if (normalized.isBlank()) return null
+
+    fun hasAny(vararg words: String): Boolean =
+        words.any { normalized.contains(it) }
+
+    return when {
+        hasAny("ماشین حساب", "ماشین‌حساب", "حسابگر", "محاسبه") ->
+            "ماشین‌حساب"
+        hasAny("پس انداز", "پس‌انداز", "هدف مالی", "جمع کردن پول", "قلک") ->
+            "پس‌انداز"
+        hasAny("قرض", "بدهی", "وام", "طلب") ->
+            "قرض و بدهی"
+        hasAny("پیامک", "اس ام اس", "sms", "قانون بانک", "تشخیص بانک") ->
+            "تنظیم پیامک بانک‌ها"
+        hasAny("بانک", "حساب بانکی", "موجودی حساب") ->
+            "مدیریت بانک‌ها"
+        hasAny("هشدار", "اعلان بودجه", "درصد هشدار") ->
+            "تنظیم هشدارها"
+        hasAny("بودجه", "سقف هزینه", "محدودیت خرج") ->
+            "بودجه‌بندی"
+        hasAny("گزارش", "pdf", "پی دی اف") ->
+            "گزارش‌ها و PDF"
+        hasAny("پشتیبان", "بکاپ", "backup", "بازیابی اطلاعات") ->
+            "پشتیبان‌گیری"
+        hasAny("رمز", "قفل", "امنیت", "محافظت") ->
+            "قفل بخش‌های خصوصی"
+        hasAny("شخصی سازی", "شخصی‌سازی", "تم", "قالب", "آیکون") ->
+            "شخصی‌سازی"
+        hasAny("جستجو", "تاریخچه", "تراکنش های قبلی", "سوابق") ->
+            "جستجو و تاریخچه"
+        hasAny("درآمد", "حقوق", "واریزی", "پول گرفتم") ->
+            "ثبت درآمد"
+        hasAny("هزینه", "خرج", "خرید", "پرداخت کردم") ->
+            "ثبت هزینه"
+        else -> null
+    }
+}
+
 @Composable
 private fun SmartSupportScreen(
     activeTheme: AppThemePreset,
@@ -8900,6 +8946,10 @@ private fun SmartSupportScreen(
             )
     }
 
+    val detectedDestination = remember(searchText) {
+        smartSupportDestination(searchText)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -8939,7 +8989,42 @@ private fun SmartSupportScreen(
                 cursorColor = activeTheme.primary
             )
         )
-        
+
+        if (detectedDestination != null) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = financeThemeShape(activeTheme, 16),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                border = BorderStroke(
+                    1.dp,
+                    activeTheme.primary.copy(alpha = 0.45f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        "احتمالاً دنبال «$detectedDestination» هستی.",
+                        color = financeThemeTextPrimary(activeTheme),
+                        fontWeight = FontWeight.Medium
+                    )
+                    Button(
+                        onClick = { onNavigate(detectedDestination) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = financeThemeShape(activeTheme, 14),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = activeTheme.primary,
+                            contentColor = financeThemeOnPrimary(activeTheme)
+                        )
+                    ) {
+                        Text("رفتن مستقیم به بخش")
+                    }
+                }
+            }
+        }
 
         Text(
             "دسته‌بندی آموزش‌ها",
