@@ -1981,7 +1981,7 @@ val appColorScheme = if (selectedThemeId == "light" || selectedThemeId == "ocean
         surface = activeTheme.surface,
         onSurface = Color(0xFF1A2230),
         surfaceVariant = activeTheme.secondary.copy(alpha = 0.09f),
-        onSurfaceVariant = financeThemeTextSecondary(activeTheme)
+        onSurfaceVariant = financeThemeTextSecondary(activeTheme),
         outline = activeTheme.primary.copy(alpha = 0.48f),
         error = Red,
         onError = Color.White
