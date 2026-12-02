@@ -3921,7 +3921,8 @@ if (appNotifications.isEmpty()) {
 "قفل بخش‌های خصوصی" -> {
     PrivateSectionLockScreen(
     preferences = themePreferences,
-    activeTheme = activeTheme
+    activeTheme = activeTheme,
+    cardStylePreference = cardStylePreference
 )
 }
 
@@ -3962,6 +3963,7 @@ AppThemeScreen(
     BackupScreen(
     message = backupMessage,
     activeTheme = activeTheme,
+    cardStylePreference = cardStylePreference,
     onCreateBackup = {
         backupMessage = ""
         backupLauncher.launch("ModiriatMali_Backup.zip")
@@ -5883,8 +5885,8 @@ private fun PrivateSectionLockScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+             .padding(lockPadding),
+        verticalArrangement = Arrangement.spacedBy(lockSpacing)
     ) {
         Text(
             "قفل بخش‌های خصوصی",
@@ -8508,8 +8510,8 @@ private fun BackupScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+             .padding(backupPadding),
+        verticalArrangement = Arrangement.spacedBy(backupSpacing)
     ) {
         Text(
             "پشتیبان‌گیری اطلاعات",
@@ -8527,7 +8529,7 @@ private fun BackupScreen(
         ) {
             Text(
                 "از اطلاعات مالی و تنظیمات برنامه یک فایل پشتیبان تهیه کن.",
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(backupPadding),
                 color = financeThemeTextSecondary(activeTheme)
             )
         }
