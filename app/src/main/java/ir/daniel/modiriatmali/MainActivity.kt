@@ -8897,7 +8897,7 @@ private fun smartSupportDestination(question: String): String? {
         .replace('ي', 'ی')
         .replace('ك', 'ک')
         .replace("‌", " ")
-        .replace(Regex("[؟?!،,؛;:.]+"), " ")
+        .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.]+"), " ")
         .replace(Regex("\\s+"), " ")
 
     if (normalized.isBlank()) return null
