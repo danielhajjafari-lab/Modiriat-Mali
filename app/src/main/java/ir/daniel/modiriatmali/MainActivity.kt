@@ -5838,8 +5838,19 @@ private fun hashPrivatePin(pin: String, salt: String): String {
 @Composable
 private fun PrivateSectionLockScreen(
     preferences: android.content.SharedPreferences,
-    activeTheme: AppThemePreset
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط"
 ) {
+    val lockPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val lockSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 14.dp
+    }
     val sections = listOf(
         "گزارش‌ها و PDF" to "lock_reports",
         "قرض و بدهی" to "lock_debts",
@@ -8502,9 +8513,20 @@ private fun createMonthlyPdf(
 private fun BackupScreen(
     message: String,
     activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
     onCreateBackup: () -> Unit,
     onRestore: () -> Unit
 ) {
+    val backupPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val backupSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 16.dp
+    }
     var showConfirm by remember { mutableStateOf(false) }
 
     Column(
