@@ -4723,6 +4723,7 @@ private fun AdvancedTransactionSearch(
     var minAmount by remember { mutableStateOf("") }
     var maxAmount by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf("همه") }
+    var selectedSort by remember { mutableStateOf("جدیدترین") }
 
     val filtered = transactions.filter { item ->
         val query = searchText.trim()
@@ -4755,7 +4756,18 @@ private fun AdvancedTransactionSearch(
         matchesType && matchesSearch &&
             matchesCategory && matchesDate &&
             matchesMin && matchesMax
+    }.let { result ->
+        when (selectedSort) {
+            "قدیمی‌ترین" -> result.sortedBy { it.date }
+            "بیشترین مبلغ" -> result.sortedByDescending { it.amount }
+            "کمترین مبلغ" -> result.sortedBy { it.amount }
+            else -> result.sortedByDescending { it.date }
+        }
     }
+
+    val filteredIncome = filtered.filter { it.type == "درآمد" }.sumOf { it.amount }
+    val filteredExpenses = filtered.filter { it.type == "هزینه" }.sumOf { it.amount }
+    val filteredBalance = filteredIncome - filteredExpenses
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = activeTheme.secondary,
@@ -4868,6 +4880,100 @@ private fun AdvancedTransactionSearch(
                 singleLine = true,
                 colors = fieldColors
             )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "ترتیب نمایش",
+                color = financeThemeTextPrimary(activeTheme),
+                fontWeight = FontWeight.Bold
+            )
+            TextButton(
+                onClick = {
+                    searchText = ""
+                    categoryText = ""
+                    dateText = ""
+                    minAmount = ""
+                    maxAmount = ""
+                    selectedType = "همه"
+                    selectedSort = "جدیدترین"
+                }
+            ) {
+                Text("پاک‌کردن فیلترها", color = activeTheme.primary)
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            listOf("جدیدترین", "قدیمی‌ترین", "بیشترین مبلغ", "کمترین مبلغ").forEach { sort ->
+                FilterChip(
+                    selected = selectedSort == sort,
+                    onClick = { selectedSort = sort },
+                    label = { Text(sort) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 18),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "خلاصه نتایج فیلترشده",
+                    color = financeThemeTextPrimary(activeTheme),
+                    fontWeight = FontWeight.Bold
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text("درآمد", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                        Text(
+                            NumberFormat.getInstance(Locale("fa", "IR")).format(filteredIncome),
+                            color = financeThemeIncomeColor(activeTheme),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("هزینه", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                        Text(
+                            NumberFormat.getInstance(Locale("fa", "IR")).format(filteredExpenses),
+                            color = financeThemeExpenseColor(activeTheme),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                HorizontalDivider(color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.25f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("مانده", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                    Text(
+                        NumberFormat.getInstance(Locale("fa", "IR")).format(filteredBalance) + " تومان",
+                        color = if (filteredBalance >= 0) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme),
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+            }
         }
 
         Text(
