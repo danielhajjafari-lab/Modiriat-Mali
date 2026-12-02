@@ -9195,56 +9195,140 @@ private fun SmartSupportScreen(
             }
         }
 
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = { searchText = it },
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("سؤال خود را بنویسید...") },
-            trailingIcon = {
-                IconButton(onClick = { sendQuestion(searchText) }) {
-                    Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = activeTheme.primary)
-                }
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = financeThemeTextPrimary(activeTheme),
-                unfocusedTextColor = financeThemeTextPrimary(activeTheme),
-                focusedContainerColor = activeTheme.surface,
-                unfocusedContainerColor = activeTheme.surface,
-                focusedBorderColor = activeTheme.primary,
-                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                cursorColor = activeTheme.primary
-            )
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            shape = financeThemeShape(activeTheme, 24),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.35f))
         ) {
-            FilterChip(
-                selected = supportMode == "آفلاین",
-                onClick = { supportMode = "آفلاین" },
-                label = { Text("پاسخگوی آفلاین") },
-                leadingIcon = { Icon(Icons.Default.SmartToy, contentDescription = null) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = activeTheme.primary,
-                    selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                    containerColor = activeTheme.surface,
-                    labelColor = financeThemeTextSecondary(activeTheme)
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = searchText,
+                    onValueChange = { searchText = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text(
+                            if (supportMode == "آنلاین") "پاسخگوی آنلاین در نسخه بعدی فعال می‌شود"
+                            else "سؤال خود را بنویسید..."
+                        )
+                    },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = { sendQuestion(searchText) },
+                            enabled = supportMode == "آفلاین" && searchText.isNotBlank()
+                        ) {
+                            Icon(
+                                Icons.Default.Send,
+                                contentDescription = "ارسال سؤال",
+                                tint = if (supportMode == "آفلاین") activeTheme.primary
+                                else financeThemeTextSecondary(activeTheme)
+                            )
+                        }
+                    },
+                    shape = financeThemeShape(activeTheme, 18),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                        focusedContainerColor = activeTheme.background,
+                        unfocusedContainerColor = activeTheme.background,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        cursorColor = activeTheme.primary,
+                        disabledTextColor = financeThemeTextSecondary(activeTheme),
+                        disabledBorderColor = activeTheme.secondary.copy(alpha = 0.25f)
+                    )
                 )
-            )
-            FilterChip(
-                selected = false,
-                onClick = { },
-                enabled = false,
-                label = { Text("پاسخگوی آنلاین") },
-                leadingIcon = { Icon(Icons.Default.Cloud, contentDescription = null) }
-            )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = supportMode == "آفلاین",
+                        onClick = { supportMode = "آفلاین" },
+                        modifier = Modifier.weight(1f),
+                        label = {
+                            Text(
+                                "پاسخگوی آفلاین",
+                                maxLines = 1
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.SmartToy, contentDescription = null)
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = activeTheme.primary,
+                            selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                            selectedLeadingIconColor = financeThemeOnPrimary(activeTheme),
+                            containerColor = activeTheme.background,
+                            labelColor = financeThemeTextSecondary(activeTheme),
+                            iconColor = financeThemeTextSecondary(activeTheme)
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = supportMode == "آفلاین",
+                            borderColor = activeTheme.primary.copy(alpha = 0.45f),
+                            selectedBorderColor = activeTheme.primary
+                        )
+                    )
+                    FilterChip(
+                        selected = supportMode == "آنلاین",
+                        onClick = { supportMode = "آنلاین" },
+                        modifier = Modifier.weight(1f),
+                        label = {
+                            Text(
+                                "پاسخگوی آنلاین",
+                                maxLines = 1
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Cloud, contentDescription = null)
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = activeTheme.primary,
+                            selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                            selectedLeadingIconColor = financeThemeOnPrimary(activeTheme),
+                            containerColor = activeTheme.background,
+                            labelColor = financeThemeTextSecondary(activeTheme),
+                            iconColor = financeThemeTextSecondary(activeTheme)
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = supportMode == "آنلاین",
+                            borderColor = activeTheme.primary.copy(alpha = 0.45f),
+                            selectedBorderColor = activeTheme.primary
+                        )
+                    )
+                }
+
+                if (supportMode == "آنلاین") {
+                    Text(
+                        "پاسخگوی آنلاین در نسخه بعدی فعال می‌شود.",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                activeTheme.primary.copy(alpha = 0.10f),
+                                financeThemeShape(activeTheme, 12)
+                            )
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        color = financeThemeTextPrimary(activeTheme),
+                        textAlign = TextAlign.Center,
+                        fontSize = 13.sp
+                    )
+                } else {
+                    Text(
+                        "پاسخ‌ها بدون نیاز به اینترنت ارائه می‌شوند.",
+                        modifier = Modifier.fillMaxWidth(),
+                        color = financeThemeTextSecondary(activeTheme),
+                        textAlign = TextAlign.Center,
+                        fontSize = 11.sp
+                    )
+                }
+            }
         }
-        Text(
-            "پاسخگوی آنلاین در نسخه بعدی فعال می‌شود.",
-            color = financeThemeTextSecondary(activeTheme),
-            fontSize = 12.sp
-        )
     }
 }
 @Composable
