@@ -8975,6 +8975,15 @@ private fun SmartSupportScreen(
             "از ماشین‌حساب برای محاسبات مالی روزمره استفاده کن.")
     )
 
+    val quickQuestions = listOf(
+        "چرا پیامک بانکی ثبت نمی‌شود؟",
+        "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
+        "چرا موجودی حساب ثبت می‌شود؟",
+        "چرا خرید اینترنت بلو هزینه نمی‌شود؟",
+        "چطور نسخه پشتیبان بگیرم؟",
+        "چطور تم برنامه را عوض کنم؟"
+    )
+
     val detectedDestination = remember(searchText) {
         smartSupportDestination(searchText)
     }
@@ -9066,6 +9075,38 @@ private fun SmartSupportScreen(
                 cursorColor = activeTheme.primary
             )
         )
+
+        Text(
+            "سؤال‌های آماده؛ برای دیدن پاسخ لمس کن",
+            fontWeight = FontWeight.Bold,
+            color = financeThemeTextPrimary(activeTheme)
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            quickQuestions.forEach { question ->
+                AssistChip(
+                    onClick = {
+                        searchText = question
+                        selectedCategory = "همه"
+                        selectedQuestion = question
+                    },
+                    label = { Text(question) },
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextPrimary(activeTheme)
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        activeTheme.primary.copy(alpha = 0.5f)
+                    )
+                )
+            }
+        }
 
         if (detectedDestination != null) {
             Card(
