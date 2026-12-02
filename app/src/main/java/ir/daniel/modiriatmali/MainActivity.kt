@@ -6,6 +6,8 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Intent
 import kotlinx.coroutines.launch
@@ -16,6 +18,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.net.Uri
+import android.widget.Toast
 import kotlinx.coroutines.delay
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
@@ -4588,6 +4591,7 @@ private fun AdvancedTransactionSearch(
         else -> 12.dp
     }
     var searchText by remember { mutableStateOf("") }
+    val context = LocalContext.current
     var categoryText by remember { mutableStateOf("") }
     var dateText by remember { mutableStateOf("") }
     var minAmount by remember { mutableStateOf("") }
@@ -9333,12 +9337,37 @@ private fun SmartSupportScreen(
                                 modifier = Modifier.padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
-                                Text(
-                                    "پاسخگوی آفلاین",
-                                    fontWeight = FontWeight.Bold,
-                                    color = activeTheme.primary,
-                                    fontSize = 12.sp
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "پاسخگوی آفلاین",
+                                        fontWeight = FontWeight.Bold,
+                                        color = activeTheme.primary,
+                                        fontSize = 12.sp
+                                    )
+                                    TextButton(
+                                        onClick = {
+                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            clipboard.setPrimaryClip(
+                                                ClipData.newPlainText("پاسخ پشتیبانی", answer)
+                                            )
+                                            Toast.makeText(context, "پاسخ کپی شد", Toast.LENGTH_SHORT).show()
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.ContentCopy,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(15.dp),
+                                            tint = activeTheme.primary
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("کپی پاسخ", color = activeTheme.primary, fontSize = 11.sp)
+                                    }
+                                }
                                 Text(
                                     answer,
                                     color = financeThemeTextPrimary(activeTheme),
