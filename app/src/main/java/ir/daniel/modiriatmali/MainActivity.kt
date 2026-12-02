@@ -7698,9 +7698,33 @@ private fun DebtScreen(
     var note by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("طلب از دیگران") }
     var message by remember { mutableStateOf("") }
+    var debtSearch by remember { mutableStateOf("") }
+    var debtFilter by remember { mutableStateOf("همه") }
+    var debtSort by remember { mutableStateOf("جدیدترین") }
 
     val debts = remember(refresh) {
         db.getDebts()
+    }
+    val totalClaimRemaining = debts.filter { it.type == "طلب از دیگران" }.sumOf { it.remaining }
+    val totalOwedRemaining = debts.filter { it.type == "بدهی به دیگران" }.sumOf { it.remaining }
+    val filteredDebts = remember(debts, debtSearch, debtFilter, debtSort) {
+        val filtered = debts.filter { debt ->
+            val matchesSearch = debt.person.contains(debtSearch.trim(), ignoreCase = true) ||
+                debt.note.contains(debtSearch.trim(), ignoreCase = true)
+            val matchesType = when (debtFilter) {
+                "طلب‌ها" -> debt.type == "طلب از دیگران"
+                "بدهی‌ها" -> debt.type == "بدهی به دیگران"
+                "تسویه‌شده" -> debt.remaining == 0L
+                "مانده‌دار" -> debt.remaining > 0L
+                else -> true
+            }
+            matchesSearch && matchesType
+        }
+        when (debtSort) {
+            "بیشترین مانده" -> filtered.sortedByDescending { it.remaining }
+            "نام شخص" -> filtered.sortedBy { it.person }
+            else -> filtered.sortedByDescending { it.id }
+        }
     }
 
     var paidInputs by remember(refresh) {
@@ -7860,10 +7884,72 @@ private fun DebtScreen(
         }
 
         Text(
+            "خلاصه قرض و بدهی",
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            color = financeThemeTextPrimary(activeTheme)
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Card(
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                shape = financeThemeShape(activeTheme, 14)
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("طلب باقی‌مانده", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    Text(displayMoney(totalClaimRemaining), color = financeThemeIncomeColor(activeTheme), fontWeight = FontWeight.Bold)
+                }
+            }
+            Card(
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                shape = financeThemeShape(activeTheme, 14)
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("بدهی باقی‌مانده", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    Text(displayMoney(totalOwedRemaining), color = financeThemeExpenseColor(activeTheme), fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        Text(
             "فهرست قرض و بدهی‌ها",
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             color = financeThemeTextPrimary(activeTheme)
+        )
+        OutlinedTextField(
+            value = debtSearch,
+            onValueChange = { debtSearch = it },
+            label = { Text("جست‌وجوی نام یا توضیحات") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            colors = fieldColors,
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("همه", "طلب‌ها", "بدهی‌ها", "مانده‌دار", "تسویه‌شده").forEach { option ->
+                FilterChip(selected = debtFilter == option, onClick = { debtFilter = option }, label = { Text(option) })
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("جدیدترین", "بیشترین مانده", "نام شخص").forEach { option ->
+                FilterChip(selected = debtSort == option, onClick = { debtSort = option }, label = { Text(option) })
+            }
+        }
+        Text(
+            "نمایش ${filteredDebts.size} مورد از ${debts.size}",
+            color = financeThemeTextSecondary(activeTheme),
+            fontSize = 12.sp
         )
 
         if (debts.isEmpty()) {
@@ -7882,7 +7968,11 @@ private fun DebtScreen(
             }
         }
 
-        debts.forEach { debt ->
+        if (debts.isNotEmpty() && filteredDebts.isEmpty()) {
+            Text("موردی با این جست‌وجو یا فیلتر پیدا نشد.", color = financeThemeTextSecondary(activeTheme))
+        }
+
+        filteredDebts.forEach { debt ->
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
@@ -8315,9 +8405,25 @@ private fun SavingsScreen(
     var editingId by remember { mutableStateOf<Long?>(null) }
     var savedAmount by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+    var goalSearch by remember { mutableStateOf("") }
+    var goalSort by remember { mutableStateOf("پیشرفت بیشتر") }
 
     val goals = remember(refresh) {
         db.getSavingsGoals()
+    }
+    val totalGoalTarget = goals.sumOf { it.target }
+    val totalGoalSaved = goals.sumOf { it.saved }
+    val totalGoalRemaining = (totalGoalTarget - totalGoalSaved).coerceAtLeast(0L)
+    val filteredGoals = remember(goals, goalSearch, goalSort) {
+        val filtered = goals.filter { it.title.contains(goalSearch.trim(), ignoreCase = true) }
+        when (goalSort) {
+            "بیشترین مبلغ باقی‌مانده" -> filtered.sortedByDescending { (it.target - it.saved).coerceAtLeast(0L) }
+            "نام هدف" -> filtered.sortedBy { it.title }
+            "جدیدترین" -> filtered.sortedByDescending { it.id }
+            else -> filtered.sortedByDescending {
+                if (it.target > 0L) it.saved.toDouble() / it.target.toDouble() else 0.0
+            }
+        }
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -8409,11 +8515,54 @@ private fun SavingsScreen(
             }
         }
 
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            shape = financeThemeShape(activeTheme, 18)
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("نمای کلی پس‌انداز", color = financeThemeTextSecondary(activeTheme), fontWeight = FontWeight.Bold)
+                Text("مجموع هدف‌ها: ${displayMoney(totalGoalTarget)}", color = financeThemeTextPrimary(activeTheme))
+                Text("مجموع پس‌اندازشده: ${displayMoney(totalGoalSaved)}", color = financeThemeIncomeColor(activeTheme), fontWeight = FontWeight.Bold)
+                Text("مبلغ باقی‌مانده تا همه هدف‌ها: ${displayMoney(totalGoalRemaining)}", color = financeThemeTextSecondary(activeTheme))
+                val overallProgress = if (totalGoalTarget > 0L) (totalGoalSaved.toFloat() / totalGoalTarget.toFloat()).coerceIn(0f, 1f) else 0f
+                LinearProgressIndicator(
+                    progress = overallProgress,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = activeTheme.primary,
+                    trackColor = activeTheme.secondary.copy(alpha = 0.18f)
+                )
+                Text("پیشرفت کلی: ${(overallProgress * 100).toInt()}٪", color = financeThemeTextPrimary(activeTheme), fontSize = 12.sp)
+            }
+        }
+
         Text(
             "هدف‌های پس‌انداز من",
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             color = financeThemeTextPrimary(activeTheme)
+        )
+        OutlinedTextField(
+            value = goalSearch,
+            onValueChange = { goalSearch = it },
+            label = { Text("جست‌وجوی عنوان هدف") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            colors = fieldColors,
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("پیشرفت بیشتر", "بیشترین مبلغ باقی‌مانده", "نام هدف", "جدیدترین").forEach { option ->
+                FilterChip(selected = goalSort == option, onClick = { goalSort = option }, label = { Text(option) })
+            }
+        }
+        Text(
+            "نمایش ${filteredGoals.size} هدف از ${goals.size}",
+            color = financeThemeTextSecondary(activeTheme),
+            fontSize = 12.sp
         )
 
         if (goals.isEmpty()) {
@@ -8432,7 +8581,11 @@ private fun SavingsScreen(
             }
         }
 
-        goals.forEach { goal ->
+        if (goals.isNotEmpty() && filteredGoals.isEmpty()) {
+            Text("هدفی با این عنوان پیدا نشد.", color = financeThemeTextSecondary(activeTheme))
+        }
+
+        filteredGoals.forEach { goal ->
             val progress = (
                 goal.saved.toFloat() / goal.target.toFloat()
             ).coerceIn(0f, 1f)
