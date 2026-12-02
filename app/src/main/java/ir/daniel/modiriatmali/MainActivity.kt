@@ -5534,43 +5534,70 @@ private fun EmptyCard(
     message: String,
     activeTheme: AppThemePreset
 ) {
+    val isRoyal = activeTheme.id == "royal"
+    val isNeon = activeTheme.id == "neon"
+    val emptyIcon = when (activeTheme.id) {
+        "royal" -> Icons.Default.AccountBalance
+        "neon" -> Icons.Default.Search
+        "light" -> Icons.Default.Inbox
+        "glass" -> Icons.Default.AutoAwesome
+        "ocean" -> Icons.Default.Waves
+        "purple" -> Icons.Default.FavoriteBorder
+        "forest" -> Icons.Default.Eco
+        "tech" -> Icons.Default.Memory
+        else -> Icons.Default.ReceiptLong
+    }
+    val cardShape = when {
+        isRoyal -> RoundedCornerShape(18.dp)
+        isNeon -> RoundedCornerShape(26.dp)
+        else -> RoundedCornerShape(24.dp)
+    }
+
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
         colors = CardDefaults.cardColors(
-            containerColor = activeTheme.surface
+            containerColor = if (isRoyal || isNeon) Color.Transparent else activeTheme.surface
         ),
-        shape = RoundedCornerShape(24.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            activeTheme.primary.copy(alpha = 0.35f)
+        shape = cardShape,
+        border = BorderStroke(
+            if (isRoyal || isNeon) 1.6.dp else 1.dp,
+            activeTheme.primary.copy(alpha = if (isRoyal || isNeon) 0.75f else 0.35f)
         )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 28.dp, horizontal = 18.dp),
+                .background(
+                    if (isRoyal) Brush.linearGradient(
+                        listOf(Color(0xFF30240E), Color(0xFF17130D), Color(0xFF100E0B))
+                    ) else if (isNeon) Brush.linearGradient(
+                        listOf(Color(0xFF123747), Color(0xFF111B32), Color(0xFF0B1020))
+                    ) else Brush.linearGradient(listOf(activeTheme.surface, activeTheme.surface))
+                )
+                .padding(vertical = 30.dp, horizontal = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(if (isRoyal || isNeon) 64.dp else 58.dp)
                     .background(
-                        activeTheme.primary.copy(alpha = 0.12f),
-                        CircleShape
+                        activeTheme.primary.copy(alpha = if (isRoyal) 0.20f else 0.12f),
+                        if (isRoyal) RoundedCornerShape(16.dp) else CircleShape
+                    )
+                    .then(
+                        if (isNeon) Modifier.border(1.5.dp, activeTheme.primary.copy(alpha = 0.8f), CircleShape)
+                        else Modifier
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    Icons.Default.ReceiptLong,
+                    emptyIcon,
                     contentDescription = null,
                     tint = activeTheme.primary,
-                    modifier = Modifier.size(30.dp)
+                    modifier = Modifier.size(if (isRoyal || isNeon) 32.dp else 30.dp)
                 )
             }
-
             Text(
                 message,
                 color = activeTheme.secondary,
@@ -5581,7 +5608,6 @@ private fun EmptyCard(
         }
     }
 }
-
 
 @Composable
 private fun SettingsScreen(
