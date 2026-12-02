@@ -2998,7 +2998,8 @@ Card(
         NumberFormat.getInstance(Locale("fa", "IR")).format(income),
         activeTheme.primary,
         Modifier.weight(1f),
-        activeTheme.id
+        activeTheme.id,
+        homeCardPadding
     )
 
     SummaryCard(
@@ -3006,7 +3007,8 @@ Card(
         NumberFormat.getInstance(Locale("fa", "IR")).format(expenses),
         activeTheme.secondary,
         Modifier.weight(1f),
-        activeTheme.id
+        activeTheme.id,
+        homeCardPadding
     )
            }
                     
@@ -3389,7 +3391,8 @@ Row(
         Icons.Default.AddCircle,
         activeTheme.primary,
         Modifier.weight(1f),
-        activeTheme.id
+        activeTheme.id,
+        homeCardPadding
     ) {
         navigateTo("ثبت درآمد")
     }
@@ -3399,7 +3402,8 @@ Row(
         Icons.Default.RemoveCircle,
         activeTheme.secondary,
         Modifier.weight(1f),
-        activeTheme.id
+        activeTheme.id,
+        homeCardPadding
     ) {
         navigateTo("ثبت هزینه")
     }
@@ -4722,7 +4726,8 @@ private fun SummaryCard(
     amount: String,
     color: Color,
     modifier: Modifier,
-    themeId: String
+    themeId: String,
+    cardPadding: Dp = 16.dp
 ) {
     val isIncome = title.contains("درآمد")
     val isRoyal = themeId == "royal"
@@ -4817,7 +4822,7 @@ private fun SummaryCard(
                         }
                     )
                 )
-                .padding(14.dp)
+                .padding(cardPadding)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -4896,6 +4901,7 @@ private fun QuickAction(
     tint: Color,
     modifier: Modifier,
     themeId: String,
+    cardPadding: Dp = 16.dp,
     onClick: () -> Unit
 ) {
     val isIncome = label.contains("درآمد")
@@ -5001,7 +5007,10 @@ private fun QuickAction(
                 .background(
                     Brush.linearGradient(backgroundColors)
                 )
-                .padding(vertical = 20.dp, horizontal = 12.dp)
+                .padding(
+                    vertical = (cardPadding + 4.dp).coerceIn(12.dp, 26.dp),
+                    horizontal = (cardPadding * 0.75f).coerceIn(8.dp, 18.dp)
+                )
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
