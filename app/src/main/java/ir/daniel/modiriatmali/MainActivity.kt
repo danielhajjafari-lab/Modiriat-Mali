@@ -5665,7 +5665,7 @@ private fun BudgetAlertsScreen(
                         checked = vibration,
                         onCheckedChange = { vibration = it },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
+                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
                             checkedTrackColor = activeTheme.primary,
                             uncheckedThumbColor = activeTheme.secondary,
                             uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
@@ -5760,7 +5760,7 @@ private fun BudgetAlertsScreen(
                                 refresh++
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
+                                checkedThumbColor = financeThemeOnPrimary(activeTheme),
                                 checkedTrackColor = activeTheme.primary,
                                 uncheckedThumbColor = activeTheme.secondary,
                                 uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
@@ -6101,7 +6101,7 @@ private fun PrivateSectionLockScreen(
                             }
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
+                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
                             checkedTrackColor = activeTheme.primary,
                             uncheckedThumbColor = activeTheme.secondary,
                             uncheckedTrackColor = activeTheme.surface
@@ -6268,7 +6268,7 @@ private fun SettingsScreen(
 
     val chipColors = FilterChipDefaults.filterChipColors(
         selectedContainerColor = activeTheme.primary,
-        selectedLabelColor = Color.White,
+        selectedLabelColor = financeThemeOnPrimary(activeTheme),
         containerColor = activeTheme.surface,
         labelColor = activeTheme.secondary
     )
@@ -6395,7 +6395,7 @@ private fun SettingsScreen(
                                 .apply()
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
+                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
                             checkedTrackColor = activeTheme.primary,
                             uncheckedThumbColor = activeTheme.secondary
                         )
@@ -8955,7 +8955,7 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
                     label = { Text(category) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = Color.White,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
                         labelColor = activeTheme.secondary
                     )
@@ -9247,7 +9247,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                         label = { Text("ریال") },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = Color.White,
+                            selectedLabelColor = financeThemeOnPrimary(activeTheme),
                             containerColor = activeTheme.surface,
                             labelColor = activeTheme.secondary
                         )
@@ -9259,7 +9259,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                         label = { Text("تومان") },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = Color.White,
+                            selectedLabelColor = financeThemeOnPrimary(activeTheme),
                             containerColor = activeTheme.surface,
                             labelColor = activeTheme.secondary
                         )
@@ -9382,7 +9382,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                         checked = enabled,
                         onCheckedChange = { enabled = it },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
+                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
                             checkedTrackColor = activeTheme.primary,
                             uncheckedThumbColor = activeTheme.secondary,
                             uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
@@ -9493,7 +9493,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                                 onChanged()
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
+                                checkedThumbColor = financeThemeOnPrimary(activeTheme),
                                 checkedTrackColor = activeTheme.primary,
                                 uncheckedThumbColor = activeTheme.secondary,
                                 uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
