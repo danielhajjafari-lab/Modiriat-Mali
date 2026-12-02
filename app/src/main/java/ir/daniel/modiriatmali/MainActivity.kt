@@ -8942,7 +8942,7 @@ private fun SmartSupportScreen(
         HelpItem("تراکنش‌ها", "ثبت هزینه",
             "۱. وارد ثبت هزینه شو.\n۲. مبلغ هزینه را وارد کن.\n۳. دسته‌بندی مناسب را انتخاب کن.\n۴. تراکنش را ذخیره کن."),
         HelpItem("تراکنش‌ها", "جستجو و تاریخچه",
-            "از بخش جستجو و تاریخچه می‌توانی تراکنش‌ها را بر اساس اطلاعات موجود جستجو و بررسی کنی."),
+            "برای پیدا کردن تراکنش، از فیلترهای تاریخ، مبلغ، نوع، بانک یا دسته‌بندی استفاده کن. برای اصلاح یا حذف، تراکنش موردنظر را باز کن و گزینه مربوط را انتخاب کن؛ پیش از تأیید، اطلاعات را دوباره بررسی کن."),
         HelpItem("حساب‌ها", "مدیریت بانک‌ها",
             "در این بخش حساب‌های بانکی را مدیریت کن و اطلاعات حساب‌هایت را بررسی کن."),
         HelpItem("حساب‌ها", "تنظیم پیامک بانک‌ها",
@@ -8960,7 +8960,7 @@ private fun SmartSupportScreen(
         HelpItem("برنامه‌ریزی", "پس‌انداز",
             "۱. یک هدف پس‌انداز بساز.\n۲. نام و مبلغ هدف را مشخص کن.\n۳. واریزها و برداشت‌ها را ثبت کن.\n۴. پیشرفت هدفت را بررسی کن."),
         HelpItem("برنامه‌ریزی", "بودجه‌بندی",
-            "برای دسته‌های هزینه سقف بودجه تعیین کن و میزان مصرف بودجه را بررسی کن."),
+            "دسته هزینه را انتخاب کن، مبلغ سقف ماهانه را وارد و ذخیره کن. در طول ماه مقدار مصرف‌شده و باقی‌مانده را بررسی کن. برای کنترل بهتر، برای هر دسته سقف جداگانه بگذار."),
         HelpItem("برنامه‌ریزی", "تنظیم هشدارها",
             "در این قسمت درصد و نوع هشدارهای مالی را مطابق نیازت تنظیم کن."),
         HelpItem("ابزارها", "گزارش‌ها و PDF",
@@ -8968,20 +8968,22 @@ private fun SmartSupportScreen(
         HelpItem("امنیت", "قفل بخش‌های خصوصی",
             "ابتدا رمز چهاررقمی تعیین کن. سپس بخش‌هایی را که می‌خواهی قفل شوند فعال کن."),
         HelpItem("امنیت", "پشتیبان‌گیری",
-            "برای تهیه نسخه پشتیبان، فایل ZIP بساز و در محل امن نگهداری کن. برای بازیابی، فایل ZIP را از داخل برنامه انتخاب کن."),
+            "برای تهیه نسخه پشتیبان دستی، از بخش پشتیبان‌گیری فایل ZIP بساز و آن را در محل امن نگه دار. برای بازیابی، گزینه بازیابی را بزن و فایل پشتیبان معتبر را انتخاب کن. پیش از بازیابی، مطمئن شو فایل درست را انتخاب کرده‌ای؛ این کار ممکن است داده‌های فعلی را جایگزین کند."),
         HelpItem("ابزارها", "شخصی‌سازی",
-            "از این بخش می‌توانی قالب ظاهری و آیکون برنامه را تغییر بدهی."),
+            "از بخش شخصی‌سازی یکی از هشت تم را انتخاب کن. همچنین می‌توانی اندازه نوشته‌ها، چیدمان صفحه اصلی، تراکم کارت‌ها و آیکون برنامه را تغییر بدهی. نام برنامه ثابت است و قابل تغییر نیست."),
         HelpItem("ابزارها", "ماشین‌حساب",
             "از ماشین‌حساب برای محاسبات مالی روزمره استفاده کن.")
     )
 
     val quickQuestions = listOf(
-        "چرا پیامک بانکی ثبت نمی‌شود؟",
-        "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
-        "چرا موجودی حساب ثبت می‌شود؟",
-        "چرا خرید اینترنت بلو هزینه نمی‌شود؟",
-        "چطور نسخه پشتیبان بگیرم؟",
-        "چطور تم برنامه را عوض کنم؟"
+        "چرا پیامک بانکی ثبت نمی‌شود؟" to "چرا پیامک بانکی ثبت نمی‌شود؟",
+        "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟" to "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
+        "چرا موجودی حساب ثبت می‌شود؟" to "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟",
+        "چرا خرید اینترنت بلو هزینه نمی‌شود؟" to "چرا خرید اینترنت بلو به‌عنوان هزینه تشخیص داده نمی‌شود؟",
+        "چطور نسخه پشتیبان بگیرم؟" to "پشتیبان‌گیری",
+        "چطور تم و آیکون برنامه را عوض کنم؟" to "شخصی‌سازی",
+        "چطور بودجه ماهانه تعیین کنم؟" to "بودجه‌بندی",
+        "چطور تراکنش قبلی را ویرایش یا حذف کنم؟" to "جستجو و تاریخچه"
     )
 
     val detectedDestination = remember(searchText) {
@@ -9017,44 +9019,6 @@ private fun SmartSupportScreen(
             color = financeThemeTextSecondary(activeTheme)
         )
 
-        val commonQuestions = listOf(
-            "چرا پیامک بانکی ثبت نمی‌شود؟" to "چرا پیامک بانکی ثبت نمی‌شود؟",
-            "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟" to "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
-            "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟" to "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟",
-            "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟" to "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟",
-            "چطور از اطلاعاتم پشتیبان بگیرم؟" to "پشتیبان‌گیری",
-            "چطور یک تراکنش را پیدا کنم؟" to "جستجو و تاریخچه"
-        )
-
-        Text(
-            "سؤال‌های پرتکرار",
-            color = financeThemeTextPrimary(activeTheme),
-            fontWeight = FontWeight.Bold
-        )
-
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            commonQuestions.forEach { (question, targetTitle) ->
-                FilterChip(
-                    selected = selectedQuestion == targetTitle,
-                    onClick = {
-                        searchText = question
-                        selectedCategory = "همه"
-                        selectedQuestion = targetTitle
-                    },
-                    label = { Text(question, maxLines = 1) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                        containerColor = activeTheme.surface,
-                        labelColor = financeThemeTextSecondary(activeTheme)
-                    )
-                )
-            }
-        }
-
                 OutlinedTextField(
             value = searchText,
             onValueChange = {
@@ -9089,12 +9053,12 @@ private fun SmartSupportScreen(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            quickQuestions.forEach { question ->
+            quickQuestions.forEach { (question, targetTitle) ->
                 AssistChip(
                     onClick = {
                         searchText = question
                         selectedCategory = "همه"
-                        selectedQuestion = question
+                        selectedQuestion = targetTitle
                     },
                     label = { Text(question) },
                     colors = AssistChipDefaults.assistChipColors(
