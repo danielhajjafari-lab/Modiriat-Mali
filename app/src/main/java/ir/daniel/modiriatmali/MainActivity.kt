@@ -8009,6 +8009,21 @@ private fun BankManagementScreen(
     val banks = remember(refresh) {
         db.getBanks()
     }
+    var bankSearch by remember { mutableStateOf("") }
+    var bankSort by remember { mutableStateOf("نام") }
+    val totalBankBalance = banks.sumOf { it.balance }
+    val largestBankBalance = banks.maxOfOrNull { it.balance } ?: 0L
+    val filteredBanks = remember(banks, bankSearch, bankSort) {
+        val filtered = banks.filter {
+            it.name.contains(bankSearch.trim(), ignoreCase = true) ||
+                it.accountNumber.contains(bankSearch.trim(), ignoreCase = true)
+        }
+        when (bankSort) {
+            "بیشترین موجودی" -> filtered.sortedByDescending { it.balance }
+            "کمترین موجودی" -> filtered.sortedBy { it.balance }
+            else -> filtered.sortedBy { it.name }
+        }
+    }
 
     var balanceInputs by remember(refresh) {
         mutableStateOf(
@@ -8117,6 +8132,39 @@ private fun BankManagementScreen(
             }
         }
 
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 18),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "جمع موجودی حساب‌ها",
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+                Text(
+                    displayMoney(totalBankBalance),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = financeThemeTextPrimary(activeTheme)
+                )
+                Text(
+                    "تعداد حساب‌ها: ${banks.size}",
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+                if (largestBankBalance > 0L) {
+                    Text(
+                        "بیشترین موجودی در یک حساب: ${displayMoney(largestBankBalance)}",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+
         Text(
             "حساب‌های بانکی",
             fontSize = 19.sp,
@@ -8124,14 +8172,42 @@ private fun BankManagementScreen(
             color = financeThemeTextPrimary(activeTheme)
         )
 
+        OutlinedTextField(
+            value = bankSearch,
+            onValueChange = { bankSearch = it },
+            label = { Text("جست‌وجوی بانک یا شماره حساب") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            colors = fieldColors,
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("نام", "بیشترین موجودی", "کمترین موجودی").forEach { option ->
+                FilterChip(
+                    selected = bankSort == option,
+                    onClick = { bankSort = option },
+                    label = { Text(option) }
+                )
+            }
+        }
+
         if (banks.isEmpty()) {
             Text(
                 "هنوز حساب بانکی ثبت نشده است.",
                 color = financeThemeTextSecondary(activeTheme)
             )
+        } else if (filteredBanks.isEmpty()) {
+            Text(
+                "حسابی با این عبارت پیدا نشد.",
+                color = financeThemeTextSecondary(activeTheme)
+            )
         }
 
-        banks.forEach { bank ->
+        filteredBanks.forEach { bank ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 16),
@@ -8148,6 +8224,21 @@ private fun BankManagementScreen(
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = financeThemeTextPrimary(activeTheme)
+                    )
+
+                    val share = if (totalBankBalance > 0L) {
+                        (bank.balance.toFloat() / totalBankBalance.toFloat()).coerceIn(0f, 1f)
+                    } else 0f
+                    Text(
+                        "سهم از مجموع موجودی: ${(share * 100).toInt()}٪",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 12.sp
+                    )
+                    LinearProgressIndicator(
+                        progress = { share },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = activeTheme.primary,
+                        trackColor = activeTheme.secondary.copy(alpha = 0.18f)
                     )
 
                     if (bank.accountNumber.isNotBlank()) {
