@@ -2000,9 +2000,9 @@ val budgetColor = when {
 val appColorScheme = if (selectedThemeId == "light" || selectedThemeId == "ocean") {
     lightColorScheme(
         primary = activeTheme.primary,
-        onPrimary = Color(0xFF102018),
+        onPrimary = financeThemeOnPrimary(activeTheme),
         secondary = activeTheme.secondary,
-        onSecondary = Color(0xFF102018),
+        onSecondary = financeThemeOnPrimary(activeTheme),
         tertiary = activeTheme.secondary,
         background = activeTheme.background,
         onBackground = Color(0xFF1A2230),
@@ -4358,7 +4358,7 @@ private fun CategoryManager(
                     containerColor = if (type == "هزینه")
                         activeTheme.primary else activeTheme.surface,
                     contentColor = if (type == "هزینه")
-                        Color.White else activeTheme.secondary
+                        financeThemeOnPrimary(activeTheme) else financeThemeTextSecondary(activeTheme)
                 ),
                 modifier = Modifier.weight(1f)
             ) {
@@ -4374,7 +4374,7 @@ private fun CategoryManager(
                     containerColor = if (type == "درآمد")
                         activeTheme.primary else activeTheme.surface,
                     contentColor = if (type == "درآمد")
-                        Color.White else activeTheme.secondary
+                        financeThemeOnPrimary(activeTheme) else financeThemeTextSecondary(activeTheme)
                 ),
                 modifier = Modifier.weight(1f)
             ) {
@@ -4667,9 +4667,9 @@ private fun AdvancedTransactionSearch(
                         else
                             activeTheme.surface,
                         contentColor = if (selectedType == type)
-                            Color.White
+                            financeThemeOnPrimary(activeTheme)
                         else
-                            activeTheme.secondary
+                            financeThemeTextSecondary(activeTheme)
                     ),
                     modifier = Modifier.weight(1f)
                 ) {
