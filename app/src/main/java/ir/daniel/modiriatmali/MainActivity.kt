@@ -9109,15 +9109,25 @@ private fun SmartSupportScreen(
 
     val faqCategories = listOf("همه", "تراکنش‌ها", "پیامک بانکی", "حساب‌ها", "پس‌انداز و بدهی", "گزارش و امنیت", "ابزارها")
 
-    fun faqCategory(question: String): String = when {
-        question.contains("پیامک") || question.contains("بانک") && question.contains("ثبت نمی‌شود") ||
-            question.contains("ریال") || question.contains("بلو") -> "پیامک بانکی"
-        question.contains("پس‌انداز") || question.contains("قرض") || question.contains("بدهی") -> "پس‌انداز و بدهی"
-        question.contains("حساب") || question.contains("موجودی") -> "حساب‌ها"
-        question.contains("PDF") || question.contains("پشتیبان") || question.contains("قفل") ||
-            question.contains("تم") || question.contains("هشدار") || question.contains("اعلان") -> "گزارش و امنیت"
-        question.contains("ماشین‌حساب") -> "ابزارها"
-        else -> "تراکنش‌ها"
+    fun faqCategory(question: String): String {
+        val value = question.lowercase()
+            .replace('ي', 'ی')
+            .replace('ك', 'ک')
+            .replace("‌", " ")
+        return when {
+            listOf("پیامک", "اس ام اس", "sms", "ریال", "تومان", "بلو", "واریز بانکی", "برداشت بانکی")
+                .any { value.contains(it) } -> "پیامک بانکی"
+            listOf("پس انداز", "پس‌انداز", "قرض", "بدهی", "طلب", "وام")
+                .any { value.contains(it) } -> "پس‌انداز و بدهی"
+            listOf("حساب", "بانک", "موجودی", "کیف پول", "مانده")
+                .any { value.contains(it) } -> "حساب‌ها"
+            listOf("pdf", "پی دی اف", "گزارش", "پشتیبان", "بکاپ", "بازیابی",
+                "قفل", "رمز", "امنیت", "تم", "شخصی سازی", "شخصی‌سازی", "هشدار", "اعلان")
+                .any { value.contains(it) } -> "گزارش و امنیت"
+            listOf("ماشین حساب", "ماشین‌حساب", "محاسبه", "حافظه ماشین")
+                .any { value.contains(it) } -> "ابزارها"
+            else -> "تراکنش‌ها"
+        }
     }
 
     val quickQuestions = listOf(
@@ -9156,27 +9166,40 @@ private fun SmartSupportScreen(
         "چطور سوابق قرض و بدهی را ببینم؟"
     )
 
+    fun normalizeSupportText(value: String): String =
+        value.trim()
+            .lowercase()
+            .replace('ي', 'ی')
+            .replace('ك', 'ک')
+            .replace("‌", " ")
+            .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.]+"), " ")
+            .replace(Regex("\\s+"), " ")
+
     fun answerFor(question: String): String {
+        val normalized = normalizeSupportText(question)
+        val words = normalized.split(" ").filter { it.length > 1 }
+        val match = helpItems
+            .map { item ->
+                val title = normalizeSupportText(item.title)
+                val answer = normalizeSupportText(item.answer)
+                val score = when {
+                    title == normalized -> 100
+                    title.isNotBlank() && normalized.contains(title) -> 80
+                    title.isNotBlank() && title.contains(normalized) -> 65
+                    words.isNotEmpty() && words.all { title.contains(it) || answer.contains(it) } -> 45
+                    words.count { title.contains(it) || answer.contains(it) } >= 2 -> 25
+                    else -> 0
+                }
+                item to score
+            }
+            .filter { it.second > 0 }
+            .maxByOrNull { it.second }
+            ?.first
+
+        if (match != null) return match.answer
         val destination = smartSupportDestination(question)
         if (destination != null) return smartSupportAnswer(destination)
-        fun normalizeSupportText(value: String): String =
-            value.trim()
-                .lowercase()
-                .replace('ي', 'ی')
-                .replace('ك', 'ک')
-                .replace("‌", " ")
-                .replace(Regex("[؟?!،,؛;:.]+"), " ")
-                .replace(Regex("\\s+"), " ")
-
-        val normalized = normalizeSupportText(question)
-        val match = helpItems.firstOrNull { item ->
-            val normalizedTitle = normalizeSupportText(item.title)
-            normalizedTitle.isNotBlank() &&
-                (normalized.contains(normalizedTitle) ||
-                    normalizedTitle.contains(normalized))
-        }
-        return match?.answer
-            ?: "این پرسش هنوز پاسخ مشخصی در راهنمای آفلاین ندارد. نام بخش یا کاری را که می‌خواهی انجام بدهی دقیق‌تر بنویس، یا از «سؤالات پرتکرار» بالای صفحه استفاده کن."
+        return "این پرسش هنوز پاسخ دقیق و مستقیمی در راهنمای آفلاین ندارد. نام بخش یا کاری را که می‌خواهی انجام بدهی کوتاه‌تر و روشن‌تر بنویس، یا از جست‌وجوی راهنمای پایین صفحه استفاده کن."
     }
 
     fun sendQuestion(question: String) {
@@ -9409,11 +9432,24 @@ private fun SmartSupportScreen(
                             .replace(Regex("\\s+"), " ")
 
                     val normalizedFaqSearch = normalizeFaqSearch(faqSearchText)
-                    val visibleQuestions = quickQuestions.filter { question ->
+                    val allHelpQuestions = (quickQuestions + helpItems.map { it.title }).distinct()
+                    val visibleQuestions = allHelpQuestions.filter { question ->
                         val normalizedQuestion = normalizeFaqSearch(question)
+                        val relatedHelp = helpItems.firstOrNull { it.title == question }
+                        val searchableContent = if (relatedHelp != null) {
+                            normalizedQuestion + " " + normalizeFaqSearch(relatedHelp.answer)
+                        } else {
+                            val related = helpItems.firstOrNull {
+                                normalizeFaqSearch(it.title).contains(normalizedQuestion) ||
+                                    normalizedQuestion.contains(normalizeFaqSearch(it.title))
+                            }
+                            normalizedQuestion + " " + (related?.let { normalizeFaqSearch(it.answer) } ?: "")
+                        }
                         (selectedFaqCategory == "همه" || faqCategory(question) == selectedFaqCategory) &&
                             (normalizedFaqSearch.isBlank() ||
-                                normalizedQuestion.contains(normalizedFaqSearch))
+                                searchableContent.contains(normalizedFaqSearch) ||
+                                normalizedFaqSearch.split(" ").filter { it.isNotBlank() }
+                                    .all { searchableContent.contains(it) })
                     }
                     if (visibleQuestions.isEmpty()) {
                         Text(
