@@ -9210,7 +9210,7 @@ private fun restoreFinanceBackup(
         throw e
     }
 
-    if (backupInfo.isNotEmpty) {
+    if (!backupInfo.isEmpty) {
         if (backupInfo.getProperty("app") != "مدیریت مالی" ||
             backupInfo.getProperty("format") != "1" ||
             backupInfo.getProperty("database") != "finance.db"
