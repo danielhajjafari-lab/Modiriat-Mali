@@ -2005,7 +2005,14 @@ CompositionLocalProvider(
     LocalCurrency provides currency,
     LocalDateFormat provides dateFormat
 ) {
-    MaterialTheme(colorScheme = appColorScheme) {
+    MaterialTheme(
+        colorScheme = appColorScheme,
+        shapes = androidx.compose.material3.Shapes(
+            small = financeThemeShape(activeTheme, 10),
+            medium = financeThemeShape(activeTheme, 18),
+            large = financeThemeShape(activeTheme, 26)
+        )
+    ) {
 
 if (pendingPrivatePage != null) {
     AlertDialog(
