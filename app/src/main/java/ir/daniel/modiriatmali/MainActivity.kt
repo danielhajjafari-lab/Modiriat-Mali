@@ -54,6 +54,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
@@ -9070,7 +9072,63 @@ private fun SmartSupportScreen(
                     color = financeThemeTextSecondary(activeTheme)
                 )
             }
-            Text("🎧", fontSize = 34.sp)
+            Image(
+                painter = painterResource(id = R.drawable.ic_support_robot),
+                contentDescription = "ربات پشتیبان",
+                modifier = Modifier.size(42.dp)
+            )
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 24),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.30f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                activeTheme.primary.copy(alpha = 0.10f),
+                                activeTheme.surface,
+                                activeTheme.primary.copy(alpha = 0.05f)
+                            )
+                        )
+                    )
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        "سلام!",
+                        color = activeTheme.primary,
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        "هر سؤالی درباره برنامه داری، از من بپرسید.",
+                        color = financeThemeTextPrimary(activeTheme),
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp
+                    )
+                    Text(
+                        "همیشه آماده راهنمایی‌ات هستم 💚",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 12.sp
+                    )
+                }
+                Image(
+                    painter = painterResource(id = R.drawable.ic_support_robot),
+                    contentDescription = "ربات سه‌بعدی پشتیبانی",
+                    modifier = Modifier.width(150.dp).height(150.dp)
+                )
+            }
         }
 
         Card(
