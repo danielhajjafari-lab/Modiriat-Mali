@@ -9144,13 +9144,24 @@ private fun SmartSupportScreen(
     fun answerFor(question: String): String {
         val destination = smartSupportDestination(question)
         if (destination != null) return smartSupportAnswer(destination)
-        val normalized = question.lowercase()
+        fun normalizeSupportText(value: String): String =
+            value.trim()
+                .lowercase()
+                .replace('ي', 'ی')
+                .replace('ك', 'ک')
+                .replace("‌", " ")
+                .replace(Regex("[؟?!،,؛;:.]+"), " ")
+                .replace(Regex("\\s+"), " ")
+
+        val normalized = normalizeSupportText(question)
         val match = helpItems.firstOrNull { item ->
-            normalized.contains(item.title.lowercase()) ||
-                item.title.contains(question, ignoreCase = true)
+            val normalizedTitle = normalizeSupportText(item.title)
+            normalizedTitle.isNotBlank() &&
+                (normalized.contains(normalizedTitle) ||
+                    normalizedTitle.contains(normalized))
         }
         return match?.answer
-            ?: "برای اینکه درست راهنمایی‌ات کنم، نام بخش یا کاری را که می‌خواهی انجام بدهی دقیق‌تر بنویس. می‌توانی از «سؤالات پرتکرار» بالای صفحه هم کمک بگیری."
+            ?: "این پرسش هنوز پاسخ مشخصی در راهنمای آفلاین ندارد. نام بخش یا کاری را که می‌خواهی انجام بدهی دقیق‌تر بنویس، یا از «سؤالات پرتکرار» بالای صفحه استفاده کن."
     }
 
     fun sendQuestion(question: String) {
