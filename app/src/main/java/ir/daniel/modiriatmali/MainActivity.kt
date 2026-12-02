@@ -3957,7 +3957,10 @@ AppThemeScreen(
 
 }
 "پشتیبانی هوشمند" -> {
-    SmartSupportScreen(activeTheme = activeTheme)
+    SmartSupportScreen(
+        activeTheme = activeTheme,
+        onNavigate = navigateTo
+    )
 }
 "پشتیبان‌گیری" -> {
     BackupScreen(
@@ -8840,7 +8843,10 @@ tempDatabase.delete()
     editor.apply()
 }
 @Composable
-private fun SmartSupportScreen(activeTheme: AppThemePreset) {
+private fun SmartSupportScreen(
+    activeTheme: AppThemePreset,
+    onNavigate: (String) -> Unit
+) {
     var searchText by remember { mutableStateOf("") }
     var selectedQuestion by remember { mutableStateOf<String?>(null) }
     var selectedCategory by remember { mutableStateOf("همه") }
@@ -9006,6 +9012,37 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
                             item.answer,
                             color = financeThemeTextSecondary(activeTheme)
                         )
+
+                        val destination = when (item.title) {
+                            "ثبت درآمد" -> "ثبت درآمد"
+                            "ثبت هزینه" -> "ثبت هزینه"
+                            "جستجو و تاریخچه" -> "جستجو و تاریخچه"
+                            "مدیریت بانک‌ها" -> "مدیریت بانک‌ها"
+                            "قرض و بدهی" -> "قرض و بدهی"
+                            "پس‌انداز" -> "پس‌انداز"
+                            "بودجه‌بندی" -> "بودجه‌بندی"
+                            "تنظیم هشدارها" -> "تنظیم هشدارها"
+                            "گزارش‌ها و PDF" -> "گزارش‌ها و PDF"
+                            "قفل بخش‌های خصوصی" -> "قفل بخش‌های خصوصی"
+                            "پشتیبان‌گیری" -> "پشتیبان‌گیری"
+                            "شخصی‌سازی" -> "شخصی‌سازی"
+                            "ماشین‌حساب" -> "ماشین‌حساب"
+                            else -> null
+                        }
+
+                        if (destination != null) {
+                            Button(
+                                onClick = { onNavigate(destination) },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = financeThemeShape(activeTheme, 14),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = activeTheme.primary,
+                                    contentColor = financeThemeOnPrimary(activeTheme)
+                                )
+                            ) {
+                                Text("رفتن به این بخش")
+                            }
+                        }
                     }
                 }
             }
