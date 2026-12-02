@@ -5567,7 +5567,13 @@ private fun BudgetAlertsScreen(
                     Text("لرزش گوشی", color = activeTheme.secondary)
                     Switch(
                         checked = vibration,
-                        onCheckedChange = { vibration = it }
+                        onCheckedChange = { vibration = it },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = activeTheme.primary,
+                            uncheckedThumbColor = activeTheme.secondary,
+                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                        )
                     )
                 }
 
@@ -5656,7 +5662,13 @@ private fun BudgetAlertsScreen(
                             onCheckedChange = {
                                 db.setBudgetAlertEnabled(alert.id, it)
                                 refresh++
-                            }
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = activeTheme.primary,
+                                uncheckedThumbColor = activeTheme.secondary,
+                                uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                            )
                         )
                     }
 
@@ -9083,7 +9095,13 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
 
                     Switch(
                         checked = enabled,
-                        onCheckedChange = { enabled = it }
+                        onCheckedChange = { enabled = it },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = activeTheme.primary,
+                            uncheckedThumbColor = activeTheme.secondary,
+                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                        )
                     )
                 }
 
@@ -9188,7 +9206,13 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                                     db.setSmsBankRuleEnabled(it.id, isEnabled)
                                 }
                                 onChanged()
-                            }
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = activeTheme.primary,
+                                uncheckedThumbColor = activeTheme.secondary,
+                                uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                            )
                         )
                     }
 
