@@ -38,6 +38,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
@@ -54,6 +55,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.pointerInput
@@ -70,6 +72,7 @@ import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -6448,7 +6451,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
 
     val scope = rememberCoroutineScope()
     val handleOffset = remember { Animatable(0f) }
-    var handleDragOffset by remember { mutableFloatStateOf(0f) }
+    var handleDragOffset by remember { mutableStateOf(0f) }
     var isHandleDragging by remember { mutableStateOf(false) }
     val dragThreshold = with(LocalDensity.current) { 64.dp.toPx() }
 
@@ -6872,9 +6875,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                             totalDrag += dragAmount
 
                             // هر ۶۴ پیکسل حرکت، یک مرحله؛ مرحله‌ها حین کشیدن عوض می‌شوند.
-                            val stageDelta = kotlin.math.roundToInt(
-                                totalDrag / dragThreshold
-                            )
+                            val stageDelta = (totalDrag / dragThreshold).roundToInt()
                             historyStage = (startingStage - stageDelta)
                                 .coerceIn(0, 2)
                             handleDragOffset = totalDrag.coerceIn(-120f, 120f)
