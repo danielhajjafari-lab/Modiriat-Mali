@@ -6448,6 +6448,9 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
 
     val scope = rememberCoroutineScope()
     val handleOffset = remember { Animatable(0f) }
+    var handleDragOffset by remember { mutableFloatStateOf(0f) }
+    var isHandleDragging by remember { mutableStateOf(false) }
+    val dragThreshold = with(LocalDensity.current) { 64.dp.toPx() }
 
     var calculationHistory by remember {
         mutableStateOf(
@@ -6638,8 +6641,8 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
             .fillMaxSize()
             .animateContentSize(
                 animationSpec = tween(
-                    durationMillis = 350,
-                    easing = FastOutSlowInEasing
+                    durationMillis = 160,
+                    easing = LinearOutSlowInEasing
                 )
             )
             .padding(12.dp),
@@ -6842,60 +6845,67 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
             }
         }
 
-        // دستگیره کشویی؛ حرکت مستقیم همراه انگشت
+        // دستگیره کشویی؛ تغییر مرحله هم‌زمان با حرکت انگشت
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(30.dp)
                 .graphicsLayer {
-                    translationY = handleOffset.value
+                    translationY = if (isHandleDragging) {
+                        handleDragOffset
+                    } else {
+                        handleOffset.value
+                    }
                 }
                 .pointerInput(historyStage) {
                     var totalDrag = 0f
+                    val startingStage = historyStage
 
                     detectVerticalDragGestures(
+                        onDragStart = {
+                            totalDrag = 0f
+                            isHandleDragging = true
+                            scope.launch { handleOffset.snapTo(0f) }
+                        },
                         onVerticalDrag = { change, dragAmount ->
                             change.consume()
                             totalDrag += dragAmount
 
-                            scope.launch {
-                                handleOffset.snapTo(
-                                    (handleOffset.value + dragAmount)
-                                        .coerceIn(-90f, 90f)
-                                )
-                            }
+                            // هر ۶۴ پیکسل حرکت، یک مرحله؛ مرحله‌ها حین کشیدن عوض می‌شوند.
+                            val stageDelta = kotlin.math.roundToInt(
+                                totalDrag / dragThreshold
+                            )
+                            historyStage = (startingStage - stageDelta)
+                                .coerceIn(0, 2)
+                            handleDragOffset = totalDrag.coerceIn(-120f, 120f)
                         },
                         onDragEnd = {
-                            when {
-                                totalDrag > 35f -> {
-                                    historyStage = (historyStage + 1).coerceAtMost(2)
-                                }
-
-                                totalDrag < -35f -> {
-                                    historyStage = (historyStage - 1).coerceAtLeast(0)
-                                }
-                            }
-
-                            totalDrag = 0f
+                            isHandleDragging = false
+                            val releaseOffset = handleDragOffset
+                            handleDragOffset = 0f
 
                             scope.launch {
+                                handleOffset.snapTo(releaseOffset)
                                 handleOffset.animateTo(
                                     targetValue = 0f,
                                     animationSpec = tween(
-                                        durationMillis = 280,
+                                        durationMillis = 180,
                                         easing = FastOutSlowInEasing
                                     )
                                 )
                             }
                         },
                         onDragCancel = {
-                            totalDrag = 0f
+                            isHandleDragging = false
+                            val releaseOffset = handleDragOffset
+                            handleDragOffset = 0f
 
                             scope.launch {
+                                handleOffset.snapTo(releaseOffset)
                                 handleOffset.animateTo(
                                     targetValue = 0f,
                                     animationSpec = tween(
-                                        durationMillis = 280,
+                                        durationMillis = 180,
                                         easing = FastOutSlowInEasing
                                     )
                                 )
