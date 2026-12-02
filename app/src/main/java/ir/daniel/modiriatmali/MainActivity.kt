@@ -4634,7 +4634,7 @@ private fun AdvancedTransactionSearch(
                     color = financeThemeTextSecondary(activeTheme)
                 )
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(bottom = searchSpacing - 4.dp),
             singleLine = true,
             colors = fieldColors
         )
@@ -4646,7 +4646,7 @@ private fun AdvancedTransactionSearch(
         )
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy((searchSpacing - 4.dp).coerceAtLeast(4.dp))
         ) {
             listOf("همه", "درآمد", "هزینه").forEach { type ->
                 Button(
@@ -4694,7 +4694,7 @@ private fun AdvancedTransactionSearch(
         )
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy((searchSpacing - 4.dp).coerceAtLeast(4.dp))
         ) {
             OutlinedTextField(
                 value = minAmount,
@@ -4739,6 +4739,7 @@ private fun AdvancedTransactionSearch(
                 TransactionRow(
                     item = item,
                     activeTheme = activeTheme,
+                    cardStylePreference = cardStylePreference,
                     onEdit = { onEdit(item) },
                     onDelete = { onDelete(item) }
                 )
@@ -5104,9 +5105,20 @@ private fun QuickAction(
 private fun TransactionRow(
     item: MoneyTransaction,
     activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
     onEdit: () -> Unit,
     onDelete: () -> Unit
-) {
+ ) {
+    val rowPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 9.dp
+        "باز" -> 20.dp
+        else -> 14.dp
+    }
+    val rowSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 4.dp
+        "باز" -> 11.dp
+        else -> 7.dp
+    }
     val isIncome = item.type == "درآمد"
     val isRoyal = activeTheme.id == "royal"
     val isNeon = activeTheme.id == "neon"
@@ -5223,7 +5235,7 @@ private fun TransactionRow(
                         )
                     }
                 )
-                .padding(14.dp)
+                .padding(rowPadding)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -5251,11 +5263,11 @@ private fun TransactionRow(
                         .weight(1f)
                         .padding(end = 8.dp),
                     horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                    verticalArrangement = Arrangement.spacedBy(rowSpacing)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy((rowSpacing + 1.dp).coerceAtLeast(5.dp))
                     ) {
                         Text(
                             item.category,
