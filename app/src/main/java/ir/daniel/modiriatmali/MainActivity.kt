@@ -2350,7 +2350,10 @@ ModalNavigationDrawer(
                                             else -> Icons.Default.Circle
                                         },
                                         contentDescription = null,
-                                        modifier = Modifier.size(21.dp),
+                                        modifier = Modifier.size(
+                                            if (activeTheme.id == "royal" || activeTheme.id == "neon") 24.dp
+                                            else 21.dp
+                                        ),
                                         tint = if (page == item) {
                                             activeTheme.primary
                                         } else {
@@ -3165,12 +3168,34 @@ Card(
         }
     }
     }
-                    Text(
-    "دسترسی سریع",
-    color = activeTheme.primary,
-    fontWeight = FontWeight.Bold,
-    fontSize = 18.sp
-)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(
+                                when (activeTheme.id) {
+                                    "royal" -> RoundedCornerShape(12.dp)
+                                    "neon" -> RoundedCornerShape(16.dp)
+                                    else -> RoundedCornerShape(10.dp)
+                                }
+                            )
+                            .background(
+                                when (activeTheme.id) {
+                                    "royal" -> Color(0xFF21190F)
+                                    "neon" -> Color(0xFF111B32)
+                                    else -> activeTheme.primary.copy(alpha = 0.07f)
+                                }
+                            )
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Text(
+                            "دسترسی سریع",
+                            color = activeTheme.primary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp
+                        )
+                    }
 
 Row(
     modifier = Modifier.fillMaxWidth(),
@@ -3270,6 +3295,22 @@ Row(
 
     Text(
         "تراکنش‌های اخیر",
+        modifier = Modifier
+            .clip(
+                when (activeTheme.id) {
+                    "royal" -> RoundedCornerShape(10.dp)
+                    "neon" -> RoundedCornerShape(14.dp)
+                    else -> RoundedCornerShape(10.dp)
+                }
+            )
+            .background(
+                when (activeTheme.id) {
+                    "royal" -> Color(0xFF21190F)
+                    "neon" -> Color(0xFF111B32)
+                    else -> activeTheme.primary.copy(alpha = 0.07f)
+                }
+            )
+            .padding(horizontal = 10.dp, vertical = 7.dp),
         color = activeTheme.primary,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp
@@ -3320,9 +3361,11 @@ Row(
                 labelColor = activeTheme.secondary
             ),
             border = androidx.compose.foundation.BorderStroke(
-                width = if (
-                    selected && (activeTheme.id == "royal" || activeTheme.id == "neon")
-                ) 1.8.dp else 1.dp,
+                width = when {
+                    selected && (activeTheme.id == "royal" || activeTheme.id == "neon") -> 2.dp
+                    activeTheme.id == "royal" || activeTheme.id == "neon" -> 1.2.dp
+                    else -> 1.dp
+                },
                 color = if (selected) {
                     chipColor
                 } else {
