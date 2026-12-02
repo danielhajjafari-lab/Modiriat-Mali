@@ -133,7 +133,24 @@ data class AppThemePreset(
     val secondary: Color
 )
 
-
+/** Shape language shared by cards, fields and controls across all eight presets. */
+private fun financeThemeShape(
+    theme: AppThemePreset,
+    base: Int = 20
+): RoundedCornerShape {
+    val adjustment = when (theme.id) {
+        "royal" -> -2
+        "neon" -> -5
+        "light" -> -7
+        "glass" -> 7
+        "ocean" -> 2
+        "purple" -> 9
+        "forest" -> -10
+        "tech" -> -6
+        else -> 0
+    }
+    return RoundedCornerShape((base + adjustment).coerceAtLeast(6).dp)
+}
 
 private val appThemePresets = listOf(
     AppThemePreset(
@@ -4087,7 +4104,7 @@ private fun TransactionForm(
             Text("مبلغ به تومان", color = activeTheme.secondary)
         },
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = financeThemeShape(activeTheme, 16),
         colors = fieldColors,
         singleLine = true
     )
@@ -4115,7 +4132,7 @@ private fun TransactionForm(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { expanded = true },
-            shape = RoundedCornerShape(16.dp),
+            shape = financeThemeShape(activeTheme, 16),
             colors = fieldColors,
             singleLine = true
         )
@@ -4166,7 +4183,7 @@ private fun TransactionForm(
             Text("توضیحات (اختیاری)", color = activeTheme.secondary)
         },
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = financeThemeShape(activeTheme, 16),
         colors = fieldColors
     )
 
@@ -4194,7 +4211,7 @@ private fun TransactionForm(
             }
         },
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = financeThemeShape(activeTheme, 18),
         colors = ButtonDefaults.buttonColors(
             containerColor = activeTheme.primary,
             contentColor = Color.White
@@ -4342,7 +4359,7 @@ private fun CategoryManager(
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 ),
-                shape = RoundedCornerShape(18.dp),
+                shape = financeThemeShape(activeTheme, 18),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
                     activeTheme.primary.copy(alpha = 0.35f)
@@ -4671,15 +4688,15 @@ private fun SummaryCard(
     val isTech = themeId == "tech"
     val isExpressive = isOcean || isPurple || isForest || isTech
     val cardShape = when {
-        isRoyal -> RoundedCornerShape(18.dp)
-        isNeon -> RoundedCornerShape(28.dp)
-        isLight -> RoundedCornerShape(16.dp)
-        isGlass -> RoundedCornerShape(30.dp)
-        isOcean -> RoundedCornerShape(26.dp)
-        isPurple -> RoundedCornerShape(32.dp)
-        isForest -> RoundedCornerShape(14.dp)
-        isTech -> RoundedCornerShape(8.dp)
-        else -> RoundedCornerShape(24.dp)
+        isRoyal -> financeThemeShape(activeTheme, 18)
+        isNeon -> financeThemeShape(activeTheme, 28)
+        isLight -> financeThemeShape(activeTheme, 16)
+        isGlass -> financeThemeShape(activeTheme, 30)
+        isOcean -> financeThemeShape(activeTheme, 26)
+        isPurple -> financeThemeShape(activeTheme, 32)
+        isForest -> financeThemeShape(activeTheme, 14)
+        isTech -> financeThemeShape(activeTheme, 8)
+        else -> financeThemeShape(activeTheme, 24)
     }
 
     Card(
@@ -4765,8 +4782,8 @@ private fun SummaryCard(
                         .size(if (isRoyal || isNeon) 44.dp else 38.dp)
                         .clip(
                             when {
-                                isRoyal -> RoundedCornerShape(12.dp)
-                                isNeon -> RoundedCornerShape(15.dp)
+                                isRoyal -> financeThemeShape(activeTheme, 12)
+                                isNeon -> financeThemeShape(activeTheme, 15)
                                 else -> CircleShape
                             }
                         )
@@ -4782,8 +4799,8 @@ private fun SummaryCard(
                                 Modifier.border(
                                     1.dp,
                                     color.copy(alpha = 0.80f),
-                                    if (isRoyal) RoundedCornerShape(12.dp)
-                                    else RoundedCornerShape(15.dp)
+                                    if (isRoyal) financeThemeShape(activeTheme, 12)
+                                    else financeThemeShape(activeTheme, 15)
                                 )
                             } else Modifier
                         ),
@@ -4866,15 +4883,15 @@ private fun QuickAction(
     }
 
     val cardShape = when {
-        isRoyal -> RoundedCornerShape(18.dp)
-        isNeon -> RoundedCornerShape(28.dp)
-        isLight -> RoundedCornerShape(16.dp)
-        isGlass -> RoundedCornerShape(30.dp)
-        isOcean -> RoundedCornerShape(26.dp)
-        isPurple -> RoundedCornerShape(32.dp)
-        isForest -> RoundedCornerShape(14.dp)
-        isTech -> RoundedCornerShape(8.dp)
-        else -> RoundedCornerShape(24.dp)
+        isRoyal -> financeThemeShape(activeTheme, 18)
+        isNeon -> financeThemeShape(activeTheme, 28)
+        isLight -> financeThemeShape(activeTheme, 16)
+        isGlass -> financeThemeShape(activeTheme, 30)
+        isOcean -> financeThemeShape(activeTheme, 26)
+        isPurple -> financeThemeShape(activeTheme, 32)
+        isForest -> financeThemeShape(activeTheme, 14)
+        isTech -> financeThemeShape(activeTheme, 8)
+        else -> financeThemeShape(activeTheme, 24)
     }
 
     val backgroundColors = when {
@@ -4952,12 +4969,12 @@ private fun QuickAction(
                             else if (isNeon) Color(0xFF103C49)
                             else tint.copy(alpha = 0.18f),
                             when {
-                                isRoyal -> RoundedCornerShape(16.dp)
-                                isNeon -> RoundedCornerShape(22.dp)
-                                isOcean -> RoundedCornerShape(24.dp)
+                                isRoyal -> financeThemeShape(activeTheme, 16)
+                                isNeon -> financeThemeShape(activeTheme, 22)
+                                isOcean -> financeThemeShape(activeTheme, 24)
                                 isPurple -> CircleShape
-                                isForest -> RoundedCornerShape(12.dp)
-                                isTech -> RoundedCornerShape(6.dp)
+                                isForest -> financeThemeShape(activeTheme, 12)
+                                isTech -> financeThemeShape(activeTheme, 6)
                                 else -> CircleShape
                             }
                         )
@@ -4967,9 +4984,9 @@ private fun QuickAction(
                                     1.5.dp,
                                     tint.copy(alpha = 0.85f),
                                     when {
-                                        isTech -> RoundedCornerShape(6.dp)
-                                        isForest -> RoundedCornerShape(12.dp)
-                                        isOcean -> RoundedCornerShape(24.dp)
+                                        isTech -> financeThemeShape(activeTheme, 6)
+                                        isForest -> financeThemeShape(activeTheme, 12)
+                                        isOcean -> financeThemeShape(activeTheme, 24)
                                         else -> CircleShape
                                     }
                                 )
@@ -5034,15 +5051,15 @@ private fun TransactionRow(
         else -> accent.copy(alpha = 0.12f)
     }
     val cardShape = when {
-        isRoyal -> RoundedCornerShape(16.dp)
-        isNeon -> RoundedCornerShape(22.dp)
-        isLight -> RoundedCornerShape(14.dp)
-        isGlass -> RoundedCornerShape(26.dp)
-        isOcean -> RoundedCornerShape(24.dp)
-        isPurple -> RoundedCornerShape(30.dp)
-        isForest -> RoundedCornerShape(13.dp)
-        isTech -> RoundedCornerShape(8.dp)
-        else -> RoundedCornerShape(20.dp)
+        isRoyal -> financeThemeShape(activeTheme, 16)
+        isNeon -> financeThemeShape(activeTheme, 22)
+        isLight -> financeThemeShape(activeTheme, 14)
+        isGlass -> financeThemeShape(activeTheme, 26)
+        isOcean -> financeThemeShape(activeTheme, 24)
+        isPurple -> financeThemeShape(activeTheme, 30)
+        isForest -> financeThemeShape(activeTheme, 13)
+        isTech -> financeThemeShape(activeTheme, 8)
+        else -> financeThemeShape(activeTheme, 20)
     }
     val transactionIcon = when {
         isRoyal && isIncome -> Icons.Default.AccountBalance
@@ -5170,10 +5187,10 @@ private fun TransactionRow(
                                 .background(
                                     accentBackground,
                                     when {
-                                        isRoyal -> RoundedCornerShape(11.dp)
-                                        isTech -> RoundedCornerShape(7.dp)
-                                        isForest -> RoundedCornerShape(10.dp)
-                                        isOcean -> RoundedCornerShape(14.dp)
+                                        isRoyal -> financeThemeShape(activeTheme, 11)
+                                        isTech -> financeThemeShape(activeTheme, 7)
+                                        isForest -> financeThemeShape(activeTheme, 10)
+                                        isOcean -> financeThemeShape(activeTheme, 14)
                                         else -> CircleShape
                                     }
                                 )
@@ -5182,9 +5199,9 @@ private fun TransactionRow(
                                         1.dp,
                                         accent.copy(alpha = 0.8f),
                                         when {
-                                            isTech -> RoundedCornerShape(7.dp)
-                                            isForest -> RoundedCornerShape(10.dp)
-                                            isOcean -> RoundedCornerShape(14.dp)
+                                            isTech -> financeThemeShape(activeTheme, 7)
+                                            isForest -> financeThemeShape(activeTheme, 10)
+                                            isOcean -> financeThemeShape(activeTheme, 14)
                                             else -> CircleShape
                                         }
                                     ) else Modifier
@@ -5290,7 +5307,7 @@ private fun BudgetScreen(
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             ),
-            shape = RoundedCornerShape(24.dp)
+            shape = financeThemeShape(activeTheme, 24)
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
@@ -5362,7 +5379,7 @@ private fun BudgetScreen(
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             ),
-            shape = RoundedCornerShape(24.dp)
+            shape = financeThemeShape(activeTheme, 24)
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
@@ -5436,7 +5453,7 @@ private fun BudgetScreen(
                             .fillMaxWidth()
                             .background(
                                 activeTheme.secondary.copy(alpha = 0.15f),
-                                RoundedCornerShape(12.dp)
+                                financeThemeShape(activeTheme, 12)
                             )
                             .padding(12.dp),
                         color = activeTheme.secondary,
@@ -5485,7 +5502,7 @@ private fun BudgetAlertsScreen(
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             ),
-            shape = RoundedCornerShape(20.dp)
+            shape = financeThemeShape(activeTheme, 20)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -5603,7 +5620,7 @@ private fun BudgetAlertsScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 ),
-                shape = RoundedCornerShape(16.dp)
+                shape = financeThemeShape(activeTheme, 16)
             ) {
                 Column(
                     modifier = Modifier
@@ -5877,7 +5894,7 @@ private fun PrivateSectionLockScreen(
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = financeThemeShape(activeTheme, 16),
             colors = ButtonDefaults.buttonColors(
                 containerColor = activeTheme.primary,
                 contentColor = Color.White
@@ -5921,7 +5938,7 @@ private fun PrivateSectionLockScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 ),
-                shape = RoundedCornerShape(18.dp),
+                shape = financeThemeShape(activeTheme, 18),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
                     activeTheme.primary.copy(alpha = 0.35f)
@@ -5994,11 +6011,11 @@ private fun EmptyCard(
         else -> Icons.Default.ReceiptLong
     }
     val cardShape = when {
-        isRoyal -> RoundedCornerShape(18.dp)
-        isNeon -> RoundedCornerShape(26.dp)
-        isLight -> RoundedCornerShape(16.dp)
-        isGlass -> RoundedCornerShape(30.dp)
-        else -> RoundedCornerShape(24.dp)
+        isRoyal -> financeThemeShape(activeTheme, 18)
+        isNeon -> financeThemeShape(activeTheme, 26)
+        isLight -> financeThemeShape(activeTheme, 16)
+        isGlass -> financeThemeShape(activeTheme, 30)
+        else -> financeThemeShape(activeTheme, 24)
     }
 
     Card(
@@ -6036,8 +6053,8 @@ private fun EmptyCard(
                     .background(
                         activeTheme.primary.copy(alpha = if (isRoyal || isGlass) 0.20f else 0.12f),
                         when {
-                            isRoyal -> RoundedCornerShape(16.dp)
-                            isGlass -> RoundedCornerShape(20.dp)
+                            isRoyal -> financeThemeShape(activeTheme, 16)
+                            isGlass -> financeThemeShape(activeTheme, 20)
                             else -> CircleShape
                         }
                     )
@@ -6124,7 +6141,7 @@ private fun SettingsScreen(
 
         Card(
             colors = fieldCardColors,
-            shape = RoundedCornerShape(20.dp),
+            shape = financeThemeShape(activeTheme, 20),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
                 activeTheme.primary.copy(alpha = 0.35f)
@@ -6281,7 +6298,7 @@ private fun SettingsScreen(
                 Button(
                     onClick = { showResetDialog = true },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = financeThemeShape(activeTheme, 16),
                     colors = ButtonDefaults.buttonColors(
     containerColor = activeTheme.secondary,
     contentColor = Color.White
@@ -6485,7 +6502,7 @@ private fun AppThemeScreen(
                             .clickable {
                                 onThemeSelected(preset.id)
                             },
-                        shape = RoundedCornerShape(18.dp),
+                        shape = financeThemeShape(activeTheme, 18),
                         colors = CardDefaults.cardColors(
                             containerColor = preset.surface
                         ),
@@ -6509,7 +6526,7 @@ private fun AppThemeScreen(
                                     .height(85.dp)
                                     .background(
                                         preset.background,
-                                        RoundedCornerShape(12.dp)
+                                        financeThemeShape(activeTheme, 12)
                                     ),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -6558,7 +6575,7 @@ private fun AppThemeScreen(
                                         .fillMaxHeight()
                                         .background(
                                             preset.primary,
-                                            RoundedCornerShape(8.dp)
+                                            financeThemeShape(activeTheme, 8)
                                         )
                                 )
 
@@ -6568,7 +6585,7 @@ private fun AppThemeScreen(
                                         .fillMaxHeight()
                                         .background(
                                             preset.secondary,
-                                            RoundedCornerShape(8.dp)
+                                            financeThemeShape(activeTheme, 8)
                                         )
                                 )
                             }
@@ -6809,7 +6826,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                             easing = FastOutSlowInEasing
                         )
                     ),
-                shape = RoundedCornerShape(18.dp),
+                shape = financeThemeShape(activeTheme, 18),
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 ),
@@ -6947,7 +6964,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
         if (historyStage < 2) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = financeThemeShape(activeTheme, 20),
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 ),
@@ -7165,7 +7182,7 @@ private fun DebtScreen(
                 containerColor = activeTheme.surface
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp)
+            shape = financeThemeShape(activeTheme, 20)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -7264,7 +7281,7 @@ private fun DebtScreen(
                 containerColor = activeTheme.surface
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp)
+            shape = financeThemeShape(activeTheme, 18)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -7318,7 +7335,7 @@ private fun DebtScreen(
                     containerColor = activeTheme.surface
                 ),
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp)
+                shape = financeThemeShape(activeTheme, 18)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -7470,7 +7487,7 @@ private fun BankManagementScreen(
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             )
@@ -7563,7 +7580,7 @@ private fun BankManagementScreen(
         banks.forEach { bank ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = financeThemeShape(activeTheme, 16),
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -7680,7 +7697,7 @@ private fun SavingsScreen(
                 containerColor = activeTheme.surface
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp)
+            shape = financeThemeShape(activeTheme, 20)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -7778,7 +7795,7 @@ private fun SavingsScreen(
                     containerColor = activeTheme.surface
                 ),
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp)
+                shape = financeThemeShape(activeTheme, 18)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
