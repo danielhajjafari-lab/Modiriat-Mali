@@ -819,18 +819,46 @@ fun setDailyLimit(amount: Long) {
         oldName: String,
         newName: String
     ): Boolean {
-        if (newName.isBlank()) return false
+        val normalizedName = newName.trim()
+        if (normalizedName.isBlank()) return false
+        if (normalizedName == oldName) return true
 
-        val values = ContentValues().apply {
-            put("name", newName.trim())
+        val database = writableDatabase
+        database.beginTransaction()
+        try {
+            val duplicateCount = database.rawQuery(
+                "SELECT COUNT(*) FROM categories WHERE type = ? AND name = ?",
+                arrayOf(type, normalizedName)
+            ).use { cursor ->
+                if (cursor.moveToFirst()) cursor.getInt(0) else 0
+            }
+            if (duplicateCount > 0) return false
+
+            val values = ContentValues().apply {
+                put("name", normalizedName)
+            }
+            val changed = database.update(
+                "categories",
+                values,
+                "type = ? AND name = ?",
+                arrayOf(type, oldName)
+            )
+            if (changed <= 0) return false
+
+            val transactionValues = ContentValues().apply {
+                put("category", normalizedName)
+            }
+            database.update(
+                "transactions",
+                transactionValues,
+                "type = ? AND category = ?",
+                arrayOf(type, oldName)
+            )
+            database.setTransactionSuccessful()
+            return true
+        } finally {
+            database.endTransaction()
         }
-
-        return writableDatabase.update(
-            "categories",
-            values,
-            "type = ? AND name = ?",
-            arrayOf(type, oldName)
-        ) > 0
     }
 
     fun deleteCategory(type: String, name: String): Boolean {
@@ -4597,9 +4625,29 @@ private fun CategoryManager(
     var editingName by remember { mutableStateOf<String?>(null) }
     var editText by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+    var categorySearch by remember { mutableStateOf("") }
+    var categorySort by remember { mutableStateOf("الفبایی") }
 
-    val categories = remember(type, refresh) {
-        db.getCategories(type)
+    val categories = remember(type, refresh) { db.getCategories(type) }
+    val categoryTransactions = remember(type, refresh) {
+        db.all().filter { it.type == type }
+    }
+    val categoryUsage = remember(categoryTransactions) {
+        categoryTransactions.groupBy { it.category }.mapValues { (_, items) ->
+            items.size to items.sumOf { it.amount }
+        }
+    }
+    val totalCategoryTransactions = categoryTransactions.size
+    val totalCategoryAmount = categoryTransactions.sumOf { it.amount }
+    val visibleCategories = remember(categories, categorySearch, categorySort, categoryUsage) {
+        val filtered = categories.filter {
+            categorySearch.isBlank() || it.contains(categorySearch.trim(), ignoreCase = true)
+        }
+        when (categorySort) {
+            "پراستفاده‌ترین" -> filtered.sortedByDescending { categoryUsage[it]?.first ?: 0 }
+            "بیشترین مبلغ" -> filtered.sortedByDescending { categoryUsage[it]?.second ?: 0L }
+            else -> filtered.sortedBy { it }
+        }
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -4614,57 +4662,52 @@ private fun CategoryManager(
         cursorColor = activeTheme.primary
     )
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(
-                onClick = {
-                    type = "هزینه"
-                    message = ""
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (type == "هزینه")
-                        activeTheme.primary else activeTheme.surface,
-                    contentColor = if (type == "هزینه")
-                        financeThemeOnPrimary(activeTheme) else financeThemeTextSecondary(activeTheme)
-                ),
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("دسته‌های هزینه")
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("هزینه", "درآمد").forEach { itemType ->
+                Button(
+                    onClick = {
+                        type = itemType
+                        message = ""
+                        categorySearch = ""
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (type == itemType) activeTheme.primary else activeTheme.surface,
+                        contentColor = if (type == itemType) financeThemeOnPrimary(activeTheme) else financeThemeTextSecondary(activeTheme)
+                    ),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("دسته‌های $itemType")
+                }
             }
+        }
 
-            Button(
-                onClick = {
-                    type = "درآمد"
-                    message = ""
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (type == "درآمد")
-                        activeTheme.primary else activeTheme.surface,
-                    contentColor = if (type == "درآمد")
-                        financeThemeOnPrimary(activeTheme) else financeThemeTextSecondary(activeTheme)
-                ),
-                modifier = Modifier.weight(1f)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            shape = financeThemeShape(activeTheme, 18)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text("دسته‌های درآمد")
+                Text("خلاصه دسته‌های $type", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                Text(
+                    "${categories.size} دسته  •  $totalCategoryTransactions تراکنش",
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+                Text(
+                    "${NumberFormat.getInstance(Locale("fa", "IR")).format(totalCategoryAmount)} تومان گردش ثبت‌شده",
+                    color = activeTheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
         OutlinedTextField(
             value = newName,
-            onValueChange = {
-                newName = it
-                message = ""
-            },
-            label = {
-                Text(
-                    "نام دسته جدید",
-                    color = financeThemeTextSecondary(activeTheme)
-                )
-            },
+            onValueChange = { newName = it; message = "" },
+            label = { Text("نام دسته جدید", color = financeThemeTextSecondary(activeTheme)) },
             modifier = Modifier.fillMaxWidth(),
             colors = fieldColors,
             singleLine = true
@@ -4692,75 +4735,102 @@ private fun CategoryManager(
             Text("افزودن دسته")
         }
 
+        OutlinedTextField(
+            value = categorySearch,
+            onValueChange = { categorySearch = it },
+            label = { Text("جست‌وجوی دسته‌ها", color = financeThemeTextSecondary(activeTheme)) },
+            leadingIcon = {
+                Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = fieldColors,
+            singleLine = true
+        )
+
+        Text("مرتب‌سازی دسته‌ها", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("الفبایی", "پراستفاده‌ترین", "بیشترین مبلغ").forEach { sort ->
+                FilterChip(
+                    selected = categorySort == sort,
+                    onClick = { categorySort = sort },
+                    label = { Text(sort) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
         if (message.isNotBlank()) {
-            Text(
-                message,
-                color = financeThemeTextPrimary(activeTheme)
-            )
+            Text(message, color = financeThemeTextPrimary(activeTheme))
         }
 
         Text(
-            "فهرست دسته‌های $type",
+            "فهرست دسته‌های $type (${visibleCategories.size})",
             color = financeThemeTextPrimary(activeTheme),
             fontWeight = FontWeight.Bold
         )
 
-        categories.forEach { name ->
+        if (visibleCategories.isEmpty()) {
+            Text("دسته‌ای با این نام پیدا نشد.", color = financeThemeTextSecondary(activeTheme))
+        }
+
+        visibleCategories.forEach { name ->
+            val usage = categoryUsage[name]?.first ?: 0
+            val amount = categoryUsage[name]?.second ?: 0L
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = activeTheme.surface
-                ),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                 shape = financeThemeShape(activeTheme, 18),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    activeTheme.primary.copy(alpha = 0.35f)
-                )
+                border = androidx.compose.foundation.BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.35f))
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row {
-                        IconButton(
-                            onClick = {
-                                editingName = name
-                                editText = name
-                            }
-                        ) {
-                            Icon(
-                                Icons.Default.Edit,
-                                contentDescription = "ویرایش",
-                                tint = activeTheme.primary
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(name, color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                            Text(
+                                "$usage تراکنش ثبت‌شده",
+                                color = financeThemeTextSecondary(activeTheme),
+                                fontSize = 12.sp
                             )
                         }
-
-                        IconButton(
-                            onClick = {
-                                if (db.deleteCategory(type, name)) {
-                                    refresh++
-                                    onChanged()
-                                    message = "دسته حذف شد."
-                                } else {
-                                    message = "دسته «سایر» قابل حذف نیست."
-                                }
+                        IconButton(onClick = {
+                            editingName = name
+                            editText = name
+                        }) {
+                            Icon(Icons.Default.Edit, contentDescription = "ویرایش", tint = activeTheme.primary)
+                        }
+                        IconButton(onClick = {
+                            if (name == "سایر") {
+                                message = "دسته «سایر» قابل حذف نیست."
+                            } else if (usage > 0) {
+                                message = "این دسته در $usage تراکنش استفاده شده؛ برای حفظ سوابق، ابتدا آن را تغییر نام بده."
+                            } else if (db.deleteCategory(type, name)) {
+                                refresh++
+                                onChanged()
+                                message = "دسته حذف شد."
+                            } else {
+                                message = "حذف دسته انجام نشد."
                             }
-                        ) {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = "حذف",
-                                tint = activeTheme.secondary
-                            )
+                        }) {
+                            Icon(Icons.Default.Delete, contentDescription = "حذف", tint = financeThemeExpenseColor(activeTheme))
                         }
                     }
-
-                    Text(
-                        name,
-                        color = financeThemeTextSecondary(activeTheme)
-                    )
+                    if (usage > 0) {
+                        Text(
+                            "${NumberFormat.getInstance(Locale("fa", "IR")).format(amount)} تومان",
+                            color = activeTheme.primary,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
             }
         }
@@ -4768,69 +4838,43 @@ private fun CategoryManager(
 
     editingName?.let { oldName ->
         AlertDialog(
-            onDismissRequest = {
-                editingName = null
-            },
-            title = {
-                Text(
-                    "تغییر نام دسته",
-                    color = financeThemeTextPrimary(activeTheme)
-                )
-            },
+            onDismissRequest = { editingName = null },
+            title = { Text("تغییر نام دسته", color = financeThemeTextPrimary(activeTheme)) },
             text = {
-                OutlinedTextField(
-                    value = editText,
-                    onValueChange = {
-                        editText = it
-                    },
-                    label = {
-                        Text(
-                            "نام جدید",
-                            color = financeThemeTextSecondary(activeTheme)
-                        )
-                    },
-                    colors = fieldColors,
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (editText.isNotBlank()) {
-                            if (
-                                db.renameCategory(
-                                    type,
-                                    oldName,
-                                    editText.trim()
-                                )
-                            ) {
-                                refresh++
-                                onChanged()
-                                message = "نام دسته تغییر کرد."
-                                editingName = null
-                            } else {
-                                message =
-                                    "تغییر نام انجام نشد؛ شاید نام تکراری باشد."
-                            }
-                        }
-                    }
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = editText,
+                        onValueChange = { editText = it },
+                        label = { Text("نام جدید", color = financeThemeTextSecondary(activeTheme)) },
+                        colors = fieldColors,
+                        singleLine = true
+                    )
                     Text(
-                        "ذخیره",
-                        color = financeThemeTextPrimary(activeTheme)
+                        "با تغییر نام، دسته تراکنش‌های قبلی هم به‌روزرسانی می‌شود.",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 12.sp
                     )
                 }
             },
-            dismissButton = {
-                TextButton(
-                    onClick = {
+            confirmButton = {
+                TextButton(onClick = {
+                    if (editText.isBlank()) {
+                        message = "نام جدید را وارد کن."
+                    } else if (db.renameCategory(type, oldName, editText.trim())) {
+                        refresh++
+                        onChanged()
+                        message = "نام دسته و تراکنش‌های مرتبط تغییر کرد."
                         editingName = null
+                    } else {
+                        message = "تغییر نام انجام نشد؛ شاید نام تکراری باشد."
                     }
-                ) {
-                    Text(
-                        "انصراف",
-                        color = financeThemeTextSecondary(activeTheme)
-                    )
+                }) {
+                    Text("ذخیره", color = financeThemeTextPrimary(activeTheme))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingName = null }) {
+                    Text("انصراف", color = financeThemeTextSecondary(activeTheme))
                 }
             },
             containerColor = activeTheme.surface
