@@ -9051,6 +9051,15 @@ private fun SmartSupportScreen(
     }
 
     fun sendQuestion(question: String) {
+        if (supportMode == "آنلاین") {
+            Toast.makeText(
+                context,
+                "پاسخگوی آنلاین در نسخه بعدی فعال می‌شود.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
         val cleanQuestion = question.trim()
         if (cleanQuestion.isNotEmpty()) {
             messages.add(cleanQuestion to answerFor(cleanQuestion))
