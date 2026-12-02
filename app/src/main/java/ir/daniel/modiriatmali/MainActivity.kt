@@ -3064,9 +3064,14 @@ Card(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(12.dp),
+                        .height(
+                            if (activeTheme.id == "royal" || activeTheme.id == "neon") 14.dp
+                            else 12.dp
+                        ),
                     color = activeTheme.primary,
-                    trackColor = activeTheme.primary.copy(alpha = 0.12f)
+                    trackColor = activeTheme.primary.copy(
+                        alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.12f
+                    )
                 )
             }
 
@@ -3100,9 +3105,14 @@ Card(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(12.dp),
+                        .height(
+                            if (activeTheme.id == "royal" || activeTheme.id == "neon") 14.dp
+                            else 12.dp
+                        ),
                     color = activeTheme.secondary,
-                    trackColor = activeTheme.secondary.copy(alpha = 0.12f)
+                    trackColor = activeTheme.secondary.copy(
+                        alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.12f
+                    )
                 )
             }
         }
@@ -3115,10 +3125,28 @@ Card(
             modifier = Modifier
                 .fillMaxWidth()
                     .background(
-    activeTheme.primary.copy(alpha = 0.08f),
-    RoundedCornerShape(16.dp)
-)
-                .padding(14.dp),
+                        when (activeTheme.id) {
+                            "royal" -> Color(0xFF21190F)
+                            "neon" -> Color(0xFF111B32)
+                            else -> activeTheme.primary.copy(alpha = 0.08f)
+                        },
+                        when (activeTheme.id) {
+                            "royal" -> RoundedCornerShape(14.dp)
+                            "neon" -> RoundedCornerShape(20.dp)
+                            else -> RoundedCornerShape(16.dp)
+                        }
+                    )
+                    .then(
+                        if (activeTheme.id == "royal" || activeTheme.id == "neon") {
+                            Modifier.border(
+                                1.dp,
+                                activeTheme.primary.copy(alpha = 0.65f),
+                                if (activeTheme.id == "royal") RoundedCornerShape(14.dp)
+                                else RoundedCornerShape(20.dp)
+                            )
+                        } else Modifier
+                    )
+                    .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
@@ -3523,14 +3551,48 @@ if (appNotifications.isEmpty()) {
 } else {
     appNotifications.forEach { notification ->
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(
+                    elevation = if (activeTheme.id == "neon") 12.dp else 5.dp,
+                    shape = when (activeTheme.id) {
+                        "royal" -> RoundedCornerShape(15.dp)
+                        "neon" -> RoundedCornerShape(22.dp)
+                        else -> RoundedCornerShape(18.dp)
+                    },
+                    ambientColor = activeTheme.primary.copy(alpha = 0.22f)
+                ),
             colors = CardDefaults.cardColors(
-                containerColor = activeTheme.surface
+                containerColor = if (activeTheme.id == "royal" || activeTheme.id == "neon") {
+                    Color.Transparent
+                } else activeTheme.surface
+            ),
+            shape = when (activeTheme.id) {
+                "royal" -> RoundedCornerShape(15.dp)
+                "neon" -> RoundedCornerShape(22.dp)
+                else -> RoundedCornerShape(18.dp)
+            },
+            border = BorderStroke(
+                if (activeTheme.id == "royal" || activeTheme.id == "neon") 1.5.dp else 1.dp,
+                activeTheme.primary.copy(
+                    alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.75f else 0.30f
+                )
             )
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(
+                        when (activeTheme.id) {
+                            "royal" -> Brush.linearGradient(
+                                listOf(Color(0xFF30240E), Color(0xFF17130D))
+                            )
+                            "neon" -> Brush.linearGradient(
+                                listOf(Color(0xFF123747), Color(0xFF111B32))
+                            )
+                            else -> Brush.linearGradient(listOf(activeTheme.surface, activeTheme.surface))
+                        }
+                    )
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -4630,14 +4692,14 @@ private fun QuickAction(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(if (isRoyal || isNeon) 62.dp else 56.dp)
+                        .size(if (isRoyal || isNeon) 66.dp else 56.dp)
                         .background(
-                            tint.copy(
-                                alpha = if (isNeon) 0.20f else 0.18f
-                            ),
+                            if (isRoyal) Color(0xFF3B2C0D)
+                            else if (isNeon) Color(0xFF103C49)
+                            else tint.copy(alpha = 0.18f),
                             when {
-                                isRoyal -> RoundedCornerShape(15.dp)
-                                isNeon -> RoundedCornerShape(20.dp)
+                                isRoyal -> RoundedCornerShape(16.dp)
+                                isNeon -> RoundedCornerShape(22.dp)
                                 else -> CircleShape
                             }
                         )
