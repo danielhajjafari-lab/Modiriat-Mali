@@ -165,6 +165,10 @@ private fun financeThemeTextSecondary(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF52636A)
     else Color(0xFFD0D5E4)
 
+private fun financeThemeOnPrimary(theme: AppThemePreset): Color =
+    if (theme.id == "light" || theme.id == "ocean") Color(0xFF102018)
+    else Color(0xFF080D18)
+
 private val appThemePresets = listOf(
     AppThemePreset(
         "royal", "لوکس و حرفه‌ای", "مشکی و طلایی لوکس",
@@ -4235,7 +4239,7 @@ private fun TransactionForm(
         shape = financeThemeShape(activeTheme, 18),
         colors = ButtonDefaults.buttonColors(
             containerColor = activeTheme.primary,
-            contentColor = Color.White
+            contentColor = financeThemeOnPrimary(activeTheme)
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 5.dp
@@ -4355,7 +4359,7 @@ private fun CategoryManager(
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
                 containerColor = activeTheme.primary,
-                contentColor = Color.White
+                contentColor = financeThemeOnPrimary(activeTheme)
             )
         ) {
             Text("افزودن دسته")
@@ -5381,7 +5385,7 @@ private fun BudgetScreen(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
-                        contentColor = Color.White
+                        contentColor = financeThemeOnPrimary(activeTheme)
                     )
                 ) {
                     Text("ذخیره سقف روزانه")
@@ -5618,7 +5622,7 @@ private fun BudgetAlertsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
-                        contentColor = Color.White
+                        contentColor = financeThemeOnPrimary(activeTheme)
                     )
                 ) {
                     Text("ثبت هشدار")
@@ -5932,7 +5936,7 @@ private fun PrivateSectionLockScreen(
             shape = financeThemeShape(activeTheme, 16),
             colors = ButtonDefaults.buttonColors(
                 containerColor = activeTheme.primary,
-                contentColor = Color.White
+                contentColor = financeThemeOnPrimary(activeTheme)
             )
         ) {
             Text(
@@ -6336,7 +6340,7 @@ private fun SettingsScreen(
                     shape = financeThemeShape(activeTheme, 16),
                     colors = ButtonDefaults.buttonColors(
     containerColor = activeTheme.secondary,
-    contentColor = Color.White
+    contentColor = financeThemeOnPrimary(activeTheme)
 )
                 ) {
                     Text("بازنشانی تنظیمات")
@@ -6524,13 +6528,7 @@ private fun AppThemeScreen(
                 themeRow.forEach { preset ->
                     val selected = selectedThemeId == preset.id
 
-                    val descriptionColor = if (
-                        preset.id == "light" || preset.id == "ocean"
-                    ) {
-                        Color(0xFF555555)
-                    } else {
-                        Color(0xFFB8B8C8)
-                    }
+                    val descriptionColor = financeThemeTextSecondary(preset)
 
                     Card(
                         modifier = Modifier
@@ -7153,7 +7151,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                                         else ->
                                             activeTheme.surface
                                     },
-                                    contentColor = Color.White
+                                    contentColor = financeThemeOnPrimary(activeTheme)
                                 )
                             ) {
                                 Text(
@@ -7281,7 +7279,7 @@ private fun DebtScreen(
                 Button(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
-                        contentColor = Color.White
+                        contentColor = financeThemeOnPrimary(activeTheme)
                     ),
                     onClick = {
                         val value = amount.toLongOrNull()
@@ -7439,7 +7437,7 @@ private fun DebtScreen(
                     Button(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = activeTheme.primary,
-                            contentColor = Color.White
+                            contentColor = financeThemeOnPrimary(activeTheme)
                         ),
                         onClick = {
                             val paid = paidInputs[debt.id]?.toLongOrNull()
@@ -7513,7 +7511,7 @@ private fun BankManagementScreen(
 
     val buttonColors = ButtonDefaults.buttonColors(
     containerColor = activeTheme.primary,
-    contentColor = Color.White
+    contentColor = financeThemeOnPrimary(activeTheme)
 )
 
     Column(
@@ -7770,7 +7768,7 @@ private fun SavingsScreen(
                 Button(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
-                        contentColor = Color.White
+                        contentColor = financeThemeOnPrimary(activeTheme)
                     ),
                     onClick = {
                         val amount = target.toLongOrNull()
@@ -7895,7 +7893,7 @@ private fun SavingsScreen(
                         Button(
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = activeTheme.primary,
-                                contentColor = Color.White
+                                contentColor = financeThemeOnPrimary(activeTheme)
                             ),
                             onClick = {
                                 editingId = goal.id
@@ -7912,7 +7910,7 @@ private fun SavingsScreen(
                         Button(
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = activeTheme.primary,
-                                contentColor = Color.White
+                                contentColor = financeThemeOnPrimary(activeTheme)
                             ),
                             onClick = {
                                 val amount = savedAmount.toLongOrNull()
@@ -9155,7 +9153,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
-                        contentColor = Color.White
+                        contentColor = financeThemeOnPrimary(activeTheme)
                     )
                 ) {
                     Text(
