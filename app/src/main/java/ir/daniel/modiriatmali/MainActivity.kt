@@ -1466,6 +1466,14 @@ fun deleteNotification(id: Long): Boolean {
     ) > 0
 }
 
+fun deleteReadNotifications(): Int {
+    return writableDatabase.delete(
+        "app_notifications",
+        "is_read = 1",
+        null
+    )
+}
+
     fun all(): List<MoneyTransaction> {
         val result = mutableListOf<MoneyTransaction>()
 
@@ -3928,6 +3936,20 @@ alerts.forEach { alert ->
 }
                         "مرکز اعلان‌ها" -> {
     val appNotifications = db.getNotifications()
+    var notificationSearch by remember { mutableStateOf("") }
+    var notificationFilter by remember { mutableStateOf("همه") }
+    val filteredNotifications = appNotifications.filter { notification ->
+        val matchesFilter = when (notificationFilter) {
+            "خوانده‌نشده" -> !notification.isRead
+            "خوانده‌شده" -> notification.isRead
+            else -> true
+        }
+        val query = notificationSearch.trim()
+        val matchesSearch = query.isBlank() ||
+            notification.title.contains(query, ignoreCase = true) ||
+            notification.message.contains(query, ignoreCase = true)
+        matchesFilter && matchesSearch
+    }
 
     Column(
     modifier = Modifier.fillMaxWidth(),
@@ -3947,26 +3969,74 @@ alerts.forEach { alert ->
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        if (unreadCount > 0) {
-            OutlinedButton(
-                onClick = {
-                    db.markAllNotificationsAsRead()
-                    refresh++
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("خواندن همه اعلان‌ها")
+        OutlinedTextField(
+            value = notificationSearch,
+            onValueChange = { notificationSearch = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("جستجو در اعلان‌ها") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("همه", "خوانده‌نشده", "خوانده‌شده").forEach { filter ->
+                FilterChip(
+                    selected = notificationFilter == filter,
+                    onClick = { notificationFilter = filter },
+                    label = { Text(filter) }
+                )
             }
         }
 
-        
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (unreadCount > 0) {
+                OutlinedButton(
+                    onClick = {
+                        db.markAllNotificationsAsRead()
+                        refresh++
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("خواندن همه")
+                }
+            }
+            if (appNotifications.any { it.isRead }) {
+                OutlinedButton(
+                    onClick = {
+                        db.deleteReadNotifications()
+                        refresh++
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("حذف خوانده‌شده‌ها")
+                }
+            }
+        }
+
+        Text(
+            "نمایش ${filteredNotifications.size} از ${appNotifications.size} اعلان",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 12.sp
+        )
+
 if (appNotifications.isEmpty()) {
     EmptyCard(
         message = "هنوز اعلانی ثبت نشده است.",
         activeTheme = activeTheme
     )
+} else if (filteredNotifications.isEmpty()) {
+    EmptyCard(
+        message = "اعلانی با این جستجو یا فیلتر پیدا نشد.",
+        activeTheme = activeTheme
+    )
 } else {
-    appNotifications.forEach { notification ->
+    filteredNotifications.forEach { notification ->
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -4028,6 +4098,13 @@ if (appNotifications.isEmpty()) {
                 Text(
                     notification.message,
                     color = financeThemeTextSecondary(activeTheme)
+                )
+
+                Text(
+                    SimpleDateFormat("yyyy/MM/dd - HH:mm", Locale("fa", "IR"))
+                        .format(Date(notification.createdAt)),
+                    color = financeThemeTextSecondary(activeTheme),
+                    fontSize = 11.sp
                 )
 
                 Text(
