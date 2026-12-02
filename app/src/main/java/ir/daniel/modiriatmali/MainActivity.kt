@@ -2182,13 +2182,13 @@ ModalNavigationDrawer(
                     ) {
                         Text(
                             "مدیریت مالی",
-                            color = Color.White,
+                            color = financeThemeTextPrimary(activeTheme),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
                             "همه ابزارهای مالی شما",
-                            color = Color.White.copy(alpha = 0.8f),
+                            color = financeThemeTextSecondary(activeTheme),
                             fontSize = 12.sp
                         )
                     }
@@ -2942,7 +2942,7 @@ Card(
 
                 Text(
                     "موجودی کل",
-                    color = Color.White,
+                    color = financeThemeTextPrimary(activeTheme),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -2951,7 +2951,7 @@ Card(
             Text(
                 NumberFormat.getInstance(Locale("fa", "IR"))
                     .format(income - expenses),
-                color = Color.White,
+                color = financeThemeTextPrimary(activeTheme),
                 fontSize = if (isRoyalTheme || isNeonTheme) 31.sp else 29.sp,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -4701,7 +4701,7 @@ private fun SummaryCard(
     val isIncome = title.contains("درآمد")
     val isRoyal = themeId == "royal"
     val isNeon = themeId == "neon"
-    val isLight = themeId == "light"
+    val isLight = themeId == "light" || themeId == "ocean"
     val isGlass = themeId == "glass"
     val isOcean = themeId == "ocean"
     val isPurple = themeId == "purple"
@@ -4875,7 +4875,7 @@ private fun QuickAction(
     val isIncome = label.contains("درآمد")
     val isRoyal = themeId == "royal"
     val isNeon = themeId == "neon"
-    val isLight = themeId == "light"
+    val isLight = themeId == "light" || themeId == "ocean"
     val isGlass = themeId == "glass"
     val isOcean = themeId == "ocean"
     val isPurple = themeId == "purple"
