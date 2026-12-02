@@ -1019,7 +1019,16 @@ fun addDebt(
         )
     }
 
-    return writableDatabase.insert("debts", null, values) != -1L
+    val inserted = writableDatabase.insert("debts", null, values) != -1L
+    if (inserted) {
+        val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(amount)
+        addNotification(
+            title = if (type == "له") "قرض جدید ثبت شد" else "بدهی جدید ثبت شد",
+            message = "مبلغ $amountText تومان برای «${person.trim()}» ثبت شد.",
+            targetPage = "قرض و بدهی"
+        )
+    }
+    return inserted
 }
 
 fun getDebts(): List<DebtItem> {
@@ -1048,16 +1057,40 @@ fun getDebts(): List<DebtItem> {
 }
 
 fun updateDebtPaid(id: Long, paid: Long): Boolean {
-    val values = ContentValues().apply {
-        put("paid", paid.coerceAtLeast(0L))
+    val safePaid = paid.coerceAtLeast(0L)
+    var person = ""
+    var amount = 0L
+    var oldPaid = 0L
+    readableDatabase.rawQuery(
+        "SELECT person, amount, paid FROM debts WHERE id = ?",
+        arrayOf(id.toString())
+    ).use { cursor ->
+        if (!cursor.moveToFirst()) return false
+        person = cursor.getString(0)
+        amount = cursor.getLong(1)
+        oldPaid = cursor.getLong(2)
     }
+    if (safePaid > amount) return false
 
-    return writableDatabase.update(
+    val updated = writableDatabase.update(
         "debts",
-        values,
+        ContentValues().apply { put("paid", safePaid) },
         "id = ? AND ? <= amount",
-        arrayOf(id.toString(), paid.toString())
+        arrayOf(id.toString(), safePaid.toString())
     ) > 0
+
+    if (updated && safePaid != oldPaid) {
+        val difference = NumberFormat.getInstance(Locale("fa", "IR"))
+            .format(kotlin.math.abs(safePaid - oldPaid))
+        val remaining = NumberFormat.getInstance(Locale("fa", "IR"))
+            .format((amount - safePaid).coerceAtLeast(0L))
+        addNotification(
+            title = if (safePaid >= amount) "قرض و بدهی تسویه شد" else "پرداخت بدهی ثبت شد",
+            message = "برای «$person» مبلغ $difference تومان تغییر کرد؛ مانده: $remaining تومان.",
+            targetPage = "قرض و بدهی"
+        )
+    }
+    return updated
 }
 
 fun deleteDebt(id: Long): Boolean {
