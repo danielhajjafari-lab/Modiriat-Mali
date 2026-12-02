@@ -2617,6 +2617,8 @@ Row(
                 modifier = Modifier.size(27.dp)
             )
         }
+    }
+}
 
 if (dailyBudgetLimit > 0L) {
     val budgetRoyal = activeTheme.id == "royal"
