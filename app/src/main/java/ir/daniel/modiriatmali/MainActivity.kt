@@ -860,6 +860,12 @@ fun setDailyLimit(amount: Long) {
             null,
             values
         )
+        val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(amount)
+        addNotification(
+            title = if (type == "درآمد") "درآمد جدید ثبت شد" else "هزینه جدید ثبت شد",
+            message = "$amountText تومان در دسته «$category» ثبت شد.",
+            targetPage = "جستجو و تاریخچه"
+        )
     }
 
     fun update(item: MoneyTransaction) {
@@ -869,12 +875,20 @@ fun setDailyLimit(amount: Long) {
             put("note", item.note)
         }
 
-        writableDatabase.update(
+        val changed = writableDatabase.update(
             "transactions",
             values,
             "id = ?",
             arrayOf(item.id.toString())
         )
+        if (changed > 0) {
+            val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount)
+            addNotification(
+                title = "تراکنش ویرایش شد",
+                message = "تراکنش ${item.type} به مبلغ $amountText تومان به‌روزرسانی شد.",
+                targetPage = "جستجو و تاریخچه"
+            )
+        }
     }
 
     fun delete(id: Long) {
@@ -928,22 +942,51 @@ fun addSavingsGoal(title: String, target: Long): Boolean {
         put("saved", 0L)
     }
 
-    return writableDatabase.insert(
-        "savings_goals", null, values
-    ) != -1L
+    val inserted = writableDatabase.insert("savings_goals", null, values) != -1L
+    if (inserted) {
+        val targetText = NumberFormat.getInstance(Locale("fa", "IR")).format(target)
+        addNotification(
+            title = "هدف پس‌انداز جدید",
+            message = "هدف «${title.trim()}» با مبلغ هدف $targetText تومان ساخته شد.",
+            targetPage = "پس‌انداز"
+        )
+    }
+    return inserted
 }
 
 fun updateSavingsAmount(id: Long, amount: Long): Boolean {
-    val values = ContentValues().apply {
-        put("saved", amount.coerceAtLeast(0L))
+    val oldSaved: Long
+    val goalTitle: String
+    val target: Long
+    readableDatabase.rawQuery(
+        "SELECT title, target, saved FROM savings_goals WHERE id = ?",
+        arrayOf(id.toString())
+    ).use { cursor ->
+        if (!cursor.moveToFirst()) return false
+        goalTitle = cursor.getString(0)
+        target = cursor.getLong(1)
+        oldSaved = cursor.getLong(2)
     }
 
-    return writableDatabase.update(
+    val newAmount = amount.coerceAtLeast(0L)
+    val updated = writableDatabase.update(
         "savings_goals",
-        values,
+        ContentValues().apply { put("saved", newAmount) },
         "id = ?",
         arrayOf(id.toString())
     ) > 0
+
+    if (updated && newAmount != oldSaved) {
+        val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(kotlin.math.abs(newAmount - oldSaved))
+        val action = if (newAmount > oldSaved) "به پس‌انداز اضافه شد" else "از پس‌انداز کم شد"
+        val completed = oldSaved < target && newAmount >= target
+        addNotification(
+            title = if (completed) "هدف پس‌انداز تکمیل شد 🎉" else "پس‌انداز به‌روزرسانی شد",
+            message = if (completed) "هدف «$goalTitle» به مبلغ موردنظر رسید." else "$amountText تومان $action؛ هدف «$goalTitle».",
+            targetPage = "پس‌انداز"
+        )
+    }
+    return updated
 }
 
 fun deleteSavingsGoal(id: Long): Boolean {
@@ -3917,6 +3960,21 @@ if (appNotifications.isEmpty()) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
+                    TextButton(
+                        onClick = {
+                            if (!notification.isRead) {
+                                db.markNotificationAsRead(notification.id)
+                                refresh++
+                            }
+                            navigateTo(notification.targetPage.ifBlank { "خانه" })
+                        }
+                    ) {
+                        Text(
+                            "مشاهده بخش",
+                            color = financeThemeTextPrimary(activeTheme)
+                        )
+                    }
+
                     if (!notification.isRead) {
                         TextButton(
                             onClick = {
