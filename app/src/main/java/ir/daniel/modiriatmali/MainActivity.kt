@@ -2107,12 +2107,17 @@ ModalNavigationDrawer(
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                         .background(
                             Brush.linearGradient(
-                                colors = listOf(
-                                    activeTheme.primary,
-                                    activeTheme.secondary
-                                )
+                                colors = when (activeTheme.id) {
+                                    "royal" -> listOf(Color(0xFFFFC52E), Color(0xFF8A5A12), Color(0xFF21190F))
+                                    "neon" -> listOf(Color(0xFF20E5D0), Color(0xFF176B91), Color(0xFF111B32))
+                                    else -> listOf(activeTheme.primary, activeTheme.secondary)
+                                }
                             ),
-                            RoundedCornerShape(20.dp)
+                            when (activeTheme.id) {
+                                "royal" -> RoundedCornerShape(16.dp)
+                                "neon" -> RoundedCornerShape(26.dp)
+                                else -> RoundedCornerShape(20.dp)
+                            }
                         )
                         .padding(18.dp)
                 ) {
@@ -2144,12 +2149,29 @@ ModalNavigationDrawer(
                             .fillMaxWidth()
                             .padding(horizontal = 10.dp, vertical = 7.dp)
                             .background(
-                                if (isExpanded) {
-                                    activeTheme.primary.copy(alpha = 0.12f)
-                                } else {
-                                    activeTheme.secondary.copy(alpha = 0.08f)
+                                when {
+                                    isExpanded && activeTheme.id == "royal" -> Color(0xFF392A0D)
+                                    isExpanded && activeTheme.id == "neon" -> Color(0xFF103B45)
+                                    isExpanded -> activeTheme.primary.copy(alpha = 0.12f)
+                                    activeTheme.id == "royal" -> Color(0xFF17130D)
+                                    activeTheme.id == "neon" -> Color(0xFF111B32)
+                                    else -> activeTheme.secondary.copy(alpha = 0.08f)
                                 },
-                                RoundedCornerShape(16.dp)
+                                when (activeTheme.id) {
+                                    "royal" -> RoundedCornerShape(14.dp)
+                                    "neon" -> RoundedCornerShape(20.dp)
+                                    else -> RoundedCornerShape(16.dp)
+                                }
+                            )
+                            .then(
+                                if (activeTheme.id == "royal" || activeTheme.id == "neon") {
+                                    Modifier.border(
+                                        1.dp,
+                                        activeTheme.primary.copy(alpha = if (isExpanded) 0.8f else 0.25f),
+                                        if (activeTheme.id == "royal") RoundedCornerShape(14.dp)
+                                        else RoundedCornerShape(20.dp)
+                                    )
+                                } else Modifier
                             )
                             .clickable {
                                 if (groupTitle == "خانه") {
@@ -2187,7 +2209,9 @@ ModalNavigationDrawer(
                             } else {
                                 activeTheme.secondary
                             },
-                            modifier = Modifier.size(25.dp)
+                            modifier = Modifier.size(
+                                if (activeTheme.id == "royal" || activeTheme.id == "neon") 27.dp else 25.dp
+                            )
                         )
 
                         Spacer(modifier = Modifier.width(12.dp))
@@ -2342,9 +2366,17 @@ ModalNavigationDrawer(
                                         bottom = 3.dp
                                     )
                                     .heightIn(min = 52.dp),
+                                shape = when (activeTheme.id) {
+                                    "royal" -> RoundedCornerShape(12.dp)
+                                    "neon" -> RoundedCornerShape(18.dp)
+                                    else -> NavigationDrawerItemDefaults.shape
+                                },
                                 colors = NavigationDrawerItemDefaults.colors(
-                                    selectedContainerColor =
-                                        activeTheme.primary.copy(alpha = 0.15f),
+                                    selectedContainerColor = when (activeTheme.id) {
+                                        "royal" -> Color(0xFF392A0D)
+                                        "neon" -> Color(0xFF103B45)
+                                        else -> activeTheme.primary.copy(alpha = 0.15f)
+                                    },
                                     unselectedContainerColor = Color.Transparent,
                                     selectedIconColor = activeTheme.primary,
                                     unselectedIconColor = activeTheme.secondary,
