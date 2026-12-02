@@ -8979,6 +8979,7 @@ private fun SmartSupportScreen(
     onNavigate: (String) -> Unit
 ) {
     var searchText by remember { mutableStateOf("") }
+    val context = LocalContext.current
     var selectedCategory by remember { mutableStateOf("همه") }
     var showFaq by remember { mutableStateOf(false) }
     var supportMode by remember { mutableStateOf("آفلاین") }
