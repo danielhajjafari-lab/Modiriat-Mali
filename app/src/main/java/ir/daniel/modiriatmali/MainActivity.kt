@@ -8979,6 +8979,11 @@ private fun SmartSupportScreen(
     var showFaq by remember { mutableStateOf(false) }
     var supportMode by remember { mutableStateOf("آفلاین") }
     val messages = remember { mutableStateListOf<Pair<String, String>>() }
+    val messageScrollState = rememberScrollState()
+
+    LaunchedEffect(messages.size) {
+        messageScrollState.animateScrollTo(messageScrollState.maxValue)
+    }
 
     data class HelpItem(
         val category: String,
@@ -9077,6 +9082,24 @@ private fun SmartSupportScreen(
                 contentDescription = "ربات پشتیبان",
                 modifier = Modifier.size(42.dp)
             )
+        }
+
+        if (messages.isNotEmpty()) {
+            TextButton(
+                onClick = { messages.clear() },
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Icon(
+                    Icons.Default.DeleteOutline,
+                    contentDescription = null,
+                    tint = financeThemeTextSecondary(activeTheme)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    "پاک کردن گفت‌وگو",
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+            }
         }
 
         Card(
@@ -9226,7 +9249,14 @@ private fun SmartSupportScreen(
                 }
             }
         } else {
-            messages.forEach { (question, answer) ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 440.dp)
+                    .verticalScroll(messageScrollState),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                messages.forEach { (question, answer) ->
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -9333,6 +9363,7 @@ private fun SmartSupportScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }
