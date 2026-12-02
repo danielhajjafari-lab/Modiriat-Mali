@@ -906,6 +906,22 @@ fun setDailyLimit(amount: Long) {
             arrayOf(id.toString())
         )
     }
+
+    fun delete(item: MoneyTransaction) {
+        val changed = writableDatabase.delete(
+            "transactions",
+            "id = ?",
+            arrayOf(item.id.toString())
+        )
+        if (changed > 0) {
+            val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount)
+            addNotification(
+                title = "تراکنش حذف شد",
+                message = "تراکنش ${item.type} از دسته «${item.category}» به مبلغ $amountText تومان حذف شد.",
+                targetPage = "جستجو و تاریخچه"
+            )
+        }
+    }
 fun createSavingsTable(db: SQLiteDatabase) {
     db.execSQL(
         """
@@ -1149,24 +1165,66 @@ fun getBanks(): List<BankItem> {
 fun updateBankBalance(id: Long, balance: Long): Boolean {
     if (balance < 0) return false
 
+    var bankName = ""
+    var oldBalance = balance
+    readableDatabase.rawQuery(
+        "SELECT name, balance FROM banks WHERE id = ?",
+        arrayOf(id.toString())
+    ).use { cursor ->
+        if (cursor.moveToFirst()) {
+            bankName = cursor.getString(0)
+            oldBalance = cursor.getLong(1)
+        } else {
+            return false
+        }
+    }
+
     val values = ContentValues().apply {
         put("balance", balance)
     }
 
-    return writableDatabase.update(
+    val changed = writableDatabase.update(
         "banks",
         values,
         "id = ?",
         arrayOf(id.toString())
     ) > 0
+
+    if (changed && oldBalance != balance) {
+        val oldText = NumberFormat.getInstance(Locale("fa", "IR")).format(oldBalance)
+        val newText = NumberFormat.getInstance(Locale("fa", "IR")).format(balance)
+        addNotification(
+            title = "موجودی حساب به‌روزرسانی شد",
+            message = "موجودی حساب «$bankName» از $oldText به $newText تومان تغییر کرد.",
+            targetPage = "مدیریت حساب‌ها"
+        )
+    }
+    return changed
 }
 
 fun deleteBank(id: Long): Boolean {
-    return writableDatabase.delete(
+    var bankName = ""
+    readableDatabase.rawQuery(
+        "SELECT name FROM banks WHERE id = ?",
+        arrayOf(id.toString())
+    ).use { cursor ->
+        if (cursor.moveToFirst()) bankName = cursor.getString(0)
+    }
+
+    val deleted = writableDatabase.delete(
         "banks",
         "id = ?",
         arrayOf(id.toString())
     ) > 0
+
+    if (deleted) {
+        addNotification(
+            title = "حساب بانکی حذف شد",
+            message = "حساب «$bankName» از فهرست حساب‌های بانکی حذف شد.",
+            targetPage = "مدیریت حساب‌ها"
+        )
+    }
+    return deleted
 }
 fun addPendingSms(
     bankName: String,
@@ -3722,7 +3780,7 @@ if (transactions.isEmpty()) {
                     if (confirmDelete) {
                         deleting = item
                     } else {
-                        db.delete(item.id)
+                        db.delete(item)
                         refresh++
                     }
                 }
@@ -3854,7 +3912,7 @@ alerts.forEach { alert ->
                                     if (confirmDelete) {
                                         deleting = item
                                     } else {
-                                        db.delete(item.id)
+                                        db.delete(item)
                                         refresh++
                                     }
                                 }
@@ -4249,7 +4307,7 @@ deleting?.let { item ->
         confirmButton = {
             TextButton(
                 onClick = {
-                    db.delete(item.id)
+                    db.delete(item)
                     refresh++
                     deleting = null
                 }
