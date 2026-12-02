@@ -8938,6 +8938,8 @@ private fun SmartSupportScreen(
             "از بخش جستجو و تاریخچه می‌توانی تراکنش‌ها را بر اساس اطلاعات موجود جستجو و بررسی کنی."),
         HelpItem("حساب‌ها", "مدیریت بانک‌ها",
             "در این بخش حساب‌های بانکی را مدیریت کن و اطلاعات حساب‌هایت را بررسی کن."),
+        HelpItem("حساب‌ها", "تنظیم پیامک بانک‌ها",
+            "برای ثبت خودکار تراکنش‌ها، بانک موردنظر را فعال کن. اگر بانک در فهرست پیش‌فرض نیست، قانون اختصاصی آن را با کلیدواژه‌های واریز، برداشت و الگوی مبلغ تعریف و با یک پیامک نمونه آزمایش کن."),
         HelpItem("حساب‌ها", "قرض و بدهی",
             "برای ثبت قرض، دریافت یا پرداخت بدهی از بخش قرض و بدهی استفاده کن."),
         HelpItem("برنامه‌ریزی", "پس‌انداز",
@@ -8958,17 +8960,18 @@ private fun SmartSupportScreen(
             "از ماشین‌حساب برای محاسبات مالی روزمره استفاده کن.")
     )
 
+    val detectedDestination = remember(searchText) {
+        smartSupportDestination(searchText)
+    }
+
     val filteredItems = helpItems.filter { item ->
         (selectedCategory == "همه" || item.category == selectedCategory) &&
             (
                 item.title.contains(searchText, ignoreCase = true) ||
                 item.answer.contains(searchText, ignoreCase = true) ||
-                item.category.contains(searchText, ignoreCase = true)
+                item.category.contains(searchText, ignoreCase = true) ||
+                (detectedDestination != null && item.title == detectedDestination)
             )
-    }
-
-    val detectedDestination = remember(searchText) {
-        smartSupportDestination(searchText)
     }
 
     Column(
@@ -9129,6 +9132,7 @@ private fun SmartSupportScreen(
                             "ثبت هزینه" -> "ثبت هزینه"
                             "جستجو و تاریخچه" -> "جستجو و تاریخچه"
                             "مدیریت بانک‌ها" -> "مدیریت بانک‌ها"
+                            "تنظیم پیامک بانک‌ها" -> "تنظیم پیامک بانک‌ها"
                             "قرض و بدهی" -> "قرض و بدهی"
                             "پس‌انداز" -> "پس‌انداز"
                             "بودجه‌بندی" -> "بودجه‌بندی"
@@ -9159,7 +9163,7 @@ private fun SmartSupportScreen(
             }
         }
 
-        if (filteredItems.isEmpty()) {
+        if (filteredItems.isEmpty() && detectedDestination == null) {
             Text(
                 "موردی پیدا نشد.",
                 color = financeThemeTextSecondary(activeTheme)
