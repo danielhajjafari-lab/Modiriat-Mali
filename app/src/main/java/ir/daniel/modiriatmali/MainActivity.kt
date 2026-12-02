@@ -2587,6 +2587,48 @@ ModalNavigationDrawer(
     containerColor = Color.Transparent
 )
                 )
+            },
+            floatingActionButton = {
+                if (page == "خانه") {
+                    Box(
+                        modifier = Modifier
+                            .padding(bottom = 10.dp, end = 2.dp)
+                            .size(58.dp)
+                            .shadow(
+                                elevation = 12.dp,
+                                shape = CircleShape,
+                                ambientColor = activeTheme.primary.copy(alpha = 0.35f),
+                                spotColor = activeTheme.primary.copy(alpha = 0.55f)
+                            )
+                            .clip(CircleShape)
+                            .background(
+                                when (activeTheme.id) {
+                                    "royal" -> Color(0xFF21190F)
+                                    "neon" -> Color(0xFF10283A)
+                                    "light" -> Color(0xFFE7F5EC)
+                                    "glass" -> Color(0xFF292044)
+                                    "ocean" -> Color(0xFFE0F7F5)
+                                    "purple" -> Color(0xFF38234F)
+                                    "forest" -> Color(0xFF25290D)
+                                    "tech" -> Color(0xFF17264D)
+                                    else -> activeTheme.surface
+                                }
+                            )
+                            .border(
+                                width = 1.5.dp,
+                                color = activeTheme.primary.copy(alpha = 0.9f),
+                                shape = CircleShape
+                            )
+                            .clickable { navigateTo("پشتیبانی هوشمند") },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_support_robot),
+                            contentDescription = "باز کردن پشتیبانی هوشمند",
+                            modifier = Modifier.size(43.dp)
+                        )
+                    }
+                }
             }
         ) { padding ->
             
