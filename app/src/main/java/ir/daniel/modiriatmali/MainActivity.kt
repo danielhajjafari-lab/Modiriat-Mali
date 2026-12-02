@@ -2500,6 +2500,30 @@ Row(
     Text(
         "🔔",
         modifier = Modifier
+            .clip(
+                when (activeTheme.id) {
+                    "royal" -> RoundedCornerShape(12.dp)
+                    "neon" -> RoundedCornerShape(16.dp)
+                    else -> CircleShape
+                }
+            )
+            .background(
+                when (activeTheme.id) {
+                    "royal" -> Color(0xFF2A210F)
+                    "neon" -> Color(0xFF10283A)
+                    else -> activeTheme.primary.copy(alpha = 0.10f)
+                }
+            )
+            .then(
+                if (activeTheme.id == "royal" || activeTheme.id == "neon") {
+                    Modifier.border(
+                        1.dp,
+                        activeTheme.primary.copy(alpha = 0.75f),
+                        if (activeTheme.id == "royal") RoundedCornerShape(12.dp)
+                        else RoundedCornerShape(16.dp)
+                    )
+                } else Modifier
+            )
             .clickable {
                 scope.launch {
                     repeat(4) {
@@ -2937,12 +2961,39 @@ Card(
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
-                    .clip(
-                        if (isNeonTheme) RoundedCornerShape(13.dp)
-                        else RoundedCornerShape(11.dp)
+                    .size(
+                        if (isRoyalTheme || isNeonTheme) 44.dp else 38.dp
                     )
-                    .background(activeTheme.primary.copy(alpha = 0.15f)),
+                    .shadow(
+                        elevation = if (isNeonTheme) 10.dp else if (isRoyalTheme) 6.dp else 0.dp,
+                        shape = if (isRoyalTheme) RoundedCornerShape(12.dp)
+                        else if (isNeonTheme) RoundedCornerShape(15.dp) else RoundedCornerShape(11.dp),
+                        ambientColor = activeTheme.primary.copy(alpha = 0.45f)
+                    )
+                    .clip(
+                        when {
+                            isRoyalTheme -> RoundedCornerShape(12.dp)
+                            isNeonTheme -> RoundedCornerShape(15.dp)
+                            else -> RoundedCornerShape(11.dp)
+                        }
+                    )
+                    .background(
+                        when {
+                            isRoyalTheme -> Color(0xFF2A210F)
+                            isNeonTheme -> Color(0xFF10283A)
+                            else -> activeTheme.primary.copy(alpha = 0.15f)
+                        }
+                    )
+                    .then(
+                        if (isRoyalTheme || isNeonTheme) {
+                            Modifier.border(
+                                1.dp,
+                                activeTheme.primary.copy(alpha = 0.75f),
+                                if (isRoyalTheme) RoundedCornerShape(12.dp)
+                                else RoundedCornerShape(15.dp)
+                            )
+                        } else Modifier
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -3032,6 +3083,22 @@ Card(
         ) {
             Text(
                 "نمودار درآمد و هزینه",
+                modifier = Modifier
+                    .clip(
+                        when (activeTheme.id) {
+                            "royal" -> RoundedCornerShape(10.dp)
+                            "neon" -> RoundedCornerShape(14.dp)
+                            else -> RoundedCornerShape(10.dp)
+                        }
+                    )
+                    .background(
+                        when (activeTheme.id) {
+                            "royal" -> Color(0xFF21190F)
+                            "neon" -> Color(0xFF111B32)
+                            else -> activeTheme.primary.copy(alpha = 0.08f)
+                        }
+                    )
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
                 color = activeTheme.primary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
@@ -3121,8 +3188,12 @@ Card(
         }
 
         HorizontalDivider(
-    color = activeTheme.primary.copy(alpha = 0.25f)
-)
+            modifier = Modifier.padding(vertical = 2.dp),
+            thickness = if (isRoyalTheme || isNeonTheme) 1.2.dp else 1.dp,
+            color = activeTheme.primary.copy(
+                alpha = if (isRoyalTheme || isNeonTheme) 0.48f else 0.25f
+            )
+        )
 
         Column(
             modifier = Modifier
@@ -3341,6 +3412,7 @@ Row(
                     fontWeight = FontWeight.Bold
                 )
             },
+            modifier = Modifier.heightIn(min = 42.dp),
             shape = when (activeTheme.id) {
                 "royal" -> RoundedCornerShape(12.dp)
                 "neon" -> RoundedCornerShape(16.dp)
@@ -4601,20 +4673,29 @@ private fun SummaryCard(
                 Box(
                     modifier = Modifier
                         .size(if (isRoyal || isNeon) 44.dp else 38.dp)
+                        .clip(
+                            when {
+                                isRoyal -> RoundedCornerShape(12.dp)
+                                isNeon -> RoundedCornerShape(15.dp)
+                                else -> CircleShape
+                            }
+                        )
                         .background(
-                            color.copy(alpha = if (isNeon) 0.20f else 0.16f),
-                            if (isRoyal) RoundedCornerShape(12.dp) else CircleShape
+                            when {
+                                isRoyal -> Color(0xFF2A210F)
+                                isNeon -> Color(0xFF10283A)
+                                else -> color.copy(alpha = 0.16f)
+                            }
                         )
                         .then(
-                            if (isNeon) {
+                            if (isRoyal || isNeon) {
                                 Modifier.border(
                                     1.dp,
-                                    color.copy(alpha = 0.75f),
-                                    CircleShape
+                                    color.copy(alpha = 0.80f),
+                                    if (isRoyal) RoundedCornerShape(12.dp)
+                                    else RoundedCornerShape(15.dp)
                                 )
-                            } else {
-                                Modifier
-                            }
+                            } else Modifier
                         ),
                     contentAlignment = Alignment.Center
                 ) {
