@@ -3717,7 +3717,10 @@ alerts.forEach { alert ->
     refresh++
     }
                         }"ماشین‌حساب" -> {
-    FinanceCalculator(activeTheme = activeTheme)
+    FinanceCalculator(
+            activeTheme = activeTheme,
+            cardStylePreference = cardStylePreference
+        )
                         }
                                                 "جستجو و تاریخچه" -> {
                             AdvancedTransactionSearch(
@@ -6816,7 +6819,35 @@ private fun AppThemeScreen(
 }
 
 @Composable
-private fun FinanceCalculator(activeTheme: AppThemePreset) {
+private fun FinanceCalculator(
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط"
+) {
+    val calculatorOuterPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 12.dp
+    }
+    val calculatorSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 5.dp
+        "باز" -> 12.dp
+        else -> 8.dp
+    }
+    val calculatorKeyRadius = when (cardStylePreference) {
+        "جمع‌وجور" -> 18.dp
+        "باز" -> 12.dp
+        else -> 24.dp
+    }
+    val calculatorDisplayPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 12.dp
+        "باز" -> 22.dp
+        else -> 18.dp
+    }
+    val calculatorKeyFontSize = when (cardStylePreference) {
+        "جمع‌وجور" -> 22.sp
+        "باز" -> 28.sp
+        else -> 25.sp
+    }
     val calculatorPrefs = LocalContext.current.getSharedPreferences(
         "calculator_history",
         Context.MODE_PRIVATE
@@ -7021,8 +7052,8 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                     easing = LinearOutSlowInEasing
                 )
             )
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(calculatorOuterPadding),
+        verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
     ) {
 
         // پنل تاریخچه کشویی
@@ -7053,7 +7084,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                            .padding(horizontal = calculatorDisplayPadding, vertical = calculatorSpacing),
                         horizontalAlignment = Alignment.End,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -7081,7 +7112,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 10.dp),
+                                .padding(horizontal = calculatorOuterPadding),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -7111,7 +7142,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                                 .fillMaxWidth()
                                 .weight(1f)
                                 .verticalScroll(rememberScrollState())
-                                .padding(horizontal = 12.dp, vertical = 4.dp),
+                                .padding(horizontal = calculatorOuterPadding, vertical = calculatorSpacing / 2),
                             horizontalAlignment = Alignment.End
                         ) {
                             if (calculationHistory.isEmpty()) {
@@ -7125,7 +7156,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = 7.dp),
+                                        .padding(vertical = calculatorSpacing),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
@@ -7190,7 +7221,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
+                        .padding(horizontal = calculatorDisplayPadding, vertical = calculatorDisplayPadding),
                     horizontalAlignment = Alignment.End
                 ) {
                     Text(
@@ -7206,7 +7237,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(calculatorSpacing + 4.dp))
 
                     Text(
                         display,
@@ -7304,14 +7335,14 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
         if (historyStage < 2) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
             ) {
                 rows.forEach { row ->
                     Row(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(calculatorSpacing)
                     ) {
                         row.forEach { key ->
                             Button(
@@ -7319,7 +7350,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight(),
-                                shape = CircleShape,
+                                shape = RoundedCornerShape(calculatorKeyRadius),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = when (key) {
                                         "+", "−", "×", "÷", "=" ->
@@ -7336,7 +7367,7 @@ private fun FinanceCalculator(activeTheme: AppThemePreset) {
                             ) {
                                 Text(
                                     key,
-                                    fontSize = 25.sp,
+                                    fontSize = calculatorKeyFontSize,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
