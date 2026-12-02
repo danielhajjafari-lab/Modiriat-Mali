@@ -173,15 +173,19 @@ var rule = matchingRules.sortedWith(
         val balanceKeyword =
             normalizeDigits(selectedRule.balanceKeyword.trim())
 
-        val lines = normalized.lines().filter { line ->
-            line.isNotBlank() &&
-            (
-                balanceKeyword.isBlank() ||
-                !line.contains(
+        // اگر موجودی در ادامه همان خط پیامک آمده باشد، فقط بخش بعد از
+        // کلیدواژه موجودی را کنار می‌گذاریم؛ خود مبلغ تراکنش حفظ می‌شود.
+        val lines = normalized.lines().mapNotNull { line ->
+            if (line.isBlank()) {
+                null
+            } else if (balanceKeyword.isBlank()) {
+                line
+            } else {
+                line.substringBefore(
                     balanceKeyword,
-                    ignoreCase = true
-                )
-            )
+                    line
+                ).takeIf { it.isNotBlank() }
+            }
         }
 
         // تشخیص مبلغ علامت‌دار برای بانک ملی و مهر ایران
