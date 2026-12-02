@@ -9185,17 +9185,24 @@ private fun SmartSupportScreen(
 
     fun answerFor(question: String): String {
         val normalized = normalizeSupportText(question)
-        val words = normalized.split(" ").filter { it.length > 1 }
+        val words = normalized.split(" ").filter { it.length > 1 }.distinct()
         val match = helpItems
             .map { item ->
                 val title = normalizeSupportText(item.title)
                 val answer = normalizeSupportText(item.answer)
+                val titleWords = title.split(" ").filter { it.length > 1 }.distinct()
+                val titleMatches = words.count { word ->
+                    titleWords.any { it == word || it.startsWith(word) || word.startsWith(it) }
+                }
+                val answerMatches = words.count { word -> answer.contains(word) }
                 val score = when {
-                    title == normalized -> 100
-                    title.isNotBlank() && normalized.contains(title) -> 80
-                    title.isNotBlank() && title.contains(normalized) -> 65
-                    words.isNotEmpty() && words.all { title.contains(it) || answer.contains(it) } -> 45
-                    words.count { title.contains(it) || answer.contains(it) } >= 2 -> 25
+                    title == normalized -> 140
+                    title.isNotBlank() && normalized.contains(title) -> 115
+                    title.isNotBlank() && title.contains(normalized) -> 95
+                    words.isNotEmpty() && titleMatches == words.size -> 75 + titleMatches
+                    titleMatches >= 2 -> 45 + titleMatches * 3
+                    words.size >= 2 && answerMatches == words.size -> 25 + answerMatches
+                    answerMatches >= 2 -> 10 + answerMatches
                     else -> 0
                 }
                 item to score
