@@ -175,6 +175,14 @@ private fun financeThemeOnPrimary(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF102018)
     else Color(0xFF080D18)
 
+private fun financeThemeIncomeColor(theme: AppThemePreset): Color =
+    if (theme.id == "light" || theme.id == "ocean") Color(0xFF147A4A)
+    else Color(0xFF62E6A5)
+
+private fun financeThemeExpenseColor(theme: AppThemePreset): Color =
+    if (theme.id == "light" || theme.id == "ocean") Color(0xFFC62828)
+    else Color(0xFFFF7777)
+
 private val appThemePresets = listOf(
     AppThemePreset(
         "royal", "لوکس و حرفه‌ای", "مشکی و طلایی لوکس",
@@ -8401,15 +8409,25 @@ private fun ReportScreen(
                     color = financeThemeTextPrimary(activeTheme)
                 )
 
-                Text("مجموع درآمد: ${displayMoney(income)}", color = Green)
-                Text("مجموع هزینه: ${displayMoney(expenses)}", color = Red)
+                Text(
+                    "مجموع درآمد: ${displayMoney(income)}",
+                    color = financeThemeIncomeColor(activeTheme)
+                )
+                Text(
+                    "مجموع هزینه: ${displayMoney(expenses)}",
+                    color = financeThemeExpenseColor(activeTheme)
+                )
 
                 HorizontalDivider(color = financeThemeTextSecondary(activeTheme))
 
                 Text(
                     "مانده نهایی: ${displayMoney(balance)}",
                     fontWeight = FontWeight.Bold,
-                    color = if (balance >= 0) Green else Red
+                    color = if (balance >= 0) {
+                        financeThemeIncomeColor(activeTheme)
+                    } else {
+                        financeThemeExpenseColor(activeTheme)
+                    }
                 )
 
                 Text(
