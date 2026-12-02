@@ -2035,7 +2035,10 @@ val appColorScheme = if (selectedThemeId == "light" || selectedThemeId == "ocean
 CompositionLocalProvider(
     LocalCurrency provides currency,
     LocalDateFormat provides dateFormat,
-    LocalDensity provides LocalDensity.current.copy(fontScale = appFontScale)
+    LocalDensity provides androidx.compose.ui.unit.Density(
+        density = LocalDensity.current.density,
+        fontScale = appFontScale
+    )
 ) {
     MaterialTheme(
         colorScheme = appColorScheme,
