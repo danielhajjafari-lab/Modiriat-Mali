@@ -4858,7 +4858,10 @@ private fun AdvancedTransactionSearch(
     var minAmount by remember { mutableStateOf("") }
     var maxAmount by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf("همه") }
+    var selectedPeriod by remember { mutableStateOf("همه زمان‌ها") }
     var selectedSort by remember { mutableStateOf("جدیدترین") }
+    val todayForSearch = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR")).format(Date())
+    val currentMonthForSearch = todayForSearch.substringBeforeLast("/")
 
     val filtered = transactions.filter { item ->
         val query = searchText.trim()
@@ -4884,12 +4887,17 @@ private fun AdvancedTransactionSearch(
 
         val matchesDate =
             dateQuery.isBlank() || item.date.contains(dateQuery)
+        val matchesPeriod = when (selectedPeriod) {
+            "امروز" -> item.date.startsWith(todayForSearch)
+            "ماه جاری" -> item.date.startsWith(currentMonthForSearch)
+            else -> true
+        }
 
         val matchesMin = min == null || item.amount >= min
         val matchesMax = max == null || item.amount <= max
 
         matchesType && matchesSearch &&
-            matchesCategory && matchesDate &&
+            matchesCategory && matchesDate && matchesPeriod &&
             matchesMin && matchesMax
     }.let { result ->
         when (selectedSort) {
@@ -4903,6 +4911,15 @@ private fun AdvancedTransactionSearch(
     val filteredIncome = filtered.filter { it.type == "درآمد" }.sumOf { it.amount }
     val filteredExpenses = filtered.filter { it.type == "هزینه" }.sumOf { it.amount }
     val filteredBalance = filteredIncome - filteredExpenses
+    val filteredCategoryTotals = filtered
+        .groupBy { it.category }
+        .mapValues { (_, items) ->
+            items.sumOf { it.amount }
+        }
+        .toList()
+        .sortedByDescending { it.second }
+        .take(5)
+    val filteredCategoryMaximum = filteredCategoryTotals.maxOfOrNull { it.second } ?: 0L
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = activeTheme.secondary,
@@ -4987,6 +5004,26 @@ private fun AdvancedTransactionSearch(
             colors = fieldColors
         )
 
+        Text("فیلتر سریع تاریخ", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("همه زمان‌ها", "امروز", "ماه جاری").forEach { period ->
+                FilterChip(
+                    selected = selectedPeriod == period,
+                    onClick = { selectedPeriod = period },
+                    label = { Text(period) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
         Row(
             horizontalArrangement = Arrangement.spacedBy((searchSpacing - 4.dp).coerceAtLeast(4.dp))
         ) {
@@ -5035,6 +5072,7 @@ private fun AdvancedTransactionSearch(
                     minAmount = ""
                     maxAmount = ""
                     selectedType = "همه"
+                    selectedPeriod = "همه زمان‌ها"
                     selectedSort = "جدیدترین"
                 }
             ) {
@@ -5107,6 +5145,49 @@ private fun AdvancedTransactionSearch(
                         color = if (filteredBalance >= 0) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme),
                         fontWeight = FontWeight.ExtraBold
                     )
+                }
+            }
+        }
+
+        if (filteredCategoryTotals.isNotEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = financeThemeShape(activeTheme, 18),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "پنج دسته پرتکرار در نتایج",
+                        color = financeThemeTextPrimary(activeTheme),
+                        fontWeight = FontWeight.Bold
+                    )
+                    filteredCategoryTotals.forEachIndexed { index, entry ->
+                        val share = if (filteredCategoryMaximum > 0L) {
+                            (entry.second.toFloat() / filteredCategoryMaximum.toFloat()).coerceIn(0f, 1f)
+                        } else 0f
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("${index + 1}. ${entry.first}", color = financeThemeTextPrimary(activeTheme))
+                                Text(
+                                    NumberFormat.getInstance(Locale("fa", "IR")).format(entry.second) + " تومان",
+                                    color = financeThemeTextSecondary(activeTheme),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { share },
+                                modifier = Modifier.fillMaxWidth().height(7.dp),
+                                color = activeTheme.primary,
+                                trackColor = activeTheme.secondary.copy(alpha = 0.16f)
+                            )
+                        }
+                    }
                 }
             }
         }
