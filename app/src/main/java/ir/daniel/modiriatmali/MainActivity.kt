@@ -3490,61 +3490,46 @@ Card(
         }
     }
     }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(
-                                when (activeTheme.id) {
-                                    "royal" -> RoundedCornerShape(12.dp)
-                                    "neon" -> RoundedCornerShape(16.dp)
-                                    else -> RoundedCornerShape(10.dp)
-                                }
-                            )
-                            .background(
-                                when (activeTheme.id) {
-                                    "royal" -> Color(0xFF21190F)
-                                    "neon" -> Color(0xFF111B32)
-                                    else -> activeTheme.primary.copy(alpha = 0.07f)
-                                }
-                            )
-                             .padding(horizontal = if (compactHome) 9.dp else 12.dp, vertical = if (compactHome) 7.dp else 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        Text(
-                            "دسترسی سریع",
-                            color = financeThemeTextPrimary(activeTheme),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp
-                        )
-                    }
-
-Row(
+                    Column(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(if (compactHome) 6.dp else 10.dp)
+    verticalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 10.dp)
 ) {
-    QuickAction(
-        "ثبت درآمد",
-        Icons.Default.AddCircle,
-        activeTheme.primary,
-        Modifier.weight(1f),
-        activeTheme.id,
-        homeCardPadding
-    ) {
-        navigateTo("ثبت درآمد")
-    }
-
-    QuickAction(
-        "ثبت هزینه",
-        Icons.Default.RemoveCircle,
-        activeTheme.secondary,
-        Modifier.weight(1f),
-        activeTheme.id,
-        homeCardPadding
-    ) {
-        navigateTo("ثبت هزینه")
+    val homeActions = listOf(
+        Triple("ثبت درآمد", Icons.Default.AddCircle, activeTheme.primary),
+        Triple("ثبت هزینه", Icons.Default.RemoveCircle, activeTheme.secondary),
+        Triple("گزارش‌ها", Icons.Default.Assessment, activeTheme.primary),
+        Triple("پس‌انداز", Icons.Default.Savings, activeTheme.secondary),
+        Triple("ماشین‌حساب", Icons.Default.Calculate, activeTheme.primary)
+    )
+    homeActions.chunked(3).forEach { actionRow ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(if (compactHome) 6.dp else 10.dp)
+        ) {
+            actionRow.forEach { action ->
+                QuickAction(
+                    action.first,
+                    action.second,
+                    action.third,
+                    Modifier.weight(1f),
+                    activeTheme.id,
+                    if (compactHome) 10.dp else 13.dp
+                ) {
+                    navigateTo(
+                        when (action.first) {
+                            "گزارش‌ها" -> "گزارش‌ها و PDF"
+                            else -> action.first
+                        }
+                    )
+                }
+            }
+            repeat(3 - actionRow.size) {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+        }
     }
 }
+
 Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 10.dp)
@@ -5204,11 +5189,11 @@ private fun QuickAction(
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(if (isRoyal || isNeon || isExpressive) 66.dp else 56.dp)
+                        .size(if (isRoyal || isNeon || isExpressive) 54.dp else 48.dp)
                         .background(
                             if (isRoyal) Color(0xFF3B2C0D)
                             else if (isNeon) Color(0xFF103C49)
