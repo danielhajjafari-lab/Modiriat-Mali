@@ -3696,17 +3696,17 @@ alerts.forEach { alert ->
 )
                         }
                                                 "پس‌انداز" -> {
-                            SavingsScreen(db, refresh, activeTheme) {
+                            SavingsScreen(db, refresh, activeTheme, cardStylePreference) {
                                 refresh++
                             }
                         }
                         "قرض و بدهی" -> {
-                            DebtScreen(db, refresh, activeTheme) {
+                            DebtScreen(db, refresh, activeTheme, cardStylePreference) {
                                 refresh++
                             }
                         }
                         "مدیریت بانک‌ها" -> {
-    BankManagementScreen(db, refresh, activeTheme) {
+    BankManagementScreen(db, refresh, activeTheme, cardStylePreference) {
     refresh++
     }
                         }
@@ -7318,6 +7318,7 @@ private fun DebtScreen(
     activeTheme: AppThemePreset,
     onChanged: () -> Unit
 ) {
+    cardStylePreference: String = "متوسط",
     var person by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
@@ -7351,8 +7352,8 @@ private fun DebtScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 8.dp else if (cardStylePreference == "باز") 18.dp else 14.dp)
     ) {
         Card(
             colors = CardDefaults.cardColors(
@@ -7362,8 +7363,8 @@ private fun DebtScreen(
             shape = financeThemeShape(activeTheme, 20)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 7.dp else if (cardStylePreference == "باز") 15.dp else 12.dp)
             ) {
                 Text(
                     "ثبت قرض و بدهی",
@@ -7376,7 +7377,7 @@ private fun DebtScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 5.dp else if (cardStylePreference == "باز") 11.dp else 8.dp)
                 ) {
                     FilterChip(
                         selected = type == "طلب از دیگران",
@@ -7461,8 +7462,8 @@ private fun DebtScreen(
             shape = financeThemeShape(activeTheme, 18)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 5.dp else if (cardStylePreference == "باز") 11.dp else 8.dp)
             ) {
                 Text(
                     "مجموع مانده حساب‌ها",
@@ -7501,7 +7502,7 @@ private fun DebtScreen(
             ) {
                 Text(
                     "هنوز هیچ قرض یا بدهی ثبت نکرده‌ای.",
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 12.dp else if (cardStylePreference == "باز") 22.dp else 18.dp),
                     color = financeThemeTextSecondary(activeTheme)
                 )
             }
@@ -7516,8 +7517,8 @@ private fun DebtScreen(
                 shape = financeThemeShape(activeTheme, 18)
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                    modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 6.dp else if (cardStylePreference == "باز") 12.dp else 9.dp)
                 ) {
                     Text(
                         debt.person,
@@ -7625,6 +7626,7 @@ private fun BankManagementScreen(
     activeTheme: AppThemePreset,
     onChanged: () -> Unit
 ) {
+    cardStylePreference: String = "متوسط",
     var name by remember { mutableStateOf("") }
     var accountNumber by remember { mutableStateOf("") }
     var balance by remember { mutableStateOf("") }
@@ -7660,8 +7662,8 @@ private fun BankManagementScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 8.dp else if (cardStylePreference == "باز") 18.dp else 14.dp)
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -7671,8 +7673,8 @@ private fun BankManagementScreen(
             )
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 7.dp else if (cardStylePreference == "باز") 15.dp else 12.dp)
             ) {
                 Text(
                     "افزودن حساب بانکی",
@@ -7765,7 +7767,7 @@ private fun BankManagementScreen(
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 6.dp else if (cardStylePreference == "باز") 13.dp else 10.dp)
                 ) {
                     Text(
                         bank.name,
@@ -7842,6 +7844,7 @@ private fun SavingsScreen(
     activeTheme: AppThemePreset,
     onChanged: () -> Unit
 ) {
+    cardStylePreference: String = "متوسط",
     var title by remember { mutableStateOf("") }
     var target by remember { mutableStateOf("") }
     var editingId by remember { mutableStateOf<Long?>(null) }
@@ -7867,8 +7870,8 @@ private fun SavingsScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 8.dp else if (cardStylePreference == "باز") 18.dp else 14.dp)
     ) {
         Card(
             colors = CardDefaults.cardColors(
@@ -7878,8 +7881,8 @@ private fun SavingsScreen(
             shape = financeThemeShape(activeTheme, 20)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 7.dp else if (cardStylePreference == "باز") 15.dp else 12.dp)
             ) {
                 Text(
                     "ایجاد هدف پس‌انداز",
@@ -7958,7 +7961,7 @@ private fun SavingsScreen(
             ) {
                 Text(
                     "هنوز هدفی ثبت نکرده‌ای.",
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 12.dp else if (cardStylePreference == "باز") 22.dp else 18.dp),
                     color = financeThemeTextSecondary(activeTheme)
                 )
             }
@@ -7977,8 +7980,8 @@ private fun SavingsScreen(
                 shape = financeThemeShape(activeTheme, 18)
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 6.dp else if (cardStylePreference == "باز") 13.dp else 10.dp)
                 ) {
                     Text(
                         goal.title,
@@ -8031,7 +8034,7 @@ private fun SavingsScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 5.dp else if (cardStylePreference == "باز") 11.dp else 8.dp)
                     ) {
                         Button(
                             colors = ButtonDefaults.buttonColors(
