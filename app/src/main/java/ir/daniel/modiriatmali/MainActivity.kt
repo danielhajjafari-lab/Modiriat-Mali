@@ -1803,6 +1803,24 @@ val activeTheme = appThemePresets.firstOrNull {
     it.id == selectedThemeId
 } ?: appThemePresets.first()
 
+val personalizationPrefs = remember {
+    context.getSharedPreferences("finance_personalization", Context.MODE_PRIVATE)
+}
+val homeLayoutPreference = personalizationPrefs.getString("home_layout", "کارت‌های بزرگ") ?: "کارت‌های بزرگ"
+val textScalePreference = personalizationPrefs.getString("text_scale", "معمولی") ?: "معمولی"
+val cardStylePreference = personalizationPrefs.getString("card_style", "متوسط") ?: "متوسط"
+val appFontScale = when (textScalePreference) {
+    "کوچک" -> 0.90f
+    "بزرگ" -> 1.12f
+    else -> 1f
+}
+val compactHome = homeLayoutPreference == "فشرده"
+val homeCardPadding = when (cardStylePreference) {
+    "جمع‌وجور" -> 10.dp
+    "باز" -> 22.dp
+    else -> 16.dp
+}
+
 val savedIconId = themePreferences.getString("icon_id", null)
 
 var selectedIconId by remember {
@@ -2016,7 +2034,8 @@ val appColorScheme = if (selectedThemeId == "light" || selectedThemeId == "ocean
 
 CompositionLocalProvider(
     LocalCurrency provides currency,
-    LocalDateFormat provides dateFormat
+    LocalDateFormat provides dateFormat,
+    LocalDensity provides LocalDensity.current.copy(fontScale = appFontScale)
 ) {
     MaterialTheme(
         colorScheme = appColorScheme,
@@ -2970,7 +2989,7 @@ Card(
     }
 }
 
-           Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+           Row(horizontalArrangement = Arrangement.spacedBy(if (compactHome) 6.dp else 10.dp)) {
     SummaryCard(
         "مجموع درآمد",
         NumberFormat.getInstance(Locale("fa", "IR")).format(income),
@@ -3030,7 +3049,7 @@ Card(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(18.dp),
+            .padding(homeCardPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
                 val performanceIcon = when (activeTheme.id) {
@@ -3360,7 +3379,7 @@ Card(
 
 Row(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(10.dp)
+    horizontalArrangement = Arrangement.spacedBy(if (compactHome) 6.dp else 10.dp)
 ) {
     QuickAction(
         "ثبت درآمد",
