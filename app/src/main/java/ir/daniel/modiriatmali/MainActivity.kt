@@ -2406,7 +2406,33 @@ ModalNavigationDrawer(
     }
 },
                     navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                        IconButton(
+                            onClick = { scope.launch { drawerState.open() } },
+                            modifier = Modifier
+                                .padding(3.dp)
+                                .background(
+                                    when (activeTheme.id) {
+                                        "royal" -> Color(0xFF21190F)
+                                        "neon" -> Color(0xFF111B32)
+                                        else -> Color.Transparent
+                                    },
+                                    when (activeTheme.id) {
+                                        "royal" -> RoundedCornerShape(12.dp)
+                                        "neon" -> RoundedCornerShape(16.dp)
+                                        else -> CircleShape
+                                    }
+                                )
+                                .then(
+                                    if (activeTheme.id == "royal" || activeTheme.id == "neon") {
+                                        Modifier.border(
+                                            1.dp,
+                                            activeTheme.primary.copy(alpha = 0.65f),
+                                            if (activeTheme.id == "royal") RoundedCornerShape(12.dp)
+                                            else RoundedCornerShape(16.dp)
+                                        )
+                                    } else Modifier
+                                )
+                        ) {
                                                         Column(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                                 horizontalAlignment = Alignment.Start
