@@ -8973,8 +8973,10 @@ private fun SmartSupportScreen(
     onNavigate: (String) -> Unit
 ) {
     var searchText by remember { mutableStateOf("") }
-    var selectedQuestion by remember { mutableStateOf<String?>(null) }
     var selectedCategory by remember { mutableStateOf("همه") }
+    var showFaq by remember { mutableStateOf(false) }
+    var supportMode by remember { mutableStateOf("آفلاین") }
+    val messages = remember { mutableStateListOf<Pair<String, String>>() }
 
     data class HelpItem(
         val category: String,
@@ -8982,84 +8984,67 @@ private fun SmartSupportScreen(
         val answer: String
     )
 
-    val categories = listOf(
-        "همه", "تراکنش‌ها", "حساب‌ها",
-        "برنامه‌ریزی", "امنیت", "ابزارها"
-    )
-
     val helpItems = listOf(
-        HelpItem("تراکنش‌ها", "ثبت درآمد",
-            "۱. وارد ثبت درآمد شو.\n۲. مبلغ درآمد را وارد کن.\n۳. دسته‌بندی و تاریخ را انتخاب کن.\n۴. اطلاعات را ذخیره کن."),
-        HelpItem("تراکنش‌ها", "ثبت هزینه",
-            "۱. وارد ثبت هزینه شو.\n۲. مبلغ هزینه را وارد کن.\n۳. دسته‌بندی مناسب را انتخاب کن.\n۴. تراکنش را ذخیره کن."),
-        HelpItem("تراکنش‌ها", "جستجو و تاریخچه",
-            "برای پیدا کردن تراکنش، از فیلترهای تاریخ، مبلغ، نوع، بانک یا دسته‌بندی استفاده کن. برای اصلاح یا حذف، تراکنش موردنظر را باز کن و گزینه مربوط را انتخاب کن؛ پیش از تأیید، اطلاعات را دوباره بررسی کن."),
-        HelpItem("حساب‌ها", "مدیریت بانک‌ها",
-            "در این بخش حساب‌های بانکی را مدیریت کن و اطلاعات حساب‌هایت را بررسی کن."),
-        HelpItem("حساب‌ها", "تنظیم پیامک بانک‌ها",
-            "برای ثبت خودکار تراکنش‌ها، بانک موردنظر را فعال کن. اگر بانک در فهرست پیش‌فرض نیست، قانون اختصاصی آن را با کلیدواژه‌های واریز، برداشت و الگوی مبلغ تعریف و با یک پیامک نمونه آزمایش کن."),
-        HelpItem("حساب‌ها", "چرا پیامک بانکی ثبت نمی‌شود؟",
-            "۱. بررسی کن مجوز دریافت پیامک برای برنامه فعال باشد.\n۲. در تنظیم پیامک بانک‌ها، قانون بانک فعال باشد و نام بانک یا کلیدواژه فرستنده با پیامک مطابقت داشته باشد.\n۳. کلیدواژه‌های واریز و برداشت را مطابق متن واقعی پیامک وارد کن.\n۴. اگر مبلغ در خط جداگانه است، الگوی شروع و پایان مبلغ را تنظیم کن و پیامک نمونه را آزمایش کن.\n۵. اگر پیامک با هیچ قانونی جور نباشد، تراکنش به‌صورت خودکار ثبت نمی‌شود."),
-        HelpItem("حساب‌ها", "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
-            "واحد هر قانون بانک را بررسی کن. اگر پیامک مبلغ را به ریال می‌فرستد، واحد باید «ریال» باشد تا برنامه مبلغ را بر ۱۰ تقسیم و به تومان تبدیل کند. اگر پیامک از ابتدا تومان است، واحد را «تومان» انتخاب کن. مبلغ‌های کمتر از ۱۰ ریال پس از تبدیل ممکن است صفر شوند و ثبت نشوند."),
-        HelpItem("حساب‌ها", "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟",
-            "در قانون بانک، عبارت موجودی مثل «موجودی:» یا «مانده:» را در فیلد «کلیدواژه موجودی» وارد کن. برنامه از همان عبارت به بعد را از خط پیامک کنار می‌گذارد، نه اینکه کل خط را حذف کند؛ بنابراین اگر مبلغ تراکنش و موجودی در یک خط باشند، مبلغ تراکنش قبل از عبارت موجودی قابل استخراج می‌ماند. اگر قالب پیامک متفاوت است، الگوی شروع و پایان مبلغ را هم تنظیم و پیامک نمونه را آزمایش کن."),
-        HelpItem("حساب‌ها", "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟",
-            "در قانون بلو، مطمئن شو بانک یا کلیدواژه فرستنده با پیامک مطابقت دارد و کلیدواژه «خرید» در کلیدواژه‌های هزینه وجود دارد. اگر فهرست کلیدواژه‌های هزینه را خودت وارد کرده‌ای، آن فهرست جایگزین کلیدواژه‌های پیش‌فرض می‌شود؛ پس «خرید» را هم در آن نگه دار. واحد مبلغ پیامک بلو را مطابق متن پیامک روی «ریال» بگذار تا مبلغ به تومان تبدیل شود."),
-        HelpItem("حساب‌ها", "قرض و بدهی",
-            "برای ثبت قرض، دریافت یا پرداخت بدهی از بخش قرض و بدهی استفاده کن."),
-        HelpItem("برنامه‌ریزی", "پس‌انداز",
-            "۱. یک هدف پس‌انداز بساز.\n۲. نام و مبلغ هدف را مشخص کن.\n۳. واریزها و برداشت‌ها را ثبت کن.\n۴. پیشرفت هدفت را بررسی کن."),
-        HelpItem("برنامه‌ریزی", "بودجه‌بندی",
-            "دسته هزینه را انتخاب کن، مبلغ سقف ماهانه را وارد و ذخیره کن. در طول ماه مقدار مصرف‌شده و باقی‌مانده را بررسی کن. برای کنترل بهتر، برای هر دسته سقف جداگانه بگذار."),
-        HelpItem("برنامه‌ریزی", "تنظیم هشدارها",
-            "در این قسمت درصد و نوع هشدارهای مالی را مطابق نیازت تنظیم کن."),
-        HelpItem("ابزارها", "گزارش‌ها و PDF",
-            "گزارش‌های مالی را مشاهده کن و در صورت نیاز خروجی PDF بگیر."),
-        HelpItem("امنیت", "قفل بخش‌های خصوصی",
-            "ابتدا رمز چهاررقمی تعیین کن. سپس بخش‌هایی را که می‌خواهی قفل شوند فعال کن."),
-        HelpItem("امنیت", "پشتیبان‌گیری",
-            "برای تهیه نسخه پشتیبان دستی، از بخش پشتیبان‌گیری فایل ZIP بساز و آن را در محل امن نگه دار. برای بازیابی، گزینه بازیابی را بزن و فایل پشتیبان معتبر را انتخاب کن. پیش از بازیابی، مطمئن شو فایل درست را انتخاب کرده‌ای؛ این کار ممکن است داده‌های فعلی را جایگزین کند."),
-        HelpItem("ابزارها", "شخصی‌سازی",
-            "از بخش شخصی‌سازی یکی از هشت تم را انتخاب کن. همچنین می‌توانی اندازه نوشته‌ها، چیدمان صفحه اصلی، تراکم کارت‌ها و آیکون برنامه را تغییر بدهی. نام برنامه ثابت است و قابل تغییر نیست."),
-        HelpItem("ابزارها", "ماشین‌حساب",
-            "از ماشین‌حساب برای محاسبات مالی روزمره استفاده کن.")
+        HelpItem("تراکنش‌ها", "ثبت درآمد", "۱. وارد ثبت درآمد شو.\n۲. مبلغ درآمد را وارد کن.\n۳. دسته‌بندی و تاریخ را انتخاب کن.\n۴. اطلاعات را ذخیره کن."),
+        HelpItem("تراکنش‌ها", "ثبت هزینه", "۱. وارد ثبت هزینه شو.\n۲. مبلغ هزینه را وارد کن.\n۳. دسته‌بندی مناسب را انتخاب کن.\n۴. تراکنش را ذخیره کن."),
+        HelpItem("تراکنش‌ها", "جستجو و تاریخچه", "برای پیدا کردن تراکنش، از فیلترهای تاریخ، مبلغ، نوع، بانک یا دسته‌بندی استفاده کن. برای اصلاح یا حذف، تراکنش را باز کن و گزینه مربوط را انتخاب کن."),
+        HelpItem("حساب‌ها", "مدیریت بانک‌ها", "از منوی برنامه وارد «مدیریت بانک‌ها» شو. حساب یا بانک موردنظر را انتخاب کن؛ برای افزودن حساب، گزینه افزودن را بزن و مشخصات خواسته‌شده را وارد و ذخیره کن. برای اصلاح اطلاعات نیز همان حساب را باز کن و ویرایش را بزن."),
+        HelpItem("حساب‌ها", "تنظیم پیامک بانک‌ها", "وارد «تنظیم پیامک بانک‌ها» شو. بانک موردنظر را فعال کن. برای بانک جدید، نام بانک، کلیدواژه فرستنده، کلمات واریز و برداشت و الگوی مبلغ را وارد کن. واحد ریال یا تومان و کلیدواژه موجودی را مشخص کن؛ سپس یک پیامک نمونه وارد و آزمایش کن و در پایان ذخیره بزن."),
+        HelpItem("حساب‌ها", "چرا پیامک بانکی ثبت نمی‌شود؟", "۱. مجوز دریافت پیامک برنامه را بررسی کن.\n۲. قانون بانک و کلیدواژه فرستنده باید فعال و مطابق پیامک باشد.\n۳. کلمات واریز و برداشت را با متن واقعی پیامک تطبیق بده.\n۴. الگوی مبلغ و واحد ریال/تومان را بررسی کن.\n۵. پیامک نمونه را در صفحه تنظیم پیامک آزمایش کن."),
+        HelpItem("حساب‌ها", "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟", "واحد قانون بانک را بررسی کن. اگر پیامک مبلغ را به ریال می‌فرستد، واحد «ریال» را انتخاب کن تا مبلغ به تومان تبدیل شود؛ اگر از ابتدا تومان است، «تومان» را انتخاب کن."),
+        HelpItem("حساب‌ها", "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟", "در قانون بانک، عبارت موجودی مانند «موجودی:» یا «مانده:» را در فیلد کلیدواژه موجودی وارد کن. برنامه متن بعد از این عبارت را از خط کنار می‌گذارد و مبلغ تراکنش قبل از آن را نگه می‌دارد. سپس پیامک نمونه را آزمایش کن."),
+        HelpItem("حساب‌ها", "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟", "در قانون بلو، کلیدواژه «خرید» باید در کلمات هزینه باشد. اگر کلمات هزینه را دستی تغییر داده‌ای، «خرید» را هم در فهرست قرار بده. واحد مبلغ پیامک بلو را مطابق متن پیامک روی «ریال» بگذار و نمونه را آزمایش کن."),
+        HelpItem("حساب‌ها", "قرض و بدهی", "از منوی برنامه وارد «قرض و بدهی» شو. برای ثبت مورد جدید، گزینه افزودن را انتخاب کن، نوع دریافت یا پرداخت، مبلغ، عنوان/شخص و توضیحات لازم را وارد و ذخیره کن. سوابق هر مورد را از همان بخش بررسی کن."),
+        HelpItem("برنامه‌ریزی", "پس‌انداز", "۱. وارد بخش پس‌انداز شو.\n۲. هدف جدید بساز و نام و مبلغ هدف را وارد کن.\n۳. برای افزایش یا کاهش موجودی هدف، واریز یا برداشت ثبت کن.\n۴. پیشرفت و تاریخچه را بررسی کن."),
+        HelpItem("برنامه‌ریزی", "بودجه‌بندی", "دسته هزینه را انتخاب کن، سقف ماهانه را وارد و ذخیره کن. در طول ماه مقدار مصرف‌شده و باقی‌مانده را بررسی کن. برای هر دسته می‌توانی سقف جداگانه داشته باشی."),
+        HelpItem("برنامه‌ریزی", "تنظیم هشدارها", "از بخش هشدارها، حد یا درصد موردنظر و نوع اعلان را انتخاب کن و تنظیمات را ذخیره کن. مقادیر را متناسب با بودجه خودت تعیین کن."),
+        HelpItem("ابزارها", "گزارش‌ها و PDF", "وارد بخش گزارش‌ها شو و بازه زمانی و اطلاعات موردنظر را انتخاب کن. برای خروجی، گزینه ذخیره یا دریافت PDF را بزن و پوشه مقصد را انتخاب کن. فایل خروجی باید با پسوند PDF ذخیره شود."),
+        HelpItem("امنیت", "قفل بخش‌های خصوصی", "وارد تنظیم قفل بخش‌های خصوصی شو. ابتدا رمز چهاررقمی را تنظیم کن؛ سپس بخش‌هایی را که می‌خواهی محافظت شوند انتخاب و ذخیره کن. رمز را در جای امن نگه دار."),
+        HelpItem("امنیت", "پشتیبان‌گیری", "از بخش پشتیبان‌گیری، نسخه پشتیبان دستی تهیه کن و فایل را در محل امن نگه دار. پیش از بازیابی، فایل درست را انتخاب کن؛ بازیابی ممکن است اطلاعات فعلی را جایگزین کند."),
+        HelpItem("ابزارها", "شخصی‌سازی", "از بخش شخصی‌سازی یکی از هشت تم را انتخاب کن. اندازه نوشته‌ها، چیدمان صفحه اصلی، تراکم کارت‌ها و آیکون برنامه نیز قابل تنظیم‌اند. نام برنامه ثابت است."),
+        HelpItem("ابزارها", "ماشین‌حساب", "از منوی برنامه وارد ماشین‌حساب شو. عملیات را با صفحه‌کلید انجام بده؛ کلیدهای حافظه MC، MR، M+ و M− برای پاک‌کردن، فراخوانی، افزودن و کم‌کردن مقدار حافظه هستند.")
     )
 
     val quickQuestions = listOf(
-        "چرا پیامک بانکی ثبت نمی‌شود؟" to "چرا پیامک بانکی ثبت نمی‌شود؟",
-        "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟" to "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
-        "چرا موجودی حساب ثبت می‌شود؟" to "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟",
-        "چرا خرید اینترنت بلو هزینه نمی‌شود؟" to "چرا خرید اینترنت بلو به‌عنوان هزینه تشخیص داده نمی‌شود؟",
-        "چطور نسخه پشتیبان بگیرم؟" to "پشتیبان‌گیری",
-        "چطور تم و آیکون برنامه را عوض کنم؟" to "شخصی‌سازی",
-        "چطور بودجه ماهانه تعیین کنم؟" to "بودجه‌بندی",
-        "چطور تراکنش قبلی را ویرایش یا حذف کنم؟" to "جستجو و تاریخچه",
-        "چطور درآمد جدید ثبت کنم؟" to "ثبت درآمد",
-        "چطور هزینه روزانه ثبت کنم؟" to "ثبت هزینه",
-        "چطور برای پس‌انداز هدف بسازم؟" to "پس‌انداز",
-        "چطور هشدارهای مالی را تنظیم کنم؟" to "تنظیم هشدارها",
-        "چطور حساب بانکی اضافه کنم؟" to "مدیریت بانک‌ها",
-        "چطور پیامک بانک را تنظیم کنم؟" to "تنظیم پیامک بانک‌ها",
-        "چطور قرض یا بدهی ثبت کنم؟" to "قرض و بدهی",
-        "چطور گزارش PDF بگیرم؟" to "گزارش‌ها و PDF",
-        "ماشین‌حساب برنامه کجاست؟" to "ماشین‌حساب",
-        "چطور روی بخش‌های خصوصی قفل بگذارم؟" to "قفل بخش‌های خصوصی"
+        "چرا پیامک بانکی ثبت نمی‌شود؟",
+        "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟",
+        "چرا موجودی حساب ثبت می‌شود؟",
+        "چرا خرید اینترنت بلو هزینه نمی‌شود؟",
+        "چطور نسخه پشتیبان بگیرم؟",
+        "چطور تم و آیکون برنامه را عوض کنم؟",
+        "چطور بودجه ماهانه تعیین کنم؟",
+        "چطور تراکنش قبلی را ویرایش یا حذف کنم؟",
+        "چطور درآمد جدید ثبت کنم؟",
+        "چطور هزینه روزانه ثبت کنم؟",
+        "چطور برای پس‌انداز هدف بسازم؟",
+        "چطور هشدارهای مالی را تنظیم کنم؟",
+        "چطور حساب بانکی اضافه کنم؟",
+        "چطور پیامک بانک را تنظیم کنم؟",
+        "چطور قرض یا بدهی ثبت کنم؟",
+        "چطور گزارش PDF بگیرم؟",
+        "ماشین‌حساب برنامه کجاست؟",
+        "چطور روی بخش‌های خصوصی قفل بگذارم؟"
     )
 
-    val detectedDestination = remember(searchText) {
-        smartSupportDestination(searchText)
+    fun answerFor(question: String): String {
+        val destination = smartSupportDestination(question)
+        if (destination != null) return smartSupportAnswer(destination)
+        val normalized = question.lowercase()
+        val match = helpItems.firstOrNull { item ->
+            normalized.contains(item.title.lowercase()) ||
+                item.title.contains(question, ignoreCase = true)
+        }
+        return match?.answer
+            ?: "برای اینکه درست راهنمایی‌ات کنم، نام بخش یا کاری را که می‌خواهی انجام بدهی دقیق‌تر بنویس. می‌توانی از «سؤالات پرتکرار» بالای صفحه هم کمک بگیری."
     }
 
-    val filteredItems = helpItems.filter { item ->
-        (selectedCategory == "همه" || item.category == selectedCategory) &&
-            (
-                item.title == selectedQuestion ||
-                item.title.contains(searchText, ignoreCase = true) ||
-                item.answer.contains(searchText, ignoreCase = true) ||
-                item.category.contains(searchText, ignoreCase = true) ||
-                (detectedDestination != null && item.title == detectedDestination)
-            )
+    fun sendQuestion(question: String) {
+        val cleanQuestion = question.trim()
+        if (cleanQuestion.isNotEmpty()) {
+            messages.add(cleanQuestion to answerFor(cleanQuestion))
+            searchText = ""
+            showFaq = false
+        }
     }
 
     Column(
@@ -9068,214 +9053,141 @@ private fun SmartSupportScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            "پشتیبانی هوشمند",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
-        )
-
-        Text(
-            "راهنمای استفاده از مدیریت مالی",
-            color = financeThemeTextSecondary(activeTheme)
-        )
-
-                OutlinedTextField(
-            value = searchText,
-            onValueChange = {
-                searchText = it
-                selectedQuestion = null
-            },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("جستجو در راهنما") },
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = activeTheme.secondary,
-                unfocusedTextColor = activeTheme.secondary,
-                focusedContainerColor = activeTheme.surface,
-                unfocusedContainerColor = activeTheme.surface,
-                focusedBorderColor = activeTheme.primary,
-                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                focusedLabelColor = activeTheme.primary,
-                unfocusedLabelColor = activeTheme.secondary,
-                cursorColor = activeTheme.primary
-            )
-        )
-
-        Text(
-            "سؤال‌های آماده؛ برای دیدن پاسخ لمس کن",
-            fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
-        )
-
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            quickQuestions.forEach { (question, targetTitle) ->
-                AssistChip(
-                    onClick = {
-                        searchText = question
-                        selectedCategory = "همه"
-                        selectedQuestion = targetTitle
-                    },
-                    label = { Text(question) },
-                    colors = AssistChipDefaults.assistChipColors(
-                        containerColor = activeTheme.surface,
-                        labelColor = financeThemeTextPrimary(activeTheme)
-                    ),
-                    border = BorderStroke(
-                        1.dp,
-                        activeTheme.primary.copy(alpha = 0.5f)
-                    )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "پشتیبانی هوشمند",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = financeThemeTextPrimary(activeTheme)
+                )
+                Text(
+                    "سؤالت را بنویس؛ راهنمای برنامه کمکت می‌کند.",
+                    color = financeThemeTextSecondary(activeTheme)
                 )
             }
+            Text("🎧", fontSize = 34.sp)
         }
 
-        if (detectedDestination != null) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 16),
-                colors = CardDefaults.cardColors(
-                    containerColor = activeTheme.surface
-                ),
-                border = BorderStroke(
-                    1.dp,
-                    activeTheme.primary.copy(alpha = 0.45f)
-                )
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { showFaq = !showFaq }
+                .animateContentSize(),
+            shape = financeThemeShape(activeTheme, 18),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.55f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "راهنمای مرتبط با «$detectedDestination»",
-                        color = financeThemeTextPrimary(activeTheme),
-                        fontWeight = FontWeight.Bold
+                        "سؤالات پرتکرار",
+                        fontWeight = FontWeight.Bold,
+                        color = financeThemeTextPrimary(activeTheme)
                     )
                     Text(
-                        smartSupportAnswer(detectedDestination),
+                        "برای دیدن سؤال‌ها و انتخاب سریع لمس کن",
                         color = financeThemeTextSecondary(activeTheme),
-                        lineHeight = 21.sp
+                        fontSize = 12.sp
                     )
-                    Button(
-                        onClick = { onNavigate(detectedDestination) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = financeThemeShape(activeTheme, 14),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = activeTheme.primary,
-                            contentColor = financeThemeOnPrimary(activeTheme)
-                        )
+                }
+                Icon(
+                    imageVector = if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = activeTheme.primary
+                )
+            }
+            if (showFaq) {
+                HorizontalDivider(color = activeTheme.primary.copy(alpha = 0.25f))
+                quickQuestions.forEach { question ->
+                    TextButton(
+                        onClick = { sendQuestion(question) },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("رفتن مستقیم به بخش")
+                        Text(
+                            question,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Start,
+                            color = financeThemeTextPrimary(activeTheme)
+                        )
                     }
                 }
             }
         }
 
-        Text(
-            "دسته‌بندی آموزش‌ها",
-            fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
-        )
-
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            categories.forEach { category ->
-                FilterChip(
-                    selected = selectedCategory == category,
-                    onClick = {
-                        selectedCategory = category
-                        selectedQuestion = null
-                    },
-                    label = { Text(category) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                        containerColor = activeTheme.surface,
-                        labelColor = activeTheme.secondary
-                    )
-                )
-            }
-        }
-
-        Text(
-            "راهنمای آفلاین",
-            fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
-        )
-
-        filteredItems.forEach { item ->
+        if (messages.isEmpty()) {
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        selectedQuestion =
-                            if (selectedQuestion == item.title) null
-                            else item.title
-                    },
+                modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 20),
-            colors = CardDefaults.cardColors(
-                    containerColor = activeTheme.surface
-                )
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 28.dp, horizontal = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    Text("🤖", fontSize = 54.sp)
                     Text(
-                        item.category,
-                        color = financeThemeTextSecondary(activeTheme)
-                    )
-
-                    Text(
-                        item.title,
+                        "سلام! چطور می‌تونم کمکت کنم؟",
                         fontWeight = FontWeight.Bold,
                         color = financeThemeTextPrimary(activeTheme)
                     )
-
-                    if (selectedQuestion == item.title) {
-                        HorizontalDivider(
-                            color = financeThemeTextSecondary(activeTheme)
+                    Text(
+                        "سؤالت را در کادر پایین بنویس یا از سؤالات پرتکرار استفاده کن.",
+                        color = financeThemeTextSecondary(activeTheme),
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        } else {
+            messages.forEach { (question, answer) ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 18),
+                    colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            "شما",
+                            fontWeight = FontWeight.Bold,
+                            color = activeTheme.primary
+                        )
+                        Text(question, color = financeThemeTextPrimary(activeTheme))
+                        HorizontalDivider(color = activeTheme.primary.copy(alpha = 0.25f))
+                        Text(
+                            "پاسخگوی آفلاین",
+                            fontWeight = FontWeight.Bold,
+                            color = activeTheme.primary
                         )
                         Text(
-                            item.answer,
-                            color = financeThemeTextSecondary(activeTheme)
+                            answer,
+                            color = financeThemeTextSecondary(activeTheme),
+                            lineHeight = 21.sp
                         )
-
-                        val destination = when (item.title) {
-                            "ثبت درآمد" -> "ثبت درآمد"
-                            "ثبت هزینه" -> "ثبت هزینه"
-                            "جستجو و تاریخچه" -> "جستجو و تاریخچه"
-                            "مدیریت بانک‌ها" -> "مدیریت بانک‌ها"
-                            "تنظیم پیامک بانک‌ها" -> "تنظیم پیامک بانک‌ها"
-                            "قرض و بدهی" -> "قرض و بدهی"
-                            "پس‌انداز" -> "پس‌انداز"
-                            "بودجه‌بندی" -> "بودجه‌بندی"
-                            "تنظیم هشدارها" -> "تنظیم هشدارها"
-                            "گزارش‌ها و PDF" -> "گزارش‌ها و PDF"
-                            "قفل بخش‌های خصوصی" -> "قفل بخش‌های خصوصی"
-                            "پشتیبان‌گیری" -> "پشتیبان‌گیری"
-                            "شخصی‌سازی" -> "شخصی‌سازی"
-                            "ماشین‌حساب" -> "ماشین‌حساب"
-                            else -> null
-                        }
-
+                        val destination = smartSupportDestination(question)
                         if (destination != null) {
-                            Button(
+                            OutlinedButton(
                                 onClick = { onNavigate(destination) },
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = financeThemeShape(activeTheme, 14),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = activeTheme.primary,
-                                    contentColor = financeThemeOnPrimary(activeTheme)
-                                )
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary),
+                                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.6f))
                             ) {
-                                Text("رفتن به این بخش")
+                                Text("رفتن به بخش مرتبط")
                             }
                         }
                     }
@@ -9283,66 +9195,55 @@ private fun SmartSupportScreen(
             }
         }
 
-        if (filteredItems.isEmpty() && detectedDestination == null) {
-            Text(
-                "موردی پیدا نشد.",
-                color = financeThemeTextSecondary(activeTheme)
+        OutlinedTextField(
+            value = searchText,
+            onValueChange = { searchText = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("سؤال خود را بنویسید...") },
+            trailingIcon = {
+                IconButton(onClick = { sendQuestion(searchText) }) {
+                    Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = activeTheme.primary)
+                }
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = financeThemeTextPrimary(activeTheme),
+                unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                focusedContainerColor = activeTheme.surface,
+                unfocusedContainerColor = activeTheme.surface,
+                focusedBorderColor = activeTheme.primary,
+                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                cursorColor = activeTheme.primary
+            )
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = supportMode == "آفلاین",
+                onClick = { supportMode = "آفلاین" },
+                label = { Text("پاسخگوی آفلاین") },
+                leadingIcon = { Icon(Icons.Default.SmartToy, contentDescription = null) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = activeTheme.primary,
+                    selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                    containerColor = activeTheme.surface,
+                    labelColor = financeThemeTextSecondary(activeTheme)
+                )
+            )
+            FilterChip(
+                selected = false,
+                onClick = { },
+                enabled = false,
+                label = { Text("پاسخگوی آنلاین") },
+                leadingIcon = { Icon(Icons.Default.Cloud, contentDescription = null) }
             )
         }
-
-        HorizontalDivider(
-            color = financeThemeTextSecondary(activeTheme)
-        )
-
         Text(
-            "سؤالات پرتکرار",
-            fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
-        )
-
-        Text(
-            "چطور از اطلاعاتم نسخه پشتیبان بگیرم؟",
-            color = financeThemeTextPrimary(activeTheme)
-        )
-        Text(
-            "از بخش پشتیبان‌گیری گزینه ایجاد فایل پشتیبان را انتخاب کن.",
-            color = financeThemeTextSecondary(activeTheme)
-        )
-
-        Text(
-            "اگر رمز بخش خصوصی را فراموش کنم چه کنم؟",
-            color = financeThemeTextPrimary(activeTheme)
-        )
-        Text(
-            "برای جلوگیری از ازدست‌رفتن دسترسی، قبل از فعال‌کردن قفل‌ها رمز خود را در جای امن نگهداری کن.",
-            color = financeThemeTextSecondary(activeTheme)
-        )
-
-        HorizontalDivider(
-            color = financeThemeTextSecondary(activeTheme)
-        )
-
-        Text(
-            "دستیار راهنمای آفلاین",
-            fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
-        )
-
-        Text(
-            "پاسخ‌ها و راهنمای این نسخه به‌صورت آفلاین و بر اساس امکانات برنامه ارائه می‌شوند؛ قابلیت گفت‌وگوی هوشمند گسترده‌تر هنوز در حال توسعه است.",
+            "پاسخگوی آنلاین در نسخه بعدی فعال می‌شود.",
             color = financeThemeTextSecondary(activeTheme),
-            lineHeight = 21.sp
-        )
-
-        Text(
-            "تماس با سازنده",
-            fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
-        )
-
-        Text(
-            "اطلاعات تماس سازنده در نسخه بعدی اضافه می‌شود.",
-            color = financeThemeTextSecondary(activeTheme)
+            fontSize = 12.sp
         )
     }
 }
