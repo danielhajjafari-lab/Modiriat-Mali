@@ -7316,9 +7316,9 @@ private fun DebtScreen(
     db: FinanceDb,
     refresh: Int,
     activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
     onChanged: () -> Unit
 ) {
-    cardStylePreference: String = "متوسط",
     var person by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
@@ -7624,9 +7624,9 @@ private fun BankManagementScreen(
     db: FinanceDb,
     refresh: Int,
     activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
     onChanged: () -> Unit
 ) {
-    cardStylePreference: String = "متوسط",
     var name by remember { mutableStateOf("") }
     var accountNumber by remember { mutableStateOf("") }
     var balance by remember { mutableStateOf("") }
@@ -7842,9 +7842,9 @@ private fun SavingsScreen(
     db: FinanceDb,
     refresh: Int,
     activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
     onChanged: () -> Unit
 ) {
-    cardStylePreference: String = "متوسط",
     var title by remember { mutableStateOf("") }
     var target by remember { mutableStateOf("") }
     var editingId by remember { mutableStateOf<Long?>(null) }
