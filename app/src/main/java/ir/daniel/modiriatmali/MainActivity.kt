@@ -1821,6 +1821,11 @@ val homeCardPadding = when (cardStylePreference) {
     "باز" -> 22.dp
     else -> 16.dp
 }
+val appSectionSpacing = when (cardStylePreference) {
+    "جمع‌وجور" -> 8.dp
+    "باز" -> 18.dp
+    else -> 12.dp
+}
 
 val savedIconId = themePreferences.getString("icon_id", null)
 
@@ -3746,7 +3751,7 @@ alerts.forEach { alert ->
 
     Column(
     modifier = Modifier.fillMaxWidth(),
-    verticalArrangement = Arrangement.spacedBy(10.dp)
+    verticalArrangement = Arrangement.spacedBy((appSectionSpacing - 2.dp).coerceAtLeast(6.dp))
 ){
         Text(
             "مرکز اعلان‌ها",
@@ -3825,8 +3830,8 @@ if (appNotifications.isEmpty()) {
                             else -> Brush.linearGradient(listOf(activeTheme.surface, activeTheme.surface))
                         }
                     )
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 14.dp),
+                verticalArrangement = Arrangement.spacedBy((appSectionSpacing - 4.dp).coerceAtLeast(4.dp))
             ) {
                 Text(
                     notification.title,
