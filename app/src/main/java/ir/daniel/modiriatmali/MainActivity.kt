@@ -6440,9 +6440,6 @@ private fun AppThemeScreen(
                     )
                 } else null,
                 shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -7327,9 +7324,6 @@ private fun DebtScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -7787,10 +7781,6 @@ private fun SavingsScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -7962,11 +7952,6 @@ private fun ReportScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             )
@@ -8020,11 +8005,6 @@ private fun ReportScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -8040,11 +8020,6 @@ private fun ReportScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                         containerColor = activeTheme.surface
                     )
@@ -8266,12 +8241,6 @@ private fun BackupScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             )
@@ -8316,12 +8285,6 @@ private fun BackupScreen(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
@@ -8712,13 +8675,6 @@ private fun SmartSupportScreen(activeTheme: AppThemePreset) {
                             else item.title
                     },
                 shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -8910,14 +8866,6 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
@@ -9207,14 +9155,6 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -9271,14 +9211,6 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
-            shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(
                                     containerColor = activeTheme.surface
                                 )
