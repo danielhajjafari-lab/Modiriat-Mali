@@ -65,6 +65,20 @@ class ThemePresetTest {
 
 
     @Test
+    fun primaryAccentMeetsReadableContrastOnLightSurfacesForAllThemes() {
+        appThemePresets.forEach { theme ->
+            assertTrue(
+                "${theme.id}: primary accent on background",
+                contrastRatio(theme.primary, theme.background) >= 4.5
+            )
+            assertTrue(
+                "${theme.id}: primary accent on surface",
+                contrastRatio(theme.primary, theme.surface) >= 4.5
+            )
+        }
+    }
+
+    @Test
     fun buttonForegroundMeetsReadableContrastOnPrimaryForAllThemes() {
         appThemePresets.forEach { theme ->
             val foreground = financeThemeOnPrimary(theme)
