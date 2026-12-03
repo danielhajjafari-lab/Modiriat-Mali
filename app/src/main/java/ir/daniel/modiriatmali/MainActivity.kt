@@ -8205,6 +8205,62 @@ private fun FinanceCalculator(
                         maxLines = 1,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    
+                    Spacer(modifier = Modifier.height(calculatorSpacing))
+
+                    // حافظه به‌صورت یکپارچه در پایین نمایشگر
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(calculatorSpacing)
+                    ) {
+                        listOf("MC", "MR", "M+", "M−").forEach { memoryKey ->
+                            OutlinedButton(
+                                onClick = {
+                                    val current = display.toDoubleOrNull()
+                                    when (memoryKey) {
+                                        "MC" -> memoryValue = 0.0
+                                        "MR" -> {
+                                            display = formatNumber(memoryValue)
+                                            storedValue = null
+                                            pendingOperator = null
+                                            startNewNumber = true
+                                        }
+                                        "M+" -> if (current != null) memoryValue += current
+                                        "M−" -> if (current != null) memoryValue -= current
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).height(38.dp),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                                shape = financeThemeShape(activeTheme, 10),
+                                border = BorderStroke(
+                                    1.dp,
+                                    activeTheme.primary.copy(alpha = 0.45f)
+                                ),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = activeTheme.primary
+                                )
+                            ) {
+                                Text(memoryKey, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            if (memoryValue != 0.0) "حافظه: ${formatNumber(memoryValue)}" else "حافظه خالی",
+                            color = financeThemeTextSecondary(activeTheme),
+                            fontSize = 11.sp
+                        )
+                        Text(
+                            "MC پاک‌کردن • MR فراخوانی • M+/M− افزودن و کسر",
+                            color = financeThemeTextSecondary(activeTheme),
+                            fontSize = 10.sp
+                        )
+                    }
                 }
             }
         }
@@ -8287,65 +8343,6 @@ private fun FinanceCalculator(
                     )
             )
         }
-
-        // کلیدهای حافظه ماشین‌حساب
-        if (historyStage < 2) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(calculatorSpacing)
-            ) {
-                listOf("MC", "MR", "M+", "M−").forEach { memoryKey ->
-                    OutlinedButton(
-                        onClick = {
-                            val current = display.toDoubleOrNull()
-                            when (memoryKey) {
-                                "MC" -> memoryValue = 0.0
-                                "MR" -> {
-                                    display = formatNumber(memoryValue)
-                                    storedValue = null
-                                    pendingOperator = null
-                                    startNewNumber = true
-                                }
-                                "M+" -> if (current != null) {
-                                    memoryValue += current
-                                }
-                                "M−" -> if (current != null) {
-                                    memoryValue -= current
-                                }
-                            }
-                        },
-                        modifier = Modifier.weight(1f).height(42.dp),
-                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                        shape = financeThemeShape(activeTheme, 12),
-                        border = BorderStroke(
-                            1.dp,
-                            activeTheme.primary.copy(alpha = 0.55f)
-                        ),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = activeTheme.primary
-                        )
-                    ) {
-                        Text(memoryKey, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    if (memoryValue != 0.0) "حافظه: ${formatNumber(memoryValue)}" else "حافظه خالی",
-                    color = financeThemeTextSecondary(activeTheme),
-                    fontSize = 11.sp
-                )
-                Text(
-                    "MC پاک‌کردن  •  MR فراخوانی  •  M+/M− افزودن و کسر",
-                    color = financeThemeTextSecondary(activeTheme),
-                    fontSize = 10.sp
-                )
-            }
 
             Column(
                 modifier = Modifier.weight(1f),
