@@ -2057,7 +2057,18 @@ if (pendingSmsToCategorize != null) {
                     onValueChange = { customSmsCategory = it },
                     label = { Text("نام دسته جدید") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                        focusedContainerColor = activeTheme.surface,
+                        unfocusedContainerColor = activeTheme.surface,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
+                        cursorColor = activeTheme.primary
+                    )
                 )
                 Button(
                     onClick = {
@@ -2467,7 +2478,18 @@ if (pendingPrivatePage != null) {
                         androidx.compose.foundation.text.KeyboardOptions(
                             keyboardType =
                                 androidx.compose.ui.text.input.KeyboardType.Number
-                        )
+                        ),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                        focusedContainerColor = activeTheme.surface,
+                        unfocusedContainerColor = activeTheme.surface,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
+                        cursorColor = activeTheme.primary
+                    )
                 )
 
                 if (privatePinError.isNotEmpty()) {
@@ -4203,8 +4225,19 @@ alerts.forEach { alert ->
             onValueChange = { notificationSearch = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            label = { Text("جستجو در اعلان‌ها") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+            label = { Text("جستجو در اعلان‌ها", color = financeThemeTextSecondary(activeTheme)) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary) },
+            colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                        focusedContainerColor = activeTheme.surface,
+                        unfocusedContainerColor = activeTheme.surface,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
+                        cursorColor = activeTheme.primary
+                    )
         )
 
         Row(
@@ -4874,8 +4907,19 @@ private fun TransactionAuditScreen(
             onValueChange = { searchText = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            label = { Text("جست‌وجو در دسته، توضیحات یا تاریخ") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+            label = { Text("جست‌وجو در دسته، توضیحات یا تاریخ", color = financeThemeTextSecondary(activeTheme)) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary) },
+            colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                        focusedContainerColor = activeTheme.surface,
+                        unfocusedContainerColor = activeTheme.surface,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = activeTheme.primary,
+                        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
+                        cursorColor = activeTheme.primary
+                    )
         )
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
