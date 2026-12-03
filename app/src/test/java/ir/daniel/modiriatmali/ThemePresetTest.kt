@@ -1,0 +1,67 @@
+package ir.daniel.modiriatmali
+
+import androidx.compose.ui.graphics.Color
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ThemePresetTest {
+
+    @Test
+    fun allEightThemesHaveUniqueIdsAndDistinctHomeIcons() {
+        assertEquals(8, appThemePresets.size)
+        assertEquals(
+            listOf("royal", "neon", "light", "glass", "ocean", "purple", "forest", "tech"),
+            appThemePresets.map { it.id }
+        )
+        assertEquals(8, appThemePresets.map { it.id }.distinct().size)
+        assertEquals(8, appThemePresets.map { it.icon }.distinct().size)
+        assertEquals(
+            listOf("👑", "💠", "🌿", "💎", "🌊", "🦋", "🪙", "🚀"),
+            appThemePresets.map { it.icon }
+        )
+    }
+
+    @Test
+    fun primaryAndSecondaryTextMeetReadableContrastOnThemeBackgroundAndSurface() {
+        appThemePresets.forEach { theme ->
+            val primary = financeThemeTextPrimary(theme)
+            val secondary = financeThemeTextSecondary(theme)
+
+            assertTrue(
+                "${theme.id}: primary text on background",
+                contrastRatio(primary, theme.background) >= 4.5
+            )
+            assertTrue(
+                "${theme.id}: primary text on surface",
+                contrastRatio(primary, theme.surface) >= 4.5
+            )
+            assertTrue(
+                "${theme.id}: secondary text on background",
+                contrastRatio(secondary, theme.background) >= 4.5
+            )
+            assertTrue(
+                "${theme.id}: secondary text on surface",
+                contrastRatio(secondary, theme.surface) >= 4.5
+            )
+        }
+    }
+
+    private fun contrastRatio(first: Color, second: Color): Double {
+        val lighter = maxOf(relativeLuminance(first), relativeLuminance(second))
+        val darker = minOf(relativeLuminance(first), relativeLuminance(second))
+        return (lighter + 0.05) / (darker + 0.05)
+    }
+
+    private fun relativeLuminance(color: Color): Double {
+        fun linear(channel: Float): Double {
+            val value = channel.toDouble()
+            return if (value <= 0.04045) value / 12.92
+            else Math.pow((value + 0.055) / 1.055, 2.4)
+        }
+
+        return 0.2126 * linear(color.red) +
+            0.7152 * linear(color.green) +
+            0.0722 * linear(color.blue)
+    }
+}

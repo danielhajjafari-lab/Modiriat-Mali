@@ -164,11 +164,11 @@ private fun financeThemeShape(
     return RoundedCornerShape((base + adjustment).coerceAtLeast(6).dp)
 }
 
-private fun financeThemeTextPrimary(theme: AppThemePreset): Color =
+internal fun financeThemeTextPrimary(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF17252A)
     else Color(0xFFF5F7FF)
 
-private fun financeThemeTextSecondary(theme: AppThemePreset): Color =
+internal fun financeThemeTextSecondary(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF52636A)
     else Color(0xFFD0D5E4)
 
@@ -184,7 +184,7 @@ private fun financeThemeExpenseColor(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFFC62828)
     else Color(0xFFFF7777)
 
-private val appThemePresets = listOf(
+internal val appThemePresets = listOf(
     AppThemePreset(
         "royal", "لوکس و حرفه‌ای", "مشکی و طلایی لوکس",
         "👑",
