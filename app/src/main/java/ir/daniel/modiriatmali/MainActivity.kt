@@ -302,6 +302,19 @@ data class AppNotification(
     val createdAt: Long,
     val isRead: Boolean
 )
+data class TransactionAuditLog(
+    val id: Long,
+    val action: String,
+    val transactionType: String,
+    val oldAmount: Long?,
+    val newAmount: Long?,
+    val oldCategory: String,
+    val newCategory: String,
+    val oldNote: String,
+    val newNote: String,
+    val transactionDate: String,
+    val changedAt: Long
+)
 data class SmsBankRule(
     val id: Long,
     val bankName: String,
@@ -342,8 +355,27 @@ private fun createNotificationsTable(db: SQLiteDatabase) {
         """.trimIndent()
     )
 }
+private fun createTransactionAuditTable(db: SQLiteDatabase) {
+    db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS transaction_audit (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            action TEXT NOT NULL,
+            transaction_type TEXT NOT NULL,
+            old_amount INTEGER,
+            new_amount INTEGER,
+            old_category TEXT NOT NULL DEFAULT '',
+            new_category TEXT NOT NULL DEFAULT '',
+            old_note TEXT NOT NULL DEFAULT '',
+            new_note TEXT NOT NULL DEFAULT '',
+            transaction_date TEXT NOT NULL,
+            changed_at INTEGER NOT NULL
+        )
+        """.trimIndent()
+    )
+}
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 11) {
+    SQLiteOpenHelper(context, "finance.db", null, 12) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -360,6 +392,7 @@ class FinanceDb(context: Context) :
         createPendingBankSmsTable(db)
         createSmsBankRulesTable(db)
         createNotificationsTable(db)
+        createTransactionAuditTable(db)
     }
 
  override fun onUpgrade(
@@ -444,6 +477,9 @@ if (oldVersion < 10) {
 }
 if (oldVersion < 11) {
     createNotificationsTable(db)
+}
+if (oldVersion < 12) {
+    createTransactionAuditTable(db)
 }
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
@@ -891,10 +927,18 @@ fun setDailyLimit(amount: Long) {
             )
         }
 
-        writableDatabase.insertOrThrow(
+        val insertedId = writableDatabase.insertOrThrow(
             "transactions",
             null,
             values
+        )
+        recordTransactionAudit(
+            action = "ثبت",
+            transactionType = type,
+            newAmount = amount,
+            newCategory = category,
+            newNote = note,
+            transactionDate = values.getAsString("date") ?: ""
         )
         val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(amount)
         addNotification(
@@ -905,6 +949,7 @@ fun setDailyLimit(amount: Long) {
     }
 
     fun update(item: MoneyTransaction) {
+        val previous = all().firstOrNull { it.id == item.id }
         val values = ContentValues().apply {
             put("amount", item.amount)
             put("category", item.category)
@@ -918,6 +963,19 @@ fun setDailyLimit(amount: Long) {
             arrayOf(item.id.toString())
         )
         if (changed > 0) {
+            previous?.let { old ->
+                recordTransactionAudit(
+                    action = "ویرایش",
+                    transactionType = item.type,
+                    oldAmount = old.amount,
+                    newAmount = item.amount,
+                    oldCategory = old.category,
+                    newCategory = item.category,
+                    oldNote = old.note,
+                    newNote = item.note,
+                    transactionDate = item.date
+                )
+            }
             val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount)
             addNotification(
                 title = "تراکنش ویرایش شد",
@@ -942,6 +1000,14 @@ fun setDailyLimit(amount: Long) {
             arrayOf(item.id.toString())
         )
         if (changed > 0) {
+            recordTransactionAudit(
+                action = "حذف",
+                transactionType = item.type,
+                oldAmount = item.amount,
+                oldCategory = item.category,
+                oldNote = item.note,
+                transactionDate = item.date
+            )
             val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount)
             addNotification(
                 title = "تراکنش حذف شد",
@@ -1502,6 +1568,61 @@ fun deleteReadNotifications(): Int {
     )
 }
 
+    private fun recordTransactionAudit(
+        action: String,
+        transactionType: String,
+        oldAmount: Long? = null,
+        newAmount: Long? = null,
+        oldCategory: String = "",
+        newCategory: String = "",
+        oldNote: String = "",
+        newNote: String = "",
+        transactionDate: String
+    ) {
+        val values = ContentValues().apply {
+            put("action", action)
+            put("transaction_type", transactionType)
+            if (oldAmount != null) put("old_amount", oldAmount) else putNull("old_amount")
+            if (newAmount != null) put("new_amount", newAmount) else putNull("new_amount")
+            put("old_category", oldCategory)
+            put("new_category", newCategory)
+            put("old_note", oldNote)
+            put("new_note", newNote)
+            put("transaction_date", transactionDate)
+            put("changed_at", System.currentTimeMillis())
+        }
+        writableDatabase.insert("transaction_audit", null, values)
+    }
+
+    fun getTransactionAuditLogs(): List<TransactionAuditLog> {
+        val result = mutableListOf<TransactionAuditLog>()
+        readableDatabase.rawQuery(
+            "SELECT id, action, transaction_type, old_amount, new_amount, " +
+                "old_category, new_category, old_note, new_note, transaction_date, changed_at " +
+                "FROM transaction_audit ORDER BY changed_at DESC, id DESC",
+            null
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                result.add(
+                    TransactionAuditLog(
+                        id = cursor.getLong(0),
+                        action = cursor.getString(1),
+                        transactionType = cursor.getString(2),
+                        oldAmount = if (cursor.isNull(3)) null else cursor.getLong(3),
+                        newAmount = if (cursor.isNull(4)) null else cursor.getLong(4),
+                        oldCategory = cursor.getString(5),
+                        newCategory = cursor.getString(6),
+                        oldNote = cursor.getString(7),
+                        newNote = cursor.getString(8),
+                        transactionDate = cursor.getString(9),
+                        changedAt = cursor.getLong(10)
+                    )
+                )
+            }
+        }
+        return result
+    }
+
     fun all(): List<MoneyTransaction> {
         val result = mutableListOf<MoneyTransaction>()
 
@@ -1959,6 +2080,7 @@ LaunchedEffect(Unit) {
         "گزارش‌ها و PDF" -> "lock_reports"
         "قرض و بدهی" -> "lock_debts"
         "جستجو و تاریخچه" -> "lock_history"
+        "سوابق تغییرات" -> "lock_history"
         "پس‌انداز" -> "lock_savings"
         "مدیریت بانک‌ها" -> "lock_banks"
         "ماشین‌حساب" -> "lock_calculator"
@@ -2117,6 +2239,7 @@ val drawerGroups = listOf(
         "ثبت هزینه",
         "دسته‌بندی‌ها",
         "جستجو و تاریخچه",
+        "سوابق تغییرات",
         "قرض و بدهی",
         "پس‌انداز"
     ),
@@ -3962,6 +4085,12 @@ alerts.forEach { alert ->
     refresh++
     }
 }
+                        "سوابق تغییرات" -> {
+                            TransactionAuditScreen(
+                                logs = remember(refresh) { db.getTransactionAuditLogs() },
+                                activeTheme = activeTheme
+                            )
+                        }
                         "مرکز اعلان‌ها" -> {
     val appNotifications = db.getNotifications()
     var notificationSearch by remember { mutableStateOf("") }
@@ -4611,6 +4740,170 @@ private fun TransactionForm(
         color = financeThemeTextSecondary(activeTheme),
         fontSize = 12.sp
     )
+}
+
+@Composable
+private fun TransactionAuditScreen(
+    logs: List<TransactionAuditLog>,
+    activeTheme: AppThemePreset
+) {
+    var searchText by remember { mutableStateOf("") }
+    var selectedAction by remember { mutableStateOf("همه") }
+    val visibleLogs = logs.filter { log ->
+        val matchesAction = selectedAction == "همه" || log.action == selectedAction
+        val query = searchText.trim()
+        val matchesSearch = query.isBlank() ||
+            log.transactionType.contains(query, ignoreCase = true) ||
+            log.oldCategory.contains(query, ignoreCase = true) ||
+            log.newCategory.contains(query, ignoreCase = true) ||
+            log.oldNote.contains(query, ignoreCase = true) ||
+            log.newNote.contains(query, ignoreCase = true) ||
+            log.transactionDate.contains(query)
+        matchesAction && matchesSearch
+    }
+    val formatter = NumberFormat.getInstance(Locale("fa", "IR"))
+    val dateFormatter = remember {
+        SimpleDateFormat("yyyy/MM/dd - HH:mm", Locale("fa", "IR"))
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            "سوابق تغییرات تراکنش‌ها",
+            color = financeThemeTextPrimary(activeTheme),
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            "ثبت، ویرایش و حذف تراکنش‌ها به‌صورت محلی روی گوشی نگهداری می‌شود.",
+            color = financeThemeTextSecondary(activeTheme),
+            fontSize = 12.sp
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            shape = financeThemeShape(activeTheme, 18)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text("کل رویدادها", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    Text(formatter.format(logs.size), color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("نتایج فیلتر", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    Text(formatter.format(visibleLogs.size), color = activeTheme.primary, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        OutlinedTextField(
+            value = searchText,
+            onValueChange = { searchText = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("جست‌وجو در دسته، توضیحات یا تاریخ") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("همه", "ثبت", "ویرایش", "حذف").forEach { action ->
+                FilterChip(
+                    selected = selectedAction == action,
+                    onClick = { selectedAction = action },
+                    label = { Text(action) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+        if (visibleLogs.isEmpty()) {
+            EmptyCard(
+                message = if (logs.isEmpty()) "هنوز سابقه‌ای برای تراکنش‌ها ثبت نشده است." else "موردی با این فیلتر پیدا نشد.",
+                activeTheme = activeTheme
+            )
+        } else {
+            visibleLogs.forEach { log ->
+                val actionColor = when (log.action) {
+                    "حذف" -> financeThemeExpenseColor(activeTheme)
+                    "ثبت" -> financeThemeIncomeColor(activeTheme)
+                    else -> activeTheme.primary
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                    shape = financeThemeShape(activeTheme, 16),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, actionColor.copy(alpha = 0.35f))
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "${log.action} تراکنش ${log.transactionType}",
+                                color = actionColor,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                dateFormatter.format(Date(log.changedAt)),
+                                color = financeThemeTextSecondary(activeTheme),
+                                fontSize = 11.sp
+                            )
+                        }
+                        if (log.action == "ویرایش") {
+                            Text(
+                                "${formatter.format(log.oldAmount ?: 0L)} ← ${formatter.format(log.newAmount ?: 0L)} تومان",
+                                color = financeThemeTextPrimary(activeTheme)
+                            )
+                            Text(
+                                "دسته: ${log.oldCategory} ← ${log.newCategory}",
+                                color = financeThemeTextSecondary(activeTheme),
+                                fontSize = 12.sp
+                            )
+                            if (log.oldNote != log.newNote) {
+                                Text(
+                                    "توضیحات قبلی: ${log.oldNote.ifBlank { "بدون توضیح" }}",
+                                    color = financeThemeTextSecondary(activeTheme),
+                                    fontSize = 12.sp
+                                )
+                                Text(
+                                    "توضیحات جدید: ${log.newNote.ifBlank { "بدون توضیح" }}",
+                                    color = financeThemeTextSecondary(activeTheme),
+                                    fontSize = 12.sp
+                                )
+                            }
+                        } else {
+                            val amount = log.newAmount ?: log.oldAmount ?: 0L
+                            val category = log.newCategory.ifBlank { log.oldCategory }
+                            Text(
+                                "${formatter.format(amount)} تومان • دسته: $category",
+                                color = financeThemeTextPrimary(activeTheme)
+                            )
+                            val note = log.newNote.ifBlank { log.oldNote }
+                            if (note.isNotBlank()) {
+                                Text(note, color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                            }
+                        }
+                        Text(
+                            "تاریخ تراکنش: ${log.transactionDate}",
+                            color = financeThemeTextSecondary(activeTheme),
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
