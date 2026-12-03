@@ -7833,7 +7833,11 @@ private fun FinanceCalculator(
     var historyStage by remember { mutableStateOf(0) }
     var memoryExpanded by remember { mutableStateOf(false) }
     var display by remember { mutableStateOf("0") }
-    var memoryValue by remember { mutableStateOf(0.0) }
+    var memoryValue by remember {
+        mutableStateOf(
+            calculatorPrefs.getString("memory_value", "0")?.toDoubleOrNull() ?: 0.0
+        )
+    }
     var storedValue by remember { mutableStateOf<Double?>(null) }
     var pendingOperator by remember { mutableStateOf<String?>(null) }
     var startNewNumber by remember { mutableStateOf(false) }
@@ -8190,15 +8194,24 @@ private fun FinanceCalculator(
                                     onClick = {
                                         val current = display.toDoubleOrNull()
                                         when (memoryKey) {
-                                            "MC" -> memoryValue = 0.0
+                                            "MC" -> {
+                                                memoryValue = 0.0
+                                                calculatorPrefs.edit().putString("memory_value", "0").apply()
+                                            }
                                             "MR" -> {
                                                 display = formatNumber(memoryValue)
                                                 storedValue = null
                                                 pendingOperator = null
                                                 startNewNumber = true
                                             }
-                                            "M+" -> if (current != null) memoryValue += current
-                                            "M−" -> if (current != null) memoryValue -= current
+                                            "M+" -> if (current != null) {
+                                                memoryValue += current
+                                                calculatorPrefs.edit().putString("memory_value", memoryValue.toString()).apply()
+                                            }
+                                            "M−" -> if (current != null) {
+                                                memoryValue -= current
+                                                calculatorPrefs.edit().putString("memory_value", memoryValue.toString()).apply()
+                                            }
                                         }
                                     },
                                     modifier = Modifier.weight(1f).height(38.dp),
