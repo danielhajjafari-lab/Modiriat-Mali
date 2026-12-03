@@ -180,6 +180,10 @@ internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color.White
     else Color(0xFF080D18)
 
+internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
+    if (theme.id == "light" || theme.id == "ocean") Color(0xFF10232A)
+    else Color(0xFF080D18)
+
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF147A4A)
     else Color(0xFF62E6A5)
@@ -7446,7 +7450,7 @@ private fun SettingsScreen(
                     shape = financeThemeShape(activeTheme, 16),
                     colors = ButtonDefaults.buttonColors(
     containerColor = activeTheme.secondary,
-    contentColor = financeThemeOnPrimary(activeTheme)
+    contentColor = financeThemeOnSecondary(activeTheme)
 )
                 ) {
                     Text("بازنشانی تنظیمات")
@@ -9875,7 +9879,7 @@ private fun ReportScreen(
                     label = { Text(sort, fontSize = 11.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.secondary,
-                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        selectedLabelColor = financeThemeOnSecondary(activeTheme),
                         containerColor = activeTheme.surface,
                         labelColor = financeThemeTextSecondary(activeTheme)
                     )
