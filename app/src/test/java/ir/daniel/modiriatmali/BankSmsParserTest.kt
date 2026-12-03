@@ -144,4 +144,80 @@ class BankSmsParserTest {
         assertNull(parsed)
     }
 
+
+    @Test
+    fun parsesNationalBankSignedIncomeAndExpenseAmounts() {
+        val nationalRule = rule().copy(
+            bankName = "بانک ملی",
+            senderKeyword = "ملی",
+            unit = "ریال",
+            isDefault = true
+        )
+
+        val income = BankSmsParser.parse(
+            sender = "BANK",
+            message = "بانک ملی\\n۱۲۳۴۵۰+",
+            rules = listOf(nationalRule)
+        )
+        val expense = BankSmsParser.parse(
+            sender = "BANK",
+            message = "بانک ملی\\n۱۲۳۴۵۰-",
+            rules = listOf(nationalRule)
+        )
+
+        assertEquals("درآمد", income?.type)
+        assertEquals(12345L, income?.amountToman)
+        assertEquals("هزینه", expense?.type)
+        assertEquals(12345L, expense?.amountToman)
+    }
+
+    @Test
+    fun recognizesMehrIranNumericSenderFormat() {
+        val mehrRule = rule().copy(
+            bankName = "بانک مهر ایران",
+            senderKeyword = "UNMATCHED",
+            unit = "ریال",
+            isDefault = true
+        )
+
+        val parsed = BankSmsParser.parse(
+            sender = "09123456789",
+            message = "۱۲۳۴۵۰-\\n۱۴۰۵/۰۹/۱۲-۱۰:۲۰",
+            rules = listOf(mehrRule)
+        )
+
+        assertEquals("هزینه", parsed?.type)
+        assertEquals(12345L, parsed?.amountToman)
+    }
+
+    @Test
+    fun parsesBluInternetPurchaseAsExpense() {
+        val bluRule = rule().copy(
+            bankName = "بلو",
+            senderKeyword = "BLU",
+            expenseKeywords = "خرید اینترنتی,خرید"
+        )
+
+        val parsed = BankSmsParser.parse(
+            sender = "BLU",
+            message = "خرید اینترنتی مبلغ: ۷۵۰۰۰ تومان",
+            rules = listOf(bluRule)
+        )
+
+        assertEquals("بلو", parsed?.bankName)
+        assertEquals("هزینه", parsed?.type)
+        assertEquals(75000L, parsed?.amountToman)
+    }
+
+    @Test
+    fun doesNotTreatAccountBalanceAsTransactionAmount() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "برداشت\\nمانده حساب: ۹۹۹۹۹ تومان",
+            rules = listOf(rule(amountStart = ""))
+        )
+
+        assertNull(parsed)
+    }
+
 }
