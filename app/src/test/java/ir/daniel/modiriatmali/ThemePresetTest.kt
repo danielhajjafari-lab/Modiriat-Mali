@@ -92,6 +92,17 @@ class ThemePresetTest {
     }
 
     @Test
+    fun buttonForegroundMeetsReadableContrastOnSecondaryForAllThemes() {
+        appThemePresets.forEach { theme ->
+            val foreground = financeThemeOnSecondary(theme)
+            assertTrue(
+                "${theme.id}: button text on secondary",
+                contrastRatio(foreground, theme.secondary) >= 4.5
+            )
+        }
+    }
+
+    @Test
     fun incomeAndExpenseColorsMeetReadableContrastForAllThemes() {
         appThemePresets.forEach { theme ->
             val income = financeThemeIncomeColor(theme)
