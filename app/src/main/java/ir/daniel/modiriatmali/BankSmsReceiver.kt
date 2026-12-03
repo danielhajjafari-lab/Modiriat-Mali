@@ -50,7 +50,7 @@ val parsed = BankSmsParser.parse(
             ?: System.currentTimeMillis()
         val normalizedSender = BankSmsParser.normalizeDigits(sender).trim()
         val normalizedBody = BankSmsParser.normalizeDigits(messageBody)
-            .replace("\\s+".toRegex(), " ")
+            .replace("\s+".toRegex(), " ")
             .trim()
         val fingerprintSource = "$normalizedSender|$normalizedBody|$receivedAt"
         val fingerprint = MessageDigest.getInstance("SHA-256")
