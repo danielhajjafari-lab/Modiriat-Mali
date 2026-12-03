@@ -1975,6 +1975,17 @@ val themePreferences = remember {
 }
 val currency = themePreferences.getString("currency", "تومان") ?: "تومان"
     val dateFormat = themePreferences.getString("date_format", "شمسی") ?: "شمسی"
+
+var selectedThemeId by remember {
+    mutableStateOf(
+        themePreferences.getString("theme_id", "neon") ?: "neon"
+    )
+}
+
+val activeTheme = appThemePresets.firstOrNull {
+    it.id == selectedThemeId
+} ?: appThemePresets.first()
+
 var page by remember {
     mutableStateOf("خانه")
 }
@@ -2181,16 +2192,6 @@ LaunchedEffect(Unit) {
 }
 
 val confirmDelete = themePreferences.getBoolean("confirm_delete", true)
-var selectedThemeId by remember {
-    mutableStateOf(
-        themePreferences.getString("theme_id", "neon") ?: "neon"
-    )
-}
-
-val activeTheme = appThemePresets.firstOrNull {
-    it.id == selectedThemeId
-} ?: appThemePresets.first()
-
 val personalizationPrefs = remember {
     context.getSharedPreferences("finance_personalization", Context.MODE_PRIVATE)
 }
