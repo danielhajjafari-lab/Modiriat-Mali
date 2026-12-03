@@ -188,7 +188,6 @@ var rule = matchingRules.sortedWith(
 
             val hasMehrFormat =
                 senderLooksNumeric &&
-                normalized.contains("مانده") &&
                 mehrAmountRegex.containsMatchIn(normalized) &&
                 mehrDateRegex.containsMatchIn(normalized)
 
