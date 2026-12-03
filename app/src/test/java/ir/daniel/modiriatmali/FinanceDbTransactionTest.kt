@@ -82,6 +82,43 @@ class FinanceDbTransactionTest {
     }
 
     @Test
+    fun fullTransactionLifecycleKeepsAuditAndNotificationsInOrder() {
+        db.add("درآمد", 200000L, "فروش", "فروش وسیله")
+        val created = db.all().single()
+
+        db.update(
+            created.copy(
+                amount = 175000L,
+                category = "درآمد متفرقه",
+                note = "اصلاح مبلغ فروش"
+            )
+        )
+        db.delete(created.id)
+
+        assertTrue(db.all().isEmpty())
+
+        val audits = db.getTransactionAuditLogs()
+        assertEquals(3, audits.size)
+        assertEquals(listOf("حذف", "ویرایش", "ثبت"), audits.map { it.action })
+
+        val editAudit = audits[1]
+        assertEquals(200000L, editAudit.oldAmount)
+        assertEquals(175000L, editAudit.newAmount)
+        assertEquals("فروش", editAudit.oldCategory)
+        assertEquals("درآمد متفرقه", editAudit.newCategory)
+        assertEquals("فروش وسیله", editAudit.oldNote)
+        assertEquals("اصلاح مبلغ فروش", editAudit.newNote)
+        assertEquals("درآمد", editAudit.transactionType)
+
+        val notifications = db.getNotifications()
+        assertEquals(3, notifications.size)
+        assertEquals(
+            listOf("تراکنش حذف شد", "تراکنش ویرایش شد", "درآمد جدید ثبت شد"),
+            notifications.map { it.title }
+        )
+    }
+
+    @Test
     fun deletingUnknownIdDoesNotCreateAuditOrNotification() {
         db.delete(999999L)
 
