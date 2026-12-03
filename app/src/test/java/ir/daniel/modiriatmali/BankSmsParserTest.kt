@@ -146,6 +146,22 @@ class BankSmsParserTest {
 
 
     @Test
+    fun normalizesSmsBodyWhitespaceForDuplicateDetection() {
+        val first = normalizeSmsFingerprintBody("خرید\nمبلغ: ۷۵۰۰۰   تومان")
+        val second = normalizeSmsFingerprintBody("خرید   مبلغ: 75000 تومان")
+
+        assertEquals(first, second)
+    }
+
+    @Test
+    fun normalizesArabicDigitsInSmsFingerprintBody() {
+        assertEquals(
+            "واریز مبلغ: 12000 تومان",
+            normalizeSmsFingerprintBody("واریز\tمبلغ: ١٢٠٠٠ تومان")
+        )
+    }
+
+    @Test
     fun parsesNationalBankSignedIncomeAndExpenseAmounts() {
         val nationalRule = rule().copy(
             bankName = "بانک ملی",
