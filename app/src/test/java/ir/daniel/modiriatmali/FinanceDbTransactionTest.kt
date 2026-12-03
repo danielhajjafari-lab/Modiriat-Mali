@@ -74,7 +74,7 @@ class FinanceDbTransactionTest {
         db.delete(transaction.id)
 
         assertTrue(db.all().isEmpty())
-        val audit = db.getTransactionAuditLogs().last()
+        val audit = db.getTransactionAuditLogs().first()
         assertEquals("حذف", audit.action)
         assertEquals(70000L, audit.oldAmount)
         assertEquals("خرید", audit.oldCategory)
