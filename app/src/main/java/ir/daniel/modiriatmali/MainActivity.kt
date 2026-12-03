@@ -1973,8 +1973,8 @@ LaunchedEffect(pendingSmsId) {
 if (pendingSmsToCategorize != null) {
 
     val sms = pendingSmsToCategorize!!
-
     val categories = db.getCategories(sms.type)
+    var customSmsCategory by remember(sms.id) { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = {
@@ -1987,36 +1987,27 @@ if (pendingSmsToCategorize != null) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 350.dp)
+                    .heightIn(max = 390.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-
                 Text("بانک: ${sms.bankName}")
-
                 Text("نوع تراکنش: ${sms.type}")
-
                 Text(
-                    "مبلغ: ${
-                        NumberFormat.getInstance(
-                            Locale("fa", "IR")
-                        ).format(sms.amount)
-                    } تومان"
+                    "مبلغ: ${NumberFormat.getInstance(Locale("fa", "IR")).format(sms.amount)} تومان",
+                    fontWeight = FontWeight.Bold
                 )
-
                 Divider()
-
                 Text(
                     "این تراکنش را در کدام دسته ثبت کنم؟",
                     fontWeight = FontWeight.Bold
                 )
 
                 if (categories.isEmpty()) {
-                    Text("برای این نوع تراکنش هنوز دسته‌ای تعریف نشده است.")
+                    Text("برای این نوع تراکنش دسته‌ای تعریف نشده؛ می‌توانی همین‌جا دسته جدید بسازی.")
                 }
 
                 categories.forEach { category ->
-
                     OutlinedButton(
                         onClick = {
                             db.add(
@@ -2025,17 +2016,54 @@ if (pendingSmsToCategorize != null) {
                                 category = category,
                                 note = "ثبت خودکار از پیامک بانک ${sms.bankName}"
                             )
-
                             db.deletePendingSms(sms.id)
-
                             refresh++
-
                             pendingSmsToCategorize = null
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(category)
                     }
+                }
+
+                Divider()
+                OutlinedTextField(
+                    value = customSmsCategory,
+                    onValueChange = { customSmsCategory = it },
+                    label = { Text("نام دسته جدید") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Button(
+                    onClick = {
+                        val categoryName = customSmsCategory.trim()
+                        if (categoryName.isBlank()) {
+                            Toast.makeText(context, "نام دسته را وارد کن", Toast.LENGTH_SHORT).show()
+                        } else {
+                            val alreadyExists = categories.any {
+                                it.equals(categoryName, ignoreCase = true)
+                            }
+                            val categoryReady = alreadyExists ||
+                                db.addCategory(sms.type, categoryName)
+                            if (categoryReady) {
+                                db.add(
+                                    type = sms.type,
+                                    amount = sms.amount,
+                                    category = categoryName,
+                                    note = "ثبت خودکار از پیامک بانک ${sms.bankName}"
+                                )
+                                db.deletePendingSms(sms.id)
+                                refresh++
+                                pendingSmsToCategorize = null
+                            } else {
+                                Toast.makeText(context, "ساخت دسته انجام نشد؛ شاید این نام تکراری باشد", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = customSmsCategory.isNotBlank()
+                ) {
+                    Text("ساخت دسته و ثبت تراکنش")
                 }
             }
         },
@@ -2046,6 +2074,18 @@ if (pendingSmsToCategorize != null) {
                 }
             ) {
                 Text("بعداً ثبت می‌کنم")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    db.deletePendingSms(sms.id)
+                    refresh++
+                    pendingSmsToCategorize = null
+                    Toast.makeText(context, "پیامک نادیده گرفته شد", Toast.LENGTH_SHORT).show()
+                }
+            ) {
+                Text("نادیده گرفتن")
             }
         }
     )
