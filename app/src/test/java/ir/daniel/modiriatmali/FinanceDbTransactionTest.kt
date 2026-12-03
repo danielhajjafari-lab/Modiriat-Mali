@@ -54,8 +54,8 @@ class FinanceDbTransactionTest {
         db.update(original.copy(amount = 55000L, category = "رفت‌وآمد", note = "تاکسی"))
 
         val updated = db.all().single()
-        val audit = db.getTransactionAuditLogs().last()
-        val notification = db.getNotifications().last()
+        val audit = db.getTransactionAuditLogs().first()
+        val notification = db.getNotifications().first()
 
         assertEquals(55000L, updated.amount)
         assertEquals("رفت‌وآمد", updated.category)
@@ -78,7 +78,7 @@ class FinanceDbTransactionTest {
         assertEquals("حذف", audit.action)
         assertEquals(70000L, audit.oldAmount)
         assertEquals("خرید", audit.oldCategory)
-        assertEquals("تراکنش حذف شد", db.getNotifications().last().title)
+        assertEquals("تراکنش حذف شد", db.getNotifications().first().title)
     }
 
     @Test
