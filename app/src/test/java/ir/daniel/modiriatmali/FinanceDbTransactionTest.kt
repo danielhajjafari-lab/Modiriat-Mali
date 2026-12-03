@@ -47,6 +47,27 @@ class FinanceDbTransactionTest {
     }
 
     @Test
+    fun transactionAuditAndNotificationSurviveDatabaseReopen() {
+        db.add("درآمد", 310000L, "پروژه", "دستمزد پروژه")
+
+        db.close()
+        db = FinanceDb(context)
+
+        val transaction = db.all().single()
+        val audit = db.getTransactionAuditLogs().single()
+        val notification = db.getNotifications().single()
+
+        assertEquals("درآمد", transaction.type)
+        assertEquals(310000L, transaction.amount)
+        assertEquals("پروژه", transaction.category)
+        assertEquals("دستمزد پروژه", transaction.note)
+        assertEquals("ثبت", audit.action)
+        assertEquals(310000L, audit.newAmount)
+        assertEquals("پروژه", audit.newCategory)
+        assertEquals("درآمد جدید ثبت شد", notification.title)
+    }
+
+    @Test
     fun updateStoresOldAndNewValuesAndNotification() {
         db.add("هزینه", 40000L, "خوراک", "ناهار")
         val original = db.all().single()
