@@ -920,106 +920,126 @@ fun setDailyLimit(amount: Long) {
         category: String,
         note: String
     ) {
-        val values = ContentValues().apply {
-            put("type", type)
-            put("amount", amount)
-            put("category", category)
-            put("note", note)
-            put(
-                "date",
-                SimpleDateFormat(
-                    "yyyy/MM/dd HH:mm",
-                    Locale("fa", "IR")
-                ).format(Date())
-            )
-        }
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val transactionDate = SimpleDateFormat(
+                "yyyy/MM/dd HH:mm",
+                Locale("fa", "IR")
+            ).format(Date())
 
-        val insertedId = writableDatabase.insertOrThrow(
-            "transactions",
-            null,
-            values
-        )
-        recordTransactionAudit(
-            action = "ثبت",
-            transactionType = type,
-            newAmount = amount,
-            newCategory = category,
-            newNote = note,
-            transactionDate = values.getAsString("date") ?: ""
-        )
-        val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(amount)
-        addNotification(
-            title = if (type == "درآمد") "درآمد جدید ثبت شد" else "هزینه جدید ثبت شد",
-            message = "$amountText تومان در دسته «$category» ثبت شد.",
-            targetPage = "جستجو و تاریخچه"
-        )
+            val values = ContentValues().apply {
+                put("type", type)
+                put("amount", amount)
+                put("category", category)
+                put("note", note)
+                put("date", transactionDate)
+            }
+
+            db.insertOrThrow("transactions", null, values)
+            recordTransactionAudit(
+                action = "ثبت",
+                transactionType = type,
+                newAmount = amount,
+                newCategory = category,
+                newNote = note,
+                transactionDate = transactionDate
+            )
+
+            val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(amount)
+            addNotification(
+                title = if (type == "درآمد") "درآمد جدید ثبت شد" else "هزینه جدید ثبت شد",
+                message = "$amountText تومان در دسته «$category» ثبت شد.",
+                targetPage = "جستجو و تاریخچه"
+            )
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     fun update(item: MoneyTransaction) {
-        val previous = all().firstOrNull { it.id == item.id }
-        val values = ContentValues().apply {
-            put("amount", item.amount)
-            put("category", item.category)
-            put("note", item.note)
-        }
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val previous = all().firstOrNull { it.id == item.id } ?: return
+            val values = ContentValues().apply {
+                put("amount", item.amount)
+                put("category", item.category)
+                put("note", item.note)
+            }
 
-        val changed = writableDatabase.update(
-            "transactions",
-            values,
-            "id = ?",
-            arrayOf(item.id.toString())
-        )
-        if (changed > 0) {
-            previous?.let { old ->
+            val changed = db.update(
+                "transactions",
+                values,
+                "id = ?",
+                arrayOf(item.id.toString())
+            )
+            if (changed > 0) {
                 recordTransactionAudit(
                     action = "ویرایش",
-                    transactionType = item.type,
-                    oldAmount = old.amount,
+                    transactionType = previous.type,
+                    oldAmount = previous.amount,
                     newAmount = item.amount,
-                    oldCategory = old.category,
+                    oldCategory = previous.category,
                     newCategory = item.category,
-                    oldNote = old.note,
+                    oldNote = previous.note,
                     newNote = item.note,
-                    transactionDate = item.date
+                    transactionDate = previous.date
+                )
+                val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount)
+                addNotification(
+                    title = "تراکنش ویرایش شد",
+                    message = "تراکنش ${previous.type} به مبلغ $amountText تومان به‌روزرسانی شد.",
+                    targetPage = "جستجو و تاریخچه"
                 )
             }
-            val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount)
-            addNotification(
-                title = "تراکنش ویرایش شد",
-                message = "تراکنش ${item.type} به مبلغ $amountText تومان به‌روزرسانی شد.",
-                targetPage = "جستجو و تاریخچه"
-            )
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
     }
 
     fun delete(id: Long) {
-        val item = all().firstOrNull { it.id == id } ?: return
-        delete(item)
+        deleteById(id)
     }
 
     fun delete(item: MoneyTransaction) {
-        val changed = writableDatabase.delete(
-            "transactions",
-            "id = ?",
-            arrayOf(item.id.toString())
-        )
-        if (changed > 0) {
-            recordTransactionAudit(
-                action = "حذف",
-                transactionType = item.type,
-                oldAmount = item.amount,
-                oldCategory = item.category,
-                oldNote = item.note,
-                transactionDate = item.date
+        deleteById(item.id)
+    }
+
+    private fun deleteById(id: Long) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val item = all().firstOrNull { it.id == id } ?: return
+            val changed = db.delete(
+                "transactions",
+                "id = ?",
+                arrayOf(id.toString())
             )
-            val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount)
-            addNotification(
-                title = "تراکنش حذف شد",
-                message = "تراکنش ${item.type} از دسته «${item.category}» به مبلغ $amountText تومان حذف شد.",
-                targetPage = "جستجو و تاریخچه"
-            )
+            if (changed > 0) {
+                recordTransactionAudit(
+                    action = "حذف",
+                    transactionType = item.type,
+                    oldAmount = item.amount,
+                    oldCategory = item.category,
+                    oldNote = item.note,
+                    transactionDate = item.date
+                )
+                val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount)
+                addNotification(
+                    title = "تراکنش حذف شد",
+                    message = "تراکنش از دسته «${item.category}» به مبلغ $amountText تومان حذف شد.",
+                    targetPage = "جستجو و تاریخچه"
+                )
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
     }
+
 fun createSavingsTable(db: SQLiteDatabase) {
     db.execSQL(
         """
