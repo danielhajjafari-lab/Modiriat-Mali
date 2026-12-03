@@ -177,7 +177,7 @@ internal fun financeThemeCardText(themeId: String): Color =
     else Color.White
 
 internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
-    if (theme.id == "light" || theme.id == "ocean") Color(0xFF102018)
+    if (theme.id == "light" || theme.id == "ocean") Color.White
     else Color(0xFF080D18)
 
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
@@ -207,7 +207,7 @@ internal val appThemePresets = listOf(
         "light", "ساده و مینیمال", "سفید و سبز ملایم",
         "🌿",
         Color(0xFFF4F7F5), Color(0xFFFFFFFF),
-        Color(0xFF24B982), Color(0xFF68CFA5)
+        Color(0xFF16835A), Color(0xFF68CFA5)
     ),
 
     AppThemePreset(
@@ -221,7 +221,7 @@ internal val appThemePresets = listOf(
         "ocean", "مدرن و مرتب", "سفید و سبز فیروزه‌ای",
         "🌊",
         Color(0xFFF0F7F7), Color(0xFFFFFFFF),
-        Color(0xFF16BFA0), Color(0xFF278BDB)
+        Color(0xFF0B806D), Color(0xFF278BDB)
     ),
 
     AppThemePreset(
