@@ -10545,7 +10545,7 @@ tempDatabase.delete()
 
     editor.apply()
 }
-private fun smartSupportDestination(question: String): String? {
+internal fun smartSupportDestination(question: String): String? {
     val normalized = question
         .trim()
         .lowercase()
