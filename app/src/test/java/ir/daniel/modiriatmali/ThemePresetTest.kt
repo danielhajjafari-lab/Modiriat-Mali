@@ -23,6 +23,22 @@ class ThemePresetTest {
     }
 
     @Test
+    fun summaryAndHomeActionCardTextMeetsContrastForAllThemes() {
+        appThemePresets.forEach { theme ->
+            val cardText = financeThemeCardText(theme.id)
+
+            assertTrue(
+                "${theme.id}: card text on background",
+                contrastRatio(cardText, theme.background) >= 4.5
+            )
+            assertTrue(
+                "${theme.id}: card text on surface",
+                contrastRatio(cardText, theme.surface) >= 4.5
+            )
+        }
+    }
+
+    @Test
     fun primaryAndSecondaryTextMeetReadableContrastOnThemeBackgroundAndSurface() {
         appThemePresets.forEach { theme ->
             val primary = financeThemeTextPrimary(theme)

@@ -172,6 +172,10 @@ internal fun financeThemeTextSecondary(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF52636A)
     else Color(0xFFD0D5E4)
 
+internal fun financeThemeCardText(themeId: String): Color =
+    if (themeId == "light" || themeId == "ocean") Color(0xFF26352A)
+    else Color.White
+
 private fun financeThemeOnPrimary(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF102018)
     else Color(0xFF080D18)
@@ -5773,14 +5777,14 @@ private fun SummaryCard(
 
                 Text(
                     title,
-                    color = if (themeId == "light") Color(0xFF26352A) else Color.White,
+                    color = financeThemeCardText(themeId),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
                     amount,
-                    color = if (themeId == "light") Color(0xFF26352A) else Color.White,
+                    color = financeThemeCardText(themeId),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -5965,7 +5969,7 @@ private fun QuickAction(
 
                 Text(
                     label,
-                    color = if (themeId == "light") Color(0xFF26352A) else Color.White,
+                    color = financeThemeCardText(themeId),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
