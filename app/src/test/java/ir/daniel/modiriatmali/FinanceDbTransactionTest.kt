@@ -140,6 +140,34 @@ class FinanceDbTransactionTest {
     }
 
     @Test
+    fun updateChangesOnlyEditableFieldsAndKeepsOriginalTypeAndDate() {
+        db.add("درآمد", 260000L, "حقوق", "حقوق آذر")
+        val original = db.all().single()
+
+        db.update(
+            original.copy(
+                type = "هزینه",
+                amount = 245000L,
+                category = "درآمد متفرقه",
+                note = "اصلاح توضیحات",
+                date = "1405/01/01 00:00"
+            )
+        )
+
+        val updated = db.all().single()
+        val audit = db.getTransactionAuditLogs().first()
+
+        assertEquals("درآمد", updated.type)
+        assertEquals(original.date, updated.date)
+        assertEquals(245000L, updated.amount)
+        assertEquals("درآمد", audit.transactionType)
+        assertEquals(original.date, audit.transactionDate)
+        assertEquals("حقوق", audit.oldCategory)
+        assertEquals("درآمد متفرقه", audit.newCategory)
+        assertEquals("تراکنش ویرایش شد", db.getNotifications().first().title)
+    }
+
+    @Test
     fun updatingUnknownIdDoesNotCreateAuditOrNotification() {
         db.update(
             MoneyTransaction(
