@@ -207,7 +207,7 @@ internal val appThemePresets = listOf(
         "light", "ساده و مینیمال", "سفید و سبز ملایم",
         "🌿",
         Color(0xFFF4F7F5), Color(0xFFFFFFFF),
-        Color(0xFF16835A), Color(0xFF68CFA5)
+        Color(0xFF147A53), Color(0xFF68CFA5)
     ),
 
     AppThemePreset(
@@ -221,7 +221,7 @@ internal val appThemePresets = listOf(
         "ocean", "مدرن و مرتب", "سفید و سبز فیروزه‌ای",
         "🌊",
         Color(0xFFF0F7F7), Color(0xFFFFFFFF),
-        Color(0xFF0B806D), Color(0xFF278BDB)
+        Color(0xFF0A7867), Color(0xFF278BDB)
     ),
 
     AppThemePreset(
