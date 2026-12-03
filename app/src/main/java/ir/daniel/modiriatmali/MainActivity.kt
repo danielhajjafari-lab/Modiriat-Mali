@@ -2134,7 +2134,10 @@ if (pendingSmsToCategorize != null) {
             ) {
                 Text("نادیده گرفتن")
             }
-        }
+        },
+        containerColor = activeTheme.surface,
+        titleContentColor = financeThemeTextPrimary(activeTheme),
+        textContentColor = financeThemeTextSecondary(activeTheme)
     )
 }
 
@@ -2555,7 +2558,10 @@ if (pendingPrivatePage != null) {
             ) {
                 Text("انصراف")
             }
-        }
+        },
+        containerColor = activeTheme.surface,
+        titleContentColor = financeThemeTextPrimary(activeTheme),
+        textContentColor = financeThemeTextSecondary(activeTheme)
     )
 }
 
@@ -4760,14 +4766,15 @@ private fun TransactionForm(
 
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            containerColor = activeTheme.surface
         ) {
             categories.forEach { item ->
                 DropdownMenuItem(
                     text = {
                         Text(
                             item,
-                            color = financeThemeTextSecondary(activeTheme)
+                            color = financeThemeTextPrimary(activeTheme)
                         )
                     },
                     onClick = {
