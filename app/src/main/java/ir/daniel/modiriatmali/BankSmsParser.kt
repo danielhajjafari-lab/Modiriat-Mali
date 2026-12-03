@@ -36,9 +36,32 @@ object BankSmsParser {
     private val amountLabels = listOf(
         "مبلغ تراکنش",
         "مبلغ واریزی",
+        "مبلغ دریافتی",
+        "مبلغ واریز",
         "مبلغ برداشت",
+        "مبلغ خرید",
+        "مبلغ انتقال",
+        "مبلغ پرداخت",
+        "مبلغ کسر شده",
         "به مبلغ",
         "مبلغ"
+    )
+
+    private val balanceMarkers = listOf(
+        "مانده حساب",
+        "موجودی حساب",
+        "موجودی",
+        "مانده"
+    )
+
+    private val nonAmountNumberLabels = listOf(
+        "شماره کارت",
+        "شماره حساب",
+        "شماره پیگیری",
+        "کد پیگیری",
+        "شماره مرجع",
+        "شناسه",
+        "شبا"
     )
 
     private val signedAmountRegex = Regex(
@@ -184,16 +207,20 @@ var rule = matchingRules.sortedWith(
 
         // اگر موجودی در ادامه همان خط پیامک آمده باشد، فقط بخش بعد از
         // کلیدواژه موجودی را کنار می‌گذاریم؛ خود مبلغ تراکنش حفظ می‌شود.
+        val activeBalanceMarkers = (balanceMarkers + balanceKeyword)
+            .map { normalizeDigits(it.trim()) }
+            .filter { it.isNotBlank() }
+            .distinct()
+
         val lines = normalized.lines().mapNotNull { line ->
             if (line.isBlank()) {
                 null
-            } else if (balanceKeyword.isBlank()) {
-                line
             } else {
-                line.substringBefore(
-                    balanceKeyword,
-                    line
-                ).takeIf { it.isNotBlank() }
+                val marker = activeBalanceMarkers.firstOrNull {
+                    line.contains(it, ignoreCase = true)
+                }
+                (marker?.let { line.substringBefore(it) } ?: line)
+                    .takeIf { it.isNotBlank() }
             }
         }
 
@@ -327,9 +354,35 @@ var rule = matchingRules.sortedWith(
                 normalizedCandidate
             }
 
-            val amountText =
-                numberRegex.find(amountSource)?.value
-                    ?: continue
+            val hasExplicitAmountLabel = amountLabel != null
+            val safeAmountSource = if (hasExplicitAmountLabel) {
+                amountSource
+            } else {
+                var cleaned = amountSource
+                nonAmountNumberLabels.forEach { label ->
+                    cleaned = cleaned.replace(
+                        Regex(
+                            Regex.escape(label) +
+                                """\s*[:：]?\s*\d[\d\s,٬-]*""",
+                            RegexOption.IGNORE_CASE
+                        ),
+                        " "
+                    )
+                }
+                cleaned
+                    .replace(Regex("""\d{4}/\d{1,2}/\d{1,2}"""), " ")
+                    .replace(Regex("""\d{1,2}:\d{2}"""), " ")
+            }
+
+            val amountText = if (hasExplicitAmountLabel) {
+                numberRegex.find(safeAmountSource)?.value
+            } else {
+                numberRegex.findAll(safeAmountSource)
+                    .map { it.value }
+                    .lastOrNull { candidate ->
+                        candidate.count(Char::isDigit) in 1..12
+                    }
+            } ?: continue
 
             val parsedNumber = amountText
                 .replace(",", "")
