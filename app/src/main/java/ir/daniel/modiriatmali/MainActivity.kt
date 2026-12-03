@@ -4249,7 +4249,13 @@ alerts.forEach { alert ->
                 FilterChip(
                     selected = notificationFilter == filter,
                     onClick = { notificationFilter = filter },
-                    label = { Text(filter) }
+                    label = { Text(filter) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
                 )
             }
         }
@@ -8560,13 +8566,25 @@ private fun DebtScreen(
                     FilterChip(
                         selected = type == "طلب از دیگران",
                         onClick = { type = "طلب از دیگران" },
-                        label = { Text("طلب از دیگران") }
+                        label = { Text("طلب از دیگران") },
+                        colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
                     )
 
                     FilterChip(
                         selected = type == "بدهی به دیگران",
                         onClick = { type = "بدهی به دیگران" },
-                        label = { Text("بدهی به دیگران") }
+                        label = { Text("بدهی به دیگران") },
+                        colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
                     )
                 }
 
@@ -8715,7 +8733,17 @@ private fun DebtScreen(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             listOf("همه", "طلب‌ها", "بدهی‌ها", "مانده‌دار", "تسویه‌شده").forEach { option ->
-                FilterChip(selected = debtFilter == option, onClick = { debtFilter = option }, label = { Text(option) })
+                FilterChip(
+                    selected = debtFilter == option,
+                    onClick = { debtFilter = option },
+                    label = { Text(option) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
             }
         }
         Row(
@@ -8723,7 +8751,17 @@ private fun DebtScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf("جدیدترین", "بیشترین مانده", "نام شخص").forEach { option ->
-                FilterChip(selected = debtSort == option, onClick = { debtSort = option }, label = { Text(option) })
+                FilterChip(
+                    selected = debtSort == option,
+                    onClick = { debtSort = option },
+                    label = { Text(option) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
             }
         }
         Text(
@@ -9098,7 +9136,13 @@ private fun BankManagementScreen(
                 FilterChip(
                     selected = bankSort == option,
                     onClick = { bankSort = option },
-                    label = { Text(option) }
+                    label = { Text(option) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
                 )
             }
         }
@@ -9423,7 +9467,17 @@ private fun SavingsScreen(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             listOf("پیشرفت بیشتر", "بیشترین مبلغ باقی‌مانده", "نام هدف", "جدیدترین").forEach { option ->
-                FilterChip(selected = goalSort == option, onClick = { goalSort = option }, label = { Text(option) })
+                FilterChip(
+                    selected = goalSort == option,
+                    onClick = { goalSort = option },
+                    label = { Text(option) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
             }
         }
         Text(
