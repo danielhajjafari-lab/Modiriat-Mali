@@ -8355,7 +8355,6 @@ private fun FinanceCalculator(
                 }
             }
         }
-    }
 }
 
 @Composable
