@@ -10579,7 +10579,7 @@ private fun smartSupportDestination(question: String): String? {
 private fun smartSupportAnswer(destination: String): String = when (destination) {
     "خانه" -> "برای دیدن نمای کلی و میانبرهای اصلی، گزینه «خانه» را از منوی کناری انتخاب کن. از کارت‌های صفحه اصلی یا منوی کناری می‌توانی به بخش‌های مختلف بروی."
     "تنظیمات" -> "از منوی کناری، بخش «تنظیمات» را باز کن. برای تغییر ظاهر و آیکون برنامه، وارد «شخصی‌سازی» شو؛ نام برنامه ثابت است."
-    "پشتیبانی هوشمند" -> "این بخش در نسخه فعلی راهنمای آفلاین و جست‌وجوی موضوعی دارد. سؤال را با نام صفحه یا کار موردنظر بنویس و برای بازکردن صفحه مربوط، دکمه «رفتن به بخش مرتبط» را بزن. پاسخگوی آنلاین هنوز فعال نیست."
+    "پشتیبانی هوشمند" -> "این بخش راهنمای آفلاین و جست‌وجوی موضوعی دارد. سؤال را با نام صفحه یا کار موردنظر بنویس و برای بازکردن صفحه مربوط، دکمه «رفتن به بخش مرتبط» را بزن. پاسخگوی آنلاین در آپدیت‌های بعدی فعال می‌شود."
     "ماشین‌حساب" -> "از صفحه اصلی یا منوی کناری ماشین‌حساب را باز کن. عددها و عملگرها را وارد کن؛ محاسبات و تاریخچه محاسبه‌ها در همان بخش در دسترس‌اند."
     "پس‌انداز" -> "برای شروع، در بخش پس‌انداز هدفی با نام و مبلغ موردنظر بساز. برای افزایش موجودی، واریز و برای کم‌کردن آن، برداشت ثبت کن. در صفحه همان هدف، موجودی فعلی، مبلغ باقی‌مانده تا رسیدن به هدف و تاریخچه واریزها و برداشت‌ها را بررسی کن."
     "قرض و بدهی" -> "در بخش قرض و بدهی، مورد جدید بساز و مشخص کن پول را قرض داده‌ای یا گرفته‌ای. مبلغ، شخص و توضیحات را ثبت کن؛ هنگام پس‌دادن یا دریافت پول، پرداخت یا دریافت مربوط را ثبت کن تا مانده و سوابق هر مورد قابل پیگیری باشد."
@@ -10652,7 +10652,7 @@ private fun SmartSupportScreen(
         HelpItem("ابزارها", "مرکز اعلان‌ها", "از منوی برنامه وارد مرکز اعلان‌ها شو تا هشدارها و پیام‌های برنامه را ببینی. اعلان را باز کن تا جزئیات و در صورت وجود، مسیر رفتن به بخش مرتبط را مشاهده کنی."),
         HelpItem("شروع کار", "خانه و داشبورد", "صفحه خانه نمای کلی برنامه و میانبرهای اصلی را نشان می‌دهد. برای رفتن به هر بخش از کارت‌های صفحه اصلی یا منوی کناری استفاده کن. برای برگشت به خانه، گزینه «خانه» را از منو انتخاب کن."),
         HelpItem("تنظیمات", "تنظیمات برنامه", "از منوی کناری وارد «تنظیمات» شو تا تنظیمات عمومی و گزینه‌های قابل پیکربندی برنامه را ببینی. ظاهر و آیکون در بخش جداگانه «شخصی‌سازی» تنظیم می‌شوند."),
-        HelpItem("ابزارها", "راهنمای پشتیبانی هوشمند", "این نسخه از راهنمای آفلاین استفاده می‌کند: سؤال را فارسی و با نام بخش یا کاری که می‌خواهی انجام بدهی بنویس، یا از جست‌وجو و دسته‌بندی سؤالات پرتکرار استفاده کن. برای پاسخ‌های مرتبط، دکمه «رفتن به بخش مرتبط» را بزن. این قابلیت مدل هوش مصنوعی مکالمه‌ای کامل نیست و پاسخگوی آنلاین هنوز فعال نشده است."),
+        HelpItem("ابزارها", "راهنمای پشتیبانی هوشمند", "این نسخه از راهنمای آفلاین استفاده می‌کند: سؤال را فارسی و با نام بخش یا کاری که می‌خواهی انجام بدهی بنویس، یا از جست‌وجو و دسته‌بندی سؤالات پرتکرار استفاده کن. برای پاسخ‌های مرتبط، دکمه «رفتن به بخش مرتبط» را بزن. این راهنما فعلاً بر اساس مطالب داخلی برنامه پاسخ می‌دهد و پاسخگوی آنلاین در آپدیت‌های بعدی فعال می‌شود."),
         HelpItem("تنظیمات", "تغییر آیکون برنامه", "از منوی کناری وارد «شخصی‌سازی» شو و از قسمت آیکون‌ها، طرح دلخواه را انتخاب کن. تغییر آیکون فقط ظاهر میانبر برنامه را عوض می‌کند."),
         HelpItem("تنظیمات", "تغییر نام برنامه", "نام برنامه در این نسخه ثابت و «مدیریت مالی» است و گزینه‌ای برای تغییر نام در برنامه وجود ندارد. برای شخصی‌سازی ظاهر، می‌توانی آیکون برنامه و تم را تغییر بدهی."),
         HelpItem("تنظیمات", "خوانایی نوشته‌ها در تم‌ها", "اگر نوشته‌ای در یک تم کم‌رنگ یا ناخواناست، تم دیگری را از شخصی‌سازی انتخاب کن. در طراحی تم‌ها باید رنگ متن اصلی، متن فرعی، پس‌زمینه و کارت‌ها کنتراست کافی داشته باشند؛ گزارش مورد خاص را همراه نام تم و صفحه بررسی کن."),
@@ -10826,6 +10826,81 @@ private fun SmartSupportScreen(
                 contentDescription = "ربات پشتیبان",
                 modifier = Modifier.size(42.dp)
             )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Card(
+                modifier = Modifier.weight(1f),
+                shape = financeThemeShape(activeTheme, 16),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.primary.copy(alpha = 0.12f)
+                ),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.75f))
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Default.SmartToy,
+                            contentDescription = null,
+                            tint = activeTheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "پاسخگوی آفلاین",
+                            color = financeThemeTextPrimary(activeTheme),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    }
+                    Text(
+                        "فعال · بدون نیاز به اینترنت",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 11.sp
+                    )
+                }
+            }
+            Card(
+                modifier = Modifier.weight(1f),
+                shape = financeThemeShape(activeTheme, 16),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.35f))
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Default.Cloud,
+                            contentDescription = null,
+                            tint = financeThemeTextSecondary(activeTheme),
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "پاسخگوی آنلاین",
+                            color = financeThemeTextPrimary(activeTheme),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    }
+                    Text(
+                        "در آپدیت‌های بعدی فعال می‌شود",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp
+                    )
+                }
+            }
         }
 
         if (messages.isNotEmpty()) {
