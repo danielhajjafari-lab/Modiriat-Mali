@@ -193,4 +193,72 @@ class FinanceDbTransactionTest {
         assertTrue(db.getTransactionAuditLogs().isEmpty())
         assertTrue(db.getNotifications().isEmpty())
     }
+
+    @Test
+    fun duplicateSmsFingerprintIsStoredOnlyOnce() {
+        val firstId = db.addPendingSms(
+            bankName = "ملی",
+            type = "هزینه",
+            amount = 85000L,
+            receivedAt = 1764800000000L,
+            fingerprint = "same-fingerprint"
+        )
+        val duplicateId = db.addPendingSms(
+            bankName = "ملی",
+            type = "هزینه",
+            amount = 85000L,
+            receivedAt = 1764800000000L,
+            fingerprint = "same-fingerprint"
+        )
+
+        assertTrue(firstId > 0L)
+        assertEquals(-1L, duplicateId)
+        assertEquals(1, db.getPendingSms().size)
+        assertEquals(firstId, db.getPendingSms().single().id)
+    }
+
+    @Test
+    fun differentSmsFingerprintsAreStoredSeparately() {
+        db.addPendingSms(
+            bankName = "ملی",
+            type = "هزینه",
+            amount = 85000L,
+            receivedAt = 1764800000000L,
+            fingerprint = "fingerprint-one"
+        )
+        db.addPendingSms(
+            bankName = "مهر ایران",
+            type = "درآمد",
+            amount = 120000L,
+            receivedAt = 1764800001000L,
+            fingerprint = "fingerprint-two"
+        )
+
+        val pending = db.getPendingSms()
+        assertEquals(2, pending.size)
+        assertEquals(setOf("ملی", "مهر ایران"), pending.map { it.bankName }.toSet())
+    }
+
+    @Test
+    fun invalidPendingSmsIsRejectedWithoutDatabaseInsert() {
+        val invalidAmountId = db.addPendingSms(
+            bankName = "ملی",
+            type = "هزینه",
+            amount = 0L,
+            receivedAt = 1764800000000L,
+            fingerprint = "invalid-amount"
+        )
+        val invalidTypeId = db.addPendingSms(
+            bankName = "ملی",
+            type = "انتقال",
+            amount = 50000L,
+            receivedAt = 1764800000000L,
+            fingerprint = "invalid-type"
+        )
+
+        assertEquals(-1L, invalidAmountId)
+        assertEquals(-1L, invalidTypeId)
+        assertTrue(db.getPendingSms().isEmpty())
+    }
+
 }
