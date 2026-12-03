@@ -8109,6 +8109,13 @@ private fun FinanceCalculator(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
+                                            .clickable {
+                                                display = item.second
+                                                storedValue = null
+                                                pendingOperator = null
+                                                startNewNumber = true
+                                                historyStage = 0
+                                            }
                                             .padding(vertical = calculatorSpacing),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -8175,7 +8182,12 @@ private fun FinanceCalculator(
                         Spacer(modifier = Modifier.height(calculatorSpacing + 4.dp))
                         Text(
                             display,
-                            fontSize = 48.sp,
+                            fontSize = when {
+                                display.length > 12 -> 30.sp
+                                display.length > 9 -> 36.sp
+                                display.length > 6 -> 42.sp
+                                else -> 48.sp
+                            },
                             fontWeight = FontWeight.Bold,
                             color = financeThemeTextPrimary(activeTheme),
                             textAlign = TextAlign.End,
@@ -8277,7 +8289,7 @@ private fun FinanceCalculator(
                             change.consume()
                             totalDrag += dragAmount
 
-                            // کشیدن رو به بالا حافظه را باز و کشیدن رو به پایین آن را می‌بندد.
+                            // کشیدن رو به پایین حافظه را باز و کشیدن رو به بالا آن را می‌بندد.
                             if (kotlin.math.abs(totalDrag) >= dragThreshold) {
                                 memoryExpanded = totalDrag > 0f
                             }
@@ -8358,6 +8370,10 @@ private fun FinanceCalculator(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight(),
+                                contentPadding = PaddingValues(
+                                    horizontal = 2.dp,
+                                    vertical = 4.dp
+                                ),
                                 shape = RoundedCornerShape(calculatorKeyRadius),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = when (key) {
