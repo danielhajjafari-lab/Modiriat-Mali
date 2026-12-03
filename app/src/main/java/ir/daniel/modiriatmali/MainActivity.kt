@@ -8266,7 +8266,7 @@ private fun FinanceCalculator(
 
                             // کشیدن رو به بالا حافظه را باز و کشیدن رو به پایین آن را می‌بندد.
                             if (kotlin.math.abs(totalDrag) >= dragThreshold) {
-                                memoryExpanded = totalDrag < 0f
+                                memoryExpanded = totalDrag > 0f
                             }
                             handleDragOffset = totalDrag.coerceIn(-120f, 120f)
                         },
