@@ -1952,7 +1952,7 @@ if (showSmsPermissionDialog) {
                     )
                 }
             ) {
-                Text("اجازه می‌دهم")
+                Text("اجازه می‌دهم", color = financeThemeTextPrimary(activeTheme))
             }
         },
         dismissButton = {
@@ -1961,9 +1961,12 @@ if (showSmsPermissionDialog) {
                     showSmsPermissionDialog = false
                 }
             ) {
-                Text("فعلاً نه")
+                Text("فعلاً نه", color = financeThemeTextSecondary(activeTheme))
             }
-        }
+        },
+        containerColor = activeTheme.surface,
+        titleContentColor = financeThemeTextPrimary(activeTheme),
+        textContentColor = financeThemeTextSecondary(activeTheme)
     )
 }
 
@@ -2120,7 +2123,7 @@ if (pendingSmsToCategorize != null) {
                     pendingSmsToCategorize = null
                 }
             ) {
-                Text("بعداً ثبت می‌کنم")
+                Text("بعداً ثبت می‌کنم", color = financeThemeTextPrimary(activeTheme))
             }
         },
         dismissButton = {
@@ -2132,7 +2135,7 @@ if (pendingSmsToCategorize != null) {
                     Toast.makeText(context, "پیامک نادیده گرفته شد", Toast.LENGTH_SHORT).show()
                 }
             ) {
-                Text("نادیده گرفتن")
+                Text("نادیده گرفتن", color = financeThemeTextSecondary(activeTheme))
             }
         },
         containerColor = activeTheme.surface,
@@ -2545,7 +2548,7 @@ if (pendingPrivatePage != null) {
                     }
                 }
             ) {
-                Text("ورود")
+                Text("ورود", color = financeThemeTextPrimary(activeTheme))
             }
         },
         dismissButton = {
@@ -2556,7 +2559,7 @@ if (pendingPrivatePage != null) {
                     privatePinError = ""
                 }
             ) {
-                Text("انصراف")
+                Text("انصراف", color = financeThemeTextSecondary(activeTheme))
             }
         },
         containerColor = activeTheme.surface,
@@ -4558,10 +4561,12 @@ editing?.let { item ->
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = financeThemeTextPrimary(activeTheme),
                         unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                        focusedContainerColor = activeTheme.surface,
+                        unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
                         focusedLabelColor = activeTheme.primary,
-                        unfocusedLabelColor = activeTheme.secondary,
+                        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
                 )
@@ -4577,10 +4582,12 @@ editing?.let { item ->
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = financeThemeTextPrimary(activeTheme),
                         unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                        focusedContainerColor = activeTheme.surface,
+                        unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
                         focusedLabelColor = activeTheme.primary,
-                        unfocusedLabelColor = activeTheme.secondary,
+                        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
                 )
@@ -4592,10 +4599,12 @@ editing?.let { item ->
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = financeThemeTextPrimary(activeTheme),
                         unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                        focusedContainerColor = activeTheme.surface,
+                        unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
                         focusedLabelColor = activeTheme.primary,
-                        unfocusedLabelColor = activeTheme.secondary,
+                        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
                 )
@@ -4639,6 +4648,8 @@ editing?.let { item ->
             }
         },
         containerColor = activeTheme.surface,
+        titleContentColor = financeThemeTextPrimary(activeTheme),
+        textContentColor = financeThemeTextSecondary(activeTheme),
         tonalElevation = 8.dp,
         shape = RoundedCornerShape(24.dp)
     )
@@ -10270,7 +10281,9 @@ private fun BackupScreen(
                         color = financeThemeTextSecondary(activeTheme)
                     )
                 }
-            }
+            },
+            titleContentColor = financeThemeTextPrimary(activeTheme),
+            textContentColor = financeThemeTextSecondary(activeTheme)
         )
     }
 }
