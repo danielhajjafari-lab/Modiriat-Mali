@@ -156,12 +156,12 @@ class BankSmsParserTest {
 
         val income = BankSmsParser.parse(
             sender = "BANK",
-            message = "بانک ملی\\n۱۲۳۴۵۰+",
+            message = "بانک ملی\n۱۲۳۴۵۰+",
             rules = listOf(nationalRule)
         )
         val expense = BankSmsParser.parse(
             sender = "BANK",
-            message = "بانک ملی\\n۱۲۳۴۵۰-",
+            message = "بانک ملی\n۱۲۳۴۵۰-",
             rules = listOf(nationalRule)
         )
 
@@ -182,7 +182,7 @@ class BankSmsParserTest {
 
         val parsed = BankSmsParser.parse(
             sender = "09123456789",
-            message = "۱۲۳۴۵۰-\\n۱۴۰۵/۰۹/۱۲-۱۰:۲۰",
+            message = "۱۲۳۴۵۰-\n۱۴۰۵/۰۹/۱۲-۱۰:۲۰",
             rules = listOf(mehrRule)
         )
 
@@ -213,7 +213,7 @@ class BankSmsParserTest {
     fun doesNotTreatAccountBalanceAsTransactionAmount() {
         val parsed = BankSmsParser.parse(
             sender = "TESTBANK",
-            message = "برداشت\\nمانده حساب: ۹۹۹۹۹ تومان",
+            message = "برداشت\nمانده حساب: ۹۹۹۹۹ تومان",
             rules = listOf(rule(amountStart = ""))
         )
 
