@@ -9804,6 +9804,17 @@ private fun createMonthlyPdf(
         .sumOf { it.amount }
 
     val balance = income - expenses
+    val incomeTransactions = transactions.filter { it.type == "درآمد" }
+    val expenseTransactions = transactions.filter { it.type == "هزینه" }
+    val averageExpense = if (expenseTransactions.isNotEmpty()) {
+        expenses / expenseTransactions.size
+    } else 0L
+    val largestExpense = expenseTransactions.maxByOrNull { it.amount }
+    val categoryTotals = expenseTransactions
+        .groupBy { it.category }
+        .mapValues { (_, items) -> items.sumOf { it.amount } }
+        .toList()
+        .sortedByDescending { it.second }
 
     fun startPage() {
         currentPage?.let { document.finishPage(it) }
@@ -9862,6 +9873,24 @@ private fun createMonthlyPdf(
         writeLine("مجموع هزینه: ${money(expenses, currency)}")
         writeLine("مانده نهایی: ${money(balance, currency)}", 15f, true)
         writeLine("تعداد تراکنش‌ها: ${transactions.size}")
+        writeLine("تعداد درآمدها: ${incomeTransactions.size}")
+        writeLine("تعداد هزینه‌ها: ${expenseTransactions.size}")
+        writeLine("میانگین هر هزینه: ${money(averageExpense, currency)}")
+        largestExpense?.let {
+            writeLine("بیشترین هزینه: ${money(it.amount, currency)} - ${it.category}")
+        }
+        writeLine("----------------------------------------")
+
+        writeLine("هزینه‌ها به تفکیک دسته‌بندی", 17f, true)
+        if (categoryTotals.isEmpty()) {
+            writeLine("هزینه‌ای برای دسته‌بندی وجود ندارد.")
+        } else {
+            categoryTotals.forEachIndexed { index, entry ->
+                val (category, amount) = entry
+                val share = if (expenses > 0L) amount * 100.0 / expenses else 0.0
+                writeLine("${index + 1}. $category: ${money(amount, currency)} (${"%.1f".format(Locale.US, share)}٪)")
+            }
+        }
         writeLine("----------------------------------------")
 
         writeLine("جزئیات تراکنش‌ها", 17f, true)
