@@ -8245,13 +8245,14 @@ private fun FinanceCalculator(
                         handleOffset.value
                     }
                 }
-                .pointerInput(historyStage) {
+                .pointerInput(Unit) {
                     var totalDrag = 0f
-                    val startingStage = historyStage
+                    var startingStage = historyStage
 
                     detectVerticalDragGestures(
                         onDragStart = {
                             totalDrag = 0f
+                            startingStage = historyStage
                             isHandleDragging = true
                             scope.launch { handleOffset.snapTo(0f) }
                         },
@@ -8259,7 +8260,7 @@ private fun FinanceCalculator(
                             change.consume()
                             totalDrag += dragAmount
 
-                            // هر ۶۴ پیکسل حرکت، یک مرحله؛ مرحله‌ها حین کشیدن عوض می‌شوند.
+                            // دستگیره پیوسته با انگشت حرکت می‌کند و پنل بدون قطع شدن ژست باز و بسته می‌شود.
                             val stageDelta = (totalDrag / dragThreshold).roundToInt()
                             historyStage = (startingStage - stageDelta)
                                 .coerceIn(0, 2)
