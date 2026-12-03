@@ -4510,8 +4510,8 @@ editing?.let { item ->
                     label = { Text("مبلغ به تومان") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = activeTheme.primary,
-                        unfocusedTextColor = activeTheme.secondary,
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
                         focusedLabelColor = activeTheme.primary,
@@ -4529,8 +4529,8 @@ editing?.let { item ->
                     label = { Text("دسته یا دلیل") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = activeTheme.primary,
-                        unfocusedTextColor = activeTheme.secondary,
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
                         focusedLabelColor = activeTheme.primary,
@@ -4544,8 +4544,8 @@ editing?.let { item ->
                     onValueChange = { editNote = it },
                     label = { Text("توضیحات") },
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = activeTheme.primary,
-                        unfocusedTextColor = activeTheme.secondary,
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
                         focusedLabelColor = activeTheme.primary,
@@ -4664,8 +4664,8 @@ private fun TransactionForm(
     var error by remember { mutableStateOf("") }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = activeTheme.secondary,
-        unfocusedTextColor = activeTheme.secondary,
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
         focusedContainerColor = activeTheme.surface,
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
@@ -5016,8 +5016,8 @@ private fun CategoryManager(
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = activeTheme.secondary,
-        unfocusedTextColor = activeTheme.secondary,
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
         focusedContainerColor = activeTheme.surface,
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
@@ -5331,8 +5331,8 @@ private fun AdvancedTransactionSearch(
     val filteredCategoryMaximum = filteredCategoryTotals.maxOfOrNull { it.second } ?: 0L
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = activeTheme.secondary,
-        unfocusedTextColor = activeTheme.secondary,
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
         focusedContainerColor = activeTheme.surface,
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
@@ -6315,8 +6315,8 @@ private fun BudgetScreen(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = activeTheme.secondary,
-                        unfocusedTextColor = activeTheme.secondary,
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
                         focusedContainerColor = activeTheme.surface,
                         unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
@@ -6506,8 +6506,8 @@ private fun BudgetAlertsScreen(
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = activeTheme.secondary,
-        unfocusedTextColor = activeTheme.secondary,
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
         focusedContainerColor = activeTheme.surface,
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
@@ -6803,8 +6803,8 @@ private fun PrivateSectionLockScreen(
     focusedLabelColor = activeTheme.primary,
     unfocusedLabelColor = activeTheme.secondary,
     cursorColor = activeTheme.primary,
-    focusedTextColor = activeTheme.secondary,
-    unfocusedTextColor = activeTheme.secondary,
+    focusedTextColor = financeThemeTextPrimary(activeTheme),
+    unfocusedTextColor = financeThemeTextPrimary(activeTheme),
     focusedContainerColor = activeTheme.surface,
     unfocusedContainerColor = activeTheme.surface
 )
@@ -8471,8 +8471,8 @@ private fun DebtScreen(
     val totalRemaining = debts.sumOf { it.remaining }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = activeTheme.secondary,
-        unfocusedTextColor = activeTheme.secondary,
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
         focusedContainerColor = activeTheme.surface,
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
@@ -8867,8 +8867,8 @@ private fun BankManagementScreen(
     val totalReconciliationDifference = reconciliationEntries.sumOf { it.second }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = activeTheme.secondary,
-    unfocusedTextColor = activeTheme.secondary,
+    focusedTextColor = financeThemeTextPrimary(activeTheme),
+    unfocusedTextColor = financeThemeTextPrimary(activeTheme),
     focusedContainerColor = activeTheme.surface,
     unfocusedContainerColor = activeTheme.surface,
     focusedBorderColor = activeTheme.primary,
@@ -9249,8 +9249,8 @@ private fun SavingsScreen(
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = activeTheme.secondary,
-        unfocusedTextColor = activeTheme.secondary,
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
         focusedContainerColor = activeTheme.surface,
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
@@ -10610,7 +10610,6 @@ private fun SmartSupportScreen(
     var showFaq by remember { mutableStateOf(false) }
     var selectedFaqCategory by remember { mutableStateOf("همه") }
     var faqSearchText by remember { mutableStateOf("") }
-    var supportMode by remember { mutableStateOf("آفلاین") }
     val messages = remember { mutableStateListOf<Pair<String, String>>() }
     val messageScrollState = rememberScrollState()
 
@@ -10791,15 +10790,6 @@ private fun SmartSupportScreen(
     }
 
     fun sendQuestion(question: String) {
-        if (supportMode == "آنلاین") {
-            Toast.makeText(
-                context,
-                "پاسخگوی آنلاین در نسخه بعدی فعال می‌شود.",
-                Toast.LENGTH_SHORT
-            ).show()
-            return
-        }
-
         val cleanQuestion = question.trim()
         if (cleanQuestion.isNotEmpty()) {
             messages.add(cleanQuestion to answerFor(cleanQuestion))
@@ -11300,20 +11290,18 @@ private fun SmartSupportScreen(
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = {
                         Text(
-                            if (supportMode == "آنلاین") "پاسخگوی آنلاین در نسخه بعدی فعال می‌شود"
-                            else "سؤال خود را بنویسید..."
+                            "سؤال خود را بنویسید..."
                         )
                     },
                     trailingIcon = {
                         IconButton(
                             onClick = { sendQuestion(searchText) },
-                            enabled = supportMode == "آفلاین" && searchText.isNotBlank()
+                            enabled = searchText.isNotBlank()
                         ) {
                             Icon(
                                 Icons.Default.Send,
                                 contentDescription = "ارسال سؤال",
-                                tint = if (supportMode == "آفلاین") activeTheme.primary
-                                else financeThemeTextSecondary(activeTheme)
+                                tint = activeTheme.primary
                             )
                         }
                     },
@@ -11333,93 +11321,26 @@ private fun SmartSupportScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
                 ) {
-                    FilterChip(
-                        selected = supportMode == "آفلاین",
-                        onClick = { supportMode = "آفلاین" },
-                        modifier = Modifier.weight(1f),
-                        label = {
-                            Text(
-                                "پاسخگوی آفلاین",
-                                maxLines = 1
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Default.SmartToy, contentDescription = null)
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                            selectedLeadingIconColor = financeThemeOnPrimary(activeTheme),
-                            containerColor = activeTheme.background,
-                            labelColor = financeThemeTextSecondary(activeTheme),
-                            iconColor = financeThemeTextSecondary(activeTheme)
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = supportMode == "آفلاین",
-                            borderColor = activeTheme.primary.copy(alpha = 0.45f),
-                            selectedBorderColor = activeTheme.primary
-                        )
+                    Icon(
+                        Icons.Default.SmartToy,
+                        contentDescription = null,
+                        tint = activeTheme.primary,
+                        modifier = Modifier.size(18.dp)
                     )
-                    FilterChip(
-                        selected = supportMode == "آنلاین",
-                        onClick = { supportMode = "آنلاین" },
-                        modifier = Modifier.weight(1f),
-                        label = {
-                            Text(
-                                "پاسخگوی آنلاین",
-                                maxLines = 1
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Default.Cloud, contentDescription = null)
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                            selectedLeadingIconColor = financeThemeOnPrimary(activeTheme),
-                            containerColor = activeTheme.background,
-                            labelColor = financeThemeTextSecondary(activeTheme),
-                            iconColor = financeThemeTextSecondary(activeTheme)
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = supportMode == "آنلاین",
-                            borderColor = activeTheme.primary.copy(alpha = 0.45f),
-                            selectedBorderColor = activeTheme.primary
-                        )
-                    )
-                }
-
-                if (supportMode == "آنلاین") {
+                    Spacer(Modifier.width(7.dp))
                     Text(
-                        "پاسخگوی آنلاین در نسخه بعدی فعال می‌شود.",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                activeTheme.primary.copy(alpha = 0.10f),
-                                financeThemeShape(activeTheme, 12)
-                            )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        color = financeThemeTextPrimary(activeTheme),
-                        textAlign = TextAlign.Center,
-                        fontSize = 13.sp
-                    )
-                } else {
-                    Text(
-                        "پاسخ‌ها بدون نیاز به اینترنت ارائه می‌شوند.",
-                        modifier = Modifier.fillMaxWidth(),
+                        "پاسخگوی آفلاین · بدون نیاز به اینترنت",
                         color = financeThemeTextSecondary(activeTheme),
-                        textAlign = TextAlign.Center,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
             }
         }
 
-        if (messages.isEmpty() && supportMode == "آفلاین") {
+        if (messages.isEmpty()) {
             Text(
                 "برای شروع، یکی از سؤال‌های پیشنهادی را انتخاب کن:",
                 modifier = Modifier.fillMaxWidth(),
@@ -11505,8 +11426,8 @@ private fun SmsBankRulesScreen(
 
     
 val fieldColors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = activeTheme.secondary,
-    unfocusedTextColor = activeTheme.secondary,
+    focusedTextColor = financeThemeTextPrimary(activeTheme),
+    unfocusedTextColor = financeThemeTextPrimary(activeTheme),
     focusedContainerColor = activeTheme.surface,
     unfocusedContainerColor = activeTheme.surface,
     focusedBorderColor = activeTheme.primary,
