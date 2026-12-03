@@ -261,4 +261,68 @@ class FinanceDbTransactionTest {
         assertTrue(db.getPendingSms().isEmpty())
     }
 
+
+    @Test
+    fun savingsGoalValidatesInputsTracksProgressAndNotifiesCompletion() {
+        assertTrue(!db.addSavingsGoal("   ", 100000L))
+        assertTrue(!db.addSavingsGoal("سفر", 0L))
+        assertTrue(db.addSavingsGoal("سفر", 500000L))
+
+        val goal = db.getSavingsGoals().single()
+        assertEquals("سفر", goal.title)
+        assertEquals(500000L, goal.target)
+        assertEquals(0L, goal.saved)
+
+        assertTrue(db.updateSavingsAmount(goal.id, 200000L))
+        assertEquals(200000L, db.getSavingsGoals().single().saved)
+        assertEquals("پس‌انداز به‌روزرسانی شد", db.getNotifications().first().title)
+
+        assertTrue(db.updateSavingsAmount(goal.id, 500000L))
+        assertEquals("هدف پس‌انداز تکمیل شد 🎉", db.getNotifications().first().title)
+        assertTrue(!db.updateSavingsAmount(999999L, 1000L))
+    }
+
+    @Test
+    fun debtPaymentsRejectOverpaymentAndNotifySettlement() {
+        assertTrue(!db.addDebt("   ", "له", 100000L, ""))
+        assertTrue(!db.addDebt("علی", "له", 0L, ""))
+        assertTrue(db.addDebt("علی", "له", 300000L, "قرض"))
+
+        val debt = db.getDebts().single()
+        assertEquals("علی", debt.person)
+        assertEquals(300000L, debt.amount)
+        assertEquals(0L, debt.paid)
+
+        assertTrue(db.updateDebtPaid(debt.id, 100000L))
+        assertEquals(100000L, db.getDebts().single().paid)
+        assertEquals("پرداخت بدهی ثبت شد", db.getNotifications().first().title)
+
+        assertTrue(!db.updateDebtPaid(debt.id, 350000L))
+        assertEquals(100000L, db.getDebts().single().paid)
+
+        assertTrue(db.updateDebtPaid(debt.id, 300000L))
+        assertEquals("قرض و بدهی تسویه شد", db.getNotifications().first().title)
+        assertTrue(!db.updateDebtPaid(999999L, 1000L))
+    }
+
+    @Test
+    fun budgetAlertsValidateThresholdsAndTrackDailyTrigger() {
+        assertTrue(!db.addBudgetAlert(0))
+        assertTrue(!db.addBudgetAlert(101))
+        assertTrue(db.addBudgetAlert(60, alertType = "بی‌صدا", durationSeconds = 0))
+
+        val added = db.getBudgetAlerts().first { it.percentage == 60 }
+        assertEquals(1, added.durationSeconds)
+        assertTrue(added.enabled)
+
+        assertTrue(db.getBudgetAlertsForPercentage(60, "1405/09/13").any { it.id == added.id })
+        assertTrue(db.markBudgetAlertTriggered(added.id, "1405/09/13"))
+        assertTrue(db.getBudgetAlertsForPercentage(60, "1405/09/13").none { it.id == added.id })
+        assertTrue(db.getBudgetAlertsForPercentage(60, "1405/09/14").any { it.id == added.id })
+
+        assertTrue(db.setBudgetAlertEnabled(added.id, false))
+        assertTrue(db.getBudgetAlertsForPercentage(100, "1405/09/14").none { it.id == added.id })
+        assertTrue(db.deleteBudgetAlert(added.id))
+    }
+
 }
