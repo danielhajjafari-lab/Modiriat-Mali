@@ -176,7 +176,7 @@ internal fun financeThemeCardText(themeId: String): Color =
     if (themeId == "light" || themeId == "ocean") Color(0xFF26352A)
     else Color.White
 
-private fun financeThemeOnPrimary(theme: AppThemePreset): Color =
+internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF102018)
     else Color(0xFF080D18)
 
@@ -7089,7 +7089,7 @@ private fun PrivateSectionLockScreen(
                             checkedThumbColor = financeThemeOnPrimary(activeTheme),
                             checkedTrackColor = activeTheme.primary,
                             uncheckedThumbColor = activeTheme.secondary,
-                            uncheckedTrackColor = activeTheme.surface
+                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
                         )
                     )
                 }
@@ -7394,7 +7394,8 @@ private fun SettingsScreen(
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = financeThemeOnPrimary(activeTheme),
                             checkedTrackColor = activeTheme.primary,
-                            uncheckedThumbColor = activeTheme.secondary
+                            uncheckedThumbColor = activeTheme.secondary,
+                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
                         )
                     )
                 }
