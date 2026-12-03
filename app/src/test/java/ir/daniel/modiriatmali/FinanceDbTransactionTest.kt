@@ -1,0 +1,92 @@
+package ir.daniel.modiriatmali
+
+import android.content.Context
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28])
+class FinanceDbTransactionTest {
+    private lateinit var context: Context
+    private lateinit var db: FinanceDb
+
+    @Before
+    fun setUp() {
+        context = RuntimeEnvironment.getApplication()
+        context.deleteDatabase("finance.db")
+        db = FinanceDb(context)
+    }
+
+    @After
+    fun tearDown() {
+        db.close()
+        context.deleteDatabase("finance.db")
+    }
+
+    @Test
+    fun addStoresTransactionAuditAndNotificationTogether() {
+        db.add("درآمد", 125000L, "حقوق", "حقوق ماهانه")
+
+        val transaction = db.all().single()
+        val audit = db.getTransactionAuditLogs().single()
+        val notification = db.getNotifications().single()
+
+        assertEquals("درآمد", transaction.type)
+        assertEquals(125000L, transaction.amount)
+        assertEquals("ثبت", audit.action)
+        assertEquals(125000L, audit.newAmount)
+        assertEquals("حقوق", audit.newCategory)
+        assertEquals("درآمد جدید ثبت شد", notification.title)
+    }
+
+    @Test
+    fun updateStoresOldAndNewValuesAndNotification() {
+        db.add("هزینه", 40000L, "خوراک", "ناهار")
+        val original = db.all().single()
+
+        db.update(original.copy(amount = 55000L, category = "رفت‌وآمد", note = "تاکسی"))
+
+        val updated = db.all().single()
+        val audit = db.getTransactionAuditLogs().last()
+        val notification = db.getNotifications().last()
+
+        assertEquals(55000L, updated.amount)
+        assertEquals("رفت‌وآمد", updated.category)
+        assertEquals(40000L, audit.oldAmount)
+        assertEquals(55000L, audit.newAmount)
+        assertEquals("خوراک", audit.oldCategory)
+        assertEquals("رفت‌وآمد", audit.newCategory)
+        assertEquals("تراکنش ویرایش شد", notification.title)
+    }
+
+    @Test
+    fun deleteStoresAuditAndNotificationAndRemovesTransaction() {
+        db.add("هزینه", 70000L, "خرید", "خرید روزانه")
+        val transaction = db.all().single()
+
+        db.delete(transaction.id)
+
+        assertTrue(db.all().isEmpty())
+        val audit = db.getTransactionAuditLogs().last()
+        assertEquals("حذف", audit.action)
+        assertEquals(70000L, audit.oldAmount)
+        assertEquals("خرید", audit.oldCategory)
+        assertEquals("تراکنش حذف شد", db.getNotifications().last().title)
+    }
+
+    @Test
+    fun deletingUnknownIdDoesNotCreateAuditOrNotification() {
+        db.delete(999999L)
+
+        assertTrue(db.all().isEmpty())
+        assertTrue(db.getTransactionAuditLogs().isEmpty())
+        assertTrue(db.getNotifications().isEmpty())
+    }
+}
