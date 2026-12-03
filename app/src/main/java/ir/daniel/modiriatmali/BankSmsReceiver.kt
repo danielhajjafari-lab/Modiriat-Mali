@@ -13,6 +13,11 @@ import java.text.NumberFormat
 import java.util.Locale
 import java.security.MessageDigest
 
+internal fun normalizeSmsFingerprintBody(messageBody: String): String =
+    BankSmsParser.normalizeDigits(messageBody)
+        .replace(Regex("\\s+"), " ")
+        .trim()
+
 class BankSmsReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -49,9 +54,7 @@ val parsed = BankSmsParser.parse(
             ?.takeIf { it > 0L }
             ?: System.currentTimeMillis()
         val normalizedSender = BankSmsParser.normalizeDigits(sender).trim()
-        val normalizedBody = BankSmsParser.normalizeDigits(messageBody)
-            .replace("\\s+".toRegex(), " ")
-            .trim()
+        val normalizedBody = normalizeSmsFingerprintBody(messageBody)
         val fingerprintSource = "$normalizedSender|$normalizedBody|$receivedAt"
         val fingerprint = MessageDigest.getInstance("SHA-256")
             .digest(fingerprintSource.toByteArray(Charsets.UTF_8))
