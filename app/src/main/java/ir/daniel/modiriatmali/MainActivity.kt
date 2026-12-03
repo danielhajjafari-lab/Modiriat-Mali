@@ -986,11 +986,8 @@ fun setDailyLimit(amount: Long) {
     }
 
     fun delete(id: Long) {
-        writableDatabase.delete(
-            "transactions",
-            "id = ?",
-            arrayOf(id.toString())
-        )
+        val item = all().firstOrNull { it.id == id } ?: return
+        delete(item)
     }
 
     fun delete(item: MoneyTransaction) {
@@ -2080,7 +2077,7 @@ LaunchedEffect(Unit) {
         "گزارش‌ها و PDF" -> "lock_reports"
         "قرض و بدهی" -> "lock_debts"
         "جستجو و تاریخچه" -> "lock_history"
-        "سوابق تغییرات" -> "lock_history"
+        "سوابق تغییرات" -> "lock_audit"
         "پس‌انداز" -> "lock_savings"
         "مدیریت بانک‌ها" -> "lock_banks"
         "ماشین‌حساب" -> "lock_calculator"
@@ -2720,6 +2717,7 @@ ModalNavigationDrawer(
                                         "گزارش‌ها و PDF" -> "lock_reports"
                                         "قرض و بدهی" -> "lock_debts"
                                         "جستجو و تاریخچه" -> "lock_history"
+                                        "سوابق تغییرات" -> "lock_audit"
                                         "پس‌انداز" -> "lock_savings"
                                         "مدیریت بانک‌ها" -> "lock_banks"
                                         "ماشین‌حساب" -> "lock_calculator"
@@ -6698,6 +6696,7 @@ private fun PrivateSectionLockScreen(
         "گزارش‌ها و PDF" to "lock_reports",
         "قرض و بدهی" to "lock_debts",
         "جستجو و تاریخچه" to "lock_history",
+        "سوابق تغییرات" to "lock_audit",
         "پس‌انداز" to "lock_savings",
         "مدیریت بانک‌ها" to "lock_banks",
         "ماشین‌حساب" to "lock_calculator"
