@@ -7856,13 +7856,7 @@ private fun FinanceCalculator(
     }
 
     fun calculate(a: Double, b: Double, op: String): Double? {
-        return when (op) {
-            "+" -> a + b
-            "−" -> a - b
-            "×" -> a * b
-            "÷" -> if (b == 0.0) null else a / b
-            else -> null
-        }
+        return CalculatorMath.calculate(a, b, op)
     }
 
     fun saveHistory() {
