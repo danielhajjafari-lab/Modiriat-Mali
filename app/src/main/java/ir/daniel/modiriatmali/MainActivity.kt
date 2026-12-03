@@ -8244,6 +8244,7 @@ private fun FinanceCalculator(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(30.dp)
+                .clickable { memoryExpanded = !memoryExpanded }
                 .graphicsLayer {
                     translationY = if (isHandleDragging) {
                         handleDragOffset
@@ -8305,15 +8306,26 @@ private fun FinanceCalculator(
                 },
             contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .width(52.dp)
-                    .height(6.dp)
-                    .background(
-                        activeTheme.primary,
-                        RoundedCornerShape(50)
-                    )
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(52.dp)
+                        .height(6.dp)
+                        .background(
+                            activeTheme.primary,
+                            RoundedCornerShape(50)
+                        )
+                )
+                Text(
+                    if (memoryExpanded) "⌃ حافظه" else "⌄ حافظه",
+                    fontSize = 9.sp,
+                    color = financeThemeTextSecondary(activeTheme),
+                    lineHeight = 10.sp
+                )
+            }
         }
 
             Column(
