@@ -7830,6 +7830,7 @@ private fun FinanceCalculator(
     }
 
     var historyStage by remember { mutableStateOf(0) }
+    var memoryExpanded by remember { mutableStateOf(false) }
     var display by remember { mutableStateOf("0") }
     var memoryValue by remember { mutableStateOf(0.0) }
     var storedValue by remember { mutableStateOf<Double?>(null) }
@@ -8176,6 +8177,8 @@ private fun FinanceCalculator(
                             maxLines = 1,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        AnimatedVisibility(visible = memoryExpanded) {
+                            Column(verticalArrangement = Arrangement.spacedBy(calculatorSpacing)) {
                         Spacer(modifier = Modifier.height(calculatorSpacing))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -8227,6 +8230,8 @@ private fun FinanceCalculator(
                                 color = financeThemeTextSecondary(activeTheme),
                                 fontSize = 10.sp
                             )
+                            }
+                        }
                         }
                     }
                 }
@@ -8247,12 +8252,9 @@ private fun FinanceCalculator(
                 }
                 .pointerInput(Unit) {
                     var totalDrag = 0f
-                    var startingStage = historyStage
-
                     detectVerticalDragGestures(
                         onDragStart = {
                             totalDrag = 0f
-                            startingStage = historyStage
                             isHandleDragging = true
                             scope.launch { handleOffset.snapTo(0f) }
                         },
@@ -8260,10 +8262,10 @@ private fun FinanceCalculator(
                             change.consume()
                             totalDrag += dragAmount
 
-                            // دستگیره پیوسته با انگشت حرکت می‌کند و پنل بدون قطع شدن ژست باز و بسته می‌شود.
-                            val stageDelta = (totalDrag / dragThreshold).roundToInt()
-                            historyStage = (startingStage - stageDelta)
-                                .coerceIn(0, 2)
+                            // کشیدن رو به بالا حافظه را باز و کشیدن رو به پایین آن را می‌بندد.
+                            if (kotlin.math.abs(totalDrag) >= dragThreshold) {
+                                memoryExpanded = totalDrag < 0f
+                            }
                             handleDragOffset = totalDrag.coerceIn(-120f, 120f)
                         },
                         onDragEnd = {
