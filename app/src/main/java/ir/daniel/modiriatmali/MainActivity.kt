@@ -181,7 +181,7 @@ internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
     else Color(0xFF080D18)
 
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "light" || theme.id == "ocean") Color(0xFF10232A)
+    if (theme.id == "tech") Color.White
     else Color(0xFF080D18)
 
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
