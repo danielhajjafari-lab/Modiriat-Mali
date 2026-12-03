@@ -11,6 +11,7 @@ import android.os.Build
 import android.provider.Telephony
 import java.text.NumberFormat
 import java.util.Locale
+import java.security.MessageDigest
 
 class BankSmsReceiver : BroadcastReceiver() {
 
@@ -44,11 +45,24 @@ val parsed = BankSmsParser.parse(
     rules = rules
 ) ?: return
 
+        val receivedAt = messages.maxOfOrNull { it.timestampMillis }
+            ?.takeIf { it > 0L }
+            ?: System.currentTimeMillis()
+        val normalizedSender = BankSmsParser.normalizeDigits(sender).trim()
+        val normalizedBody = BankSmsParser.normalizeDigits(messageBody)
+            .replace("\\s+".toRegex(), " ")
+            .trim()
+        val fingerprintSource = "$normalizedSender|$normalizedBody|${receivedAt / 60_000L}"
+        val fingerprint = MessageDigest.getInstance("SHA-256")
+            .digest(fingerprintSource.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+
         val smsId = db.addPendingSms(
             bankName = parsed.bankName,
             type = parsed.type,
             amount = parsed.amountToman,
-            receivedAt = System.currentTimeMillis()
+            receivedAt = receivedAt,
+            fingerprint = fingerprint
         )
 
         if (smsId <= 0L) return
