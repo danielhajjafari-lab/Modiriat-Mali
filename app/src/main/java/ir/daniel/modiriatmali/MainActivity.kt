@@ -336,7 +336,8 @@ private fun createPendingBankSmsTable(db: SQLiteDatabase) {
             bank_name TEXT NOT NULL,
             type TEXT NOT NULL,
             amount INTEGER NOT NULL,
-            received_at INTEGER NOT NULL
+            received_at INTEGER NOT NULL,
+            fingerprint TEXT NOT NULL DEFAULT ''
         )
         """.trimIndent()
     )
@@ -375,7 +376,7 @@ private fun createTransactionAuditTable(db: SQLiteDatabase) {
     )
 }
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 12) {
+    SQLiteOpenHelper(context, "finance.db", null, 13) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -390,6 +391,7 @@ class FinanceDb(context: Context) :
         createDebtsTable(db)
         createBanksTable(db)
         createPendingBankSmsTable(db)
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_pending_sms_fingerprint ON pending_bank_sms(fingerprint) WHERE fingerprint != ''")
         createSmsBankRulesTable(db)
         createNotificationsTable(db)
         createTransactionAuditTable(db)
@@ -480,6 +482,10 @@ if (oldVersion < 11) {
 }
 if (oldVersion < 12) {
     createTransactionAuditTable(db)
+}
+if (oldVersion < 13) {
+    db.execSQL("ALTER TABLE pending_bank_sms ADD COLUMN fingerprint TEXT NOT NULL DEFAULT ''")
+    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_pending_sms_fingerprint ON pending_bank_sms(fingerprint) WHERE fingerprint != ''")
 }
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
@@ -1321,21 +1327,24 @@ fun addPendingSms(
     bankName: String,
     type: String,
     amount: Long,
-    receivedAt: Long
+    receivedAt: Long,
+    fingerprint: String = ""
 ): Long {
-    if (amount <= 0L) return -1L
+    if (amount <= 0L || type !in listOf("درآمد", "هزینه")) return -1L
 
     val values = ContentValues().apply {
-        put("bank_name", bankName)
+        put("bank_name", bankName.trim())
         put("type", type)
         put("amount", amount)
         put("received_at", receivedAt)
+        put("fingerprint", fingerprint)
     }
 
-    return writableDatabase.insertOrThrow(
+    return writableDatabase.insertWithOnConflict(
         "pending_bank_sms",
         null,
-        values
+        values,
+        SQLiteDatabase.CONFLICT_IGNORE
     )
 }
 
