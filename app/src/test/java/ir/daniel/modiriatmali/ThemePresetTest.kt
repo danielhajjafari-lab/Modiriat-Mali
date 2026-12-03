@@ -65,7 +65,7 @@ class ThemePresetTest {
 
 
     @Test
-    fun primaryAccentMeetsReadableContrastOnLightSurfacesForAllThemes() {
+    fun primaryAccentMeetsReadableContrastOnLightAndOceanThemes() {
         appThemePresets
             .filter { it.id == "light" || it.id == "ocean" }
             .forEach { theme ->
