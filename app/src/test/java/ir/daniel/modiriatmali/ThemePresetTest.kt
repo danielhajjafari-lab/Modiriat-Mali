@@ -63,6 +63,32 @@ class ThemePresetTest {
         }
     }
 
+
+    @Test
+    fun incomeAndExpenseColorsMeetReadableContrastForAllThemes() {
+        appThemePresets.forEach { theme ->
+            val income = financeThemeIncomeColor(theme)
+            val expense = financeThemeExpenseColor(theme)
+
+            assertTrue(
+                "${theme.id}: income color on background",
+                contrastRatio(income, theme.background) >= 4.5
+            )
+            assertTrue(
+                "${theme.id}: income color on surface",
+                contrastRatio(income, theme.surface) >= 4.5
+            )
+            assertTrue(
+                "${theme.id}: expense color on background",
+                contrastRatio(expense, theme.background) >= 4.5
+            )
+            assertTrue(
+                "${theme.id}: expense color on surface",
+                contrastRatio(expense, theme.surface) >= 4.5
+            )
+        }
+    }
+
     private fun contrastRatio(first: Color, second: Color): Double {
         val lighter = maxOf(relativeLuminance(first), relativeLuminance(second))
         val darker = minOf(relativeLuminance(first), relativeLuminance(second))

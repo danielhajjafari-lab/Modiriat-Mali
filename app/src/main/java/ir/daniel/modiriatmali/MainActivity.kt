@@ -180,11 +180,11 @@ private fun financeThemeOnPrimary(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF102018)
     else Color(0xFF080D18)
 
-private fun financeThemeIncomeColor(theme: AppThemePreset): Color =
+internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFF147A4A)
     else Color(0xFF62E6A5)
 
-private fun financeThemeExpenseColor(theme: AppThemePreset): Color =
+internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
     if (theme.id == "light" || theme.id == "ocean") Color(0xFFC62828)
     else Color(0xFFFF7777)
 
