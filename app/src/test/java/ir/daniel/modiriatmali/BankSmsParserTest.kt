@@ -87,4 +87,61 @@ class BankSmsParserTest {
 
         assertNull(parsed)
     }
+
+    @Test
+    fun rejectsMessageFromUnmatchedSender() {
+        val parsed = BankSmsParser.parse(
+            sender = "UNKNOWN",
+            message = "واریز مبلغ: ۱۰۰۰ تومان",
+            rules = listOf(rule())
+        )
+
+        assertNull(parsed)
+    }
+
+    @Test
+    fun ignoresDisabledBankRule() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "واریز مبلغ: ۱۰۰۰ تومان",
+            rules = listOf(rule().copy(enabled = false))
+        )
+
+        assertNull(parsed)
+    }
+
+    @Test
+    fun ignoresCardNumberAndDateWhenAmountHasNoLabel() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "خرید شماره کارت: ۶۲۱۹۸۶۱۰۳۴۵۶۷۸۹۰\n۱۴۰۵/۰۹/۱۲ ۱۰:۲۰\n۴۵۶۷ تومان",
+            rules = listOf(rule(amountStart = ""))
+        )
+
+        assertEquals("هزینه", parsed?.type)
+        assertEquals(4567L, parsed?.amountToman)
+    }
+
+    @Test
+    fun prefersExplicitTransactionAmountOverCardNumber() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "خرید شماره کارت: ۶۲۱۹۸۶۱۰۳۴۵۶۷۸۹۰ مبلغ: ۴۵۶۷ تومان",
+            rules = listOf(rule())
+        )
+
+        assertEquals(4567L, parsed?.amountToman)
+    }
+
+    @Test
+    fun rejectsZeroTransactionAmount() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "واریز مبلغ: ۰ تومان",
+            rules = listOf(rule())
+        )
+
+        assertNull(parsed)
+    }
+
 }
