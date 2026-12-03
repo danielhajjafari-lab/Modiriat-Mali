@@ -1916,6 +1916,25 @@ LaunchedEffect(Unit) {
     }
 }
 
+val themePreferences = remember {
+    context.getSharedPreferences(
+        "app_settings",
+        Context.MODE_PRIVATE
+    )
+}
+val currency = themePreferences.getString("currency", "تومان") ?: "تومان"
+    val dateFormat = themePreferences.getString("date_format", "شمسی") ?: "شمسی"
+
+var selectedThemeId by remember {
+    mutableStateOf(
+        themePreferences.getString("theme_id", "neon") ?: "neon"
+    )
+}
+
+val activeTheme = appThemePresets.firstOrNull {
+    it.id == selectedThemeId
+} ?: appThemePresets.first()
+
 if (showSmsPermissionDialog) {
     AlertDialog(
         onDismissRequest = {
@@ -1969,25 +1988,6 @@ if (showSmsPermissionDialog) {
         textContentColor = financeThemeTextSecondary(activeTheme)
     )
 }
-
-val themePreferences = remember {
-    context.getSharedPreferences(
-        "app_settings",
-        Context.MODE_PRIVATE
-    )
-}
-val currency = themePreferences.getString("currency", "تومان") ?: "تومان"
-    val dateFormat = themePreferences.getString("date_format", "شمسی") ?: "شمسی"
-
-var selectedThemeId by remember {
-    mutableStateOf(
-        themePreferences.getString("theme_id", "neon") ?: "neon"
-    )
-}
-
-val activeTheme = appThemePresets.firstOrNull {
-    it.id == selectedThemeId
-} ?: appThemePresets.first()
 
 var page by remember {
     mutableStateOf("خانه")
