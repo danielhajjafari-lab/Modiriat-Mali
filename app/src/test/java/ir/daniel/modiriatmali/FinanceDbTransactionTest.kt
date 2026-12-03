@@ -119,6 +119,24 @@ class FinanceDbTransactionTest {
     }
 
     @Test
+    fun updatingUnknownIdDoesNotCreateAuditOrNotification() {
+        db.update(
+            MoneyTransaction(
+                id = 999999L,
+                type = "هزینه",
+                amount = 45000L,
+                category = "آزمایشی",
+                note = "نباید ثبت شود",
+                date = "1405/09/12"
+            )
+        )
+
+        assertTrue(db.all().isEmpty())
+        assertTrue(db.getTransactionAuditLogs().isEmpty())
+        assertTrue(db.getNotifications().isEmpty())
+    }
+
+    @Test
     fun deletingUnknownIdDoesNotCreateAuditOrNotification() {
         db.delete(999999L)
 
