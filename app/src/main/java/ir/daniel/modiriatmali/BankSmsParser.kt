@@ -32,6 +32,15 @@ object BankSmsParser {
         """(?<!\d)\d[\d,٬.]*"""
     )
 
+    // Prefer explicit transaction-amount labels over card, trace and date numbers.
+    private val amountLabels = listOf(
+        "مبلغ تراکنش",
+        "مبلغ واریزی",
+        "مبلغ برداشت",
+        "به مبلغ",
+        "مبلغ"
+    )
+
     private val signedAmountRegex = Regex(
         """(?<!\d)(\d[\d,٬.]*)\s*([+-])\s*$"""
     )
@@ -308,8 +317,18 @@ var rule = matchingRules.sortedWith(
                 candidate = candidate.substringBefore(endKeyword)
             }
 
+            val normalizedCandidate = normalizeDigits(candidate)
+            val amountLabel = amountLabels.firstOrNull {
+                normalizedCandidate.contains(it, ignoreCase = true)
+            }
+            val amountSource = if (amountLabel != null) {
+                normalizedCandidate.substringAfter(amountLabel, "")
+            } else {
+                normalizedCandidate
+            }
+
             val amountText =
-                numberRegex.find(candidate)?.value
+                numberRegex.find(amountSource)?.value
                     ?: continue
 
             val parsedNumber = amountText
