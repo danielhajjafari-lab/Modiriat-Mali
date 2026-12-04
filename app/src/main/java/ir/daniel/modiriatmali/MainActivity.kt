@@ -10631,40 +10631,59 @@ private fun SmartSupportScreen(
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // سربرگ روشن و مینیمال مطابق تصویر مرجع
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // سربرگ دو ردیفه مطابق تصویر مرجع
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .size(50.dp)
-                    .background(Color(0xFFE9F8C8), CircleShape)
-            ) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = Color(0xFF101820), modifier = Modifier.size(26.dp))
-            }
             Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth().height(62.dp),
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("پشتیبانی هوشمند", color = Color(0xFF17213A), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.width(8.dp))
-                Box(Modifier.size(13.dp).background(Color(0xFF65C900), CircleShape))
+                Text(
+                    "پشتیبانی هوشمند",
+                    color = Color(0xFFF4F6FC),
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.End
+                )
             }
-            IconButton(
-                onClick = { onNavigate("خانه") },
-                modifier = Modifier.size(54.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth().height(78.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.HeadsetMic, contentDescription = "پشتیبانی", tint = Color(0xFF18220D), modifier = Modifier.size(42.dp))
+                Icon(
+                    Icons.Default.HeadsetMic,
+                    contentDescription = "پشتیبانی",
+                    tint = Color(0xFF24330D),
+                    modifier = Modifier.size(48.dp)
+                )
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.size(13.dp).background(Color(0xFF65C900), CircleShape))
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    "پشتیبانی هوشمند",
+                    color = Color(0xFF17213A),
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Spacer(Modifier.weight(1f))
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.size(50.dp).background(Color(0xFFE9F8C8), CircleShape)
+                ) {
+                    Icon(
+                        Icons.Default.ArrowBack,
+                        contentDescription = "بازگشت",
+                        tint = Color(0xFF101820),
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
             }
         }
 
-        // ربات خوشامدگو و حباب گفتار
+        // ربات در سمت راست و حباب خوشامدگویی در سمت چپ
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -10679,21 +10698,15 @@ private fun SmartSupportScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_support_mascot),
-                contentDescription = "ربات تمام‌قد پشتیبانی با هدست",
-                modifier = Modifier.weight(1.02f).fillMaxHeight().padding(vertical = 2.dp),
-                contentScale = androidx.compose.ui.layout.ContentScale.Fit
-            )
             Box(
-                modifier = Modifier.weight(0.98f).padding(end = 3.dp),
+                modifier = Modifier.weight(1f).padding(start = 3.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Card(
-                    shape = RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp, bottomStart = 8.dp, bottomEnd = 38.dp),
+                    shape = RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp, bottomStart = 38.dp, bottomEnd = 8.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
                     border = BorderStroke(1.5.dp, Color(0xFF83D900)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
@@ -10713,6 +10726,12 @@ private fun SmartSupportScreen(
                     }
                 }
             }
+            Image(
+                painter = painterResource(id = R.drawable.ic_support_mascot),
+                contentDescription = "ربات تمام‌قد پشتیبانی با هدست",
+                modifier = Modifier.weight(1.02f).fillMaxHeight().padding(vertical = 2.dp),
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit
+            )
         }
 
         // کارت سؤالات پرتکرار و شش میانبر دو ستونه
