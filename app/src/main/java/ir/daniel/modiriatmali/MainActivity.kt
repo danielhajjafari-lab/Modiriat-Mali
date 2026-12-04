@@ -10516,13 +10516,11 @@ private fun SmartSupportScreen(
                 }
                 val answerMatches = words.count { word -> answer.contains(word) }
                 val score = when {
-                    title == normalized -> 140
-                    title.isNotBlank() && normalized.contains(title) -> 115
-                    title.isNotBlank() && title.contains(normalized) -> 95
-                    words.isNotEmpty() && titleMatches == words.size -> 75 + titleMatches
-                    titleMatches >= 2 -> 45 + titleMatches * 3
-                    words.size >= 2 && answerMatches == words.size -> 25 + answerMatches
-                    answerMatches >= 2 -> 10 + answerMatches
+                    title == normalized -> 150
+                    title.isNotBlank() && normalized.contains(title) -> 120
+                    words.isNotEmpty() && titleMatches == words.size -> 85 + titleMatches
+                    titleMatches >= 2 -> 55 + titleMatches * 3
+                    words.size >= 3 && answerMatches >= 3 -> 20 + answerMatches
                     else -> 0
                 }
                 item to score
@@ -10772,6 +10770,33 @@ private fun SmartSupportScreen(
 
         // گفت‌وگوها
         if (messages.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    "گفت‌وگو",
+                    color = supportText,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                TextButton(
+                    onClick = {
+                        messages.clear()
+                        showFaq = true
+                    }
+                ) {
+                    Icon(
+                        Icons.Default.DeleteOutline,
+                        contentDescription = null,
+                        tint = supportDarkGreen,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text("گفت‌وگوی جدید", color = supportDarkGreen, fontWeight = FontWeight.Bold)
+                }
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
