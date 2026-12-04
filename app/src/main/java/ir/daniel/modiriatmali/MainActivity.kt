@@ -7759,12 +7759,11 @@ private fun FinanceCalculator(
         "calculator_history",
         Context.MODE_PRIVATE
     )
-
     val scope = rememberCoroutineScope()
     val handleOffset = remember { Animatable(0f) }
     var handleDragOffset by remember { mutableStateOf(0f) }
     var isHandleDragging by remember { mutableStateOf(false) }
-    val dragThreshold = with(LocalDensity.current) { 64.dp.toPx() }
+    val dragThreshold = with(LocalDensity.current) { 72.dp.toPx() }
 
     var calculationHistory by remember {
         mutableStateOf(
@@ -7780,22 +7779,21 @@ private fun FinanceCalculator(
         )
     }
 
+    // تنها وضعیت کشویی ماشین‌حساب؛ ۰ بسته، ۱ نیمه‌باز، ۲ کاملاً باز
     var historyStage by remember { mutableStateOf(0) }
-    var memoryExpanded by remember { mutableStateOf(false) }
     var display by remember { mutableStateOf("0") }
-    var memoryValue by remember {
-        mutableStateOf(
-            calculatorPrefs.getString("memory_value", "0")?.toDoubleOrNull() ?: 0.0
-        )
-    }
     var storedValue by remember { mutableStateOf<Double?>(null) }
     var pendingOperator by remember { mutableStateOf<String?>(null) }
     var startNewNumber by remember { mutableStateOf(false) }
 
+    // حافظه عددی قدیمی دیگر استفاده نمی‌شود؛ فقط تاریخچه محاسبات باقی می‌ماند.
+    LaunchedEffect(Unit) {
+        calculatorPrefs.edit().remove("memory_value").apply()
+    }
+
     fun formatNumber(value: Double): String {
         if (!value.isFinite()) return "خطا"
         if (kotlin.math.abs(value) < 0.00000001) return "0"
-
         return if (value % 1.0 == 0.0) {
             value.toLong().toString()
         } else {
@@ -7803,10 +7801,6 @@ private fun FinanceCalculator(
                 .trimEnd('0')
                 .trimEnd('.')
         }
-    }
-
-    fun calculate(a: Double, b: Double, op: String): Double? {
-        return CalculatorMath.calculate(a, b, op)
     }
 
     fun saveHistory() {
@@ -7818,9 +7812,7 @@ private fun FinanceCalculator(
                     .put("result", item.second)
             )
         }
-        calculatorPrefs.edit()
-            .putString("history", array.toString())
-            .apply()
+        calculatorPrefs.edit().putString("history", array.toString()).apply()
     }
 
     fun press(key: String) {
@@ -7831,95 +7823,66 @@ private fun FinanceCalculator(
                 pendingOperator = null
                 startNewNumber = false
             }
-
             "⌫" -> {
                 if (!startNewNumber && display != "خطا") {
                     display = if (
                         display.length <= 1 ||
                         (display.length == 2 && display.startsWith("-"))
-                    ) {
-                        "0"
-                    } else {
-                        display.dropLast(1)
-                    }
+                    ) "0" else display.dropLast(1)
                 }
             }
-
             "+/−" -> {
                 if (display != "0" && display != "خطا") {
-                    display = if (display.startsWith("-")) {
-                        display.drop(1)
-                    } else {
-                        "-$display"
-                    }
+                    display = if (display.startsWith("-")) display.drop(1) else "-$display"
                 }
             }
-
             "%" -> {
                 val value = display.toDoubleOrNull() ?: return
                 display = formatNumber(value / 100.0)
             }
-
             "+", "−", "×", "÷" -> {
                 val current = display.toDoubleOrNull() ?: return
-
-                if (
-                    storedValue != null &&
-                    pendingOperator != null &&
-                    !startNewNumber
-                ) {
-                    val result = calculate(
+                if (storedValue != null && pendingOperator != null && !startNewNumber) {
+                    val result = CalculatorMath.calculate(
                         storedValue!!,
                         current,
                         pendingOperator!!
                     )
-
                     if (result == null) {
                         display = "خطا"
                         storedValue = null
                         pendingOperator = null
                         return
                     }
-
                     storedValue = result
                     display = formatNumber(result)
                 } else {
                     storedValue = current
                 }
-
                 pendingOperator = key
                 startNewNumber = true
             }
-
             "=" -> {
                 val first = storedValue
                 val op = pendingOperator
                 val second = display.toDoubleOrNull()
-
                 if (first != null && op != null && second != null) {
-                    val result = calculate(first, second, op)
-
+                    val result = CalculatorMath.calculate(first, second, op)
                     if (result != null) {
-                        val expression =
-                            "${formatNumber(first)} $op ${formatNumber(second)}"
+                        val expression = "${formatNumber(first)} $op ${formatNumber(second)}"
                         val resultText = formatNumber(result)
-
                         calculationHistory =
-                            (listOf(expression to resultText) +
-                                calculationHistory).take(100)
-
+                            (listOf(expression to resultText) + calculationHistory).take(100)
                         saveHistory()
                         display = resultText
                     } else {
                         display = "خطا"
                     }
-
                     storedValue = null
                     pendingOperator = null
                     startNewNumber = true
                 }
             }
-
             "." -> {
                 if (startNewNumber || display == "خطا") {
                     display = "0."
@@ -7928,7 +7891,6 @@ private fun FinanceCalculator(
                     display += "."
                 }
             }
-
             else -> {
                 if (key.all { it.isDigit() }) {
                     if (startNewNumber || display == "0" || display == "خطا") {
@@ -7950,155 +7912,137 @@ private fun FinanceCalculator(
         listOf("+/−", "0", ".", "=")
     )
 
+    fun historyPanel(modifier: Modifier = Modifier, compact: Boolean) {
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.End
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = calculatorOuterPadding),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "تاریخچه محاسبات",
+                    color = financeThemeTextPrimary(activeTheme),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                IconButton(
+                    onClick = {
+                        calculationHistory = emptyList()
+                        saveHistory()
+                    },
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = "پاک کردن همه محاسبات",
+                        tint = activeTheme.secondary
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (compact) Modifier.heightIn(max = 132.dp)
+                        else Modifier.weight(1f)
+                    )
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = calculatorOuterPadding),
+                horizontalAlignment = Alignment.End
+            ) {
+                if (calculationHistory.isEmpty()) {
+                    Text(
+                        "هنوز محاسبه‌ای ثبت نشده است",
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 13.sp
+                    )
+                } else {
+                    calculationHistory.forEachIndexed { index, item ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    display = item.second
+                                    storedValue = null
+                                    pendingOperator = null
+                                    startNewNumber = true
+                                    historyStage = 0
+                                }
+                                .padding(vertical = if (compact) 3.dp else 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(
+                                onClick = {
+                                    calculationHistory =
+                                        calculationHistory.filterIndexed { rowIndex, _ -> rowIndex != index }
+                                    saveHistory()
+                                },
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Text(
+                                    "×",
+                                    fontSize = 23.sp,
+                                    color = financeThemeTextSecondary(activeTheme)
+                                )
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    item.first,
+                                    fontSize = 13.sp,
+                                    color = financeThemeTextSecondary(activeTheme)
+                                )
+                                Text(
+                                    "= ${item.second}",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = financeThemeTextPrimary(activeTheme)
+                                )
+                            }
+                        }
+                        if (!compact && index < calculationHistory.lastIndex) {
+                            HorizontalDivider(
+                                color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.2f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .animateContentSize(
-                animationSpec = tween(
-                    durationMillis = 160,
-                    easing = LinearOutSlowInEasing
-                )
-            )
             .padding(calculatorOuterPadding),
         verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
     ) {
-
-        // نمایشگر و تاریخچه در یک پنل یکپارچه؛ تاریخچه از بالای نمایشگر باز می‌شود
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (historyStage == 2) Modifier.weight(1f) else Modifier.wrapContentHeight())
                 .animateContentSize(
-                    animationSpec = tween(
-                        durationMillis = 350,
-                        easing = FastOutSlowInEasing
-                    )
+                    animationSpec = tween(420, easing = FastOutSlowInEasing)
                 ),
             shape = financeThemeShape(activeTheme, 20),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.35f))
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.30f))
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = if (historyStage == 2) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+            ) {
                 if (historyStage > 0) {
-                    if (historyStage == 1) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(58.dp)
-                                .padding(horizontal = calculatorDisplayPadding, vertical = calculatorSpacing),
-                            horizontalAlignment = Alignment.End,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            if (calculationHistory.isNotEmpty()) {
-                                Text(
-                                    calculationHistory.first().first,
-                                    fontSize = 13.sp,
-                                    color = financeThemeTextSecondary(activeTheme)
-                                )
-                                Text(
-                                    "= ${calculationHistory.first().second}",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = financeThemeTextPrimary(activeTheme)
-                                )
-                            } else {
-                                Text(
-                                    "هنوز محاسبه‌ای ثبت نشده است",
-                                    color = financeThemeTextSecondary(activeTheme)
-                                )
-                            }
-                        }
-                    } else {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = calculatorOuterPadding),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    "تاریخچه محاسبات",
-                                    color = financeThemeTextPrimary(activeTheme),
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.weight(1f))
-                                IconButton(
-                                    onClick = {
-                                        calculationHistory = emptyList()
-                                        saveHistory()
-                                    }
-                                ) {
-                                    Icon(
-                                        Icons.Default.Delete,
-                                        contentDescription = "پاک کردن تاریخچه",
-                                        tint = activeTheme.secondary
-                                    )
-                                }
-                            }
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(horizontal = calculatorOuterPadding, vertical = calculatorSpacing / 2),
-                                horizontalAlignment = Alignment.End
-                            ) {
-                                if (calculationHistory.isEmpty()) {
-                                    Text(
-                                        "هنوز محاسبه‌ای ثبت نشده است",
-                                        color = financeThemeTextSecondary(activeTheme)
-                                    )
-                                }
-                                calculationHistory.forEachIndexed { index, item ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable {
-                                                display = item.second
-                                                storedValue = null
-                                                pendingOperator = null
-                                                startNewNumber = true
-                                                historyStage = 0
-                                            }
-                                            .padding(vertical = calculatorSpacing),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            "×",
-                                            modifier = Modifier
-                                                .clickable {
-                                                    calculationHistory =
-                                                        calculationHistory.filterIndexed { i, _ -> i != index }
-                                                    saveHistory()
-                                                }
-                                                .padding(horizontal = 12.dp),
-                                            fontSize = 24.sp,
-                                            color = financeThemeTextSecondary(activeTheme)
-                                        )
-                                        Spacer(modifier = Modifier.weight(1f))
-                                        Column(horizontalAlignment = Alignment.End) {
-                                            Text(
-                                                item.first,
-                                                fontSize = 14.sp,
-                                                color = financeThemeTextSecondary(activeTheme)
-                                            )
-                                            Text(
-                                                "= ${item.second}",
-                                                fontSize = 17.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = financeThemeTextPrimary(activeTheme)
-                                            )
-                                        }
-                                    }
-                                    if (index < calculationHistory.lastIndex) {
-                                        HorizontalDivider(
-                                            color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.25f)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    // تاریخچه و نمایشگر در یک کارت واحد و بدون خط جداکننده
+                    historyPanel(
+                        modifier = if (historyStage == 2) Modifier.weight(1f) else Modifier,
+                        compact = historyStage == 1
+                    )
                 }
 
                 if (historyStage < 2) {
@@ -8115,9 +8059,7 @@ private fun FinanceCalculator(
                             if (storedValue != null && pendingOperator != null) {
                                 "${formatNumber(storedValue!!)} $pendingOperator " +
                                     if (startNewNumber) "" else display
-                            } else {
-                                ""
-                            },
+                            } else "",
                             fontSize = 20.sp,
                             color = financeThemeTextSecondary(activeTheme),
                             textAlign = TextAlign.End,
@@ -8138,136 +8080,60 @@ private fun FinanceCalculator(
                             maxLines = 1,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        AnimatedVisibility(visible = memoryExpanded) {
-                            Column(verticalArrangement = Arrangement.spacedBy(calculatorSpacing)) {
-                        Spacer(modifier = Modifier.height(calculatorSpacing))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(calculatorSpacing)
-                        ) {
-                            listOf("MC", "MR", "M+", "M−").forEach { memoryKey ->
-                                OutlinedButton(
-                                    onClick = {
-                                        val current = display.toDoubleOrNull()
-                                        when (memoryKey) {
-                                            "MC" -> {
-                                                memoryValue = 0.0
-                                                calculatorPrefs.edit().putString("memory_value", "0").apply()
-                                            }
-                                            "MR" -> {
-                                                display = formatNumber(memoryValue)
-                                                storedValue = null
-                                                pendingOperator = null
-                                                startNewNumber = true
-                                            }
-                                            "M+" -> if (current != null) {
-                                                memoryValue += current
-                                                calculatorPrefs.edit().putString("memory_value", memoryValue.toString()).apply()
-                                            }
-                                            "M−" -> if (current != null) {
-                                                memoryValue -= current
-                                                calculatorPrefs.edit().putString("memory_value", memoryValue.toString()).apply()
-                                            }
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f).height(38.dp),
-                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                                    shape = financeThemeShape(activeTheme, 10),
-                                    border = BorderStroke(
-                                        1.dp,
-                                        activeTheme.primary.copy(alpha = 0.45f)
-                                    ),
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        contentColor = activeTheme.primary
-                                    )
-                                ) {
-                                    Text(memoryKey, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                }
-                            }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                if (memoryValue != 0.0) "حافظه: ${formatNumber(memoryValue)}" else "حافظه خالی",
-                                color = financeThemeTextSecondary(activeTheme),
-                                fontSize = 11.sp
-                            )
-                            Text(
-                                "MC پاک‌کردن • MR فراخوانی • M+/M− افزودن و کسر",
-                                color = financeThemeTextSecondary(activeTheme),
-                                fontSize = 10.sp
-                            )
-                            }
-                        }
-                        }
                     }
                 }
             }
         }
 
-        // دستگیره کشویی؛ تغییر مرحله هم‌زمان با حرکت انگشت
+        // دستگیره تنها کنترل سه مرحله است؛ هیچ نوشته یا دکمه حافظه‌ای ندارد.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(30.dp)
-                .clickable { memoryExpanded = !memoryExpanded }
                 .graphicsLayer {
-                    translationY = if (isHandleDragging) {
-                        handleDragOffset
-                    } else {
-                        handleOffset.value
-                    }
+                    translationY = if (isHandleDragging) handleDragOffset else handleOffset.value
                 }
-                .pointerInput(Unit) {
+                .clickable {
+                    historyStage = if (historyStage < 2) historyStage + 1 else 1
+                }
+                .pointerInput(historyStage) {
                     var totalDrag = 0f
                     detectVerticalDragGestures(
                         onDragStart = {
                             totalDrag = 0f
                             isHandleDragging = true
-                            scope.launch { handleOffset.snapTo(0f) }
+                            handleDragOffset = 0f
                         },
                         onVerticalDrag = { change, dragAmount ->
                             change.consume()
                             totalDrag += dragAmount
-
-                            // کشیدن رو به پایین حافظه را باز و کشیدن رو به بالا آن را می‌بندد.
-                            if (kotlin.math.abs(totalDrag) >= dragThreshold) {
-                                memoryExpanded = totalDrag > 0f
-                            }
-                            handleDragOffset = totalDrag.coerceIn(-120f, 120f)
+                            handleDragOffset = totalDrag.coerceIn(-dragThreshold * 2.2f, dragThreshold * 2.2f)
                         },
                         onDragEnd = {
-                            isHandleDragging = false
+                            val steps = (totalDrag / dragThreshold).roundToInt()
+                            if (steps != 0) {
+                                historyStage = (historyStage + steps).coerceIn(0, 2)
+                            }
                             val releaseOffset = handleDragOffset
+                            isHandleDragging = false
                             handleDragOffset = 0f
-
                             scope.launch {
                                 handleOffset.snapTo(releaseOffset)
                                 handleOffset.animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = tween(
-                                        durationMillis = 180,
-                                        easing = FastOutSlowInEasing
-                                    )
+                                    0f,
+                                    animationSpec = tween(220, easing = FastOutSlowInEasing)
                                 )
                             }
                         },
                         onDragCancel = {
-                            isHandleDragging = false
                             val releaseOffset = handleDragOffset
+                            isHandleDragging = false
                             handleDragOffset = 0f
-
                             scope.launch {
                                 handleOffset.snapTo(releaseOffset)
                                 handleOffset.animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = tween(
-                                        durationMillis = 180,
-                                        easing = FastOutSlowInEasing
-                                    )
+                                    0f,
+                                    animationSpec = tween(220, easing = FastOutSlowInEasing)
                                 )
                             }
                         }
@@ -8275,28 +8141,15 @@ private fun FinanceCalculator(
                 },
             contentAlignment = Alignment.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(52.dp)
-                        .height(6.dp)
-                        .background(
-                            activeTheme.primary,
-                            RoundedCornerShape(50)
-                        )
-                )
-                Text(
-                    if (memoryExpanded) "⌃ حافظه" else "⌄ حافظه",
-                    fontSize = 9.sp,
-                    color = financeThemeTextSecondary(activeTheme),
-                    lineHeight = 10.sp
-                )
-            }
+            Box(
+                modifier = Modifier
+                    .width(54.dp)
+                    .height(6.dp)
+                    .background(activeTheme.primary, RoundedCornerShape(50))
+            )
         }
 
+        if (historyStage < 2) {
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
@@ -8314,21 +8167,13 @@ private fun FinanceCalculator(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight(),
-                                contentPadding = PaddingValues(
-                                    horizontal = 2.dp,
-                                    vertical = 4.dp
-                                ),
+                                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp),
                                 shape = RoundedCornerShape(calculatorKeyRadius),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = when (key) {
-                                        "+", "−", "×", "÷", "=" ->
-                                            activeTheme.primary
-
-                                        "AC" ->
-                                            activeTheme.secondary
-
-                                        else ->
-                                            activeTheme.surface
+                                        "+", "−", "×", "÷", "=" -> activeTheme.primary
+                                        "AC" -> activeTheme.secondary
+                                        else -> activeTheme.surface
                                     },
                                     contentColor = financeThemeOnPrimary(activeTheme)
                                 )
@@ -8344,8 +8189,8 @@ private fun FinanceCalculator(
                 }
             }
         }
+    }
 }
-
 @Composable
 private fun DebtScreen(
     db: FinanceDb,
