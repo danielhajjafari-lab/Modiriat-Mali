@@ -2322,8 +2322,7 @@ val budgetProgress = if (dailyBudgetLimit > 0L) {
 }
 
 val budgetColor = when {
-    budgetPercentage >= 100 -> Red
-    budgetPercentage >= 85 -> Color(0xFFFF9800)
+    budgetPercentage >= 85 -> Red
     else -> Green
 }
     
