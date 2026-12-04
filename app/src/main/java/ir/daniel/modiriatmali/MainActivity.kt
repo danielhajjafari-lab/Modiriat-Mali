@@ -10499,14 +10499,45 @@ private fun SmartSupportScreen(
             .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.\\\\-_/]+"), " ")
             .replace(Regex("\\\\s+"), " ")
 
+    fun canonicalSupportWord(rawWord: String): String {
+        val word = rawWord.trim()
+        val aliases = mapOf(
+            "خرج" to "هزینه",
+            "مخارج" to "هزینه",
+            "هزینه‌ای" to "هزینه",
+            "هزینهی" to "هزینه",
+            "دریافتی" to "درآمد",
+            "حقوق" to "درآمد",
+            "واریزی" to "درآمد",
+            "پیامکها" to "پیامک",
+            "پیامکهای" to "پیامک",
+            "بانکها" to "بانک",
+            "بانکهای" to "بانک",
+            "تراکنشها" to "تراکنش",
+            "تراکنشهای" to "تراکنش",
+            "حسابها" to "حساب",
+            "حسابهای" to "حساب",
+            "گزارشها" to "گزارش",
+            "هشدارها" to "هشدار"
+        )
+        aliases[word]?.let { return it }
+        return when {
+            word.length > 5 && word.endsWith("های") -> word.removeSuffix("های")
+            word.length > 4 && word.endsWith("ها") -> word.removeSuffix("ها")
+            else -> word
+        }
+    }
+
     fun supportWords(value: String): List<String> {
         val ignored = setOf(
             "از", "به", "با", "در", "را", "و", "یا", "برای", "که", "این", "اون",
             "آن", "من", "می", "کنم", "کنیم", "کنید", "چطور", "چگونه", "چی", "چه",
-            "چرا", "لطفا", "لطفاً", "میشه", "شود", "است", "هست", "دارم", "دارید"
+            "چرا", "لطفا", "لطفاً", "میشه", "شود", "است", "هست", "دارم", "دارید",
+            "ها", "های", "یک", "رو", "هم", "همه", "لطفا"
         )
         return normalizeSupportText(value)
             .split(" ")
+            .map(::canonicalSupportWord)
             .filter { it.length >= 2 && it !in ignored }
             .distinct()
     }
@@ -10536,7 +10567,11 @@ private fun SmartSupportScreen(
                     }
                 }
                 val answerMatches = words.count { word ->
-                    answerWords.any { candidate -> candidate == word || candidate.startsWith(word) }
+                    answerWords.any { candidate ->
+                        candidate == word ||
+                            (word.length >= 3 && candidate.startsWith(word)) ||
+                            (candidate.length >= 3 && word.startsWith(candidate))
+                    }
                 }
                 val score = when {
                     title == normalized -> 200
