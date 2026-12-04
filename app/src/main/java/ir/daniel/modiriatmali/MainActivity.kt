@@ -10944,126 +10944,134 @@ private fun SmartSupportScreen(
             }
         }
 
-        // انتخاب نوع پاسخگو؛ آنلاین فقط یک گزینه غیرفعال نمایشی است
-        Row(
+        // پنل پایینی موج‌دار، انتخاب پاسخگو و نوار ارسال
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(supportSurface)
-                .border(1.dp, Color(0xFFD9DDE0), RoundedCornerShape(28.dp))
-                .padding(7.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(supportPaleGreen)
-                    .border(1.5.dp, supportGreen, RoundedCornerShape(24.dp))
-                    .padding(horizontal = 8.dp, vertical = 13.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = supportGreen)
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "پاسخگوی آفلاین",
-                    color = supportDarkGreen,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp
-                )
-            }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(if (activeTheme.id == "light") Color(0xFFF7F7F9) else activeTheme.background)
-                    .border(1.dp, Color(0xFFD7D7DC), RoundedCornerShape(24.dp))
-                    .padding(horizontal = 5.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "پاسخگوی آنلاین",
-                        color = Color(0xFF92939A),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
+                .clip(RoundedCornerShape(topStart = 76.dp, topEnd = 76.dp, bottomStart = 38.dp, bottomEnd = 38.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFFE7FFC1), Color(0xFFF5FFE9), Color(0xFFD9F99B))
                     )
-                    Spacer(Modifier.width(5.dp))
-                    Icon(Icons.Default.Cloud, contentDescription = null, tint = Color(0xFF92939A))
-                }
-                Text(
-                    "در نسخه بعدی فعال می‌شود",
-                    color = Color(0xFF92939A),
-                    fontSize = 11.sp
                 )
-            }
-        }
-
-        // نوار ارسال پیام در پایین
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(32.dp))
-                .background(supportSurface)
-                .border(1.dp, Color(0xFFE1E4E6), RoundedCornerShape(32.dp))
-                .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(start = 10.dp, end = 10.dp, top = 22.dp, bottom = 12.dp)
         ) {
-            IconButton(
-                onClick = {
-                    try {
-                        val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                            putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                            putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR")
-                            putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "سؤال خود را بگویید")
-                        }
-                        voiceLauncher.launch(intent)
-                    } catch (_: Exception) {
-                        Toast.makeText(context, "ورودی صوتی روی این دستگاه در دسترس نیست.", Toast.LENGTH_SHORT).show()
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // موج‌های تزئینی سبز بالای پنل
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(18.dp)
+                        .clip(RoundedCornerShape(topStart = 100.dp, topEnd = 100.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFFD1F58D), Color(0xFFF2FFD9), Color(0xFFC9F27B))
+                            )
+                        )
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(34.dp))
+                        .background(Color(0xFFFFFEFC))
+                        .border(1.dp, Color(0xFFE6F3D9), RoundedCornerShape(34.dp))
+                        .padding(7.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(Brush.horizontalGradient(listOf(Color(0xFFE6F9B9), Color(0xFFD7F58B))))
+                            .border(1.5.dp, Color(0xFF9BE52C), RoundedCornerShape(28.dp))
+                            .padding(horizontal = 8.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.ExpandMore, contentDescription = null, tint = Color(0xFF11180B))
+                        Spacer(Modifier.width(5.dp))
+                        Text("پاسخگوی آفلاین", color = Color(0xFF10150A), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        Spacer(Modifier.width(7.dp))
+                        Icon(Icons.Default.CloudOff, contentDescription = null, tint = Color(0xFF10150A), modifier = Modifier.size(27.dp))
                     }
-                },
-                modifier = Modifier
-                    .size(54.dp)
-                    .background(supportDarkGreen, RoundedCornerShape(20.dp))
-            ) {
-                Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = Color.White)
-            }
-            OutlinedTextField(
-                value = searchText,
-                onValueChange = { searchText = it },
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("سؤالتان را اینجا بنویسید...") },
-                maxLines = 3,
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    imeAction = androidx.compose.ui.text.input.ImeAction.Send
-                ),
-                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
-                    onSend = { sendQuestion(searchText) }
-                ),
-                shape = RoundedCornerShape(26.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = supportText,
-                    unfocusedTextColor = supportText,
-                    focusedContainerColor = if (activeTheme.id == "light") Color(0xFFF8F8FA) else activeTheme.background,
-                    unfocusedContainerColor = if (activeTheme.id == "light") Color(0xFFF8F8FA) else activeTheme.background,
-                    focusedBorderColor = Color(0xFFBFC3C7),
-                    unfocusedBorderColor = Color(0xFFBFC3C7),
-                    cursorColor = supportGreen
-                )
-            )
-            IconButton(
-                onClick = { sendQuestion(searchText) },
-                enabled = searchText.isNotBlank(),
-                modifier = Modifier
-                    .size(54.dp)
-                    .background(
-                        if (searchText.isNotBlank()) supportGreen else Color(0xFF9ABF8A),
-                        CircleShape
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(Color(0xFFECECEF))
+                            .border(1.dp, Color(0xFFD9D9DE), RoundedCornerShape(28.dp))
+                            .padding(horizontal = 5.dp, vertical = 9.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("پاسخگوی آنلاین", color = Color(0xFF85858D), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Spacer(Modifier.width(5.dp))
+                            Icon(Icons.Default.Wifi, contentDescription = null, tint = Color(0xFF85858D), modifier = Modifier.size(25.dp))
+                        }
+                        Text("در نسخه بعدی فعال می‌شود", color = Color(0xFF85858D), fontSize = 11.sp)
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(38.dp))
+                        .background(Color(0xFFFFFEFC))
+                        .border(2.dp, Color(0xFFE7EEE2), RoundedCornerShape(38.dp))
+                        .padding(7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            try {
+                                val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                    putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                    putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR")
+                                    putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "سؤال خود را بگویید")
+                                }
+                                voiceLauncher.launch(intent)
+                            } catch (_: Exception) {
+                                Toast.makeText(context, "ورودی صوتی روی این دستگاه در دسترس نیست.", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier.size(58.dp).background(Color(0xFF8BE000), CircleShape)
+                    ) {
+                        Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = Color(0xFF10150A), modifier = Modifier.size(30.dp))
+                    }
+                    OutlinedTextField(
+                        value = searchText,
+                        onValueChange = { searchText = it },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("سوال خود را بنویسید...", color = Color(0xFF9699A1)) },
+                        maxLines = 2,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            imeAction = androidx.compose.ui.text.input.ImeAction.Send
+                        ),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                            onSend = { sendQuestion(searchText) }
+                        ),
+                        shape = RoundedCornerShape(32.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color(0xFF17213A),
+                            unfocusedTextColor = Color(0xFF17213A),
+                            focusedContainerColor = Color(0xFFFFFEFC),
+                            unfocusedContainerColor = Color(0xFFFFFEFC),
+                            focusedBorderColor = Color(0xFFD5D8D5),
+                            unfocusedBorderColor = Color(0xFFD5D8D5),
+                            cursorColor = Color(0xFF78C900)
+                        )
                     )
-            ) {
-                Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = Color.White)
+                    IconButton(
+                        onClick = { sendQuestion(searchText) },
+                        enabled = searchText.isNotBlank(),
+                        modifier = Modifier.size(58.dp).background(
+                            if (searchText.isNotBlank()) Color(0xFFDDF7A4) else Color(0xFFE8E8E8),
+                            CircleShape
+                        )
+                    ) {
+                        Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = Color(0xFF17210D), modifier = Modifier.size(30.dp))
+                    }
+                }
             }
         }
     }
