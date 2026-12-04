@@ -4432,7 +4432,15 @@ if (appNotifications.isEmpty()) {
 "پشتیبانی هوشمند" -> {
     SmartSupportScreen(
         activeTheme = activeTheme,
-        onNavigate = navigateTo
+        onNavigate = navigateTo,
+        onBack = {
+            if (pageHistory.isNotEmpty()) {
+                page = pageHistory.last()
+                pageHistory = pageHistory.dropLast(1)
+            } else {
+                navigateTo("خانه")
+            }
+        }
     )
 }
 "پشتیبان‌گیری" -> {
@@ -10424,7 +10432,8 @@ private fun smartSupportAnswer(destination: String): String = when (destination)
 @Composable
 private fun SmartSupportScreen(
     activeTheme: AppThemePreset,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    onBack: () -> Unit
 ) {
     var searchText by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -10670,7 +10679,7 @@ private fun SmartSupportScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
-                    onClick = { onNavigate("خانه") },
+                    onClick = onBack,
                     modifier = Modifier
                         .size(48.dp)
                         .background(supportGreen, CircleShape)
