@@ -10658,213 +10658,183 @@ private fun SmartSupportScreen(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Header مطابق سربرگ تصویر مرجع
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(150.dp)
-                .clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(Color(0xFF075C0B), Color(0xFF003B08), Color(0xFF087A12))
-                    )
-                )
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.TopCenter)
-                    .padding(horizontal = 10.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(supportGreen, CircleShape)
-                        .border(1.dp, Color(0xFF8BFF28), CircleShape)
-                ) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = Color.White)
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        "پشتیبانی هوشمند",
-                        color = Color.White,
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Text(
-                        "همیشه در کنار شما هستیم",
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Box(
-                        Modifier
-                            .width(92.dp)
-                            .height(5.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF8CFF00))
-                    )
-                }
-                IconButton(
-                    onClick = { onNavigate("خانه") },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(supportGreen, CircleShape)
-                        .border(1.dp, Color(0xFF8BFF28), CircleShape)
-                ) {
-                    Icon(Icons.Default.Home, contentDescription = "خانه", tint = Color.White)
-                }
-            }
-        }
-
-        // تصویر خوشامدگویی و حباب گفتگو
+        // سربرگ روشن و مینیمال مطابق تصویر مرجع
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 176.dp)
+                .height(76.dp)
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .size(58.dp)
+                    .background(Color(0xFFE9F8C8), CircleShape)
+            ) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = Color(0xFF101820), modifier = Modifier.size(30.dp))
+            }
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("پشتیبانی هوشمند", color = Color(0xFF17213A), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.size(13.dp).background(Color(0xFF65C900), CircleShape))
+            }
+            IconButton(
+                onClick = { onNavigate("خانه") },
+                modifier = Modifier.size(54.dp)
+            ) {
+                Icon(Icons.Default.HeadsetMic, contentDescription = "پشتیبانی", tint = Color(0xFF18220D), modifier = Modifier.size(42.dp))
+            }
+        }
+
+        // ربات خوشامدگو و حباب گفتار
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(250.dp)
+                .clip(RoundedCornerShape(34.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(Color(0xFFE8FFB8), Color(0xFFF9FFF0), Color(0xFFD8F99B))
+                    )
+                )
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Image(
                 painter = painterResource(id = R.drawable.ic_support_robot),
-                contentDescription = "تصویر پشتیبان",
-                modifier = Modifier
-                    .weight(0.9f)
-                    .height(190.dp)
+                contentDescription = "ربات پشتیبانی",
+                modifier = Modifier.weight(1.05f).fillMaxHeight(),
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit
             )
-            Card(
-                modifier = Modifier.weight(1.1f),
-                shape = RoundedCornerShape(
-                    topStart = 42.dp,
-                    topEnd = 42.dp,
-                    bottomStart = 8.dp,
-                    bottomEnd = 42.dp
-                ),
-                colors = CardDefaults.cardColors(containerColor = supportSurface),
-                border = BorderStroke(1.5.dp, supportGreen)
+            Box(
+                modifier = Modifier.weight(1.1f).padding(end = 4.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Card(
+                    shape = RoundedCornerShape(topStart = 42.dp, topEnd = 42.dp, bottomStart = 8.dp, bottomEnd = 42.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
+                    border = BorderStroke(2.dp, Color(0xFF83D900))
                 ) {
-                    Text(
-                        "سلام!",
-                        color = supportDarkGreen,
-                        fontSize = 27.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Text(
-                        "به پشتیبانی مدیریت مالی خوش آمدید 👋",
-                        color = supportText,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 27.sp
-                    )
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 17.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("سلام!", color = Color(0xFF65B900), fontSize = 31.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(
+                            "هر سوالی درباره برنامه دارید از من بپرسید",
+                            color = Color(0xFF151B2D),
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 28.sp
+                        )
+                        Box(Modifier.width(110.dp).height(5.dp).clip(CircleShape).background(Color(0xFF78D000)))
+                    }
                 }
             }
         }
 
-        // سؤالات پرتکرار: چهار میانبر مانند تصویر
+        // کارت سؤالات پرتکرار و شش میانبر دو ستونه
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize(),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = supportSurface),
-            border = BorderStroke(1.dp, Color(0xFFD8E6D0))
+            modifier = Modifier.fillMaxWidth().animateContentSize(),
+            shape = RoundedCornerShape(30.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFF7FFE9)),
+            border = BorderStroke(1.5.dp, Color(0xFFD4F59A))
         ) {
             Column(
                 modifier = Modifier.padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(24.dp))
-                        .background(supportPaleGreen)
-                        .border(1.dp, Color(0xFFB7F36B), RoundedCornerShape(24.dp))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFFE8F9C8), Color(0xFFDDF8A5))))
                         .clickable { showFaq = !showFaq }
-                        .padding(horizontal = 12.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
+                        .padding(horizontal = 12.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Help, contentDescription = null, tint = supportDarkGreen)
+                    Icon(Icons.Default.Lightbulb, contentDescription = null, tint = Color(0xFF171717), modifier = Modifier.size(42.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text(
-                        "سؤالات پرتکرار",
-                        color = Color(0xFF102B0B),
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Spacer(Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+                        Text("سؤالات پرتکرار", color = Color(0xFF151B2D), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("برای دسترسی سریع به راهنما، روی یکی از سوالات زیر بزنید:", color = Color(0xFF263020), fontSize = 13.sp)
+                    }
                     Icon(
                         if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = "باز و بسته کردن سؤالات",
-                        tint = Color(0xFF102B0B)
+                        tint = Color(0xFF17210D),
+                        modifier = Modifier.size(30.dp)
                     )
                 }
                 if (showFaq) {
-                    Text(
-                        "برخی از سؤالات پرکاربرد:",
-                        modifier = Modifier.fillMaxWidth(),
-                        color = financeThemeTextSecondary(activeTheme),
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Medium
-                    )
                     val faqTiles = listOf(
-                        Triple("نحوه مشاهده گزارش‌ها", Icons.Default.BarChart, "چطور گزارش PDF بگیرم؟"),
-                        Triple("چگونه رمز عبور را تغییر دهم؟", Icons.Default.Lock, "چگونه رمز عبور بخش‌های خصوصی را تغییر دهم؟"),
-                        Triple("مشکل در برداشت وجه", Icons.Default.CreditCard, "برای ثبت یا بررسی برداشت وجه چه کار کنم؟"),
-                        Triple("چگونه حساب جدید بسازم؟", Icons.Default.PersonAdd, "چطور حساب بانکی اضافه کنم؟")
+                        Triple("چطور درآمد جدید ثبت کنم؟", Icons.Default.AccountBalanceWallet, "چطور درآمد جدید ثبت کنم؟"),
+                        Triple("چطور پیامک بانک را تنظیم کنم؟", Icons.Default.Mail, "چطور پیامک بانک را تنظیم کنم؟"),
+                        Triple("چطور برای پس‌انداز هدف بسازم؟", Icons.Default.TrackChanges, "چطور برای پس‌انداز هدف بسازم؟"),
+                        Triple("چطور گزارش PDF بگیرم؟", Icons.Default.PictureAsPdf, "چطور گزارش PDF بگیرم؟"),
+                        Triple("چطور تراکنش را ویرایش یا حذف کنم؟", Icons.Default.Edit, "چطور تراکنش قبلی را ویرایش یا حذف کنم؟"),
+                        Triple("چطور یک تراکنش را پیدا کنم؟", Icons.Default.Search, "چطور تراکنش قبلی را پیدا کنم؟")
                     )
                     faqTiles.chunked(2).forEach { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { tile ->
                                 Card(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 54.dp)
-                                        .clickable { sendQuestion(tile.third) },
-                                    shape = RoundedCornerShape(22.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = if (activeTheme.id == "light") Color(0xFFFCFCFC) else activeTheme.background
-                                    ),
-                                    border = BorderStroke(1.dp, Color(0xFFD9DDE0))
+                                    modifier = Modifier.weight(1f).heightIn(min = 78.dp).clickable { sendQuestion(tile.third) },
+                                    shape = RoundedCornerShape(25.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
+                                    border = BorderStroke(1.2.dp, Color(0xFFB7E85C))
                                 ) {
                                     Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 9.dp, vertical = 10.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Text(
                                             tile.first,
                                             modifier = Modifier.weight(1f),
-                                            color = supportText,
-                                            fontSize = 13.sp,
+                                            color = Color(0xFF17213A),
+                                            fontSize = 14.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             textAlign = TextAlign.Center,
-                                            lineHeight = 18.sp
+                                            lineHeight = 21.sp
                                         )
-                                        Icon(tile.second, contentDescription = null, tint = supportDarkGreen)
+                                        Icon(tile.second, contentDescription = null, tint = Color(0xFF18220D), modifier = Modifier.size(31.dp))
                                     }
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        // کارت راهنمای کوتاه زیر سؤالات
+        if (messages.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(34.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F6F2)),
+                border = BorderStroke(1.dp, Color(0xFFE1F2D1))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Box(Modifier.size(58.dp).background(Color(0xFF64C900), CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(38.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("هر سوالی دارید، همین‌جا بپرسید...", color = Color(0xFF17213A), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("من اینجا هستم تا کمکتان کنم 💚", color = Color(0xFF17213A), fontSize = 16.sp)
                     }
                 }
             }
