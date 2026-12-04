@@ -10429,7 +10429,7 @@ private fun SmartSupportScreen(
     var searchText by remember { mutableStateOf("") }
     val context = LocalContext.current
     var selectedCategory by remember { mutableStateOf("همه") }
-    var showFaq by remember { mutableStateOf(false) }
+    var showFaq by remember { mutableStateOf(true) }
     var selectedFaqCategory by remember { mutableStateOf("همه") }
     var faqSearchText by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<Pair<String, String>>() }
@@ -10620,423 +10620,285 @@ private fun SmartSupportScreen(
         }
     }
 
+    val supportGreen = Color(0xFF24B800)
+    val supportDarkGreen = Color(0xFF087A16)
+    val supportPaleGreen = Color(0xFFE9FFD0)
+    val supportSurface = if (activeTheme.id == "light") Color.White else activeTheme.surface
+    val supportText = financeThemeTextPrimary(activeTheme)
+    val voiceLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val spoken = result.data
+            ?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)
+            ?.firstOrNull()
+        if (!spoken.isNullOrBlank()) searchText = spoken
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        activeTheme.background,
+                        if (activeTheme.id == "light") Color(0xFFF5FFE9) else activeTheme.surface,
+                        activeTheme.background
+                    )
+                )
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "پشتیبانی هوشمند",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
-                )
-                Text(
-                    "سؤالت را بنویس؛ راهنمای برنامه کمکت می‌کند.",
-                    color = financeThemeTextSecondary(activeTheme)
-                )
-            }
-            Image(
-                painter = painterResource(id = R.drawable.ic_support_robot),
-                contentDescription = "ربات پشتیبان",
-                modifier = Modifier.size(42.dp)
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 16),
-                colors = CardDefaults.cardColors(
-                    containerColor = activeTheme.primary.copy(alpha = 0.12f)
-                ),
-                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.75f))
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.SmartToy,
-                            contentDescription = null,
-                            tint = activeTheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            "پاسخگوی آفلاین",
-                            color = financeThemeTextPrimary(activeTheme),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
-                        )
-                    }
-                    Text(
-                        "فعال · بدون نیاز به اینترنت",
-                        color = financeThemeTextSecondary(activeTheme),
-                        fontSize = 11.sp
+        // Header مطابق سربرگ تصویر مرجع
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(150.dp)
+                .clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(Color(0xFF075C0B), Color(0xFF003B08), Color(0xFF087A12))
                     )
-                }
-            }
-        }
-
-
-        if (messages.isNotEmpty()) {
-            TextButton(
-                onClick = { messages.clear() },
-                modifier = Modifier.align(Alignment.End)
-            ) {
-                Icon(
-                    Icons.Default.DeleteOutline,
-                    contentDescription = null,
-                    tint = financeThemeTextSecondary(activeTheme)
                 )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "پاک کردن گفت‌وگو",
-                    color = financeThemeTextSecondary(activeTheme)
-                )
-            }
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 24),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.30f))
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                activeTheme.primary.copy(alpha = 0.10f),
-                                activeTheme.surface,
-                                activeTheme.primary.copy(alpha = 0.05f)
-                            )
-                        )
-                    )
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 10.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                IconButton(
+                    onClick = { onNavigate("خانه") },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(supportGreen, CircleShape)
+                        .border(1.dp, Color(0xFF8BFF28), CircleShape)
+                ) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = Color.White)
+                }
                 Column(
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        "سلام!",
-                        color = activeTheme.primary,
+                        "پشتیبانی هوشمند",
+                        color = Color.White,
                         fontSize = 25.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        "هر سؤالی درباره برنامه داری، از من بپرسید.",
-                        color = financeThemeTextPrimary(activeTheme),
-                        fontSize = 15.sp,
-                        lineHeight = 22.sp
+                        "همیشه در کنار شما هستیم",
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
                     )
-                    Text(
-                        "همیشه آماده راهنمایی‌ات هستم 💚",
-                        color = financeThemeTextSecondary(activeTheme),
-                        fontSize = 12.sp
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        Modifier
+                            .width(92.dp)
+                            .height(5.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF8CFF00))
                     )
                 }
-                Image(
-                    painter = painterResource(id = R.drawable.ic_support_robot),
-                    contentDescription = "ربات سه‌بعدی پشتیبانی",
-                    modifier = Modifier.width(150.dp).height(150.dp)
-                )
+                IconButton(
+                    onClick = { onNavigate("خانه") },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(supportGreen, CircleShape)
+                        .border(1.dp, Color(0xFF8BFF28), CircleShape)
+                ) {
+                    Icon(Icons.Default.Home, contentDescription = "خانه", tint = Color.White)
+                }
             }
         }
 
+        // تصویر خوشامدگویی و حباب گفتگو
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 176.dp)
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_support_robot),
+                contentDescription = "تصویر پشتیبان",
+                modifier = Modifier
+                    .weight(0.9f)
+                    .height(190.dp)
+            )
+            Card(
+                modifier = Modifier.weight(1.1f),
+                shape = RoundedCornerShape(
+                    topStart = 42.dp,
+                    topEnd = 42.dp,
+                    bottomStart = 8.dp,
+                    bottomEnd = 42.dp
+                ),
+                colors = CardDefaults.cardColors(containerColor = supportSurface),
+                border = BorderStroke(1.5.dp, supportGreen)
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        "سلام!",
+                        color = supportDarkGreen,
+                        fontSize = 27.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        "به پشتیبانی مدیریت مالی خوش آمدید 👋",
+                        color = supportText,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 27.sp
+                    )
+                }
+            }
+        }
+
+        // سؤالات پرتکرار: چهار میانبر مانند تصویر
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { showFaq = !showFaq }
                 .animateContentSize(),
-            shape = financeThemeShape(activeTheme, 18),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.55f))
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = supportSurface),
+            border = BorderStroke(1.dp, Color(0xFFD8E6D0))
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier.padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        "سؤالات پرتکرار",
-                        fontWeight = FontWeight.Bold,
-                        color = financeThemeTextPrimary(activeTheme)
-                    )
-                    Text(
-                        "برای دیدن سؤال‌ها و انتخاب سریع لمس کن",
-                        color = financeThemeTextSecondary(activeTheme),
-                        fontSize = 12.sp
-                    )
-                }
-                Icon(
-                    imageVector = if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    tint = activeTheme.primary
-                )
-            }
-            if (showFaq) {
-                HorizontalDivider(color = activeTheme.primary.copy(alpha = 0.25f))
-                Column(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 340.dp)
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(supportPaleGreen)
+                        .border(1.dp, Color(0xFFB7F36B), RoundedCornerShape(24.dp))
+                        .clickable { showFaq = !showFaq }
+                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
                 ) {
-                    OutlinedTextField(
-                        value = faqSearchText,
-                        onValueChange = { faqSearchText = it },
+                    Icon(Icons.Default.Help, contentDescription = null, tint = supportDarkGreen)
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        "سؤالات پرتکرار",
+                        color = Color(0xFF102B0B),
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Icon(
+                        if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = "باز و بسته کردن سؤالات",
+                        tint = Color(0xFF102B0B)
+                    )
+                }
+                if (showFaq) {
+                    Text(
+                        "برخی از سؤالات پرکاربرد:",
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        placeholder = { Text("جستجو در سؤالات پرتکرار") },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Default.Search,
-                                contentDescription = null,
-                                tint = activeTheme.primary
-                            )
-                        },
-                        trailingIcon = {
-                            if (faqSearchText.isNotEmpty()) {
-                                IconButton(onClick = { faqSearchText = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = "پاک کردن جستجو")
+                        color = financeThemeTextSecondary(activeTheme),
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Medium
+                    )
+                    val faqTiles = listOf(
+                        Triple("نحوه مشاهده گزارش‌ها", Icons.Default.BarChart, "چطور گزارش PDF بگیرم؟"),
+                        Triple("چگونه رمز عبور را تغییر دهم؟", Icons.Default.Lock, "چگونه رمز عبور بخش‌های خصوصی را تغییر دهم؟"),
+                        Triple("مشکل در برداشت وجه", Icons.Default.CreditCard, "برای ثبت یا بررسی برداشت وجه چه کار کنم؟"),
+                        Triple("چگونه حساب جدید بسازم؟", Icons.Default.PersonAdd, "چطور حساب بانکی اضافه کنم؟")
+                    )
+                    faqTiles.chunked(2).forEach { pair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            pair.forEach { tile ->
+                                Card(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 54.dp)
+                                        .clickable { sendQuestion(tile.third) },
+                                    shape = RoundedCornerShape(22.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (activeTheme.id == "light") Color(0xFFFCFCFC) else activeTheme.background
+                                    ),
+                                    border = BorderStroke(1.dp, Color(0xFFD9DDE0))
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 9.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            tile.first,
+                                            modifier = Modifier.weight(1f),
+                                            color = supportText,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            textAlign = TextAlign.Center,
+                                            lineHeight = 18.sp
+                                        )
+                                        Icon(tile.second, contentDescription = null, tint = supportDarkGreen)
+                                    }
                                 }
                             }
-                        },
-                        shape = financeThemeShape(activeTheme, 14),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = financeThemeTextPrimary(activeTheme),
-                            unfocusedTextColor = financeThemeTextPrimary(activeTheme),
-                            focusedBorderColor = activeTheme.primary,
-                            unfocusedBorderColor = activeTheme.primary.copy(alpha = 0.35f),
-                            focusedPlaceholderColor = financeThemeTextSecondary(activeTheme),
-                            unfocusedPlaceholderColor = financeThemeTextSecondary(activeTheme),
-                            cursorColor = activeTheme.primary
-                        )
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        faqCategories.forEach { category ->
-                            TextButton(
-                                onClick = { selectedFaqCategory = category },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    category,
-                                    color = if (selectedFaqCategory == category) activeTheme.primary
-                                        else financeThemeTextSecondary(activeTheme),
-                                    fontWeight = if (selectedFaqCategory == category) FontWeight.Bold
-                                        else FontWeight.Normal,
-                                    maxLines = 1
-                                )
-                            }
                         }
-                    }
-                    HorizontalDivider(color = activeTheme.primary.copy(alpha = 0.18f))
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                    fun normalizeFaqSearch(value: String): String =
-                        value.trim()
-                            .lowercase()
-                            .replace('ي', 'ی')
-                            .replace('ك', 'ک')
-                            .replace("‌", " ")
-                            .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.]+"), " ")
-                            .replace(Regex("\\s+"), " ")
-
-                    val normalizedFaqSearch = normalizeFaqSearch(faqSearchText)
-                    val allHelpQuestions = (quickQuestions + helpItems.map { it.title }).distinct()
-                    val visibleQuestions = allHelpQuestions.filter { question ->
-                        val normalizedQuestion = normalizeFaqSearch(question)
-                        val questionDestination = smartSupportDestination(question)
-                        val relatedHelp = helpItems.filter { item ->
-                            item.title == question ||
-                                (questionDestination != null &&
-                                    smartSupportDestination(item.title) == questionDestination)
-                        }
-                        val searchableContent = buildString {
-                            append(normalizedQuestion)
-                            relatedHelp.forEach { item ->
-                                append(" ")
-                                append(normalizeFaqSearch(item.title))
-                                append(" ")
-                                append(normalizeFaqSearch(item.answer))
-                            }
-                        }
-                        (selectedFaqCategory == "همه" || faqCategory(question) == selectedFaqCategory) &&
-                            (normalizedFaqSearch.isBlank() ||
-                                searchableContent.contains(normalizedFaqSearch) ||
-                                normalizedFaqSearch.split(" ").filter { it.isNotBlank() }
-                                    .all { searchableContent.contains(it) })
-                    }
-                    if (visibleQuestions.isEmpty()) {
-                        Text(
-                            "سؤالی با این عبارت پیدا نشد. عبارت کوتاه‌تری بنویس یا دسته «همه» را انتخاب کن.",
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            color = financeThemeTextSecondary(activeTheme),
-                            textAlign = TextAlign.Center,
-                            lineHeight = 22.sp
-                        )
-                    }
-                    visibleQuestions.forEachIndexed { index, question ->
-                        TextButton(
-                            onClick = { sendQuestion(question) },
-                            modifier = Modifier.fillMaxWidth(),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.HelpOutline,
-                                    contentDescription = null,
-                                    tint = activeTheme.primary,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                                Text(
-                                    question,
-                                    modifier = Modifier.weight(1f),
-                                    textAlign = TextAlign.Start,
-                                    color = financeThemeTextPrimary(activeTheme),
-                                    lineHeight = 20.sp
-                                )
-                                Icon(
-                                    Icons.Filled.KeyboardArrowLeft,
-                                    contentDescription = null,
-                                    tint = financeThemeTextSecondary(activeTheme),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                        if (index != visibleQuestions.lastIndex) {
-                            HorizontalDivider(
-                                color = activeTheme.primary.copy(alpha = 0.10f),
-                                modifier = Modifier.padding(start = 28.dp)
-                            )
-                        }
-                    }
                     }
                 }
             }
         }
 
-        if (messages.isEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_support_robot),
-                    contentDescription = "ربات پشتیبان",
-                    modifier = Modifier.size(76.dp)
-                )
-                Card(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(
-                        topStart = 22.dp,
-                        topEnd = 22.dp,
-                        bottomStart = 22.dp,
-                        bottomEnd = 5.dp
-                    ),
-                    colors = CardDefaults.cardColors(
-                        containerColor = activeTheme.primary.copy(alpha = 0.10f)
-                    ),
-                    border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.25f))
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            "سلام! 👋",
-                            fontWeight = FontWeight.Bold,
-                            color = activeTheme.primary,
-                            fontSize = 18.sp
-                        )
-                        Text(
-                            "هر سؤالی درباره برنامه داری همین‌جا بپرس؛ من کمکت می‌کنم 💚",
-                            color = financeThemeTextPrimary(activeTheme),
-                            lineHeight = 22.sp
-                        )
-                    }
-                }
-            }
-        } else {
+        // گفت‌وگوها
+        if (messages.isNotEmpty()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 440.dp)
+                    .heightIn(max = 420.dp)
                     .verticalScroll(messageScrollState),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 messages.forEach { (question, answer) ->
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.Bottom
                     ) {
                         Card(
-                            modifier = Modifier.widthIn(max = 300.dp),
+                            modifier = Modifier.widthIn(max = 310.dp),
                             shape = RoundedCornerShape(
-                                topStart = 20.dp,
-                                topEnd = 20.dp,
-                                bottomStart = 20.dp,
+                                topStart = 24.dp,
+                                topEnd = 24.dp,
+                                bottomStart = 24.dp,
                                 bottomEnd = 5.dp
                             ),
-                            colors = CardDefaults.cardColors(
-                                containerColor = activeTheme.primary.copy(alpha = 0.18f)
-                            ),
-                            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.25f))
+                            colors = CardDefaults.cardColors(containerColor = supportPaleGreen)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    "شما",
-                                    fontWeight = FontWeight.Bold,
-                                    color = activeTheme.primary,
-                                    fontSize = 11.sp
-                                )
+                            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                                 Text(
                                     question,
-                                    color = financeThemeTextPrimary(activeTheme),
-                                    lineHeight = 21.sp
+                                    color = Color(0xFF172313),
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    lineHeight = 24.sp
+                                )
+                                Text(
+                                    "✓✓",
+                                    modifier = Modifier.align(Alignment.End),
+                                    color = supportDarkGreen,
+                                    fontSize = 11.sp
                                 )
                             }
                         }
@@ -11044,736 +10906,180 @@ private fun SmartSupportScreen(
                         Icon(
                             Icons.Default.AccountCircle,
                             contentDescription = "کاربر",
-                            tint = financeThemeTextSecondary(activeTheme),
-                            modifier = Modifier.size(30.dp)
+                            tint = supportGreen,
+                            modifier = Modifier.size(38.dp)
                         )
                     }
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Start,
-                        verticalAlignment = Alignment.Top
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.Start
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_support_robot),
-                            contentDescription = "ربات پشتیبان",
-                            modifier = Modifier.size(38.dp)
+                            contentDescription = "پشتیبان",
+                            modifier = Modifier.size(54.dp)
                         )
                         Spacer(Modifier.width(7.dp))
                         Card(
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(
-                                topStart = 20.dp,
-                                topEnd = 20.dp,
+                                topStart = 22.dp,
+                                topEnd = 22.dp,
                                 bottomStart = 5.dp,
-                                bottomEnd = 20.dp
+                                bottomEnd = 22.dp
                             ),
-                            colors = CardDefaults.cardColors(
-                                containerColor = activeTheme.surface
-                            ),
-                            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.25f))
+                            colors = CardDefaults.cardColors(containerColor = supportSurface),
+                            border = BorderStroke(1.dp, Color(0xFFDADDE0))
                         ) {
                             Column(
-                                modifier = Modifier.padding(14.dp),
+                                modifier = Modifier.padding(13.dp),
                                 verticalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        "پاسخگوی آفلاین",
-                                        fontWeight = FontWeight.Bold,
-                                        color = activeTheme.primary,
-                                        fontSize = 12.sp
-                                    )
-                                    TextButton(
-                                        onClick = {
-                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                            clipboard.setPrimaryClip(
-                                                ClipData.newPlainText("پاسخ پشتیبانی", answer)
-                                            )
-                                            Toast.makeText(context, "پاسخ کپی شد", Toast.LENGTH_SHORT).show()
-                                        },
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.Default.ContentCopy,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(15.dp),
-                                            tint = activeTheme.primary
-                                        )
-                                        Spacer(Modifier.width(4.dp))
-                                        Text("کپی پاسخ", color = activeTheme.primary, fontSize = 11.sp)
-                                    }
-                                }
                                 Text(
                                     answer,
-                                    color = financeThemeTextPrimary(activeTheme),
-                                    lineHeight = 22.sp
+                                    color = supportText,
+                                    fontSize = 15.sp,
+                                    lineHeight = 25.sp
                                 )
                                 val destination = smartSupportDestination(question)
                                 if (destination != null) {
-                                    OutlinedButton(
+                                    TextButton(
                                         onClick = { onNavigate(destination) },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        colors = ButtonDefaults.outlinedButtonColors(
-                                            contentColor = activeTheme.primary
-                                        ),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            activeTheme.primary.copy(alpha = 0.6f)
-                                        )
+                                        modifier = Modifier
+                                            .align(Alignment.End)
+                                            .clip(CircleShape)
+                                            .background(supportPaleGreen)
                                     ) {
-                                        Text("رفتن به بخش مرتبط")
+                                        Text(
+                                            "مشاهده بخش مرتبط  ›",
+                                            color = supportDarkGreen,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     }
                                 }
                             }
                         }
                     }
                 }
-                }
             }
         }
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 24),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.35f))
+        // انتخاب نوع پاسخگو؛ آنلاین فقط یک گزینه غیرفعال نمایشی است
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp))
+                .background(supportSurface)
+                .border(1.dp, Color(0xFFD9DDE0), RoundedCornerShape(28.dp))
+                .padding(7.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedTextField(
-                    value = searchText,
-                    onValueChange = { searchText = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(
-                            "سؤال خود را بنویسید..."
-                        )
-                    },
-                    trailingIcon = {
-                        IconButton(
-                            onClick = { sendQuestion(searchText) },
-                            enabled = searchText.isNotBlank()
-                        ) {
-                            Icon(
-                                Icons.Default.Send,
-                                contentDescription = "ارسال سؤال",
-                                tint = activeTheme.primary
-                            )
-                        }
-                    },
-                    shape = financeThemeShape(activeTheme, 18),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = financeThemeTextPrimary(activeTheme),
-                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
-                        focusedContainerColor = activeTheme.background,
-                        unfocusedContainerColor = activeTheme.background,
-                        focusedBorderColor = activeTheme.primary,
-                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        cursorColor = activeTheme.primary,
-                        disabledTextColor = financeThemeTextSecondary(activeTheme),
-                        disabledBorderColor = activeTheme.secondary.copy(alpha = 0.25f)
-                    )
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        Icons.Default.SmartToy,
-                        contentDescription = null,
-                        tint = activeTheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(7.dp))
-                    Text(
-                        "پاسخگوی آفلاین · بدون نیاز به اینترنت",
-                        color = financeThemeTextSecondary(activeTheme),
-                        fontSize = 12.sp
-                    )
-                }
-            }
-        }
-
-        if (messages.isEmpty()) {
-            Text(
-                "برای شروع، یکی از سؤال‌های پیشنهادی را انتخاب کن:",
-                modifier = Modifier.fillMaxWidth(),
-                color = financeThemeTextSecondary(activeTheme),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
-            )
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .weight(1f)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(supportPaleGreen)
+                    .border(1.5.dp, supportGreen, RoundedCornerShape(24.dp))
+                    .padding(horizontal = 8.dp, vertical = 13.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                listOf(
-                    "چطور درآمد ثبت کنم؟",
-                    "چرا پیامک بانکی ثبت نمی‌شود؟",
-                    "چطور پس‌انداز بسازم؟",
-                    "چطور گزارش PDF بگیرم؟"
-                ).forEach { suggestion ->
-                    FilterChip(
-                        selected = false,
-                        onClick = { sendQuestion(suggestion) },
-                        label = { Text(suggestion, maxLines = 1) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = activeTheme.surface,
-                            labelColor = financeThemeTextPrimary(activeTheme)
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = false,
-                            borderColor = activeTheme.primary.copy(alpha = 0.45f)
-                        )
-                    )
-                }
+                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = supportGreen)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    "پاسخگوی آفلاین",
+                    color = supportDarkGreen,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp
+                )
             }
-        }
-    }
-}
-@Composable
-private fun SmsBankRulesScreen(
-    db: FinanceDb,
-    refresh: Int,
-    activeTheme: AppThemePreset,
-    onChanged: () -> Unit
-) {
-    val rulesResult = remember(refresh) {
-        runCatching { db.getSmsBankRules() }
-    }
-    val rules = rulesResult.getOrElse { emptyList() }
-
-    var expandedBanks by remember { mutableStateOf(setOf<String>()) }
-    var editingId by remember { mutableLongStateOf(-1L) }
-    var bankName by remember { mutableStateOf("") }
-    var senderKeyword by remember { mutableStateOf("") }
-    var incomeKeywords by remember { mutableStateOf("") }
-    var expenseKeywords by remember { mutableStateOf("") }
-    var amountStart by remember { mutableStateOf("") }
-    var amountEnd by remember { mutableStateOf("") }
-    var unit by remember { mutableStateOf("ریال") }
-    var balanceKeyword by remember { mutableStateOf("موجودی") }
-    var enabled by remember { mutableStateOf(true) }
-    var message by remember { mutableStateOf("") }
-    var sampleSender by remember { mutableStateOf("") }
-    var sampleSms by remember { mutableStateOf("") }
-    var testResult by remember { mutableStateOf("") }
-
-    fun clearForm() {
-        editingId = -1L
-        bankName = ""
-        senderKeyword = ""
-        incomeKeywords = ""
-        expenseKeywords = ""
-        amountStart = ""
-        amountEnd = ""
-        unit = "ریال"
-        balanceKeyword = "موجودی"
-        enabled = true
-        message = ""
-        sampleSender = ""
-        sampleSms = ""
-        testResult = ""
-    }
-
-    
-val fieldColors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = financeThemeTextPrimary(activeTheme),
-    unfocusedTextColor = financeThemeTextPrimary(activeTheme),
-    focusedContainerColor = activeTheme.surface,
-    unfocusedContainerColor = activeTheme.surface,
-    focusedBorderColor = activeTheme.primary,
-    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
-    cursorColor = activeTheme.primary
-)
-
-
-    val outlinedButtonColors = ButtonDefaults.outlinedButtonColors(
-        contentColor = activeTheme.primary
-    )
-
-    val outlinedButtonBorder = BorderStroke(
-        1.dp,
-        activeTheme.primary.copy(alpha = 0.65f)
-    )
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            "تنظیم پیامک بانک‌ها",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
-        )
-
-        Text(
-            "برای تشخیص پیامک هر بانک، کلمات و محدوده مبلغ را مشخص کن.",
-            color = financeThemeTextSecondary(activeTheme)
-        )
-
-        if (rulesResult.isFailure) {
-            Text(
-                "خطا در خواندن تنظیمات بانک‌ها: ${
-                    rulesResult.exceptionOrNull()?.message ?: "خطای نامشخص"
-                }",
-                color = financeThemeTextSecondary(activeTheme)
-            )
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 20),
-            colors = CardDefaults.cardColors(
-                containerColor = activeTheme.surface
-            )
-        ) {
             Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(if (activeTheme.id == "light") Color(0xFFF7F7F9) else activeTheme.background)
+                    .border(1.dp, Color(0xFFD7D7DC), RoundedCornerShape(24.dp))
+                    .padding(horizontal = 5.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "پاسخگوی آنلاین",
+                        color = Color(0xFF92939A),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Icon(Icons.Default.Cloud, contentDescription = null, tint = Color(0xFF92939A))
+                }
                 Text(
-                    if (editingId > 0) "ویرایش بانک"
-                    else "افزودن یا تنظیم بانک",
-                    fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    "در نسخه بعدی فعال می‌شود",
+                    color = Color(0xFF92939A),
+                    fontSize = 11.sp
                 )
-
-                OutlinedTextField(
-                    value = bankName,
-                    onValueChange = { bankName = it },
-                    label = { Text("نام بانک") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    colors = fieldColors
-                )
-
-                OutlinedTextField(
-                    value = senderKeyword,
-                    onValueChange = { senderKeyword = it },
-                    label = { Text("کلمه شناسایی فرستنده پیامک") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    colors = fieldColors
-                )
-
-                OutlinedTextField(
-                    value = incomeKeywords,
-                    onValueChange = { incomeKeywords = it },
-                    label = { Text("کلمات واریز (با ویرگول جدا کن)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = fieldColors
-                )
-
-                OutlinedTextField(
-                    value = expenseKeywords,
-                    onValueChange = { expenseKeywords = it },
-                    label = { Text("کلمات برداشت (با ویرگول جدا کن)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = fieldColors
-                )
-
-                OutlinedTextField(
-                    value = amountStart,
-                    onValueChange = { amountStart = it },
-                    label = { Text("عبارت قبل از مبلغ") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = fieldColors
-                )
-
-                OutlinedTextField(
-                    value = amountEnd,
-                    onValueChange = { amountEnd = it },
-                    label = { Text("عبارت بعد از مبلغ") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = fieldColors
-                )
-
-                Text("واحد مبلغ", color = financeThemeTextPrimary(activeTheme))
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    FilterChip(
-                        selected = unit == "ریال",
-                        onClick = { unit = "ریال" },
-                        label = { Text("ریال") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                            containerColor = activeTheme.surface,
-                            labelColor = activeTheme.secondary
-                        )
-                    )
-
-                    FilterChip(
-                        selected = unit == "تومان",
-                        onClick = { unit = "تومان" },
-                        label = { Text("تومان") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                            containerColor = activeTheme.surface,
-                            labelColor = activeTheme.secondary
-                        )
-                    )
-                }
-
-                OutlinedTextField(
-                    value = balanceKeyword,
-                    onValueChange = { balanceKeyword = it },
-                    label = {
-                        Text("کلمه موجودی برای نادیده‌گرفتن مبلغ")
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = fieldColors
-                )
-
-                HorizontalDivider(
-                    color = financeThemeTextSecondary(activeTheme)
-                )
-
-                Text(
-                    "آزمایش تنظیمات با پیامک نمونه",
-                    fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
-                )
-
-                OutlinedTextField(
-                    value = sampleSender,
-                    onValueChange = { sampleSender = it },
-                    label = { Text("شماره یا نام فرستنده نمونه") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    colors = fieldColors
-                )
-
-                OutlinedTextField(
-                    value = sampleSms,
-                    onValueChange = {
-                        sampleSms = it
-                        testResult = ""
-                    },
-                    label = { Text("متن کامل پیامک نمونه") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 3,
-                    colors = fieldColors
-                )
-
-                OutlinedButton(
-                    onClick = {
-                        if (bankName.isBlank()) {
-                            testResult = "ابتدا نام بانک را وارد کن."
-                        } else if (sampleSms.isBlank()) {
-                            testResult = "متن پیامک نمونه را وارد کن."
-                        } else {
-                            val testRule = SmsBankRule(
-                                id = editingId,
-                                bankName = bankName.trim(),
-                                senderKeyword = senderKeyword,
-                                incomeKeywords = incomeKeywords,
-                                expenseKeywords = expenseKeywords,
-                                amountStart = amountStart,
-                                amountEnd = amountEnd,
-                                unit = unit,
-                                balanceKeyword = balanceKeyword,
-                                enabled = enabled,
-                                isDefault = rules.firstOrNull {
-                                    it.id == editingId
-                                }?.isDefault ?: false
-                            )
-
-                            val result = BankSmsParser.parse(
-                                sender = sampleSender,
-                                message = sampleSms,
-                                rules = listOf(testRule)
-                            )
-
-                            testResult = if (result != null) {
-                                val formattedAmount =
-                                    NumberFormat.getInstance(
-                                        Locale("fa", "IR")
-                                    ).format(result.amountToman)
-
-                                "تشخیص موفق بود\n" +
-                                    "بانک: ${result.bankName}\n" +
-                                    "نوع: ${result.type}\n" +
-                                    "مبلغ: $formattedAmount تومان"
-                            } else {
-                                "پیامک تشخیص داده نشد. تنظیمات را بررسی کن."
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = outlinedButtonColors,
-                    border = outlinedButtonBorder
-                ) {
-                    Text("آزمایش پیامک")
-                }
-
-                if (testResult.isNotBlank()) {
-                    Text(
-                        testResult,
-                        color = if (testResult.startsWith("تشخیص موفق"))
-                            financeThemeIncomeColor(activeTheme)
-                        else
-                            financeThemeTextPrimary(activeTheme)
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "فعال بودن تشخیص پیامک",
-                        color = financeThemeTextSecondary(activeTheme)
-                    )
-
-                    Switch(
-                        checked = enabled,
-                        onCheckedChange = { enabled = it },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
-                            checkedTrackColor = activeTheme.primary,
-                            uncheckedThumbColor = activeTheme.secondary,
-                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
-                        )
-                    )
-                }
-
-                Button(
-                    onClick = {
-                        if (bankName.isBlank()) {
-                            message = "نام بانک را وارد کن"
-                        } else {
-                            val saved = db.saveSmsBankRule(
-                                SmsBankRule(
-                                    id = editingId,
-                                    bankName = bankName.trim(),
-                                    senderKeyword = senderKeyword,
-                                    incomeKeywords = incomeKeywords,
-                                    expenseKeywords = expenseKeywords,
-                                    amountStart = amountStart,
-                                    amountEnd = amountEnd,
-                                    unit = unit,
-                                    balanceKeyword = balanceKeyword,
-                                    enabled = enabled,
-                                    isDefault = rules.any {
-                                        it.id == editingId && it.isDefault
-                                    }
-                                )
-                            )
-
-                            message = if (saved) {
-                                clearForm()
-                                onChanged()
-                                "تنظیمات ذخیره شد"
-                            } else {
-                                "ذخیره انجام نشد؛ ممکن است این بانک قبلاً ثبت شده باشد."
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = activeTheme.primary,
-                        contentColor = financeThemeOnPrimary(activeTheme)
-                    )
-                ) {
-                    Text(
-                        if (editingId > 0) "ذخیره تغییرات"
-                        else "افزودن بانک"
-                    )
-                }
-
-                if (editingId > 0) {
-                    OutlinedButton(
-                        onClick = { clearForm() },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = outlinedButtonColors,
-                        border = outlinedButtonBorder
-                    ) {
-                        Text("لغو ویرایش")
-                    }
-                }
-
-                if (message.isNotBlank()) {
-                    Text(
-                        message,
-                        color = financeThemeTextPrimary(activeTheme)
-                    )
-                }
             }
         }
 
-        Text(
-            "بانک‌های ثبت‌شده",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
-        )
-
-        rules.groupBy { it.bankName }.forEach { (groupBankName, bankRules) ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 20),
-            colors = CardDefaults.cardColors(
-                    containerColor = activeTheme.surface
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            groupBankName,
-                            fontWeight = FontWeight.Bold,
-                            color = financeThemeTextPrimary(activeTheme)
-                        )
-
-                        Switch(
-                            checked = bankRules.all { it.enabled },
-                            onCheckedChange = { isEnabled ->
-                                bankRules.forEach {
-                                    db.setSmsBankRuleEnabled(it.id, isEnabled)
-                                }
-                                onChanged()
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = financeThemeOnPrimary(activeTheme),
-                                checkedTrackColor = activeTheme.primary,
-                                uncheckedThumbColor = activeTheme.secondary,
-                                uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
-                            )
-                        )
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            expandedBanks =
-                                if (groupBankName in expandedBanks) {
-                                    expandedBanks - groupBankName
-                                } else {
-                                    expandedBanks + groupBankName
-                                }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = outlinedButtonColors,
-                        border = outlinedButtonBorder
-                    ) {
-                        Text(
-                            if (groupBankName in expandedBanks)
-                                "بستن تنظیمات این بانک"
-                            else
-                                "مدیریت تنظیمات این بانک"
-                        )
-                    }
-
-                    if (groupBankName in expandedBanks) {
-                        bankRules.forEach { rule ->
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = financeThemeShape(activeTheme, 20),
-            colors = CardDefaults.cardColors(
-                                    containerColor = activeTheme.surface
-                                )
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        if (rule.isDefault)
-                                            "قانون پیش‌فرض"
-                                        else
-                                            "قانون سفارشی",
-                                        fontWeight = FontWeight.Bold,
-                                        color = financeThemeTextPrimary(activeTheme)
-                                    )
-
-                                    Text(
-                                        "واحد مبلغ: ${rule.unit}",
-                                        color = financeThemeTextSecondary(activeTheme)
-                                    )
-                                    Text(
-                                        if (rule.enabled) "فعال" else "غیرفعال",
-                                        color = financeThemeTextSecondary(activeTheme)
-                                    )
-
-                                    
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        OutlinedButton(
-                                            onClick = {
-                                                editingId = rule.id
-                                                bankName = rule.bankName
-                                                senderKeyword = rule.senderKeyword
-                                                incomeKeywords = rule.incomeKeywords
-                                                expenseKeywords = rule.expenseKeywords
-                                                amountStart = rule.amountStart
-                                                amountEnd = rule.amountEnd
-                                                unit = rule.unit
-                                                balanceKeyword = rule.balanceKeyword
-                                                enabled = rule.enabled
-                                                message = ""
-                                                sampleSender = ""
-                                                sampleSms = ""
-                                                testResult = ""
-                                            },
-                                            colors = outlinedButtonColors,
-                                            border = outlinedButtonBorder
-                                        ) {
-                                            Text("ویرایش")
-                                        }
-
-                                        if (!rule.isDefault) {
-                                            OutlinedButton(
-                                                onClick = {
-                                                    db.deleteSmsBankRule(rule.id)
-
-                                                    if (editingId == rule.id) {
-                                                        clearForm()
-                                                    }
-
-                                                    onChanged()
-                                                },
-                                                colors = outlinedButtonColors,
-                                                border = outlinedButtonBorder
-                                            ) {
-                                                Text("حذف")
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+        // نوار ارسال پیام در پایین
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(32.dp))
+                .background(supportSurface)
+                .border(1.dp, Color(0xFFE1E4E6), RoundedCornerShape(32.dp))
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(
+                onClick = {
+                    try {
+                        val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                            putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                            putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR")
+                            putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "سؤال خود را بگویید")
                         }
+                        voiceLauncher.launch(intent)
+                    } catch (_: Exception) {
+                        Toast.makeText(context, "ورودی صوتی روی این دستگاه در دسترس نیست.", Toast.LENGTH_SHORT).show()
                     }
-                }
+                },
+                modifier = Modifier
+                    .size(54.dp)
+                    .background(supportDarkGreen, RoundedCornerShape(20.dp))
+            ) {
+                Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = Color.White)
+            }
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("سؤالتان را اینجا بنویسید...") },
+                maxLines = 3,
+                shape = RoundedCornerShape(26.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = supportText,
+                    unfocusedTextColor = supportText,
+                    focusedContainerColor = if (activeTheme.id == "light") Color(0xFFF8F8FA) else activeTheme.background,
+                    unfocusedContainerColor = if (activeTheme.id == "light") Color(0xFFF8F8FA) else activeTheme.background,
+                    focusedBorderColor = Color(0xFFBFC3C7),
+                    unfocusedBorderColor = Color(0xFFBFC3C7),
+                    cursorColor = supportGreen
+                )
+            )
+            IconButton(
+                onClick = { sendQuestion(searchText) },
+                enabled = searchText.isNotBlank(),
+                modifier = Modifier
+                    .size(54.dp)
+                    .background(
+                        if (searchText.isNotBlank()) supportGreen else Color(0xFF9ABF8A),
+                        CircleShape
+                    )
+            ) {
+                Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = Color.White)
             }
         }
     }
 }
-
