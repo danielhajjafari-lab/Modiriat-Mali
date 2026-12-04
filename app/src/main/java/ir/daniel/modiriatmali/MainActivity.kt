@@ -10957,18 +10957,40 @@ private fun SmartSupportScreen(
                 .padding(start = 10.dp, end = 10.dp, top = 22.dp, bottom = 12.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // موج‌های تزئینی سبز بالای پنل
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(18.dp)
-                        .clip(RoundedCornerShape(topStart = 100.dp, topEnd = 100.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xFFD1F58D), Color(0xFFF2FFD9), Color(0xFFC9F27B))
-                            )
+                // موج منحنی سبز در بالای پنل، نزدیک به تصویر مرجع
+                androidx.compose.foundation.Canvas(
+                    modifier = Modifier.fillMaxWidth().height(42.dp)
+                ) {
+                    val wavePath = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(0f, size.height * 0.62f)
+                        cubicTo(size.width * 0.18f, size.height * 0.05f, size.width * 0.28f, size.height * 1.18f, size.width * 0.52f, size.height * 0.72f)
+                        cubicTo(size.width * 0.73f, size.height * 0.28f, size.width * 0.82f, size.height * 0.12f, size.width, size.height * 0.58f)
+                        lineTo(size.width, size.height)
+                        lineTo(0f, size.height)
+                        close()
+                    }
+                    drawPath(
+                        path = wavePath,
+                        brush = Brush.horizontalGradient(
+                            listOf(Color(0xFFD0F58A), Color(0xFFF2FFD9), Color(0xFFC6F27A))
                         )
-                )
+                    )
+                    val lowerWave = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(0f, size.height * 0.78f)
+                        cubicTo(size.width * 0.25f, size.height * 0.35f, size.width * 0.40f, size.height * 1.12f, size.width * 0.63f, size.height * 0.72f)
+                        cubicTo(size.width * 0.82f, size.height * 0.42f, size.width * 0.91f, size.height * 0.44f, size.width, size.height * 0.70f)
+                        lineTo(size.width, size.height)
+                        lineTo(0f, size.height)
+                        close()
+                    }
+                    drawPath(
+                        path = lowerWave,
+                        brush = Brush.horizontalGradient(
+                            listOf(Color(0xFFE9FFC4), Color(0xFFD5F69A), Color(0xFFBFEF6B))
+                        ),
+                        alpha = 0.82f
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
