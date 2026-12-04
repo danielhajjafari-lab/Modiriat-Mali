@@ -124,10 +124,10 @@ private fun displayDate(value: String): String {
 
 private val Night = Color(0xFF000000)
 private val Panel = Color(0xFF141414)
-private val Cyan = Color(0xFFBDBDBD)
-private val Purple = Color(0xFFBDBDBD)
-private val Green = Color(0xFF444444)
-private val Red = Color(0xFF777777)
+private val Cyan = Color(0xFF36D399)
+private val Purple = Color(0xFF36D399)
+private val Green = Color(0xFF36D399)
+private val Red = Color(0xFFFF647C)
 
 data class AppThemePreset(
     val id: String,
@@ -150,19 +150,19 @@ internal fun financeThemeTextSecondary(theme: AppThemePreset): Color =
 internal fun financeThemeCardText(themeId: String): Color =
     if (themeId == "light") Color(0xFF222222) else Color.White
 internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color.White else Color(0xFF000000)
+    if (theme.id == "light") Color.White else Color(0xFF002015)
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color.White else Color(0xFF000000)
+    if (theme.id == "light") Color.White else Color(0xFF002015)
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF2E7D32) else Color(0xFF81C784)
+    if (theme.id == "light") Color(0xFF2E7D32) else Color(0xFF36D399)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFFB71C1C) else Color(0xFFEF9A9A)
+    if (theme.id == "light") Color(0xFFC62828) else Color(0xFFFF647C)
 
 internal val appThemePresets = listOf(
-    AppThemePreset("light", "روشن", "ظاهر روشن و مینیمال", "☀️",
-        Color(0xFFF5F5F5), Color(0xFFFFFFFF), Color(0xFF222222), Color(0xFF666666)), 
-    AppThemePreset("dark", "تیره", "ظاهر مشکی و مینیمال", "🌙",
-        Color(0xFF000000), Color(0xFF141414), Color(0xFFE6E6E6), Color(0xFF888888))
+    AppThemePreset("light", "روشن", "سفید با سبز و قرمز", "☀️",
+        Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFF2E7D32), Color(0xFF1B5E20)),
+    AppThemePreset("dark", "تیره", "مشکی با سبز و قرمز", "🌙",
+        Color(0xFF000000), Color(0xFF141414), Color(0xFF36D399), Color(0xFF81C784))
 )
 
 
