@@ -10768,8 +10768,8 @@ private fun SmartSupportScreen(
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("سؤالات پرتکرار", color = Color(0xFF151B2D), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = Color(0xFF263020), fontSize = 11.sp)
+                        Text("سؤالات پرتکرار", color = Color(0xFF151B2D), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = Color(0xFF263020), fontSize = 12.sp)
                     }
                     Icon(
                         if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -10791,31 +10791,31 @@ private fun SmartSupportScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { tile ->
                                 Card(
-                                    modifier = Modifier.weight(1f).heightIn(min = 94.dp).clickable { sendQuestion(tile.third) },
+                                    modifier = Modifier.weight(1f).heightIn(min = 112.dp).clickable { sendQuestion(tile.third) },
                                     shape = RoundedCornerShape(20.dp),
                                     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
                                     border = BorderStroke(1.dp, Color(0xFFB7E85C)),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                                 ) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 12.dp),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(9.dp)
                                     ) {
                                         Text(
                                             tile.first,
                                             modifier = Modifier.weight(1f),
                                             color = Color(0xFF17213A),
-                                            fontSize = 12.5.sp,
+                                            fontSize = 13.5.sp,
                                             fontWeight = FontWeight.Bold,
-                                            textAlign = TextAlign.Start,
-                                            lineHeight = 18.sp
+                                            textAlign = TextAlign.End,
+                                            lineHeight = 21.sp
                                         )
                                         Box(
-                                            Modifier.size(42.dp).clip(CircleShape).background(Color(0xFFE9F8C8)),
+                                            Modifier.size(46.dp).clip(CircleShape).background(Color(0xFFE9F8C8)),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(tile.second, contentDescription = null, tint = Color(0xFF263A0C), modifier = Modifier.size(23.dp))
+                                            Icon(tile.second, contentDescription = null, tint = Color(0xFF263A0C), modifier = Modifier.size(25.dp))
                                         }
                                     }
                                 }
