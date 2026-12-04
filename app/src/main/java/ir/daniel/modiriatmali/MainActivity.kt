@@ -10493,34 +10493,57 @@ private fun SmartSupportScreen(
             .lowercase()
             .replace('ي', 'ی')
             .replace('ك', 'ک')
+            .replace('ۀ', 'ه')
+            .replace('ة', 'ه')
             .replace("‌", " ")
-            .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.]+"), " ")
-            .replace(Regex("\\s+"), " ")
+            .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.\\\\-_/]+"), " ")
+            .replace(Regex("\\\\s+"), " ")
+
+    fun supportWords(value: String): List<String> {
+        val ignored = setOf(
+            "از", "به", "با", "در", "را", "و", "یا", "برای", "که", "این", "اون",
+            "آن", "من", "می", "کنم", "کنیم", "کنید", "چطور", "چگونه", "چی", "چه",
+            "چرا", "لطفا", "لطفاً", "میشه", "شود", "است", "هست", "دارم", "دارید"
+        )
+        return normalizeSupportText(value)
+            .split(" ")
+            .filter { it.length >= 2 && it !in ignored }
+            .distinct()
+    }
 
     fun answerFor(question: String): String {
         val normalized = normalizeSupportText(question)
         if (normalized in listOf("سلام", "درود", "سلام حاجی", "hi", "hello")) {
-            return "سلام! 👋 درباره بخش‌های برنامه مدیریت مالی می‌توانم راهنمایی‌ات کنم. مثلاً نام بخش، ثبت یک مورد، پیامک بانکی، بودجه، پس‌انداز یا گزارش را بپرس."
+            return "سلام! 👋 درباره بخش‌های برنامه مدیریت مالی می‌توانم راهنمایی‌ات کنم. مثلاً ثبت درآمد و هزینه، پیامک بانکی، بودجه، پس‌انداز، قرض و بدهی یا گزارش PDF را بپرس."
         }
-        if (listOf("چه کارهایی بلدی", "چه چیزهایی بلدی", "چه کمکی می کنی", "قابلیت های پشتیبانی").any { normalized.contains(normalizeSupportText(it)) }) {
+        if (listOf("چه کارهایی بلدی", "چه چیزهایی بلدی", "چه کمکی می کنی", "قابلیت های پشتیبانی").any {
+                normalized.contains(normalizeSupportText(it))
+            }) {
             return helpItems.first { it.title == "قابلیت‌های پشتیبانی آفلاین" }.answer
         }
-        val words = normalized.split(" ").filter { it.length > 1 }.distinct()
+
+        val words = supportWords(question)
         val match = helpItems
             .map { item ->
                 val title = normalizeSupportText(item.title)
-                val answer = normalizeSupportText(item.answer)
-                val titleWords = title.split(" ").filter { it.length > 1 }.distinct()
+                val titleWords = supportWords(item.title)
+                val answerWords = supportWords(item.answer)
                 val titleMatches = words.count { word ->
-                    titleWords.any { it == word || it.startsWith(word) || word.startsWith(it) }
+                    titleWords.any { candidate ->
+                        candidate == word ||
+                            (word.length >= 3 && candidate.startsWith(word)) ||
+                            (candidate.length >= 3 && word.startsWith(candidate))
+                    }
                 }
-                val answerMatches = words.count { word -> answer.contains(word) }
+                val answerMatches = words.count { word ->
+                    answerWords.any { candidate -> candidate == word || candidate.startsWith(word) }
+                }
                 val score = when {
-                    title == normalized -> 150
-                    title.isNotBlank() && normalized.contains(title) -> 120
-                    words.isNotEmpty() && titleMatches == words.size -> 85 + titleMatches
-                    titleMatches >= 2 -> 55 + titleMatches * 3
-                    words.size >= 3 && answerMatches >= 3 -> 20 + answerMatches
+                    title == normalized -> 200
+                    title.isNotBlank() && normalized.contains(title) -> 160
+                    words.isNotEmpty() && titleMatches == words.size -> 110 + titleMatches
+                    titleMatches >= 2 -> 70 + titleMatches * 5
+                    words.size >= 3 && titleMatches == 1 && answerMatches >= 3 -> 35 + answerMatches
                     else -> 0
                 }
                 item to score
@@ -10532,7 +10555,7 @@ private fun SmartSupportScreen(
         if (match != null) return match.answer
         val destination = smartSupportDestination(question)
         if (destination != null) return smartSupportAnswer(destination)
-        return "این پرسش هنوز پاسخ دقیق و مستقیمی در راهنمای آفلاین ندارد. نام بخش یا کاری را که می‌خواهی انجام بدهی کوتاه‌تر و روشن‌تر بنویس، یا از جست‌وجوی راهنمای پایین صفحه استفاده کن."
+        return "برای اینکه راهنمایی اشتباهی ندهم، هنوز پاسخ دقیقی برای این عبارت پیدا نکردم. نام بخش یا کاری را که می‌خواهی انجام بدهی بنویس؛ مثلاً «ثبت هزینه»، «تنظیم پیامک بانک»، «ساخت گزارش PDF» یا یکی از سؤال‌های پرتکرار را انتخاب کن. 💚"
     }
 
     fun sendQuestion(question: String) {
