@@ -5628,166 +5628,73 @@ private fun SummaryCard(
     cardPadding: Dp = 16.dp
 ) {
     val isIncome = title.contains("درآمد")
-    val isRoyal = themeId == "royal"
-    val isNeon = themeId == "neon"
-    val isLight = themeId == "light" || themeId == "ocean"
-    val isGlass = themeId == "glass"
-    val isOcean = themeId == "ocean"
-    val isPurple = themeId == "purple"
-    val isForest = themeId == "forest"
-    val isTech = themeId == "tech"
-    val isExpressive = isOcean || isPurple || isForest || isTech
-    val cardShape = when {
-        isRoyal -> financeThemeShape(themeId, 18)
-        isNeon -> financeThemeShape(themeId, 28)
-        isLight -> financeThemeShape(themeId, 16)
-        isGlass -> financeThemeShape(themeId, 30)
-        isOcean -> financeThemeShape(themeId, 26)
-        isPurple -> financeThemeShape(themeId, 32)
-        isForest -> financeThemeShape(themeId, 14)
-        isTech -> financeThemeShape(themeId, 8)
-        else -> financeThemeShape(themeId, 24)
-    }
+    val isLight = themeId == "light"
+    val cardShape = financeThemeShape(themeId, 20)
+    val cardBackground = if (isLight) Color(0xFFFFFFFF) else Color(0xFF141414)
+    val iconBackground = color.copy(alpha = if (isLight) 0.10f else 0.16f)
+    val textColor = financeThemeCardText(themeId)
 
     Card(
         modifier = modifier.shadow(
-            elevation = when {
-                isNeon -> 16.dp
-                isGlass -> 18.dp
-                isOcean -> 14.dp
-                isPurple -> 20.dp
-                isForest -> 7.dp
-                isTech -> 17.dp
-                isLight -> 3.dp
-                else -> 10.dp
-            },
+            elevation = if (isLight) 3.dp else 8.dp,
             shape = cardShape,
-            ambientColor = color.copy(alpha = if (isNeon || isGlass) 0.45f else 0.20f),
-            spotColor = color.copy(alpha = if (isGlass) 0.55f else 0.35f)
+            ambientColor = color.copy(alpha = 0.12f),
+            spotColor = color.copy(alpha = 0.22f)
         ),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent
-        ),
+        colors = CardDefaults.cardColors(containerColor = cardBackground),
         shape = cardShape,
         border = BorderStroke(
-            width = when {
-                isRoyal || isNeon -> 2.dp
-                isGlass -> 1.5.dp
-                isExpressive -> 1.8.dp
-                else -> 1.dp
-            },
-            color = color.copy(alpha = if (isRoyal || isNeon || isGlass) 0.90f else 0.45f)
+            width = 1.dp,
+            color = color.copy(alpha = if (isLight) 0.38f else 0.55f)
         )
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        if (isRoyal) {
-                            listOf(
-                                Color(0xFF3A2A0A),
-                                Color(0xFF17120A),
-                                Color(0xFF090806)
-                            )
-                        } else if (isNeon) {
-                            listOf(
-                                Color(0xFF12364A),
-                                Color(0xFF101D35),
-                                Color(0xFF070B18)
-                            )
-                        } else if (isLight) {
-                            listOf(Color(0xFFFFFFFF), Color(0xFFF2F8F3), Color(0xFFE7F2E9))
-                        } else if (isGlass) {
-                            listOf(
-                                Color(0xFF40336D).copy(alpha = 0.96f),
-                                Color(0xFF29264F).copy(alpha = 0.98f),
-                                Color(0xFF171D3C)
-                            )
-                        } else if (isExpressive) {
-                            when {
-                                isOcean -> listOf(Color(0xFF147D8A), Color(0xFF10516A), Color(0xFF09283D))
-                                isPurple -> listOf(Color(0xFF70439A), Color(0xFF41265F), Color(0xFF211637))
-                                isForest -> listOf(Color(0xFF596B18), Color(0xFF2C3918), Color(0xFF151D12))
-                                else -> listOf(Color(0xFF2456B5), Color(0xFF29236F), Color(0xFF11152F))
-                            }
-                        } else {
-                            listOf(
-                                color.copy(alpha = 0.80f),
-                                color.copy(alpha = 0.55f),
-                                Color.Black.copy(alpha = 0.85f)
-                            )
-                        }
-                    )
-                )
-                .padding(cardPadding)
+                .background(cardBackground)
+                .padding(cardPadding),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(iconBackground),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(if (isRoyal || isNeon) 44.dp else 38.dp)
-                        .clip(
-                            when {
-                                isRoyal -> financeThemeShape(themeId, 12)
-                                isNeon -> financeThemeShape(themeId, 15)
-                                else -> CircleShape
-                            }
-                        )
-                        .background(
-                            when {
-                                isRoyal -> Color(0xFF2A210F)
-                                isNeon -> Color(0xFF10283A)
-                                else -> color.copy(alpha = 0.16f)
-                            }
-                        )
-                        .then(
-                            if (isRoyal || isNeon) {
-                                Modifier.border(
-                                    1.dp,
-                                    color.copy(alpha = 0.80f),
-                                    if (isRoyal) financeThemeShape(themeId, 12)
-                                    else financeThemeShape(themeId, 15)
-                                )
-                            } else Modifier
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isIncome) {
-                            Icons.Default.TrendingUp
-                        } else {
-                            Icons.Default.TrendingDown
-                        },
-                        contentDescription = null,
-                        tint = color,
-                        modifier = Modifier.size(if (isRoyal || isNeon) 28.dp else 25.dp)
-                    )
-                }
-
-                Text(
-                    title,
-                    color = financeThemeCardText(themeId),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Text(
-                    amount,
-                    color = financeThemeCardText(themeId),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-
-                Text(
-                    "تومان",
-                    color = color,
-                    fontSize = 12.sp
+                Icon(
+                    imageVector = if (isIncome) {
+                        Icons.Default.TrendingUp
+                    } else {
+                        Icons.Default.TrendingDown
+                    },
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(25.dp)
                 )
             }
+
+            Text(
+                title,
+                color = textColor,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                amount,
+                color = textColor,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+
+            Text(
+                "تومان",
+                color = color,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
         }
     }
 }
