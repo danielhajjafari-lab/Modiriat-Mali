@@ -1,23 +1,68 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="240dp"
-    android:height="220dp"
-    android:viewportWidth="240"
-    android:viewportHeight="220">
-    <path android:fillColor="#FF202833" android:pathData="M42,73 C35,42 60,18 92,18 L150,18 C183,18 205,42 198,76 L194,125 C190,158 168,177 135,179 L94,179 C61,177 43,155 42,125 Z"/>
-    <path android:fillColor="#FFF5F8FA" android:strokeColor="#FF202833" android:strokeWidth="4" android:pathData="M48,75 C48,43 69,27 99,27 L145,27 C175,27 192,47 192,77 L188,124 C185,151 165,165 136,166 L97,166 C68,165 52,148 51,122 Z"/>
-    <path android:fillColor="#FF101820" android:pathData="M64,75 C64,57 78,47 99,47 L143,47 C163,47 177,59 177,78 L174,117 C172,135 158,145 137,145 L101,145 C80,145 67,134 66,116 Z"/>
-    <path android:fillColor="#FFB6F500" android:pathData="M83,93 C87,78 101,77 107,91 C110,98 105,103 100,98 C96,92 92,91 88,98 C85,103 81,99 83,93 Z"/>
-    <path android:fillColor="#FFB6F500" android:pathData="M130,93 C134,78 148,77 154,91 C157,98 152,103 147,98 C143,92 139,91 135,98 C132,103 128,99 130,93 Z"/>
-    <path android:fillColor="#FFB6F500" android:pathData="M15,73 C15,51 28,37 48,39 L55,48 L55,133 L46,143 C26,143 15,126 15,105 Z"/>
-    <path android:fillColor="#FF202833" android:pathData="M21,76 C21,59 30,49 44,49 L50,54 L50,128 L43,134 C29,134 21,122 21,106 Z"/>
-    <path android:fillColor="#FFB6F500" android:pathData="M185,49 L194,39 C214,38 226,54 226,76 L226,105 C226,127 214,143 194,143 L185,133 Z"/>
-    <path android:fillColor="#FF202833" android:pathData="M191,54 L198,49 C212,49 220,61 220,77 L220,105 C220,122 212,134 198,134 L191,128 Z"/>
-    <path android:fillColor="#FF202833" android:pathData="M49,18 C61,3 81,0 102,0 L141,0 C164,0 182,10 194,28 L184,34 C171,18 159,12 140,12 L103,12 C83,12 67,17 58,32 Z"/>
-    <path android:fillColor="#FFB6F500" android:pathData="M61,24 C75,10 87,8 104,8 L141,8 C160,8 174,16 185,30 L178,34 C165,21 155,17 140,17 L104,17 C88,17 76,21 66,33 Z"/>
-    <path android:fillColor="#FF202833" android:pathData="M134,164 L157,168 L177,188 L178,220 L62,220 L64,189 L86,168 L108,164 Z"/>
-    <path android:fillColor="#FFF5F8FA" android:strokeColor="#FF202833" android:strokeWidth="4" android:pathData="M83,177 L108,167 L133,167 L157,178 L168,220 L72,220 Z"/>
-    <path android:fillColor="#FF101820" android:strokeColor="#FFB6F500" android:strokeWidth="4" android:pathData="M104,181 C104,171 112,165 122,165 C134,165 143,174 143,186 C143,199 134,208 122,208 C111,208 104,199 104,187 Z"/>
-    <path android:fillColor="#FFB6F500" android:pathData="M113,188 L120,188 L120,198 L113,198 Z M123,181 L130,181 L130,198 L123,198 Z M133,175 L139,175 L139,198 L133,198 Z"/>
-    <path android:fillColor="#FF202833" android:pathData="M177,128 C189,126 195,132 193,140 C191,147 183,150 175,148 L160,144 L159,137 Z"/>
-    <path android:fillColor="#FFB6F500" android:pathData="M176,137 C184,133 190,136 189,141 C187,146 181,146 176,143 Z"/>
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <!-- Headphone arch -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF171B20"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:pathData="M22,65 L22,55 C22,25 43,9 64,9 C88,9 106,27 106,55 L106,65" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFB6F500"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M25,53 C28,28 44,15 64,15 C84,15 100,29 103,53" />
+    <!-- Ear cups -->
+    <path
+        android:fillColor="#FFB6F500"
+        android:strokeColor="#FF171B20"
+        android:strokeWidth="4"
+        android:pathData="M10,58 C10,49 16,43 24,43 L31,43 L31,88 L24,88 C16,88 10,82 10,74 Z" />
+    <path
+        android:fillColor="#FF171B20"
+        android:pathData="M17,58 C17,54 20,51 24,51 L26,51 L26,80 L24,80 C20,80 17,77 17,73 Z" />
+    <path
+        android:fillColor="#FFB6F500"
+        android:strokeColor="#FF171B20"
+        android:strokeWidth="4"
+        android:pathData="M97,43 L104,43 C112,43 118,49 118,58 L118,74 C118,82 112,88 104,88 L97,88 Z" />
+    <path
+        android:fillColor="#FF171B20"
+        android:pathData="M102,51 L104,51 C108,51 111,54 111,58 L111,73 C111,77 108,80 104,80 L102,80 Z" />
+    <!-- Robot head -->
+    <path
+        android:fillColor="#FF202833"
+        android:pathData="M30,43 C30,28 42,20 57,20 L72,20 C88,20 98,30 98,45 L98,83 C98,99 87,109 71,109 L57,109 C41,109 30,98 30,83 Z" />
+    <path
+        android:fillColor="#FFF5F8FA"
+        android:strokeColor="#FF171B20"
+        android:strokeWidth="3"
+        android:pathData="M34,45 C34,33 44,25 58,25 L71,25 C85,25 94,34 94,47 L94,81 C94,94 85,103 71,103 L58,103 C44,103 34,94 34,81 Z" />
+    <!-- Face display -->
+    <path
+        android:fillColor="#FF080D12"
+        android:pathData="M42,48 C42,40 48,35 58,35 L71,35 C81,35 86,41 86,50 L86,77 C86,86 80,92 70,92 L58,92 C48,92 42,86 42,77 Z" />
+    <!-- Friendly eyes -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFB6F500"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M51,63 C54,54 62,54 65,63 M70,63 C73,54 81,54 84,63" />
+    <!-- Headset microphone -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF171B20"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M105,83 C105,99 96,108 82,108 L76,108" />
+    <path
+        android:fillColor="#FFB6F500"
+        android:strokeColor="#FF171B20"
+        android:strokeWidth="2"
+        android:pathData="M70,103 C70,99 73,97 77,97 L81,97 C85,97 87,100 87,103 C87,107 84,109 80,109 L77,109 C73,109 70,107 70,103 Z" />
 </vector>
