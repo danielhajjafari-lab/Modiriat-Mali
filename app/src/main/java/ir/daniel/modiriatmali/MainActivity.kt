@@ -166,6 +166,26 @@ internal val appThemePresets = listOf(
 )
 
 
+internal fun financeThemePreset(themeId: String): AppThemePreset =
+    appThemePresets.firstOrNull { it.id == themeId }
+        ?: appThemePresets.first { it.id == "dark" }
+
+private fun financeThemeShape(themeId: String, base: Int = 20): RoundedCornerShape =
+    RoundedCornerShape(base.dp)
+
+internal fun financeThemeTextPrimary(themeId: String): Color =
+    financeThemeTextPrimary(financeThemePreset(themeId))
+internal fun financeThemeTextSecondary(themeId: String): Color =
+    financeThemeTextSecondary(financeThemePreset(themeId))
+internal fun financeThemeOnPrimary(themeId: String): Color =
+    financeThemeOnPrimary(financeThemePreset(themeId))
+internal fun financeThemeOnSecondary(themeId: String): Color =
+    financeThemeOnSecondary(financeThemePreset(themeId))
+internal fun financeThemeIncomeColor(themeId: String): Color =
+    financeThemeIncomeColor(financeThemePreset(themeId))
+internal fun financeThemeExpenseColor(themeId: String): Color =
+    financeThemeExpenseColor(financeThemePreset(themeId))
+
 data class MoneyTransaction(
     val id: Long,
     val type: String,
