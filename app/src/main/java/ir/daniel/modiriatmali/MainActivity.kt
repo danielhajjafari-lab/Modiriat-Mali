@@ -126,8 +126,8 @@ private val Night = Color(0xFF080D18)
 private val Panel = Color(0xFF111B2D)
 private val Cyan = Color(0xFF27D7F2)
 private val Purple = Color(0xFF9B7BFF)
-private val Green = Color(0xFF36D399)
-private val Red = Color(0xFFFF647C)
+private val Green = Color(0xFF8B7CF6)
+private val Red = Color(0xFFFFB454)
 
 data class AppThemePreset(
     val id: String,
@@ -154,15 +154,15 @@ internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
     Color(0xFF080D18)
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF147A4A) else Color(0xFF62E6A5)
+    if (theme.id == "light") Color(0xFF6554C0) else Color(0xFFB7A9FF)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFFC62828) else Color(0xFFFF7777)
+    if (theme.id == "light") Color(0xFFB7791F) else Color(0xFFFFC46B)
 
 internal val appThemePresets = listOf(
     AppThemePreset("light", "روشن", "ظاهر روشن و ساده", "☀️",
-        Color(0xFFF4F7F5), Color(0xFFFFFFFF), Color(0xFF147A53), Color(0xFF68CFA5)),
+        Color(0xFFF5F3FA), Color(0xFFFFFFFF), Color(0xFF6554C0), Color(0xFFB6A8F5)),
     AppThemePreset("dark", "تیره", "ظاهر تیره و چشم‌نواز", "🌙",
-        Color(0xFF080D18), Color(0xFF111B2D), Color(0xFF27D7F2), Color(0xFF368BFF))
+        Color(0xFF090B14), Color(0xFF171827), Color(0xFF9B8AFB), Color(0xFF6D8AE8))
 )
 
 
@@ -2119,8 +2119,6 @@ LaunchedEffect(Unit) {
     val startLockKey = when (startPage) {
         "گزارش‌ها و PDF" -> "lock_reports"
         "قرض و بدهی" -> "lock_debts"
-        "جستجو و تاریخچه" -> "lock_history"
-        "سوابق تغییرات" -> "lock_audit"
         "پس‌انداز" -> "lock_savings"
         "مدیریت بانک‌ها" -> "lock_banks"
         "ماشین‌حساب" -> "lock_calculator"
@@ -2268,8 +2266,6 @@ val drawerGroups = listOf(
         "ثبت درآمد",
         "ثبت هزینه",
         "دسته‌بندی‌ها",
-        "جستجو و تاریخچه",
-        "سوابق تغییرات",
         "قرض و بدهی",
         "پس‌انداز"
     ),
@@ -2762,8 +2758,6 @@ ModalNavigationDrawer(
                                     val lockKey = when (item) {
                                         "گزارش‌ها و PDF" -> "lock_reports"
                                         "قرض و بدهی" -> "lock_debts"
-                                        "جستجو و تاریخچه" -> "lock_history"
-                                        "سوابق تغییرات" -> "lock_audit"
                                         "پس‌انداز" -> "lock_savings"
                                         "مدیریت بانک‌ها" -> "lock_banks"
                                         "ماشین‌حساب" -> "lock_calculator"
@@ -4129,12 +4123,6 @@ alerts.forEach { alert ->
     refresh++
     }
 }
-                        "سوابق تغییرات" -> {
-                            TransactionAuditScreen(
-                                logs = remember(refresh) { db.getTransactionAuditLogs() },
-                                activeTheme = activeTheme
-                            )
-                        }
                         "مرکز اعلان‌ها" -> {
     val appNotifications = db.getNotifications()
     var notificationSearch by remember { mutableStateOf("") }
@@ -6775,8 +6763,6 @@ private fun PrivateSectionLockScreen(
     val sections = listOf(
         "گزارش‌ها و PDF" to "lock_reports",
         "قرض و بدهی" to "lock_debts",
-        "جستجو و تاریخچه" to "lock_history",
-        "سوابق تغییرات" to "lock_audit",
         "پس‌انداز" to "lock_savings",
         "مدیریت بانک‌ها" to "lock_banks",
         "ماشین‌حساب" to "lock_calculator"
