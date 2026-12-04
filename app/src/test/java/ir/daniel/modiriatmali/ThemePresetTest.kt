@@ -8,16 +8,16 @@ import org.junit.Test
 class ThemePresetTest {
 
     @Test
-    fun allEightThemesHaveUniqueIdsAndDistinctHomeIcons() {
-        assertEquals(8, appThemePresets.size)
+    fun onlyLightAndDarkPalettesExistForThreeAppearanceModes() {
+        assertEquals(2, appThemePresets.size)
         assertEquals(
-            listOf("royal", "neon", "light", "glass", "ocean", "purple", "forest", "tech"),
+            listOf("light", "dark"),
             appThemePresets.map { it.id }
         )
-        assertEquals(8, appThemePresets.map { it.id }.distinct().size)
-        assertEquals(8, appThemePresets.map { it.icon }.distinct().size)
+        assertEquals(2, appThemePresets.map { it.id }.distinct().size)
+        assertEquals(2, appThemePresets.map { it.icon }.distinct().size)
         assertEquals(
-            listOf("👑", "💠", "🌿", "💎", "🌊", "🦋", "🪙", "🚀"),
+            listOf("☀️", "🌙"),
             appThemePresets.map { it.icon }
         )
     }
@@ -65,9 +65,9 @@ class ThemePresetTest {
 
 
     @Test
-    fun primaryAccentMeetsReadableContrastOnLightAndOceanThemes() {
+    fun primaryAccentMeetsReadableContrastOnLightPalette() {
         appThemePresets
-            .filter { it.id == "light" || it.id == "ocean" }
+            .filter { it.id == "light" }
             .forEach { theme ->
                 assertTrue(
                     "${theme.id}: primary accent on background",
