@@ -10587,11 +10587,20 @@ private fun SmartSupportScreen(
         }
     }
 
-    val supportGreen = Color(0xFF555555)
-    val supportDarkGreen = Color(0xFF333333)
-    val supportPaleGreen = Color(0xFFEAEAEA)
-    val supportSurface = if (activeTheme.id == "light") Color.White else activeTheme.surface
+    val isLightSupport = activeTheme.id == "light"
+    val supportGreen = if (isLightSupport) Color(0xFF2E7D32) else Color(0xFF36D399)
+    val supportDarkGreen = supportGreen
+    val supportPaleGreen = if (isLightSupport) Color(0xFFE8F5E9) else Color(0xFF173329)
+    val supportSurface = if (isLightSupport) Color.White else Color(0xFF141414)
     val supportText = financeThemeTextPrimary(activeTheme)
+    val supportMutedText = financeThemeTextSecondary(activeTheme)
+    val supportBackground = if (isLightSupport) Color(0xFFF5FAF5) else Color.Black
+    val supportSoftSurface = if (isLightSupport) Color(0xFFE8F5E9) else Color(0xFF10251D)
+    val supportBorder = if (isLightSupport) Color(0xFFC8E6C9) else Color(0xFF28513F)
+    val supportAccentSoft = if (isLightSupport) Color(0xFFDCEFE0) else Color(0xFF1B3B2D)
+    val supportAccentStrong = if (isLightSupport) Color(0xFF1B5E20) else Color(0xFF81C784)
+    val supportFieldBorder = if (isLightSupport) Color(0xFFB7D8BC) else Color(0xFF355B49)
+    val supportDisabled = if (isLightSupport) supportDisabled else Color(0xFF292929)
     val voiceLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -10607,9 +10616,9 @@ private fun SmartSupportScreen(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        if (activeTheme.id == "light") Color(0xFFF7FAF2) else Color(0xFF080E19),
-                        if (activeTheme.id == "light") Color(0xFFF0F7E8) else Color(0xFF101A2B),
-                        if (activeTheme.id == "light") Color(0xFFF7FAF2) else Color(0xFF080E19)
+                        if (activeTheme.id == "light") supportBackground else supportBackground,
+                        if (activeTheme.id == "light") supportSoftSurface else supportSoftSurface,
+                        if (activeTheme.id == "light") supportBackground else supportBackground
                     )
                 )
             )
@@ -10634,7 +10643,7 @@ private fun SmartSupportScreen(
             ) {
                 Text(
                     "پشتیبانی هوشمند",
-                    color = Color(0xFFF4F6FC),
+                    color = supportText,
                     fontSize = 23.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.End
@@ -10647,27 +10656,27 @@ private fun SmartSupportScreen(
                 Icon(
                     Icons.Default.HeadsetMic,
                     contentDescription = "پشتیبانی",
-                    tint = Color(0xFF24330D),
+                    tint = supportDarkGreen,
                     modifier = Modifier.size(48.dp)
                 )
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.size(13.dp).background(Color(0xFF65C900), CircleShape))
+                Box(Modifier.size(13.dp).background(supportGreen, CircleShape))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     "پشتیبانی هوشمند",
-                    color = Color(0xFF17213A),
+                    color = supportText,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
                 Spacer(Modifier.weight(1f))
                 IconButton(
                     onClick = onBack,
-                    modifier = Modifier.size(50.dp).background(Color(0xFFE9F8C8), CircleShape)
+                    modifier = Modifier.size(50.dp).background(supportAccentSoft, CircleShape)
                 ) {
                     Icon(
                         Icons.Default.ArrowBack,
                         contentDescription = "بازگشت",
-                        tint = Color(0xFF101820),
+                        tint = supportText,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -10682,7 +10691,7 @@ private fun SmartSupportScreen(
                 .clip(RoundedCornerShape(30.dp))
                 .background(
                     Brush.horizontalGradient(
-                        listOf(Color(0xFFE8FFB8), Color(0xFFF9FFF0), Color(0xFFD8F99B))
+                        listOf(supportAccentSoft, supportSurface, supportAccentSoft)
                     )
                 )
                 .padding(horizontal = 8.dp),
@@ -10695,8 +10704,8 @@ private fun SmartSupportScreen(
             ) {
                 Card(
                     shape = RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp, bottomStart = 38.dp, bottomEnd = 8.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
-                    border = BorderStroke(1.5.dp, Color(0xFF83D900)),
+                    colors = CardDefaults.cardColors(containerColor = supportSurface),
+                    border = BorderStroke(1.5.dp, supportBorder),
                     elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                 ) {
                     Column(
@@ -10704,16 +10713,16 @@ private fun SmartSupportScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("سلام!", color = Color(0xFF65B900), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("سلام!", color = supportGreen, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                         Text(
                             "هر سوالی درباره برنامه دارید از من بپرسید",
-                            color = Color(0xFF151B2D),
+                            color = supportText,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             lineHeight = 24.sp
                         )
-                        Box(Modifier.width(110.dp).height(5.dp).clip(CircleShape).background(Color(0xFF78D000)))
+                        Box(Modifier.width(110.dp).height(5.dp).clip(CircleShape).background(supportGreen))
                     }
                 }
             }
@@ -10729,8 +10738,8 @@ private fun SmartSupportScreen(
         Card(
             modifier = Modifier.fillMaxWidth().animateContentSize(),
             shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFF7FFE9)),
-            border = BorderStroke(1.5.dp, Color(0xFFD4F59A))
+            colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
+            border = BorderStroke(1.5.dp, supportBorder)
         ) {
             Column(
                 modifier = Modifier.padding(10.dp),
@@ -10740,26 +10749,26 @@ private fun SmartSupportScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(24.dp))
-                        .background(Brush.horizontalGradient(listOf(Color(0xFFE8F9C8), Color(0xFFDDF8A5))))
+                        .background(Brush.horizontalGradient(listOf(supportAccentSoft, supportAccentSoft)))
                         .clickable { showFaq = !showFaq }
                         .padding(horizontal = 13.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFC9F27F)),
+                        Modifier.size(40.dp).clip(CircleShape).background(supportAccentSoft),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Lightbulb, contentDescription = null, tint = Color(0xFF263A0C), modifier = Modifier.size(27.dp))
+                        Icon(Icons.Default.Lightbulb, contentDescription = null, tint = supportDarkGreen, modifier = Modifier.size(27.dp))
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("سؤالات پرتکرار", color = Color(0xFF151B2D), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = Color(0xFF263020), fontSize = 12.sp)
+                        Text("سؤالات پرتکرار", color = supportText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = supportMutedText, fontSize = 12.sp)
                     }
                     Icon(
                         if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = "باز و بسته کردن سؤالات",
-                        tint = Color(0xFF17210D),
+                        tint = supportDarkGreen,
                         modifier = Modifier.size(30.dp)
                     )
                 }
@@ -10778,8 +10787,8 @@ private fun SmartSupportScreen(
                                 Card(
                                     modifier = Modifier.weight(1f).heightIn(min = 112.dp).clickable { sendQuestion(tile.third) },
                                     shape = RoundedCornerShape(20.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
-                                    border = BorderStroke(1.dp, Color(0xFFB7E85C)),
+                                    colors = CardDefaults.cardColors(containerColor = supportSurface),
+                                    border = BorderStroke(1.dp, supportBorder),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                                 ) {
                                     Row(
@@ -10790,17 +10799,17 @@ private fun SmartSupportScreen(
                                         Text(
                                             tile.first,
                                             modifier = Modifier.weight(1f),
-                                            color = Color(0xFF17213A),
+                                            color = supportText,
                                             fontSize = 13.5.sp,
                                             fontWeight = FontWeight.Bold,
                                             textAlign = TextAlign.End,
                                             lineHeight = 21.sp
                                         )
                                         Box(
-                                            Modifier.size(46.dp).clip(CircleShape).background(Color(0xFFE9F8C8)),
+                                            Modifier.size(46.dp).clip(CircleShape).background(supportAccentSoft),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(tile.second, contentDescription = null, tint = Color(0xFF263A0C), modifier = Modifier.size(25.dp))
+                                            Icon(tile.second, contentDescription = null, tint = supportDarkGreen, modifier = Modifier.size(25.dp))
                                         }
                                     }
                                 }
@@ -10816,8 +10825,8 @@ private fun SmartSupportScreen(
             Card(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
                 shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F8ED)),
-                border = BorderStroke(1.dp, Color(0xFFD8EBCB)),
+                colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
+                border = BorderStroke(1.dp, supportBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Row(
@@ -10825,12 +10834,12 @@ private fun SmartSupportScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(Modifier.size(43.dp).background(Color(0xFF64C900), CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(43.dp).background(supportGreen, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("هر سؤالی دارید، همین‌جا بپرسید...", color = Color(0xFF17213A), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("من اینجا هستم تا کمکتان کنم 💚", color = Color(0xFF344334), fontSize = 13.sp)
+                        Text("هر سؤالی دارید، همین‌جا بپرسید...", color = supportText, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("من اینجا هستم تا کمکتان کنم 💚", color = supportMutedText, fontSize = 13.sp)
                     }
                 }
             }
@@ -10892,7 +10901,7 @@ private fun SmartSupportScreen(
                             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                                 Text(
                                     question,
-                                    color = Color(0xFF172313),
+                                    color = supportText,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     lineHeight = 24.sp
@@ -10934,7 +10943,7 @@ private fun SmartSupportScreen(
                                 bottomEnd = 22.dp
                             ),
                             colors = CardDefaults.cardColors(containerColor = supportSurface),
-                            border = BorderStroke(1.dp, Color(0xFFDADDE0)),
+                            border = BorderStroke(1.dp, supportBorder),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                         ) {
                             Column(
@@ -10979,7 +10988,7 @@ private fun SmartSupportScreen(
                 .clip(RoundedCornerShape(topStart = 76.dp, topEnd = 76.dp, bottomStart = 38.dp, bottomEnd = 38.dp))
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color(0xFFE7FFC1), Color(0xFFF5FFE9), Color(0xFFD9F99B))
+                        listOf(supportAccentSoft, supportSurface, supportAccentSoft)
                     )
                 )
                 .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 12.dp)
@@ -11000,7 +11009,7 @@ private fun SmartSupportScreen(
                     drawPath(
                         path = wavePath,
                         brush = Brush.horizontalGradient(
-                            listOf(Color(0xFFD0F58A), Color(0xFFF2FFD9), Color(0xFFC6F27A))
+                            listOf(supportAccentSoft, supportSurface, supportAccentSoft)
                         )
                     )
                     val lowerWave = androidx.compose.ui.graphics.Path().apply {
@@ -11014,7 +11023,7 @@ private fun SmartSupportScreen(
                     drawPath(
                         path = lowerWave,
                         brush = Brush.horizontalGradient(
-                            listOf(Color(0xFFE9FFC4), Color(0xFFD5F69A), Color(0xFFBFEF6B))
+                            listOf(supportAccentSoft, supportAccentSoft, supportGreen)
                         ),
                         alpha = 0.82f
                     )
@@ -11023,8 +11032,8 @@ private fun SmartSupportScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(34.dp))
-                        .background(Color(0xFFFFFEFC))
-                        .border(1.dp, Color(0xFFE6F3D9), RoundedCornerShape(34.dp))
+                        .background(supportSurface)
+                        .border(1.dp, supportBorder, RoundedCornerShape(34.dp))
                         .padding(7.dp),
                     horizontalArrangement = Arrangement.Center
                 ) {
@@ -11032,25 +11041,25 @@ private fun SmartSupportScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(28.dp))
-                            .background(Brush.horizontalGradient(listOf(Color(0xFFE6F9B9), Color(0xFFD7F58B))))
-                            .border(1.5.dp, Color(0xFF9BE52C), RoundedCornerShape(28.dp))
+                            .background(Brush.horizontalGradient(listOf(supportAccentSoft, supportAccentSoft)))
+                            .border(1.5.dp, supportBorder, RoundedCornerShape(28.dp))
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.CloudOff, contentDescription = "پاسخگوی آفلاین", tint = Color(0xFF10150A), modifier = Modifier.size(24.dp))
+                        Icon(Icons.Default.CloudOff, contentDescription = "پاسخگوی آفلاین", tint = supportText, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(9.dp))
-                        Text("پاسخگوی آفلاین", color = Color(0xFF10150A), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text("پاسخگوی آفلاین", color = supportText, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                         Spacer(Modifier.width(9.dp))
-                        Box(Modifier.size(9.dp).background(Color(0xFF65C900), CircleShape))
+                        Box(Modifier.size(9.dp).background(supportGreen, CircleShape))
                     }
                 }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(38.dp))
-                        .background(Color(0xFFFFFEFC))
-                        .border(2.dp, Color(0xFFE7EEE2), RoundedCornerShape(38.dp))
+                        .background(supportSurface)
+                        .border(2.dp, supportFieldBorder, RoundedCornerShape(38.dp))
                         .padding(7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp)
@@ -11068,15 +11077,15 @@ private fun SmartSupportScreen(
                                 Toast.makeText(context, "ورودی صوتی روی این دستگاه در دسترس نیست.", Toast.LENGTH_SHORT).show()
                             }
                         },
-                        modifier = Modifier.size(58.dp).background(Color(0xFF8BE000), CircleShape)
+                        modifier = Modifier.size(58.dp).background(supportGreen, CircleShape)
                     ) {
-                        Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = Color(0xFF10150A), modifier = Modifier.size(28.dp))
+                        Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = supportText, modifier = Modifier.size(28.dp))
                     }
                     OutlinedTextField(
                         value = searchText,
                         onValueChange = { searchText = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("سوال خود را بنویسید...", color = Color(0xFF9699A1)) },
+                        placeholder = { Text("سوال خود را بنویسید...", color = supportMutedText) },
                         maxLines = 3,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                             imeAction = androidx.compose.ui.text.input.ImeAction.Send
@@ -11086,24 +11095,24 @@ private fun SmartSupportScreen(
                         ),
                         shape = RoundedCornerShape(32.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color(0xFF17213A),
-                            unfocusedTextColor = Color(0xFF17213A),
-                            focusedContainerColor = Color(0xFFFFFEFC),
-                            unfocusedContainerColor = Color(0xFFFFFEFC),
-                            focusedBorderColor = Color(0xFFD5D8D5),
-                            unfocusedBorderColor = Color(0xFFD5D8D5),
-                            cursorColor = Color(0xFF78C900)
+                            focusedTextColor = supportText,
+                            unfocusedTextColor = supportText,
+                            focusedContainerColor = supportSurface,
+                            unfocusedContainerColor = supportSurface,
+                            focusedBorderColor = supportFieldBorder,
+                            unfocusedBorderColor = supportFieldBorder,
+                            cursorColor = supportGreen
                         )
                     )
                     IconButton(
                         onClick = { sendQuestion(searchText) },
                         enabled = searchText.isNotBlank(),
                         modifier = Modifier.size(58.dp).background(
-                            if (searchText.isNotBlank()) Color(0xFFDDF7A4) else Color(0xFFE8E8E8),
+                            if (searchText.isNotBlank()) supportAccentSoft else supportDisabled,
                             CircleShape
                         )
                     ) {
-                        Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = if (searchText.isNotBlank()) Color(0xFF17210D) else Color(0xFF8A8F86), modifier = Modifier.size(26.dp))
+                        Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = if (searchText.isNotBlank()) supportDarkGreen else supportMutedText, modifier = Modifier.size(26.dp))
                     }
                 }
             }
