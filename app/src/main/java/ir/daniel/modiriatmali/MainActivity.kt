@@ -10998,39 +10998,23 @@ private fun SmartSupportScreen(
                         .background(Color(0xFFFFFEFC))
                         .border(1.dp, Color(0xFFE6F3D9), RoundedCornerShape(34.dp))
                         .padding(7.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.Center
                 ) {
                     Row(
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .clip(RoundedCornerShape(28.dp))
                             .background(Brush.horizontalGradient(listOf(Color(0xFFE6F9B9), Color(0xFFD7F58B))))
                             .border(1.5.dp, Color(0xFF9BE52C), RoundedCornerShape(28.dp))
-                            .padding(horizontal = 8.dp, vertical = 14.dp),
+                            .padding(horizontal = 12.dp, vertical = 14.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.ExpandMore, contentDescription = null, tint = Color(0xFF11180B))
-                        Spacer(Modifier.width(5.dp))
-                        Text("پاسخگوی آفلاین", color = Color(0xFF10150A), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        Spacer(Modifier.width(7.dp))
                         Icon(Icons.Default.CloudOff, contentDescription = null, tint = Color(0xFF10150A), modifier = Modifier.size(27.dp))
-                    }
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(28.dp))
-                            .background(Color(0xFFECECEF))
-                            .border(1.dp, Color(0xFFD9D9DE), RoundedCornerShape(28.dp))
-                            .padding(horizontal = 5.dp, vertical = 9.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("پاسخگوی آنلاین", color = Color(0xFF85858D), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Spacer(Modifier.width(5.dp))
-                            Icon(Icons.Default.Wifi, contentDescription = null, tint = Color(0xFF85858D), modifier = Modifier.size(25.dp))
-                        }
-                        Text("در نسخه بعدی فعال می‌شود", color = Color(0xFF85858D), fontSize = 11.sp)
+                        Spacer(Modifier.width(9.dp))
+                        Text("پاسخگوی آفلاین", color = Color(0xFF10150A), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Spacer(Modifier.width(9.dp))
+                        Box(Modifier.size(9.dp).background(Color(0xFF65C900), CircleShape))
                     }
                 }
                 Row(
