@@ -152,7 +152,7 @@ internal fun financeThemeCardText(themeId: String): Color =
 internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
     if (theme.id == "light") Color.White else Color(0xFF080D18)
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF080D18) else Color.White
+    Color(0xFF080D18)
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
     if (theme.id == "light") Color(0xFF147A4A) else Color(0xFF62E6A5)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
