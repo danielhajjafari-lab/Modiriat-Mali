@@ -3512,7 +3512,7 @@ Card(
                     imageVector = performanceIcon,
                     contentDescription = "عملکرد ماهانه",
                     tint = activeTheme.primary,
-                    modifier = Modifier.size(23.dp)
+                    modifier = Modifier.size(26.dp)
                 )
             }
 
@@ -10618,26 +10618,32 @@ private fun SmartSupportScreen(
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        activeTheme.background,
-                        if (activeTheme.id == "light") Color(0xFFF5FFE9) else activeTheme.surface,
-                        activeTheme.background
+                        if (activeTheme.id == "light") Color(0xFFF7FAF2) else Color(0xFF080E19),
+                        if (activeTheme.id == "light") Color(0xFFF0F7E8) else Color(0xFF101A2B),
+                        if (activeTheme.id == "light") Color(0xFFF7FAF2) else Color(0xFF080E19)
                     )
                 )
             )
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
         // سربرگ دو ردیفه مطابق تصویر مرجع
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(62.dp),
+                modifier = Modifier.fillMaxWidth().height(66.dp),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -10650,7 +10656,7 @@ private fun SmartSupportScreen(
                 )
             }
             Row(
-                modifier = Modifier.fillMaxWidth().height(78.dp),
+                modifier = Modifier.fillMaxWidth().height(72.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -10687,7 +10693,7 @@ private fun SmartSupportScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(218.dp)
+                .height(250.dp)
                 .clip(RoundedCornerShape(30.dp))
                 .background(
                     Brush.horizontalGradient(
@@ -10785,7 +10791,7 @@ private fun SmartSupportScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { tile ->
                                 Card(
-                                    modifier = Modifier.weight(1f).heightIn(min = 76.dp).clickable { sendQuestion(tile.third) },
+                                    modifier = Modifier.weight(1f).heightIn(min = 94.dp).clickable { sendQuestion(tile.third) },
                                     shape = RoundedCornerShape(20.dp),
                                     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
                                     border = BorderStroke(1.dp, Color(0xFFB7E85C)),
@@ -10806,7 +10812,7 @@ private fun SmartSupportScreen(
                                             lineHeight = 18.sp
                                         )
                                         Box(
-                                            Modifier.size(36.dp).clip(CircleShape).background(Color(0xFFE9F8C8)),
+                                            Modifier.size(42.dp).clip(CircleShape).background(Color(0xFFE9F8C8)),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(tile.second, contentDescription = null, tint = Color(0xFF263A0C), modifier = Modifier.size(23.dp))
@@ -10979,6 +10985,8 @@ private fun SmartSupportScreen(
             }
         }
 
+        }
+        
         // پنل پایینی موج‌دار، انتخاب پاسخگو و نوار ارسال
         Box(
             modifier = Modifier
@@ -10989,7 +10997,7 @@ private fun SmartSupportScreen(
                         listOf(Color(0xFFE7FFC1), Color(0xFFF5FFE9), Color(0xFFD9F99B))
                     )
                 )
-                .padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 14.dp)
+                .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 12.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 // موج منحنی سبز در بالای پنل، نزدیک به تصویر مرجع
@@ -11075,9 +11083,9 @@ private fun SmartSupportScreen(
                                 Toast.makeText(context, "ورودی صوتی روی این دستگاه در دسترس نیست.", Toast.LENGTH_SHORT).show()
                             }
                         },
-                        modifier = Modifier.size(52.dp).background(Color(0xFF8BE000), CircleShape)
+                        modifier = Modifier.size(58.dp).background(Color(0xFF8BE000), CircleShape)
                     ) {
-                        Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = Color(0xFF10150A), modifier = Modifier.size(26.dp))
+                        Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = Color(0xFF10150A), modifier = Modifier.size(28.dp))
                     }
                     OutlinedTextField(
                         value = searchText,
@@ -11105,7 +11113,7 @@ private fun SmartSupportScreen(
                     IconButton(
                         onClick = { sendQuestion(searchText) },
                         enabled = searchText.isNotBlank(),
-                        modifier = Modifier.size(52.dp).background(
+                        modifier = Modifier.size(58.dp).background(
                             if (searchText.isNotBlank()) Color(0xFFDDF7A4) else Color(0xFFE8E8E8),
                             CircleShape
                         )
