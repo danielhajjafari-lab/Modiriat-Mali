@@ -140,117 +140,30 @@ data class AppThemePreset(
     val secondary: Color
 )
 
-/** Shape language shared by cards, fields and controls across all eight presets. */
-private fun financeThemeShape(
-    theme: AppThemePreset,
-    base: Int = 20
-): RoundedCornerShape = financeThemeShape(theme.id, base)
-
-private fun financeThemeShape(
-    themeId: String,
-    base: Int = 20
-): RoundedCornerShape {
-    val adjustment = when (themeId) {
-        "royal" -> -2
-        "neon" -> -5
-        "light" -> -7
-        "glass" -> 7
-        "ocean" -> 2
-        "purple" -> 9
-        "forest" -> -10
-        "tech" -> -6
-        else -> 0
-    }
-    return RoundedCornerShape((base + adjustment).coerceAtLeast(6).dp)
-}
+private fun financeThemeShape(theme: AppThemePreset, base: Int = 20): RoundedCornerShape =
+    RoundedCornerShape(base.dp)
 
 internal fun financeThemeTextPrimary(theme: AppThemePreset): Color =
-    if (theme.id == "light" || theme.id == "ocean") Color(0xFF17252A)
-    else Color(0xFFF5F7FF)
-
+    if (theme.id == "light") Color(0xFF17252A) else Color(0xFFF5F7FF)
 internal fun financeThemeTextSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "light" || theme.id == "ocean") Color(0xFF52636A)
-    else Color(0xFFD0D5E4)
-
+    if (theme.id == "light") Color(0xFF52636A) else Color(0xFFD0D5E4)
 internal fun financeThemeCardText(themeId: String): Color =
-    if (themeId == "light" || themeId == "ocean") Color(0xFF26352A)
-    else Color.White
-
+    if (themeId == "light") Color(0xFF26352A) else Color.White
 internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
-    if (theme.id == "light" || theme.id == "ocean") Color.White
-    else Color(0xFF080D18)
-
+    if (theme.id == "light") Color.White else Color(0xFF080D18)
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "tech") Color.White
-    else Color(0xFF080D18)
-
+    if (theme.id == "light") Color(0xFF080D18) else Color.White
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
-    if (theme.id == "light" || theme.id == "ocean") Color(0xFF147A4A)
-    else Color(0xFF62E6A5)
-
+    if (theme.id == "light") Color(0xFF147A4A) else Color(0xFF62E6A5)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
-    if (theme.id == "light" || theme.id == "ocean") Color(0xFFC62828)
-    else Color(0xFFFF7777)
+    if (theme.id == "light") Color(0xFFC62828) else Color(0xFFFF7777)
 
 internal val appThemePresets = listOf(
-    AppThemePreset(
-        "royal", "لوکس و حرفه‌ای", "مشکی و طلایی لوکس",
-        "👑",
-        Color(0xFF090806), Color(0xFF21190F),
-        Color(0xFFFFC52E), Color(0xFFFFA000)
-    ),
-
-    AppThemePreset(
-        "neon", "تیره و مدرن", "سرمه‌ای و فیروزه‌ای",
-        "💠",
-        Color(0xFF070B18), Color(0xFF111B32),
-        Color(0xFF20E5D0), Color(0xFF368BFF)
-    ),
-
-    AppThemePreset(
-        "light", "ساده و مینیمال", "سفید و سبز ملایم",
-        "🌿",
-        Color(0xFFF4F7F5), Color(0xFFFFFFFF),
-        Color(0xFF147A53), Color(0xFF68CFA5)
-    ),
-
-    AppThemePreset(
-        "glass", "شیشه‌ای و جذاب", "بنفش و آبی شیشه‌ای",
-        "💎",
-        Color(0xFF11102B), Color(0xFF211D48),
-        Color(0xFF9D65FF), Color(0xFF32B9FF)
-    ),
-
-    AppThemePreset(
-        "ocean", "مدرن و مرتب", "سفید و سبز فیروزه‌ای",
-        "🌊",
-        Color(0xFFF0F7F7), Color(0xFFFFFFFF),
-        Color(0xFF0A7867), Color(0xFF278BDB)
-    ),
-
-    AppThemePreset(
-        "purple", "رنگی و دوستانه", "بنفش و رنگ‌های شاد",
-        "🦋",
-        Color(0xFF17102D), Color(0xFF292047),
-        Color(0xFFB16BFF), Color(0xFFFF65C3)
-    ),
-
-    AppThemePreset(
-        "forest", "متفاوت و جسور", "مشکی و زرد طلایی",
-        "🪙",
-        Color(0xFF080808), Color(0xFF191919),
-        Color(0xFFFFD21F), Color(0xFFFFA900)
-    ),
-
-    AppThemePreset(
-        "tech", "دیجیتال و تکنولوژیک", "آبی نئونی و بنفش",
-        "🚀",
-        Color(0xFF030817), Color(0xFF0C1530),
-        Color(0xFF00D9FF), Color(0xFF963BFF)
-    )
+    AppThemePreset("light", "روشن", "ظاهر روشن و ساده", "☀️",
+        Color(0xFFF4F7F5), Color(0xFFFFFFFF), Color(0xFF147A53), Color(0xFF68CFA5)),
+    AppThemePreset("dark", "تیره", "ظاهر تیره و چشم‌نواز", "🌙",
+        Color(0xFF080D18), Color(0xFF111B2D), Color(0xFF27D7F2), Color(0xFF368BFF))
 )
-
-
 
 
 data class MoneyTransaction(
@@ -1931,13 +1844,17 @@ val currency = themePreferences.getString("currency", "تومان") ?: "توما
 
 var selectedThemeId by remember {
     mutableStateOf(
-        themePreferences.getString("theme_id", "neon") ?: "neon"
+        themePreferences.getString("theme_id", "system")
+            ?.takeIf { it in setOf("light", "dark", "system") } ?: "system"
     )
 }
-
-val activeTheme = appThemePresets.firstOrNull {
-    it.id == selectedThemeId
-} ?: appThemePresets.first()
+val systemDarkTheme = androidx.compose.foundation.isSystemInDarkTheme()
+val effectiveThemeId = when (selectedThemeId) {
+    "light" -> "light"
+    "dark" -> "dark"
+    else -> if (systemDarkTheme) "dark" else "light"
+}
+val activeTheme = appThemePresets.first { it.id == effectiveThemeId }
 
 if (showSmsPermissionDialog) {
     AlertDialog(
@@ -2356,7 +2273,6 @@ val drawerGroups = listOf(
 
     "تنظیمات" to listOf(
         "قفل بخش‌های خصوصی",
-        "شخصی‌سازی",
         "پشتیبان‌گیری",
         "تنظیمات"
     )
@@ -2396,7 +2312,7 @@ val budgetColor = when {
 }
     
 
-val appColorScheme = if (selectedThemeId == "light" || selectedThemeId == "ocean") {
+val appColorScheme = if (activeTheme.id == "light") {
     lightColorScheme(
         primary = activeTheme.primary,
         onPrimary = financeThemeOnPrimary(activeTheme),
@@ -4478,32 +4394,21 @@ if (appNotifications.isEmpty()) {
     SettingsScreen(
     preferences = themePreferences,
     activeTheme = activeTheme,
-    cardStylePreference = cardStylePreference
-)
-}
-
-"شخصی‌سازی" -> {
-    
-AppThemeScreen(
+    cardStylePreference = cardStylePreference,
     selectedThemeId = selectedThemeId,
-    onThemeSelected = { themeId ->
-        selectedThemeId = themeId
-        themePreferences.edit()
-            .putString("theme_id", themeId)
-            .apply()
+    onThemeSelected = { mode ->
+        selectedThemeId = mode
+        themePreferences.edit().putString("theme_id", mode).apply()
     },
     selectedIconId = selectedIconId,
     onIconSelected = { iconId ->
         selectedIconId = iconId
-        themePreferences.edit()
-            .putString("icon_id", iconId)
-            .apply()
+        themePreferences.edit().putString("icon_id", iconId).apply()
         applyLauncherIcon(context, iconId)
-    },
-    activeTheme = activeTheme
+    }
 )
-
 }
+
 "پشتیبانی هوشمند" -> {
     SmartSupportScreen(
         activeTheme = activeTheme,
@@ -7218,7 +7123,11 @@ private fun EmptyCard(
 private fun SettingsScreen(
     preferences: android.content.SharedPreferences,
     activeTheme: AppThemePreset,
-    cardStylePreference: String = "متوسط"
+    cardStylePreference: String = "متوسط",
+    selectedThemeId: String,
+    onThemeSelected: (String) -> Unit,
+    selectedIconId: String,
+    onIconSelected: (String) -> Unit
 ) {
     val settingsOuterPadding = when (cardStylePreference) {
         "جمع‌وجور" -> 10.dp
@@ -7466,6 +7375,14 @@ private fun SettingsScreen(
         }
     }
 
+    AppThemeScreen(
+        selectedThemeId = selectedThemeId,
+        onThemeSelected = onThemeSelected,
+        selectedIconId = selectedIconId,
+        onIconSelected = onIconSelected,
+        activeTheme = activeTheme
+    )
+
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = {
@@ -7562,7 +7479,7 @@ private fun AppThemeScreen(
         )
 
         Text(
-            "قالب مورد علاقه‌ات رو انتخاب کن.",
+            "تنظیمات ظاهری و آیکون برنامه",
             color = financeThemeTextSecondary(activeTheme)
         )
 
@@ -7662,124 +7579,39 @@ private fun AppThemeScreen(
         }
 
         Text(
-            "انتخاب تم برنامه",
+            "حالت نمایش برنامه",
             color = financeThemeTextPrimary(activeTheme),
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold
         )
-
-        appThemePresets.chunked(2).forEach { themeRow ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                themeRow.forEach { preset ->
-                    val selected = selectedThemeId == preset.id
-
-                    val descriptionColor = financeThemeTextSecondary(preset)
-
-                    Card(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable {
-                                onThemeSelected(preset.id)
-                            },
-                        shape = financeThemeShape(activeTheme, 18),
-                        colors = CardDefaults.cardColors(
-                            containerColor = preset.surface
-                        ),
-                        border = if (selected) {
-                            androidx.compose.foundation.BorderStroke(
-                                2.dp,
-                                activeTheme.primary
-                            )
-                        } else null
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(7.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(85.dp)
-                                    .background(
-                                        preset.background,
-                                        financeThemeShape(activeTheme, 12)
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    preset.icon,
-                                    fontSize = 42.sp
-                                )
-
-                                if (selected) {
-                                    Icon(
-                                        Icons.Default.CheckCircle,
-                                        contentDescription = "تم انتخاب‌شده",
-                                        tint = preset.primary,
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .padding(5.dp)
-                                    )
-                                }
-                            }
-
-                            Text(
-                                preset.name,
-                                color = preset.primary,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
-
-                            Text(
-                                preset.description,
-                                color = descriptionColor,
-                                fontSize = 10.sp,
-                                textAlign = TextAlign.Center,
-                                maxLines = 2
-                            )
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(7.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight()
-                                        .background(
-                                            preset.primary,
-                                            financeThemeShape(activeTheme, 8)
-                                        )
-                                )
-
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight()
-                                        .background(
-                                            preset.secondary,
-                                            financeThemeShape(activeTheme, 8)
-                                        )
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (themeRow.size == 1) {
-                    Spacer(modifier = Modifier.weight(1f))
+        Text(
+            "ظاهر برنامه را با سلیقه‌ات یا تنظیمات دستگاه هماهنگ کن.",
+            color = financeThemeTextSecondary(activeTheme),
+            fontSize = 13.sp
+        )
+        listOf("light" to "روشن", "dark" to "تیره", "system" to "پیش‌فرض دستگاه")
+            .forEach { (mode, title) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().clip(financeThemeShape(activeTheme, 14))
+                        .clickable { onThemeSelected(mode) }
+                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = selectedThemeId == mode,
+                        onClick = { onThemeSelected(mode) },
+                        colors = RadioButtonDefaults.colors(
+                            selectedColor = activeTheme.primary,
+                            unselectedColor = financeThemeTextSecondary(activeTheme)
+                        )
+                    )
+                    Text(
+                        title,
+                        color = financeThemeTextPrimary(activeTheme),
+                        fontWeight = if (selectedThemeId == mode) FontWeight.Bold else FontWeight.Medium
+                    )
                 }
             }
-        }
 
         HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.35f))
 
