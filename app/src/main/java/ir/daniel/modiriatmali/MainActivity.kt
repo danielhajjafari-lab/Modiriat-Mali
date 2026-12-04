@@ -2579,48 +2579,19 @@ ModalNavigationDrawer(
                             .fillMaxWidth()
                             .padding(horizontal = 10.dp, vertical = 7.dp)
                             .background(
-                                when {
-                                    isExpanded && activeTheme.id == "royal" -> Color(0xFF392A0D)
-                                    isExpanded && activeTheme.id == "neon" -> Color(0xFF103B45)
-                                    isExpanded && activeTheme.id == "glass" -> Color(0xFF30265C)
-                                    isExpanded && activeTheme.id == "ocean" -> Color(0xFFDAF3F0)
-                                    isExpanded && activeTheme.id == "purple" -> Color(0xFF3B285B)
-                                    isExpanded && activeTheme.id == "forest" -> Color(0xFF30310E)
-                                    isExpanded && activeTheme.id == "tech" -> Color(0xFF182A59)
-                                    isExpanded -> activeTheme.primary.copy(alpha = 0.12f)
-                                    activeTheme.id == "royal" -> Color(0xFF17130D)
-                                    activeTheme.id == "neon" -> Color(0xFF111B32)
-                                    else -> activeTheme.secondary.copy(alpha = 0.08f)
+                                if (isExpanded) {
+                                    activeTheme.primary.copy(alpha = 0.12f)
+                                } else {
+                                    activeTheme.secondary.copy(alpha = 0.08f)
                                 },
-                                when (activeTheme.id) {
-                                    "royal" -> RoundedCornerShape(14.dp)
-                                    "neon" -> RoundedCornerShape(20.dp)
-                                    "light" -> RoundedCornerShape(14.dp)
-                                    "glass" -> RoundedCornerShape(26.dp)
-                                    "ocean" -> RoundedCornerShape(24.dp)
-                                    "purple" -> RoundedCornerShape(28.dp)
-                                    "forest" -> RoundedCornerShape(12.dp)
-                                    "tech" -> RoundedCornerShape(7.dp)
-                                    else -> RoundedCornerShape(16.dp)
-                                }
+                                RoundedCornerShape(16.dp)
                             )
                             .then(
-                                if (activeTheme.id in setOf("royal", "neon", "glass", "ocean", "purple", "forest", "tech")) {
-                                    Modifier.border(
-                                        1.dp,
-                                        activeTheme.primary.copy(alpha = if (isExpanded) 0.8f else 0.25f),
-                                        when (activeTheme.id) {
-                                            "royal" -> RoundedCornerShape(14.dp)
-                                            "neon" -> RoundedCornerShape(20.dp)
-                                            "glass" -> RoundedCornerShape(26.dp)
-                                            "ocean" -> RoundedCornerShape(24.dp)
-                                            "purple" -> RoundedCornerShape(28.dp)
-                                            "forest" -> RoundedCornerShape(12.dp)
-                                            "tech" -> RoundedCornerShape(7.dp)
-                                            else -> RoundedCornerShape(16.dp)
-                                        }
-                                    )
-                                } else Modifier
+                                Modifier.border(
+                                    1.dp,
+                                    activeTheme.primary.copy(alpha = if (isExpanded) 0.55f else 0.18f),
+                                    RoundedCornerShape(16.dp)
+                                )
                             )
                             .clickable {
                                 if (groupTitle == "خانه") {
@@ -3122,24 +3093,15 @@ Row(
 }
 
 if (dailyBudgetLimit > 0L) {
-    val budgetRoyal = activeTheme.id == "royal"
-    val budgetNeon = activeTheme.id == "neon"
-
-    val budgetShape = when {
-        budgetRoyal -> RoundedCornerShape(18.dp)
-        budgetNeon -> RoundedCornerShape(28.dp)
-        else -> RoundedCornerShape(20.dp)
-    }
+    val budgetShape = RoundedCornerShape(20.dp)
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(
-                elevation = if (budgetNeon) 14.dp else 6.dp,
+                elevation = if (activeTheme.id == "light") 3.dp else 7.dp,
                 shape = budgetShape,
-                ambientColor = activeTheme.primary.copy(
-                    alpha = if (budgetNeon) 0.45f else 0.20f
-                ),
+                ambientColor = activeTheme.primary.copy(alpha = 0.20f),
                 spotColor = activeTheme.secondary.copy(alpha = 0.30f)
             ),
         colors = CardDefaults.cardColors(
@@ -3147,10 +3109,8 @@ if (dailyBudgetLimit > 0L) {
         ),
         shape = budgetShape,
         border = BorderStroke(
-            width = if (budgetRoyal || budgetNeon) 2.dp else 1.dp,
-            color = financeThemeTextPrimary(activeTheme).copy(
-                alpha = if (budgetRoyal || budgetNeon) 0.75f else 0.35f
-            )
+            width = 1.dp,
+            color = activeTheme.primary.copy(alpha = 0.35f)
         )
     ) {
         Column(
@@ -3245,33 +3205,24 @@ if (dailyBudgetLimit > 0L) {
     }
 }
 
-val isRoyalTheme = activeTheme.id == "royal"
-val isNeonTheme = activeTheme.id == "neon"
-
-val balanceCardShape = when {
-    isRoyalTheme -> RoundedCornerShape(18.dp)
-    isNeonTheme -> RoundedCornerShape(28.dp)
-    else -> RoundedCornerShape(24.dp)
-}
+val balanceCardShape = RoundedCornerShape(24.dp)
 
 Card(
     modifier = Modifier
         .fillMaxWidth()
         .shadow(
-            elevation = if (isNeonTheme) 18.dp else 12.dp,
+            elevation = if (activeTheme.id == "light") 4.dp else 10.dp,
             shape = balanceCardShape,
-            ambientColor = activeTheme.primary.copy(
-                alpha = if (isNeonTheme) 0.65f else 0.40f
-            ),
-            spotColor = activeTheme.secondary.copy(alpha = 0.55f)
+            ambientColor = activeTheme.primary.copy(alpha = 0.30f),
+            spotColor = activeTheme.secondary.copy(alpha = 0.28f)
         ),
     colors = CardDefaults.cardColors(
         containerColor = Color.Transparent
     ),
     shape = balanceCardShape,
     border = BorderStroke(
-        width = if (isRoyalTheme || isNeonTheme) 2.dp else 1.5.dp,
-        color = financeThemeTextPrimary(activeTheme)
+        width = 1.dp,
+        color = activeTheme.primary.copy(alpha = 0.55f)
     ),
     elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
 ) {
@@ -3280,21 +3231,17 @@ Card(
             .fillMaxWidth()
             .background(
                 Brush.linearGradient(
-                    colors = when {
-                        isRoyalTheme -> listOf(
-                            Color(0xFF49350D),
-                            Color(0xFF21190F),
-                            Color(0xFF090806)
+                    colors = if (activeTheme.id == "light") {
+                        listOf(
+                            Color(0xFFFFFFFF),
+                            Color(0xFFF4F8F4),
+                            Color(0xFFEAF3EA)
                         )
-                        isNeonTheme -> listOf(
-                            Color(0xFF123C50),
-                            Color(0xFF10243C),
-                            Color(0xFF070B18)
-                        )
-                        else -> listOf(
-                            activeTheme.primary.copy(alpha = 0.45f),
-                            activeTheme.background,
-                            activeTheme.secondary.copy(alpha = 0.45f)
+                    } else {
+                        listOf(
+                            Color(0xFF183A2D),
+                            Color(0xFF10251D),
+                            Color(0xFF080D0A)
                         )
                     }
                 )
