@@ -122,12 +122,12 @@ private fun displayDate(value: String): String {
     return formatDisplayDate(value, LocalDateFormat.current)
 }
 
-private val Night = Color(0xFF080D18)
-private val Panel = Color(0xFF111B2D)
-private val Cyan = Color(0xFF27D7F2)
-private val Purple = Color(0xFF9B7BFF)
-private val Green = Color(0xFF8B7CF6)
-private val Red = Color(0xFFFFB454)
+private val Night = Color(0xFF000000)
+private val Panel = Color(0xFF141414)
+private val Cyan = Color(0xFFBDBDBD)
+private val Purple = Color(0xFFBDBDBD)
+private val Green = Color(0xFF444444)
+private val Red = Color(0xFF777777)
 
 data class AppThemePreset(
     val id: String,
@@ -144,25 +144,25 @@ private fun financeThemeShape(theme: AppThemePreset, base: Int = 20): RoundedCor
     RoundedCornerShape(base.dp)
 
 internal fun financeThemeTextPrimary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF17252A) else Color(0xFFF5F7FF)
+    if (theme.id == "light") Color(0xFF171717) else Color(0xFFF5F5F5)
 internal fun financeThemeTextSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF52636A) else Color(0xFFD0D5E4)
+    if (theme.id == "light") Color(0xFF555555) else Color(0xFFBDBDBD)
 internal fun financeThemeCardText(themeId: String): Color =
-    if (themeId == "light") Color(0xFF26352A) else Color.White
+    if (themeId == "light") Color(0xFF222222) else Color.White
 internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color.White else Color(0xFF080D18)
+    if (theme.id == "light") Color.White else Color(0xFF000000)
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
-    Color(0xFF080D18)
+    Color(0xFF000000)
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF6554C0) else Color(0xFFB7A9FF)
+    if (theme.id == "light") Color(0xFF333333) else Color(0xFFF0F0F0)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFFB7791F) else Color(0xFFFFC46B)
+    if (theme.id == "light") Color(0xFF555555) else Color(0xFFBDBDBD)
 
 internal val appThemePresets = listOf(
-    AppThemePreset("light", "روشن", "ظاهر روشن و ساده", "☀️",
-        Color(0xFFF5F3FA), Color(0xFFFFFFFF), Color(0xFF6554C0), Color(0xFFB6A8F5)),
-    AppThemePreset("dark", "تیره", "ظاهر تیره و چشم‌نواز", "🌙",
-        Color(0xFF090B14), Color(0xFF171827), Color(0xFF9B8AFB), Color(0xFF6D8AE8))
+    AppThemePreset("light", "روشن", "ظاهر روشن و مینیمال", "☀️",
+        Color(0xFFF5F5F5), Color(0xFFFFFFFF), Color(0xFF222222), Color(0xFF666666)), 
+    AppThemePreset("dark", "تیره", "ظاهر مشکی و مینیمال", "🌙",
+        Color(0xFF000000), Color(0xFF141414), Color(0xFFE6E6E6), Color(0xFF888888))
 )
 
 
@@ -10588,9 +10588,9 @@ private fun SmartSupportScreen(
         }
     }
 
-    val supportGreen = Color(0xFF24B800)
-    val supportDarkGreen = Color(0xFF087A16)
-    val supportPaleGreen = Color(0xFFE9FFD0)
+    val supportGreen = Color(0xFF555555)
+    val supportDarkGreen = Color(0xFF333333)
+    val supportPaleGreen = Color(0xFFEAEAEA)
     val supportSurface = if (activeTheme.id == "light") Color.White else activeTheme.surface
     val supportText = financeThemeTextPrimary(activeTheme)
     val voiceLauncher = rememberLauncherForActivityResult(
