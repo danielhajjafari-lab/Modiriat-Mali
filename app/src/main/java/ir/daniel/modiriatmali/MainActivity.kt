@@ -10600,7 +10600,7 @@ private fun SmartSupportScreen(
     val supportAccentSoft = if (isLightSupport) Color(0xFFDCEFE0) else Color(0xFF1B3B2D)
     val supportAccentStrong = if (isLightSupport) Color(0xFF1B5E20) else Color(0xFF81C784)
     val supportFieldBorder = if (isLightSupport) Color(0xFFB7D8BC) else Color(0xFF355B49)
-    val supportDisabled = if (isLightSupport) supportDisabled else Color(0xFF292929)
+    val supportDisabled = if (isLightSupport) Color(0xFFE8E8E8) else Color(0xFF292929)
     val voiceLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
