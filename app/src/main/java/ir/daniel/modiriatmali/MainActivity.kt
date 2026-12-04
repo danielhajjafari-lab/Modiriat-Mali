@@ -11066,6 +11066,12 @@ private fun SmartSupportScreen(
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("سؤالتان را اینجا بنویسید...") },
                 maxLines = 3,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Send
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                    onSend = { sendQuestion(searchText) }
+                ),
                 shape = RoundedCornerShape(26.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = supportText,
