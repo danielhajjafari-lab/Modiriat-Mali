@@ -2968,7 +2968,7 @@ ModalNavigationDrawer(
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_support_robot),
+                            painter = painterResource(id = R.drawable.ic_support_mascot),
                             contentDescription = "باز کردن پشتیبانی هوشمند",
                             modifier = Modifier.size(43.dp)
                         )
