@@ -7912,6 +7912,7 @@ private fun FinanceCalculator(
         listOf("+/−", "0", ".", "=")
     )
 
+    @Composable
     fun historyPanel(modifier: Modifier = Modifier, compact: Boolean) {
         Column(
             modifier = modifier.fillMaxWidth(),
