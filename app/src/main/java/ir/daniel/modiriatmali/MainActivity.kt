@@ -10572,31 +10572,31 @@ private fun SmartSupportScreen(
                     )
                 )
             )
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // سربرگ روشن و مینیمال مطابق تصویر مرجع
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(76.dp)
+                .height(64.dp)
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
                 onClick = onBack,
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(50.dp)
                     .background(Color(0xFFE9F8C8), CircleShape)
             ) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = Color(0xFF101820), modifier = Modifier.size(30.dp))
+                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = Color(0xFF101820), modifier = Modifier.size(26.dp))
             }
             Row(
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("پشتیبانی هوشمند", color = Color(0xFF17213A), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                Text("پشتیبانی هوشمند", color = Color(0xFF17213A), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.size(13.dp).background(Color(0xFF65C900), CircleShape))
             }
@@ -10612,25 +10612,25 @@ private fun SmartSupportScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(250.dp)
-                .clip(RoundedCornerShape(34.dp))
+                .height(218.dp)
+                .clip(RoundedCornerShape(30.dp))
                 .background(
                     Brush.horizontalGradient(
                         listOf(Color(0xFFE8FFB8), Color(0xFFF9FFF0), Color(0xFFD8F99B))
                     )
                 )
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Image(
                 painter = painterResource(id = R.drawable.ic_support_robot),
                 contentDescription = "ربات پشتیبانی",
-                modifier = Modifier.weight(1.05f).fillMaxHeight(),
+                modifier = Modifier.weight(0.92f).fillMaxHeight().padding(vertical = 5.dp),
                 contentScale = androidx.compose.ui.layout.ContentScale.Fit
             )
             Box(
-                modifier = Modifier.weight(1.1f).padding(end = 4.dp),
+                modifier = Modifier.weight(1.08f).padding(end = 3.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Card(
@@ -10639,18 +10639,18 @@ private fun SmartSupportScreen(
                     border = BorderStroke(2.dp, Color(0xFF83D900))
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 17.dp),
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 13.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("سلام!", color = Color(0xFF65B900), fontSize = 31.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("سلام!", color = Color(0xFF65B900), fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
                         Text(
                             "هر سوالی درباره برنامه دارید از من بپرسید",
                             color = Color(0xFF151B2D),
-                            fontSize = 17.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
-                            lineHeight = 28.sp
+                            lineHeight = 24.sp
                         )
                         Box(Modifier.width(110.dp).height(5.dp).clip(CircleShape).background(Color(0xFF78D000)))
                     }
@@ -10661,13 +10661,13 @@ private fun SmartSupportScreen(
         // کارت سؤالات پرتکرار و شش میانبر دو ستونه
         Card(
             modifier = Modifier.fillMaxWidth().animateContentSize(),
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(26.dp),
             colors = CardDefaults.cardColors(containerColor = Color(0xFFF7FFE9)),
             border = BorderStroke(1.5.dp, Color(0xFFD4F59A))
         ) {
             Column(
-                modifier = Modifier.padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(9.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -10682,7 +10682,7 @@ private fun SmartSupportScreen(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("سؤالات پرتکرار", color = Color(0xFF151B2D), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("برای دسترسی سریع به راهنما، روی یکی از سوالات زیر بزنید:", color = Color(0xFF263020), fontSize = 13.sp)
+                        Text("برای دسترسی سریع به راهنما، روی یکی از سوالات زیر بزنید:", color = Color(0xFF263020), fontSize = 12.sp)
                     }
                     Icon(
                         if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -10704,7 +10704,7 @@ private fun SmartSupportScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { tile ->
                                 Card(
-                                    modifier = Modifier.weight(1f).heightIn(min = 78.dp).clickable { sendQuestion(tile.third) },
+                                    modifier = Modifier.weight(1f).heightIn(min = 72.dp).clickable { sendQuestion(tile.third) },
                                     shape = RoundedCornerShape(25.dp),
                                     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
                                     border = BorderStroke(1.2.dp, Color(0xFFB7E85C))
@@ -10736,22 +10736,22 @@ private fun SmartSupportScreen(
         // کارت راهنمای کوتاه زیر سؤالات
         if (messages.isEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp),
                 shape = RoundedCornerShape(34.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F6F2)),
                 border = BorderStroke(1.dp, Color(0xFFE1F2D1))
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Box(Modifier.size(58.dp).background(Color(0xFF64C900), CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(38.dp))
+                    Box(Modifier.size(48.dp).background(Color(0xFF64C900), CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("هر سوالی دارید، همین‌جا بپرسید...", color = Color(0xFF17213A), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("من اینجا هستم تا کمکتان کنم 💚", color = Color(0xFF17213A), fontSize = 16.sp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("هر سوالی دارید، همین‌جا بپرسید...", color = Color(0xFF17213A), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("من اینجا هستم تا کمکتان کنم 💚", color = Color(0xFF17213A), fontSize = 14.sp)
                     }
                 }
             }
