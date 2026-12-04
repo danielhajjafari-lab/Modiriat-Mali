@@ -10667,8 +10667,8 @@ private fun SmartSupportScreen(
             border = BorderStroke(1.5.dp, Color(0xFFD4F59A))
         ) {
             Column(
-                modifier = Modifier.padding(9.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -10676,14 +10676,19 @@ private fun SmartSupportScreen(
                         .clip(RoundedCornerShape(24.dp))
                         .background(Brush.horizontalGradient(listOf(Color(0xFFE8F9C8), Color(0xFFDDF8A5))))
                         .clickable { showFaq = !showFaq }
-                        .padding(horizontal = 12.dp, vertical = 13.dp),
+                        .padding(horizontal = 13.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Lightbulb, contentDescription = null, tint = Color(0xFF171717), modifier = Modifier.size(42.dp))
+                    Box(
+                        Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFC9F27F)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Lightbulb, contentDescription = null, tint = Color(0xFF263A0C), modifier = Modifier.size(27.dp))
+                    }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("سؤالات پرتکرار", color = Color(0xFF151B2D), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("برای دسترسی سریع به راهنما، روی یکی از سوالات زیر بزنید:", color = Color(0xFF263020), fontSize = 12.sp)
+                        Text("سؤالات پرتکرار", color = Color(0xFF151B2D), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = Color(0xFF263020), fontSize = 11.sp)
                     }
                     Icon(
                         if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -10705,26 +10710,32 @@ private fun SmartSupportScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { tile ->
                                 Card(
-                                    modifier = Modifier.weight(1f).heightIn(min = 72.dp).clickable { sendQuestion(tile.third) },
-                                    shape = RoundedCornerShape(25.dp),
+                                    modifier = Modifier.weight(1f).heightIn(min = 76.dp).clickable { sendQuestion(tile.third) },
+                                    shape = RoundedCornerShape(20.dp),
                                     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
-                                    border = BorderStroke(1.2.dp, Color(0xFFB7E85C))
+                                    border = BorderStroke(1.dp, Color(0xFFB7E85C)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                                 ) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
                                     ) {
                                         Text(
                                             tile.first,
                                             modifier = Modifier.weight(1f),
                                             color = Color(0xFF17213A),
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            textAlign = TextAlign.Center,
-                                            lineHeight = 21.sp
+                                            fontSize = 12.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            textAlign = TextAlign.Start,
+                                            lineHeight = 18.sp
                                         )
-                                        Icon(tile.second, contentDescription = null, tint = Color(0xFF18220D), modifier = Modifier.size(31.dp))
+                                        Box(
+                                            Modifier.size(36.dp).clip(CircleShape).background(Color(0xFFE9F8C8)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(tile.second, contentDescription = null, tint = Color(0xFF263A0C), modifier = Modifier.size(23.dp))
+                                        }
                                     }
                                 }
                             }
@@ -10737,22 +10748,23 @@ private fun SmartSupportScreen(
         // کارت راهنمای کوتاه زیر سؤالات
         if (messages.isEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp),
-                shape = RoundedCornerShape(34.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F6F2)),
-                border = BorderStroke(1.dp, Color(0xFFE1F2D1))
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
+                shape = RoundedCornerShape(26.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F8ED)),
+                border = BorderStroke(1.dp, Color(0xFFD8EBCB)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(Modifier.size(48.dp).background(Color(0xFF64C900), CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
+                    Box(Modifier.size(43.dp).background(Color(0xFF64C900), CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("هر سوالی دارید، همین‌جا بپرسید...", color = Color(0xFF17213A), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("من اینجا هستم تا کمکتان کنم 💚", color = Color(0xFF17213A), fontSize = 14.sp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("هر سؤالی دارید، همین‌جا بپرسید...", color = Color(0xFF17213A), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("من اینجا هستم تا کمکتان کنم 💚", color = Color(0xFF344334), fontSize = 13.sp)
                     }
                 }
             }
