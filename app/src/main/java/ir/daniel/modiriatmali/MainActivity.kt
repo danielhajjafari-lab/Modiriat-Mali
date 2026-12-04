@@ -10624,26 +10624,27 @@ private fun SmartSupportScreen(
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Image(
-                painter = painterResource(id = R.drawable.ic_support_robot),
-                contentDescription = "ربات پشتیبانی",
-                modifier = Modifier.weight(0.92f).fillMaxHeight().padding(vertical = 5.dp),
+                painter = painterResource(id = R.drawable.ic_support_mascot),
+                contentDescription = "ربات تمام‌قد پشتیبانی با هدست",
+                modifier = Modifier.weight(1.02f).fillMaxHeight().padding(vertical = 2.dp),
                 contentScale = androidx.compose.ui.layout.ContentScale.Fit
             )
             Box(
-                modifier = Modifier.weight(1.08f).padding(end = 3.dp),
+                modifier = Modifier.weight(0.98f).padding(end = 3.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Card(
-                    shape = RoundedCornerShape(topStart = 42.dp, topEnd = 42.dp, bottomStart = 8.dp, bottomEnd = 42.dp),
+                    shape = RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp, bottomStart = 8.dp, bottomEnd = 38.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFC)),
-                    border = BorderStroke(2.dp, Color(0xFF83D900))
+                    border = BorderStroke(1.5.dp, Color(0xFF83D900)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 13.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("سلام!", color = Color(0xFF65B900), fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("سلام!", color = Color(0xFF65B900), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                         Text(
                             "هر سوالی درباره برنامه دارید از من بپرسید",
                             color = Color(0xFF151B2D),
@@ -10812,9 +10813,10 @@ private fun SmartSupportScreen(
                         horizontalArrangement = Arrangement.Start
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_support_robot),
-                            contentDescription = "پشتیبان",
-                            modifier = Modifier.size(54.dp)
+                            painter = painterResource(id = R.drawable.ic_support_mascot),
+                            contentDescription = "ربات پشتیبان",
+                            modifier = Modifier.size(width = 42.dp, height = 58.dp),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Fit
                         )
                         Spacer(Modifier.width(7.dp))
                         Card(
