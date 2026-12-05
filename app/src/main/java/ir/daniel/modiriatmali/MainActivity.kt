@@ -157,10 +157,21 @@ internal fun financeThemeTextSecondary(theme: AppThemePreset): Color =
     financeThemeTextPrimary(theme)
 internal fun financeThemeCardText(themeId: String): Color =
     financeThemeTextPrimary(themeId)
+private fun financeThemeOnColor(background: Color): Color {
+    fun linear(channel: Float): Double {
+        val value = channel.toDouble()
+        return if (value <= 0.04045) value / 12.92
+        else Math.pow((value + 0.055) / 1.055, 2.4)
+    }
+    val luminance = 0.2126 * linear(background.red) +
+        0.7152 * linear(background.green) +
+        0.0722 * linear(background.blue)
+    return if (luminance > 0.179) Color.Black else Color.White
+}
 internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
-    financeThemeTextPrimary(theme)
+    financeThemeOnColor(theme.primary)
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
-    financeThemeTextPrimary(theme)
+    financeThemeOnColor(theme.secondary)
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
     if (theme.id == "light") Color(0xFF2E7D32) else Color(0xFF36D399)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
@@ -2340,7 +2351,7 @@ val appColorScheme = if (activeTheme.id == "light") {
         primary = activeTheme.primary,
         onPrimary = financeThemeOnPrimary(activeTheme),
         secondary = activeTheme.secondary,
-        onSecondary = financeThemeOnPrimary(activeTheme),
+        onSecondary = financeThemeOnSecondary(activeTheme),
         tertiary = activeTheme.secondary,
         background = activeTheme.background,
         onBackground = financeThemeTextPrimary(activeTheme),
@@ -2350,7 +2361,7 @@ val appColorScheme = if (activeTheme.id == "light") {
         onSurfaceVariant = financeThemeTextPrimary(activeTheme),
         outline = activeTheme.primary.copy(alpha = 0.48f),
         error = Red,
-        onError = Color.White
+        onError = financeThemeOnColor(Red)
     )
 } else {
     darkColorScheme(
@@ -2372,7 +2383,7 @@ val appColorScheme = if (activeTheme.id == "light") {
         onSurfaceVariant = financeThemeTextPrimary(activeTheme),
         outline = activeTheme.primary.copy(alpha = 0.52f),
         error = Red,
-        onError = financeThemeOnPrimary(activeTheme)
+        onError = financeThemeOnColor(Red)
     )
 }
 
