@@ -39,6 +39,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -7014,7 +7018,6 @@ private fun FinanceCalculator(
     var handleDragOffset by remember { mutableStateOf(0f) }
     var isHandleDragging by remember { mutableStateOf(false) }
     val dragThreshold = with(LocalDensity.current) { 64.dp.toPx() }
-    val maxHandleTravel = dragThreshold * 2.15f
 
     var calculationHistory by remember {
         mutableStateOf(
@@ -7239,6 +7242,7 @@ private fun FinanceCalculator(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
                                 .clickable {
                                     display = item.second
                                     storedValue = null
@@ -7269,13 +7273,17 @@ private fun FinanceCalculator(
                                 Text(
                                     item.first,
                                     fontSize = 13.sp,
-                                    color = financeThemeTextSecondary(activeTheme)
+                                    color = financeThemeTextSecondary(activeTheme),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                                 Text(
                                     "= ${item.second}",
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = financeThemeTextPrimary(activeTheme)
+                                    color = financeThemeTextPrimary(activeTheme),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -7305,7 +7313,7 @@ private fun FinanceCalculator(
                 ),
             shape = financeThemeShape(activeTheme, 24),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.30f))
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.36f))
         ) {
             Column(
                 modifier = if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
@@ -7382,7 +7390,7 @@ private fun FinanceCalculator(
                         onVerticalDrag = { change, dragAmount ->
                             change.consume()
                             totalDrag += dragAmount
-                            handleDragOffset = CalculatorPanelMotion.clampDragOffset(totalDrag, dragThreshold)
+                            handleDragOffset = CalculatorPanelMotion.clampDragOffset(totalDrag, dragThreshold, maxStages = 2.15f)
                         },
                         onDragEnd = {
                             val releaseOffset = handleDragOffset
@@ -7409,9 +7417,22 @@ private fun FinanceCalculator(
             )
         }
 
-        if (CalculatorPanelMotion.showsKeypad(historyStage)) {
+        AnimatedVisibility(
+            visible = CalculatorPanelMotion.showsKeypad(historyStage),
+            modifier = Modifier.weight(1f),
+            enter = fadeIn(animationSpec = tween(180)) +
+                expandVertically(
+                    expandFrom = Alignment.Top,
+                    animationSpec = tween(460, easing = FastOutSlowInEasing)
+                ),
+            exit = fadeOut(animationSpec = tween(120)) +
+                shrinkVertically(
+                    shrinkTowards = Alignment.Top,
+                    animationSpec = tween(420, easing = FastOutSlowInEasing)
+                )
+        ) {
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
             ) {
                 rows.forEach { row ->
@@ -7424,12 +7445,28 @@ private fun FinanceCalculator(
                         row.forEach { key ->
                             Button(
                                 onClick = { press(key) },
+                                enabled = when (key) {
+                                    "=" -> storedValue != null &&
+                                        pendingOperator != null &&
+                                        display.toDoubleOrNull() != null
+                                    "⌫" -> !startNewNumber && display != "خطا" && display != "0"
+                                    "%" -> !startNewNumber && display.toDoubleOrNull() != null
+                                    "+/−" -> !startNewNumber && display != "خطا" && display != "0"
+                                    else -> true
+                                },
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
                                     .heightIn(min = 54.dp),
                                 contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp),
                                 shape = RoundedCornerShape(calculatorKeyRadius),
+                                elevation = ButtonDefaults.buttonElevation(
+                                    defaultElevation = 2.dp,
+                                    pressedElevation = 0.dp,
+                                    focusedElevation = 2.dp,
+                                    hoveredElevation = 2.dp,
+                                    disabledElevation = 0.dp
+                                ),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = when (key) {
                                         "+", "−", "×", "÷", "=" -> activeTheme.primary
