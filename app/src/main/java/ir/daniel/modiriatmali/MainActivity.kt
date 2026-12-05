@@ -7490,7 +7490,14 @@ private fun FinanceCalculator(
                             ) {
                                 Text(
                                     key,
-                                    fontSize = if (key == "AC" || key == "⌫") calculatorKeyFontSize - 2.sp else calculatorKeyFontSize,
+                                    fontSize = when {
+                                        key == "AC" || key == "⌫" -> when (cardStylePreference) {
+                                            "جمع‌وجور" -> 20.sp
+                                            "باز" -> 26.sp
+                                            else -> 23.sp
+                                        }
+                                        else -> calculatorKeyFontSize
+                                    },
                                     fontWeight = FontWeight.Bold
                                 )
                             }
