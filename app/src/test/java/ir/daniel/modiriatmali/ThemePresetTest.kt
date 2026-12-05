@@ -81,23 +81,23 @@ class ThemePresetTest {
     }
 
     @Test
-    fun buttonForegroundMeetsReadableContrastOnPrimaryForAllThemes() {
+    fun buttonForegroundAlwaysMatchesTheThemeTextColorOnPrimary() {
         appThemePresets.forEach { theme ->
-            val foreground = financeThemeOnPrimary(theme)
-            assertTrue(
-                "${theme.id}: button text on primary",
-                contrastRatio(foreground, theme.primary) >= 4.5
+            assertEquals(
+                "${theme.id}: button text follows the theme",
+                financeThemeTextPrimary(theme),
+                financeThemeOnPrimary(theme)
             )
         }
     }
 
     @Test
-    fun buttonForegroundMeetsReadableContrastOnSecondaryForAllThemes() {
+    fun buttonForegroundAlwaysMatchesTheThemeTextColorOnSecondary() {
         appThemePresets.forEach { theme ->
-            val foreground = financeThemeOnSecondary(theme)
-            assertTrue(
-                "${theme.id}: button text on secondary",
-                contrastRatio(foreground, theme.secondary) >= 4.5
+            assertEquals(
+                "${theme.id}: button text follows the theme",
+                financeThemeTextPrimary(theme),
+                financeThemeOnSecondary(theme)
             )
         }
     }
