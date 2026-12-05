@@ -9100,6 +9100,7 @@ private fun BackupScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 20),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.22f)),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
         ) {
             Column(
@@ -9125,47 +9126,72 @@ private fun BackupScreen(
 
         Button(
             onClick = onCreateBackup,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+            shape = financeThemeShape(activeTheme, 16),
             colors = ButtonDefaults.buttonColors(
-                containerColor = activeTheme.primary
+                containerColor = activeTheme.primary,
+                contentColor = financeThemeOnPrimary(activeTheme)
             )
         ) {
-            Text("ایجاد فایل پشتیبان")
+            Icon(Icons.Default.Backup, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("ایجاد فایل پشتیبان", fontWeight = FontWeight.Bold)
         }
 
         OutlinedButton(
             onClick = { showConfirm = true },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+            shape = financeThemeShape(activeTheme, 16),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = activeTheme.primary
+                contentColor = financeThemeTextPrimary(activeTheme)
             ),
             border = BorderStroke(
                 1.dp,
-                activeTheme.primary
+                financeThemeExpenseColor(activeTheme).copy(alpha = 0.75f)
             )
         ) {
-            Text("بازیابی اطلاعات از فایل")
+            Icon(Icons.Default.Restore, contentDescription = null, tint = financeThemeExpenseColor(activeTheme))
+            Spacer(Modifier.width(8.dp))
+            Text("بازیابی اطلاعات از فایل", fontWeight = FontWeight.SemiBold)
         }
 
         if (message.isNotBlank()) {
-            Text(
-                message,
-                color = financeThemeTextPrimary(activeTheme)
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = financeThemeShape(activeTheme, 14),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.28f)),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Default.Info, contentDescription = null, tint = activeTheme.primary)
+                    Text(message, color = financeThemeTextPrimary(activeTheme))
+                }
+            }
         }
 
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 20),
+            border = BorderStroke(1.dp, financeThemeExpenseColor(activeTheme).copy(alpha = 0.30f)),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             )
         ) {
-            Text(
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Icon(Icons.Default.Warning, contentDescription = null, tint = financeThemeExpenseColor(activeTheme))
+                Text(
                 "مهم: بازیابی، اطلاعات فعلی را جایگزین می‌کند. قبل از ادامه، تاریخ و نام فایل را بررسی کن و اگر اطلاعات فعلی برایت مهم است، ابتدا یک نسخه پشتیبان جداگانه بگیر.",
-                modifier = Modifier.padding(16.dp),
                 color = financeThemeTextSecondary(activeTheme)
             )
+            }
         }
     }
 
