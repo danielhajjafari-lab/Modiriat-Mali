@@ -3975,7 +3975,7 @@ if (appNotifications.isEmpty()) {
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(
-                    elevation = if (activeTheme.id == "neon") 12.dp else 5.dp,
+                    elevation = 3.dp,
                     shape = financeThemeShape(
                         activeTheme,
                         when (cardStylePreference) {
@@ -3984,13 +3984,9 @@ if (appNotifications.isEmpty()) {
                             else -> 19
                         }
                     ),
-                    ambientColor = activeTheme.primary.copy(alpha = 0.22f)
+                    ambientColor = Color.Black.copy(alpha = if (activeTheme.id == "light") 0.07f else 0.24f)
                 ),
-            colors = CardDefaults.cardColors(
-                containerColor = if (activeTheme.id == "royal" || activeTheme.id == "neon") {
-                    Color.Transparent
-                } else activeTheme.surface
-            ),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             shape = financeThemeShape(
                 activeTheme,
                 when (cardStylePreference) {
@@ -3999,27 +3995,12 @@ if (appNotifications.isEmpty()) {
                     else -> 19
                 }
             ),
-            border = BorderStroke(
-                if (activeTheme.id == "royal" || activeTheme.id == "neon") 1.5.dp else 1.dp,
-                activeTheme.primary.copy(
-                    alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.75f else 0.30f
-                )
-            )
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.22f))
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        when (activeTheme.id) {
-                            "royal" -> Brush.linearGradient(
-                                listOf(Color(0xFF30240E), Color(0xFF17130D))
-                            )
-                            "neon" -> Brush.linearGradient(
-                                listOf(Color(0xFF123747), Color(0xFF111B32))
-                            )
-                            else -> Brush.linearGradient(listOf(activeTheme.surface, activeTheme.surface))
-                        }
-                    )
+                    .background(activeTheme.surface)
                     .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 14.dp),
                 verticalArrangement = Arrangement.spacedBy((appSectionSpacing - 4.dp).coerceAtLeast(4.dp))
             ) {
@@ -8524,11 +8505,9 @@ private fun SavingsScreen(
                         progress = progress,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(if (activeTheme.id == "royal" || activeTheme.id == "neon") 13.dp else 10.dp),
-                        color = activeTheme.primary,
-                        trackColor = activeTheme.secondary.copy(
-                            alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.20f
-                        )
+                            .height(10.dp),
+                        color = financeThemeIncomeColor(activeTheme),
+                        trackColor = financeThemeIncomeColor(activeTheme).copy(alpha = 0.18f)
                     )
 
                     Text(
