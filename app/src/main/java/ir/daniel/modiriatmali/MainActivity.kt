@@ -7013,7 +7013,8 @@ private fun FinanceCalculator(
     val handleOffset = remember { Animatable(0f) }
     var handleDragOffset by remember { mutableStateOf(0f) }
     var isHandleDragging by remember { mutableStateOf(false) }
-    val dragThreshold = with(LocalDensity.current) { 72.dp.toPx() }
+    val dragThreshold = with(LocalDensity.current) { 64.dp.toPx() }
+    val maxHandleTravel = dragThreshold * 2.15f
 
     var calculationHistory by remember {
         mutableStateOf(
@@ -7030,7 +7031,7 @@ private fun FinanceCalculator(
     }
 
     // تنها وضعیت کشویی ماشین‌حساب؛ ۰ بسته، ۱ نیمه‌باز، ۲ کاملاً باز
-    var historyStage by remember { mutableStateOf(0) }
+    var historyStage by remember { mutableStateOf(CalculatorPanelMotion.CLOSED) }
     var display by remember { mutableStateOf("0") }
     var storedValue by remember { mutableStateOf<Double?>(null) }
     var pendingOperator by remember { mutableStateOf<String?>(null) }
@@ -7039,6 +7040,18 @@ private fun FinanceCalculator(
     // حافظه عددی قدیمی دیگر استفاده نمی‌شود؛ فقط تاریخچه محاسبات باقی می‌ماند.
     LaunchedEffect(Unit) {
         calculatorPrefs.edit().remove("memory_value").apply()
+    }
+
+    fun settleHandle(releaseOffset: Float) {
+        scope.launch {
+            handleOffset.snapTo(releaseOffset)
+            isHandleDragging = false
+            handleDragOffset = 0f
+            handleOffset.animateTo(
+                0f,
+                animationSpec = tween(260, easing = FastOutSlowInEasing)
+            )
+        }
     }
 
     fun formatNumber(value: Double): String {
@@ -7174,24 +7187,32 @@ private fun FinanceCalculator(
                     .padding(horizontal = calculatorOuterPadding),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    "تاریخچه محاسبات",
-                    color = financeThemeTextPrimary(activeTheme),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "تاریخچه محاسبات",
+                        color = financeThemeTextPrimary(activeTheme),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                    Text(
+                        "${calculationHistory.size} محاسبه ذخیره‌شده",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 11.sp
+                    )
+                }
                 Spacer(modifier = Modifier.weight(1f))
                 IconButton(
                     onClick = {
                         calculationHistory = emptyList()
                         saveHistory()
                     },
+                    enabled = calculationHistory.isNotEmpty(),
                     modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
                         Icons.Default.Delete,
                         contentDescription = "پاک کردن همه محاسبات",
-                        tint = activeTheme.secondary
+                        tint = if (calculationHistory.isEmpty()) financeThemeTextSecondary(activeTheme).copy(alpha = 0.45f) else financeThemeExpenseColor(activeTheme)
                     )
                 }
             }
@@ -7199,7 +7220,7 @@ private fun FinanceCalculator(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(
-                        if (compact) Modifier.heightIn(max = 132.dp)
+                        if (compact) Modifier.heightIn(max = 148.dp)
                         else Modifier.weight(1f)
                     )
                     .verticalScroll(rememberScrollState())
@@ -7239,7 +7260,8 @@ private fun FinanceCalculator(
                                 Text(
                                     "×",
                                     fontSize = 23.sp,
-                                    color = financeThemeTextSecondary(activeTheme)
+                                    fontWeight = FontWeight.Bold,
+                                    color = financeThemeExpenseColor(activeTheme)
                                 )
                             }
                             Spacer(modifier = Modifier.weight(1f))
@@ -7277,26 +7299,26 @@ private fun FinanceCalculator(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (historyStage == 2) Modifier.weight(1f) else Modifier.wrapContentHeight())
+                .then(if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.weight(1f) else Modifier.wrapContentHeight())
                 .animateContentSize(
-                    animationSpec = tween(420, easing = FastOutSlowInEasing)
+                    animationSpec = tween(460, easing = FastOutSlowInEasing)
                 ),
-            shape = financeThemeShape(activeTheme, 20),
+            shape = financeThemeShape(activeTheme, 24),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.30f))
         ) {
             Column(
-                modifier = if (historyStage == 2) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+                modifier = if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
             ) {
-                if (historyStage > 0) {
+                if (CalculatorPanelMotion.showsHistory(historyStage)) {
                     // تاریخچه و نمایشگر در یک کارت واحد و بدون خط جداکننده
                     historyPanel(
-                        modifier = if (historyStage == 2) Modifier.weight(1f) else Modifier,
-                        compact = historyStage == 1
+                        modifier = if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.weight(1f) else Modifier,
+                        compact = CalculatorPanelMotion.isCompactHistory(historyStage)
                     )
                 }
 
-                if (historyStage < 2) {
+                if (CalculatorPanelMotion.showsDisplay(historyStage)) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -7320,7 +7342,8 @@ private fun FinanceCalculator(
                         Text(
                             display,
                             fontSize = when {
-                                display.length > 12 -> 30.sp
+                                display.length > 13 -> 26.sp
+                                display.length > 11 -> 30.sp
                                 display.length > 9 -> 36.sp
                                 display.length > 6 -> 42.sp
                                 else -> 48.sp
@@ -7329,6 +7352,7 @@ private fun FinanceCalculator(
                             color = financeThemeTextPrimary(activeTheme),
                             textAlign = TextAlign.End,
                             maxLines = 1,
+                            softWrap = false,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -7340,14 +7364,14 @@ private fun FinanceCalculator(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(30.dp)
+                .height(44.dp)
                 .graphicsLayer {
                     translationY = if (isHandleDragging) handleDragOffset else handleOffset.value
                 }
                 .clickable {
-                    historyStage = if (historyStage < 2) historyStage + 1 else 1
+                    historyStage = CalculatorPanelMotion.nextTapStage(historyStage)
                 }
-                .pointerInput(historyStage) {
+                .pointerInput(Unit) {
                     var totalDrag = 0f
                     detectVerticalDragGestures(
                         onDragStart = {
@@ -7358,35 +7382,20 @@ private fun FinanceCalculator(
                         onVerticalDrag = { change, dragAmount ->
                             change.consume()
                             totalDrag += dragAmount
-                            handleDragOffset = totalDrag.coerceIn(-dragThreshold * 2.2f, dragThreshold * 2.2f)
+                            handleDragOffset = CalculatorPanelMotion.clampDragOffset(totalDrag, dragThreshold)
                         },
                         onDragEnd = {
-                            val steps = (totalDrag / dragThreshold).roundToInt()
-                            if (steps != 0) {
-                                historyStage = (historyStage + steps).coerceIn(0, 2)
-                            }
                             val releaseOffset = handleDragOffset
-                            isHandleDragging = false
-                            handleDragOffset = 0f
-                            scope.launch {
-                                handleOffset.snapTo(releaseOffset)
-                                handleOffset.animateTo(
-                                    0f,
-                                    animationSpec = tween(220, easing = FastOutSlowInEasing)
-                                )
-                            }
+                            historyStage = CalculatorPanelMotion.stageAfterDrag(
+                                historyStage,
+                                totalDrag,
+                                dragThreshold
+                            )
+                            settleHandle(releaseOffset)
                         },
                         onDragCancel = {
                             val releaseOffset = handleDragOffset
-                            isHandleDragging = false
-                            handleDragOffset = 0f
-                            scope.launch {
-                                handleOffset.snapTo(releaseOffset)
-                                handleOffset.animateTo(
-                                    0f,
-                                    animationSpec = tween(220, easing = FastOutSlowInEasing)
-                                )
-                            }
+                            settleHandle(releaseOffset)
                         }
                     )
                 },
@@ -7394,13 +7403,13 @@ private fun FinanceCalculator(
         ) {
             Box(
                 modifier = Modifier
-                    .width(54.dp)
-                    .height(6.dp)
+                    .width(62.dp)
+                    .height(7.dp)
                     .background(activeTheme.primary, RoundedCornerShape(50))
             )
         }
 
-        if (historyStage < 2) {
+        if (CalculatorPanelMotion.showsKeypad(historyStage)) {
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
@@ -7417,7 +7426,8 @@ private fun FinanceCalculator(
                                 onClick = { press(key) },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .fillMaxHeight(),
+                                    .fillMaxHeight()
+                                    .heightIn(min = 54.dp),
                                 contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp),
                                 shape = RoundedCornerShape(calculatorKeyRadius),
                                 colors = ButtonDefaults.buttonColors(
@@ -7426,12 +7436,24 @@ private fun FinanceCalculator(
                                         "AC" -> activeTheme.secondary
                                         else -> activeTheme.surface
                                     },
-                                    contentColor = financeThemeOnPrimary(activeTheme)
+                                    contentColor = when (key) {
+                                        "+", "−", "×", "÷", "=" -> financeThemeOnPrimary(activeTheme)
+                                        "AC" -> financeThemeOnSecondary(activeTheme)
+                                        else -> financeThemeTextPrimary(activeTheme)
+                                    }
+                                ),
+                                border = BorderStroke(
+                                    1.dp,
+                                    when (key) {
+                                        "+", "−", "×", "÷", "=" -> activeTheme.primary.copy(alpha = 0.22f)
+                                        "AC" -> activeTheme.secondary.copy(alpha = 0.28f)
+                                        else -> activeTheme.secondary.copy(alpha = 0.20f)
+                                    }
                                 )
                             ) {
                                 Text(
                                     key,
-                                    fontSize = calculatorKeyFontSize,
+                                    fontSize = if (key == "AC" || key == "⌫") calculatorKeyFontSize - 2.sp else calculatorKeyFontSize,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
