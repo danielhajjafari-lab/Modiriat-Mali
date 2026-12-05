@@ -4755,6 +4755,7 @@ private fun CategoryManager(
             onValueChange = { newName = it; message = "" },
             label = { Text("نام دسته جدید", color = financeThemeTextSecondary(activeTheme)) },
             modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 14),
             colors = fieldColors,
             singleLine = true
         )
@@ -4789,6 +4790,7 @@ private fun CategoryManager(
                 Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary)
             },
             modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 14),
             colors = fieldColors,
             singleLine = true
         )
@@ -5593,6 +5595,7 @@ private fun BudgetScreen(
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = financeThemeTextPrimary(activeTheme),
@@ -7527,6 +7530,7 @@ private fun DebtScreen(
                     onValueChange = { person = it },
                     label = { Text("نام شخص") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -7538,6 +7542,7 @@ private fun DebtScreen(
                     },
                     label = { Text("مبلغ به تومان") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -7547,6 +7552,7 @@ private fun DebtScreen(
                     onValueChange = { note = it },
                     label = { Text("توضیحات (اختیاری)") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     colors = fieldColors
                 )
 
@@ -7658,6 +7664,7 @@ private fun DebtScreen(
             onValueChange = { debtSearch = it },
             label = { Text("جست‌وجوی نام یا توضیحات") },
             modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 14),
             singleLine = true,
             colors = fieldColors,
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
@@ -7790,6 +7797,7 @@ private fun DebtScreen(
                         },
                         label = { Text("مجموع پرداخت یا دریافت‌شده") },
                         modifier = Modifier.fillMaxWidth(),
+                        shape = financeThemeShape(activeTheme, 14),
                         singleLine = true,
                         colors = fieldColors
                     )
@@ -8312,6 +8320,7 @@ private fun SavingsScreen(
                     onValueChange = { title = it },
                     label = { Text("عنوان هدف؛ مثلاً خرید گوشی") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -8323,6 +8332,7 @@ private fun SavingsScreen(
                     },
                     label = { Text("مبلغ هدف به تومان") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -8392,6 +8402,7 @@ private fun SavingsScreen(
             onValueChange = { goalSearch = it },
             label = { Text("جست‌وجوی عنوان هدف") },
             modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 14),
             singleLine = true,
             colors = fieldColors,
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
@@ -8499,6 +8510,7 @@ private fun SavingsScreen(
                         },
                         label = { Text("مبلغ پس‌انداز فعلی به تومان") },
                         modifier = Modifier.fillMaxWidth(),
+                        shape = financeThemeShape(activeTheme, 14),
                         singleLine = true,
                         colors = fieldColors
                     )
