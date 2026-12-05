@@ -5599,7 +5599,7 @@ private fun BudgetScreen(
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 14),
+                    shape = financeThemeShape(activeTheme, 16),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = financeThemeTextPrimary(activeTheme),
@@ -5827,7 +5827,7 @@ private fun BudgetAlertsScreen(
                     },
                     label = { Text("درصد هشدار (۱ تا ۱۰۰)") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 14),
+                    shape = financeThemeShape(activeTheme, 16),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -5837,7 +5837,7 @@ private fun BudgetAlertsScreen(
                     onValueChange = { alertType = it },
                     label = { Text("نوع هشدار") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 14),
+                    shape = financeThemeShape(activeTheme, 16),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -5849,7 +5849,7 @@ private fun BudgetAlertsScreen(
                     },
                     label = { Text("مدت هشدار صوتی به ثانیه") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 14),
+                    shape = financeThemeShape(activeTheme, 16),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -5900,7 +5900,7 @@ private fun BudgetAlertsScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 14),
+                    shape = financeThemeShape(activeTheme, 16),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
                         contentColor = financeThemeOnPrimary(activeTheme)
