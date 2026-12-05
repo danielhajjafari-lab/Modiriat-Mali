@@ -4757,7 +4757,7 @@ private fun CategoryManager(
             onValueChange = { newName = it; message = "" },
             label = { Text("نام دسته جدید", color = financeThemeTextSecondary(activeTheme)) },
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 14),
+            shape = financeThemeShape(activeTheme, 16),
             colors = fieldColors,
             singleLine = true
         )
@@ -4792,7 +4792,7 @@ private fun CategoryManager(
                 Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary)
             },
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 14),
+            shape = financeThemeShape(activeTheme, 16),
             colors = fieldColors,
             singleLine = true
         )
