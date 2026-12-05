@@ -2525,29 +2525,13 @@ ModalNavigationDrawer(
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                         .background(
                             Brush.linearGradient(
-                                colors = when (activeTheme.id) {
-                                    "royal" -> listOf(Color(0xFFFFC52E), Color(0xFF8A5A12), Color(0xFF21190F))
-                                    "neon" -> listOf(Color(0xFF20E5D0), Color(0xFF176B91), Color(0xFF111B32))
-                                    "light" -> listOf(Color(0xFFE9F8F0), Color(0xFFBDEBD4), Color(0xFF7BCDA8))
-                                    "glass" -> listOf(Color(0xFF7048B8), Color(0xFF34306E), Color(0xFF1B1A42))
-                                    "ocean" -> listOf(Color(0xFF147D8A), Color(0xFF10516A), Color(0xFF09283D))
-                                    "purple" -> listOf(Color(0xFF70439A), Color(0xFF41265F), Color(0xFF211637))
-                                    "forest" -> listOf(Color(0xFF596B18), Color(0xFF2C3918), Color(0xFF151D12))
-                                    "tech" -> listOf(Color(0xFF2456B5), Color(0xFF29236F), Color(0xFF11152F))
-                                    else -> listOf(activeTheme.primary, activeTheme.secondary)
-                                }
+                                colors = listOf(
+                                    activeTheme.primary.copy(alpha = 0.18f),
+                                    activeTheme.surface,
+                                    activeTheme.background
+                                )
                             ),
-                            when (activeTheme.id) {
-                                "royal" -> RoundedCornerShape(16.dp)
-                                "neon" -> RoundedCornerShape(26.dp)
-                                "light" -> RoundedCornerShape(18.dp)
-                                "glass" -> RoundedCornerShape(30.dp)
-                                "ocean" -> RoundedCornerShape(26.dp)
-                                "purple" -> RoundedCornerShape(32.dp)
-                                "forest" -> RoundedCornerShape(12.dp)
-                                "tech" -> RoundedCornerShape(8.dp)
-                                else -> RoundedCornerShape(20.dp)
-                            }
+                            RoundedCornerShape(20.dp)
                         )
                         .padding(18.dp)
                 ) {
@@ -2630,7 +2614,7 @@ ModalNavigationDrawer(
                                 activeTheme.secondary
                             },
                             modifier = Modifier.size(
-                                if (activeTheme.id == "royal" || activeTheme.id == "neon") 27.dp else 25.dp
+                                25.dp
                             )
                         )
 
@@ -2770,8 +2754,7 @@ ModalNavigationDrawer(
                                         },
                                         contentDescription = null,
                                         modifier = Modifier.size(
-                                            if (activeTheme.id == "royal" || activeTheme.id == "neon") 24.dp
-                                            else 21.dp
+                                            21.dp
                                         ),
                                         tint = if (page == item) {
                                             activeTheme.primary
@@ -2788,28 +2771,9 @@ ModalNavigationDrawer(
                                         bottom = 3.dp
                                     )
                                     .heightIn(min = 52.dp),
-                                shape = when (activeTheme.id) {
-                                    "royal" -> RoundedCornerShape(12.dp)
-                                    "neon" -> RoundedCornerShape(18.dp)
-                                    "light" -> RoundedCornerShape(12.dp)
-                                    "glass" -> RoundedCornerShape(22.dp)
-                                    "ocean" -> RoundedCornerShape(20.dp)
-                                    "purple" -> RoundedCornerShape(24.dp)
-                                    "forest" -> RoundedCornerShape(10.dp)
-                                    "tech" -> RoundedCornerShape(6.dp)
-                                    else -> RoundedCornerShape(12.dp)
-                                },
+                                shape = RoundedCornerShape(12.dp),
                                 colors = NavigationDrawerItemDefaults.colors(
-                                    selectedContainerColor = when (activeTheme.id) {
-                                        "royal" -> Color(0xFF392A0D)
-                                        "neon" -> Color(0xFF103B45)
-                                        "glass" -> Color(0xFF30265C)
-                                        "ocean" -> Color(0xFFDAF3F0)
-                                        "purple" -> Color(0xFF3B285B)
-                                        "forest" -> Color(0xFF30310E)
-                                        "tech" -> Color(0xFF182A59)
-                                        else -> activeTheme.primary.copy(alpha = 0.15f)
-                                    },
+                                    selectedContainerColor = activeTheme.primary.copy(alpha = 0.15f),
                                     unselectedContainerColor = Color.Transparent,
                                     selectedIconColor = activeTheme.primary,
                                     unselectedIconColor = activeTheme.secondary,
@@ -2844,26 +2808,11 @@ ModalNavigationDrawer(
                             modifier = Modifier
                                 .padding(3.dp)
                                 .background(
-                                    when (activeTheme.id) {
-                                        "royal" -> Color(0xFF21190F)
-                                        "neon" -> Color(0xFF111B32)
-                                        else -> Color.Transparent
-                                    },
-                                    when (activeTheme.id) {
-                                        "royal" -> RoundedCornerShape(12.dp)
-                                        "neon" -> RoundedCornerShape(16.dp)
-                                        else -> CircleShape
-                                    }
+                                    Color.Transparent,
+                                    CircleShape
                                 )
                                 .then(
-                                    if (activeTheme.id == "royal" || activeTheme.id == "neon") {
-                                        Modifier.border(
-                                            1.dp,
-                                            activeTheme.primary.copy(alpha = 0.65f),
-                                            if (activeTheme.id == "royal") RoundedCornerShape(12.dp)
-                                            else RoundedCornerShape(16.dp)
-                                        )
-                                    } else Modifier
+                                    Modifier
                                 )
                         ) {
                                                         Column(
@@ -2911,17 +2860,7 @@ ModalNavigationDrawer(
                             )
                             .clip(CircleShape)
                             .background(
-                                when (activeTheme.id) {
-                                    "royal" -> Color(0xFF21190F)
-                                    "neon" -> Color(0xFF10283A)
-                                    "light" -> Color(0xFFE7F5EC)
-                                    "glass" -> Color(0xFF292044)
-                                    "ocean" -> Color(0xFFE0F7F5)
-                                    "purple" -> Color(0xFF38234F)
-                                    "forest" -> Color(0xFF25290D)
-                                    "tech" -> Color(0xFF17264D)
-                                    else -> activeTheme.surface
-                                }
+                                activeTheme.surface
                             )
                             .border(
                                 width = 1.5.dp,
@@ -2973,28 +2912,13 @@ Row(
         "🔔",
         modifier = Modifier
             .clip(
-                when (activeTheme.id) {
-                    "royal" -> RoundedCornerShape(12.dp)
-                    "neon" -> RoundedCornerShape(16.dp)
-                    else -> CircleShape
-                }
+                CircleShape
             )
             .background(
-                when (activeTheme.id) {
-                    "royal" -> Color(0xFF2A210F)
-                    "neon" -> Color(0xFF10283A)
-                    else -> activeTheme.primary.copy(alpha = 0.10f)
-                }
+                activeTheme.primary.copy(alpha = 0.10f)
             )
             .then(
-                if (activeTheme.id == "royal" || activeTheme.id == "neon") {
-                    Modifier.border(
-                        1.dp,
-                        activeTheme.primary.copy(alpha = 0.75f),
-                        if (activeTheme.id == "royal") RoundedCornerShape(12.dp)
-                        else RoundedCornerShape(16.dp)
-                    )
-                } else Modifier
+                Modifier
             )
             .clickable {
                 scope.launch {
@@ -3046,27 +2970,13 @@ Row(
             fontWeight = FontWeight.Bold
         )
 
-                val bankIcon = when (activeTheme.id) {
-            "royal" -> Icons.Default.AccountBalance
-            "neon" -> Icons.Default.CreditCard
-            "light" -> Icons.Default.AccountBalanceWallet
-            "glass" -> Icons.Default.AccountBalance
-            "ocean" -> Icons.Default.CreditCard
-            "purple" -> Icons.Default.AccountBalanceWallet
-            "forest" -> Icons.Default.AccountBalance
-            "tech" -> Icons.Default.CreditCard
-            else -> Icons.Default.AccountBalanceWallet
-        }
+                val bankIcon = Icons.Default.AccountBalanceWallet
 
         Box(
             modifier = Modifier
                 .size(46.dp)
                 .clip(
-                    when (activeTheme.id) {
-                        "royal" -> RoundedCornerShape(14.dp)
-                        "neon" -> RoundedCornerShape(18.dp)
-                        else -> CircleShape
-                    }
+                    CircleShape
                 )
                 .background(activeTheme.primary.copy(alpha = 0.14f))
                 .clickable {
