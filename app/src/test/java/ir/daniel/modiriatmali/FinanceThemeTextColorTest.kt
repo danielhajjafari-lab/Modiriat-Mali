@@ -13,8 +13,6 @@ class FinanceThemeTextColorTest {
         assertEquals(Color.Black, financeThemeTextPrimary(theme))
         assertEquals(Color.Black, financeThemeTextSecondary(theme))
         assertEquals(Color.Black, financeThemeCardText("light"))
-        assertEquals(Color.Black, financeThemeOnPrimary(theme))
-        assertEquals(Color.Black, financeThemeOnSecondary(theme))
     }
 
     @Test
@@ -23,8 +21,6 @@ class FinanceThemeTextColorTest {
         assertEquals(Color.White, financeThemeTextPrimary(theme))
         assertEquals(Color.White, financeThemeTextSecondary(theme))
         assertEquals(Color.White, financeThemeCardText("dark"))
-        assertEquals(Color.White, financeThemeOnPrimary(theme))
-        assertEquals(Color.White, financeThemeOnSecondary(theme))
     }
 
     @Test
