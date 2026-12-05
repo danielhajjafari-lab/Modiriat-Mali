@@ -3253,34 +3253,18 @@ Card(
     modifier = Modifier
         .fillMaxWidth()
         .shadow(
-            elevation = when {
-                isNeonTheme -> 16.dp
-                isRoyalTheme -> 12.dp
-                else -> 5.dp
-            },
-            shape = when {
-                isRoyalTheme -> RoundedCornerShape(18.dp)
-                isNeonTheme -> RoundedCornerShape(28.dp)
-                else -> RoundedCornerShape(24.dp)
-            },
-            ambientColor = activeTheme.primary.copy(
-                alpha = if (isNeonTheme) 0.55f else 0.25f
-            ),
+            elevation = 5.dp,
+            shape = RoundedCornerShape(24.dp),
+            ambientColor = activeTheme.primary.copy(alpha = 0.25f),
             spotColor = activeTheme.secondary.copy(alpha = 0.35f)
         ),
     colors = CardDefaults.cardColors(
         containerColor = activeTheme.surface
     ),
-    shape = when {
-        isRoyalTheme -> RoundedCornerShape(18.dp)
-        isNeonTheme -> RoundedCornerShape(28.dp)
-        else -> RoundedCornerShape(24.dp)
-    },
+    shape = RoundedCornerShape(24.dp),
     border = BorderStroke(
-        width = if (isRoyalTheme || isNeonTheme) 2.dp else 1.dp,
-        color = financeThemeTextPrimary(activeTheme).copy(
-            alpha = if (isRoyalTheme || isNeonTheme) 0.75f else 0.30f
-        )
+        width = 1.dp,
+        color = activeTheme.primary.copy(alpha = 0.25f)
     ),
     elevation = CardDefaults.cardElevation(
         defaultElevation = 5.dp
@@ -3293,17 +3277,7 @@ Card(
             .padding(homeCardPadding),
         verticalArrangement = Arrangement.spacedBy(if (compactHome) 10.dp else 16.dp)
     ) {
-                val performanceIcon = when (activeTheme.id) {
-            "royal" -> Icons.Default.AccountBalance
-            "neon" -> Icons.Default.BarChart
-            "light" -> Icons.Default.TrendingUp
-            "glass" -> Icons.Default.BarChart
-            "ocean" -> Icons.Default.TrendingUp
-            "purple" -> Icons.Default.BarChart
-            "forest" -> Icons.Default.AccountBalance
-            "tech" -> Icons.Default.TrendingUp
-            else -> Icons.Default.BarChart
-        }
+                val performanceIcon = Icons.Default.TrendingUp
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -3312,37 +3286,21 @@ Card(
             Box(
                 modifier = Modifier
                     .size(
-                        if (compactHome) 34.dp else if (isRoyalTheme || isNeonTheme) 44.dp else 38.dp
+                        if (compactHome) 34.dp else 38.dp
                     )
                     .shadow(
-                        elevation = if (isNeonTheme) 10.dp else if (isRoyalTheme) 6.dp else 0.dp,
-                        shape = if (isRoyalTheme) RoundedCornerShape(12.dp)
-                        else if (isNeonTheme) RoundedCornerShape(15.dp) else RoundedCornerShape(11.dp),
+                        elevation = 0.dp,
+                        shape = RoundedCornerShape(11.dp),
                         ambientColor = activeTheme.primary.copy(alpha = 0.45f)
                     )
                     .clip(
-                        when {
-                            isRoyalTheme -> RoundedCornerShape(12.dp)
-                            isNeonTheme -> RoundedCornerShape(15.dp)
-                            else -> RoundedCornerShape(11.dp)
-                        }
+                        RoundedCornerShape(11.dp)
                     )
                     .background(
-                        when {
-                            isRoyalTheme -> Color(0xFF2A210F)
-                            isNeonTheme -> Color(0xFF10283A)
-                            else -> activeTheme.primary.copy(alpha = 0.15f)
-                        }
+                        activeTheme.primary.copy(alpha = 0.15f)
                     )
                     .then(
-                        if (isRoyalTheme || isNeonTheme) {
-                            Modifier.border(
-                                1.dp,
-                                activeTheme.primary.copy(alpha = 0.75f),
-                                if (isRoyalTheme) RoundedCornerShape(12.dp)
-                                else RoundedCornerShape(15.dp)
-                            )
-                        } else Modifier
+                        Modifier
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -3485,12 +3443,11 @@ Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(
-                            if (activeTheme.id == "royal" || activeTheme.id == "neon") 14.dp
-                            else 12.dp
+                            12.dp
                         ),
                     color = activeTheme.primary,
                     trackColor = activeTheme.primary.copy(
-                        alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.12f
+                        alpha = 0.12f
                     )
                 )
             }
@@ -3539,36 +3496,16 @@ Card(
 
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 2.dp),
-            thickness = if (isRoyalTheme || isNeonTheme) 1.2.dp else 1.dp,
-            color = financeThemeTextPrimary(activeTheme).copy(
-                alpha = if (isRoyalTheme || isNeonTheme) 0.48f else 0.25f
-            )
+            thickness = 1.dp,
+            color = financeThemeTextPrimary(activeTheme).copy(alpha = 0.25f)
         )
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                     .background(
-                        when (activeTheme.id) {
-                            "royal" -> Color(0xFF21190F)
-                            "neon" -> Color(0xFF111B32)
-                            else -> activeTheme.primary.copy(alpha = 0.08f)
-                        },
-                        when (activeTheme.id) {
-                            "royal" -> RoundedCornerShape(14.dp)
-                            "neon" -> RoundedCornerShape(20.dp)
-                            else -> RoundedCornerShape(16.dp)
-                        }
-                    )
-                    .then(
-                        if (activeTheme.id == "royal" || activeTheme.id == "neon") {
-                            Modifier.border(
-                                1.dp,
-                                activeTheme.primary.copy(alpha = 0.65f),
-                                if (activeTheme.id == "royal") RoundedCornerShape(14.dp)
-                                else RoundedCornerShape(20.dp)
-                            )
-                        } else Modifier
+                        activeTheme.primary.copy(alpha = 0.08f),
+                        RoundedCornerShape(16.dp)
                     )
                     .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -3633,61 +3570,27 @@ Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 10.dp)
 ) {
-    val recentIcon = when (activeTheme.id) {
-        "royal" -> Icons.Default.ReceiptLong
-        "neon" -> Icons.Default.History
-        "light" -> Icons.Default.ListAlt
-        "glass" -> Icons.Default.AutoGraph
-        "ocean" -> Icons.Default.Receipt
-        "purple" -> Icons.Default.History
-        "forest" -> Icons.Default.AccountBalanceWallet
-        "tech" -> Icons.Default.Analytics
-        else -> Icons.Default.ReceiptLong
-    }
+    val recentIcon = Icons.Default.ReceiptLong
 
-    val recentIconShape = when (activeTheme.id) {
-        "royal" -> RoundedCornerShape(12.dp)
-        "neon" -> RoundedCornerShape(14.dp)
-        else -> RoundedCornerShape(11.dp)
-    }
+    val recentIconShape = RoundedCornerShape(11.dp)
 
     Box(
         modifier = Modifier
             .size(
-                if (compactHome) 34.dp else when (activeTheme.id) {
-                    "royal" -> 42.dp
-                    "neon" -> 44.dp
-                    else -> 38.dp
-                }
+                if (compactHome) 34.dp else 38.dp
             )
             .shadow(
-                elevation = when (activeTheme.id) {
-                    "royal" -> 8.dp
-                    "neon" -> 12.dp
-                    else -> 0.dp
-                },
+                elevation = 0.dp,
                 shape = recentIconShape,
                 ambientColor = activeTheme.primary.copy(alpha = 0.55f),
                 spotColor = activeTheme.secondary.copy(alpha = 0.45f)
             )
             .clip(recentIconShape)
             .background(
-                when (activeTheme.id) {
-                    "royal" -> Color(0xFF2A210F)
-                    "neon" -> Color(0xFF10283A)
-                    else -> activeTheme.primary.copy(alpha = 0.15f)
-                }
+                activeTheme.primary.copy(alpha = 0.15f)
             )
             .then(
-                if (activeTheme.id == "neon" || activeTheme.id == "royal") {
-                    Modifier.border(
-                        width = 1.3.dp,
-                        color = financeThemeTextPrimary(activeTheme),
-                        shape = recentIconShape
-                    )
-                } else {
-                    Modifier
-                }
+                Modifier
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -3696,7 +3599,7 @@ Row(
             contentDescription = "تراکنش‌های اخیر",
             tint = activeTheme.primary,
             modifier = Modifier.size(
-                if (compactHome) 20.dp else if (activeTheme.id == "royal" || activeTheme.id == "neon") 25.dp else 23.dp
+                if (compactHome) 20.dp else 23.dp
             )
         )
     }
