@@ -96,6 +96,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 private val LocalCurrency = compositionLocalOf { "تومان" }
 private val LocalDateFormat = compositionLocalOf { "شمسی" }
+private val LocalFinanceTextColor = compositionLocalOf { Color.White }
 
 private fun formatDisplayDate(
     value: String,
@@ -151,15 +152,15 @@ private fun financeThemeShape(theme: AppThemePreset, base: Int = 20): RoundedCor
     RoundedCornerShape(base.dp)
 
 internal fun financeThemeTextPrimary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF171717) else Color(0xFFF5F5F5)
+    if (theme.id == "light") Color.Black else Color.White
 internal fun financeThemeTextSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF555555) else Color(0xFFBDBDBD)
+    financeThemeTextPrimary(theme)
 internal fun financeThemeCardText(themeId: String): Color =
-    if (themeId == "light") Color(0xFF222222) else Color.White
+    financeThemeTextPrimary(themeId)
 internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color.White else Color(0xFF002015)
+    financeThemeTextPrimary(theme)
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color.White else Color(0xFF002015)
+    financeThemeTextPrimary(theme)
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
     if (theme.id == "light") Color(0xFF2E7D32) else Color(0xFF36D399)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
@@ -1919,7 +1920,7 @@ if (showSmsPermissionDialog) {
                     )
                 }
             ) {
-                Text("اجازه می‌دهم", color = financeThemeTextPrimary(activeTheme))
+                Text("اجازه می‌دهم", color =LocalFinanceTextColor.current)
             }
         },
         dismissButton = {
@@ -1928,7 +1929,7 @@ if (showSmsPermissionDialog) {
                     showSmsPermissionDialog = false
                 }
             ) {
-                Text("فعلاً نه", color = financeThemeTextSecondary(activeTheme))
+                Text("فعلاً نه", color =LocalFinanceTextColor.current)
             }
         },
         containerColor = activeTheme.surface,
@@ -2071,7 +2072,7 @@ if (pendingSmsToCategorize != null) {
                     pendingSmsToCategorize = null
                 }
             ) {
-                Text("بعداً ثبت می‌کنم", color = financeThemeTextPrimary(activeTheme))
+                Text("بعداً ثبت می‌کنم", color =LocalFinanceTextColor.current)
             }
         },
         dismissButton = {
@@ -2083,7 +2084,7 @@ if (pendingSmsToCategorize != null) {
                     Toast.makeText(context, "پیامک نادیده گرفته شد", Toast.LENGTH_SHORT).show()
                 }
             ) {
-                Text("نادیده گرفتن", color = financeThemeTextSecondary(activeTheme))
+                Text("نادیده گرفتن", color =LocalFinanceTextColor.current)
             }
         },
         containerColor = activeTheme.surface,
@@ -2346,7 +2347,7 @@ val appColorScheme = if (activeTheme.id == "light") {
         surface = activeTheme.surface,
         onSurface = financeThemeTextPrimary(activeTheme),
         surfaceVariant = activeTheme.secondary.copy(alpha = 0.09f),
-        onSurfaceVariant = financeThemeTextSecondary(activeTheme),
+        onSurfaceVariant = financeThemeTextPrimary(activeTheme),
         outline = activeTheme.primary.copy(alpha = 0.48f),
         error = Red,
         onError = Color.White
@@ -2368,7 +2369,7 @@ val appColorScheme = if (activeTheme.id == "light") {
         surface = activeTheme.surface,
         onSurface = financeThemeTextPrimary(activeTheme),
         surfaceVariant = activeTheme.secondary.copy(alpha = 0.12f),
-        onSurfaceVariant = financeThemeTextSecondary(activeTheme),
+        onSurfaceVariant = financeThemeTextPrimary(activeTheme),
         outline = activeTheme.primary.copy(alpha = 0.52f),
         error = Red,
         onError = financeThemeOnPrimary(activeTheme)
@@ -2444,7 +2445,7 @@ if (pendingPrivatePage != null) {
                 if (privatePinError.isNotEmpty()) {
                     Text(
                         privatePinError,
-                        color = MaterialTheme.colorScheme.error
+                        color =LocalFinanceTextColor.current
                     )
                 }
             }
@@ -2490,7 +2491,7 @@ if (pendingPrivatePage != null) {
                     }
                 }
             ) {
-                Text("ورود", color = financeThemeTextPrimary(activeTheme))
+                Text("ورود", color =LocalFinanceTextColor.current)
             }
         },
         dismissButton = {
@@ -2501,7 +2502,7 @@ if (pendingPrivatePage != null) {
                     privatePinError = ""
                 }
             ) {
-                Text("انصراف", color = financeThemeTextSecondary(activeTheme))
+                Text("انصراف", color =LocalFinanceTextColor.current)
             }
         },
         containerColor = activeTheme.surface,
@@ -2549,13 +2550,13 @@ ModalNavigationDrawer(
                     ) {
                         Text(
                             "مدیریت مالی",
-                            color = financeThemeTextPrimary(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
                             "همه ابزارهای مالی شما",
-                            color = financeThemeTextSecondary(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             fontSize = 12.sp
                         )
                     }
@@ -2636,11 +2637,7 @@ ModalNavigationDrawer(
                             } else {
                                 FontWeight.SemiBold
                             },
-                            color = if (isExpanded || groupTitle == "خانه") {
-                                activeTheme.primary
-                            } else {
-                                activeTheme.secondary
-                            }
+                            color =LocalFinanceTextColor.current
                         )
 
                         if (groupTitle != "خانه") {
@@ -2684,11 +2681,7 @@ ModalNavigationDrawer(
                                             } else {
                                                 FontWeight.Medium
                                             },
-                                            color = if (page == item) {
-                                                activeTheme.primary
-                                            } else {
-                                                activeTheme.secondary
-                                            },
+                                            color =LocalFinanceTextColor.current,
                                             modifier = Modifier.weight(1f)
                                         )
 
@@ -2698,7 +2691,7 @@ ModalNavigationDrawer(
                                         ) {
                                             Text(
                                                 text = unreadNotificationCount.toString(),
-                                                color = Color.White,
+                                                color =LocalFinanceTextColor.current,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier
@@ -2805,7 +2798,7 @@ ModalNavigationDrawer(
         Text(
             "مدیریت مالی",
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
     }
 },
@@ -2972,7 +2965,7 @@ Row(
     ) {
         Text(
             " ",
-            color = MaterialTheme.colorScheme.onBackground,
+            color =LocalFinanceTextColor.current,
             fontSize = 21.sp,
             fontWeight = FontWeight.Bold
         )
@@ -3058,7 +3051,7 @@ if (dailyBudgetLimit > 0L) {
 
                 Text(
                     "بودجه روزانه",
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -3070,13 +3063,13 @@ if (dailyBudgetLimit > 0L) {
             ) {
                 Text(
                     "مصرف‌شده: ${budgetPercentage}٪",
-                    color = budgetColor,
+                    color =LocalFinanceTextColor.current,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
                     "سقف: ${displayMoney(dailyBudgetLimit)}",
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             }
 
@@ -3095,11 +3088,7 @@ if (dailyBudgetLimit > 0L) {
                 } else {
                     "مانده بودجه: ${displayMoney(dailyBudgetLimit - todayExpenses)}"
                 },
-                color = if (budgetPercentage >= 100) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    financeThemeTextPrimary(activeTheme)
-                },
+                color =LocalFinanceTextColor.current,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -3211,7 +3200,7 @@ Card(
 
                 Text(
                     "موجودی کل",
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -3220,14 +3209,14 @@ Card(
             Text(
                 NumberFormat.getInstance(Locale("fa", "IR"))
                     .format(income - expenses),
-                color = financeThemeTextPrimary(activeTheme),
+                color =LocalFinanceTextColor.current,
                 fontSize = if (isRoyalTheme || isNeonTheme) 31.sp else 29.sp,
                 fontWeight = FontWeight.ExtraBold
             )
 
             Text(
                 "تومان",
-                color = financeThemeTextPrimary(activeTheme),
+                color =LocalFinanceTextColor.current,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -3321,7 +3310,7 @@ Card(
 
             Text(
                 "عملکرد این ماه",
-                color = financeThemeTextPrimary(activeTheme),
+                color =LocalFinanceTextColor.current,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -3336,21 +3325,21 @@ Card(
             ) {
                 Text(
                     "درآمد ماه",
-                    color = financeThemeTextSecondary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 12.sp
                 )
 
                 Text(
                     NumberFormat.getInstance(Locale("fa", "IR"))
                         .format(monthlyIncome),
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
 
                 Text(
                     "تومان",
-                    color = financeThemeTextSecondary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 11.sp
                 )
             }
@@ -3362,21 +3351,21 @@ Card(
             ) {
                 Text(
                     "هزینه ماه",
-                    color = financeThemeTextSecondary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 12.sp
                 )
 
                 Text(
                     NumberFormat.getInstance(Locale("fa", "IR"))
                         .format(monthlyExpenses),
-                    color = financeThemeTextSecondary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
 
                 Text(
                     "تومان",
-                    color = financeThemeTextSecondary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 11.sp
                 )
             }
@@ -3402,7 +3391,7 @@ Card(
                     .clip(RoundedCornerShape(10.dp))
                     .background(activeTheme.primary.copy(alpha = 0.08f))
                     .padding(horizontal = if (compactHome) 7.dp else 10.dp, vertical = if (compactHome) 5.dp else 7.dp),
-                color = financeThemeTextPrimary(activeTheme),
+                color =LocalFinanceTextColor.current,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -3416,7 +3405,7 @@ Card(
                 ) {
                     Text(
                         "درآمد",
-                        color = financeThemeTextPrimary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -3424,7 +3413,7 @@ Card(
                     Text(
                         NumberFormat.getInstance(Locale("fa", "IR"))
                             .format(monthlyIncome) + " تومان",
-                        color = financeThemeTextPrimary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -3454,7 +3443,7 @@ Card(
                 ) {
                     Text(
                         "هزینه",
-                        color = financeThemeExpenseColor(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -3462,7 +3451,7 @@ Card(
                     Text(
                         NumberFormat.getInstance(Locale("fa", "IR"))
                             .format(monthlyExpenses) + " تومان",
-                        color = financeThemeExpenseColor(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -3500,14 +3489,14 @@ Card(
         ) {
             Text(
                 "خالص این ماه",
-                color = financeThemeTextSecondary(activeTheme),
+                color =LocalFinanceTextColor.current,
                 fontSize = 13.sp
             )
 
             Text(
                 NumberFormat.getInstance(Locale("fa", "IR"))
                     .format(monthlyBalance) + " تومان",
-                color = if (monthlyBalance >= 0) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme),
+                color =LocalFinanceTextColor.current,
                 fontSize = 21.sp,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -3598,7 +3587,7 @@ Row(
             .clip(RoundedCornerShape(12.dp))
             .background(activeTheme.primary.copy(alpha = 0.08f))
             .padding(horizontal = if (compactHome) 7.dp else 10.dp, vertical = if (compactHome) 5.dp else 7.dp),
-        color = financeThemeTextPrimary(activeTheme),
+        color =LocalFinanceTextColor.current,
         fontWeight = FontWeight.Bold,
         fontSize = if (compactHome) 16.sp else 18.sp
     )
@@ -3689,7 +3678,7 @@ if (transactions.isEmpty()) {
 }
 
                 } else if (page == "ثبت درآمد" || page == "ثبت هزینه") {
-                    Text(page, color = financeThemeTextPrimary(activeTheme), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(page, color =LocalFinanceTextColor.current, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     TransactionForm(
     page = page,
     categories = db.getCategories(
@@ -3758,7 +3747,7 @@ alerts.forEach { alert ->
     navigateTo("خانه")
 })
                 } else {
-                   Text(page, color = financeThemeTextPrimary(activeTheme), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                   Text(page, color =LocalFinanceTextColor.current, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     when (page) {
                         "گزارش‌ها و PDF" -> {
     ReportScreen(
@@ -3851,14 +3840,14 @@ alerts.forEach { alert ->
             "مرکز اعلان‌ها",
             fontSize = 21.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color =LocalFinanceTextColor.current
         )
 
         val unreadCount = appNotifications.count { !it.isRead }
 
         Text(
             "تعداد اعلان‌ها: ${appNotifications.size} | خوانده‌نشده: $unreadCount",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color =LocalFinanceTextColor.current
         )
 
         OutlinedTextField(
@@ -3866,7 +3855,7 @@ alerts.forEach { alert ->
             onValueChange = { notificationSearch = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            label = { Text("جستجو در اعلان‌ها", color = financeThemeTextSecondary(activeTheme)) },
+            label = { Text("جستجو در اعلان‌ها", color =LocalFinanceTextColor.current) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary) },
             colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = financeThemeTextPrimary(activeTheme),
@@ -3930,7 +3919,7 @@ alerts.forEach { alert ->
 
         Text(
             "نمایش ${filteredNotifications.size} از ${appNotifications.size} اعلان",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color =LocalFinanceTextColor.current,
             fontSize = 12.sp
         )
 
@@ -3982,18 +3971,18 @@ if (appNotifications.isEmpty()) {
                 Text(
                     notification.title,
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Text(
                     notification.message,
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Text(
                     SimpleDateFormat("yyyy/MM/dd - HH:mm", Locale("fa", "IR"))
                         .format(Date(notification.createdAt)),
-                    color = financeThemeTextSecondary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 11.sp
                 )
 
@@ -4003,7 +3992,7 @@ if (appNotifications.isEmpty()) {
                     } else {
                         "خوانده‌نشده"
                     },
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 12.sp
                 )
 
@@ -4022,7 +4011,7 @@ if (appNotifications.isEmpty()) {
                     ) {
                         Text(
                             "مشاهده بخش",
-                            color = financeThemeTextPrimary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                     }
 
@@ -4035,7 +4024,7 @@ if (appNotifications.isEmpty()) {
                         ) {
                             Text(
                                 "خواندم",
-                                color = financeThemeTextPrimary(activeTheme)
+                                color =LocalFinanceTextColor.current
                             )
                         }
                     }
@@ -4048,7 +4037,7 @@ if (appNotifications.isEmpty()) {
                     ) {
                         Text(
                             "حذف",
-                            color = financeThemeTextSecondary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                     }
                 }
@@ -4149,14 +4138,14 @@ editing?.let { item ->
         title = {
             Text(
                 "ویرایش تراکنش",
-                color = financeThemeTextPrimary(activeTheme)
+                color =LocalFinanceTextColor.current
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     if (item.type == "درآمد") "نوع: درآمد" else "نوع: هزینه",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 OutlinedTextField(
@@ -4219,7 +4208,7 @@ editing?.let { item ->
                 )
 
                 if (editError.isNotBlank()) {
-                    Text(editError, color = Red)
+                    Text(editError, color =LocalFinanceTextColor.current)
                 }
             }
         },
@@ -4248,12 +4237,12 @@ editing?.let { item ->
                     }
                 }
             ) {
-                Text("ذخیره تغییرات", color = financeThemeTextPrimary(activeTheme))
+                Text("ذخیره تغییرات", color =LocalFinanceTextColor.current)
             }
         },
         dismissButton = {
             TextButton(onClick = { editing = null }) {
-                Text("انصراف", color = financeThemeTextSecondary(activeTheme))
+                Text("انصراف", color =LocalFinanceTextColor.current)
             }
         },
         containerColor = activeTheme.surface,
@@ -4268,12 +4257,12 @@ deleting?.let { item ->
     AlertDialog(
         onDismissRequest = { deleting = null },
         title = {
-            Text("حذف تراکنش", color = Red)
+            Text("حذف تراکنش", color =LocalFinanceTextColor.current)
         },
         text = {
             Text(
                 "از حذف این ${item.type} به مبلغ ${displayMoney(item.amount)} مطمئنی؟ این کار قابل بازگشت نیست.",
-                color = financeThemeTextSecondary(activeTheme)
+                color =LocalFinanceTextColor.current
             )
         },
         confirmButton = {
@@ -4284,12 +4273,12 @@ deleting?.let { item ->
                     deleting = null
                 }
             ) {
-                Text("بله، حذف شود", color = Red)
+                Text("بله، حذف شود", color =LocalFinanceTextColor.current)
             }
         },
         dismissButton = {
             TextButton(onClick = { deleting = null }) {
-                Text("انصراف", color = financeThemeTextPrimary(activeTheme))
+                Text("انصراف", color =LocalFinanceTextColor.current)
             }
         },
         containerColor = activeTheme.surface,
@@ -4348,7 +4337,7 @@ private fun TransactionForm(
             error = ""
         },
         label = {
-            Text("مبلغ به تومان", color = financeThemeTextSecondary(activeTheme))
+            Text("مبلغ به تومان", color =LocalFinanceTextColor.current)
         },
         modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
         shape = financeThemeShape(activeTheme, 16),
@@ -4364,7 +4353,7 @@ private fun TransactionForm(
             label = {
                 Text(
                     if (page == "ثبت درآمد") "دسته درآمد" else "دسته هزینه",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             },
             trailingIcon = {
@@ -4394,7 +4383,7 @@ private fun TransactionForm(
                     text = {
                         Text(
                             item,
-                            color = financeThemeTextPrimary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                     },
                     onClick = {
@@ -4416,7 +4405,7 @@ private fun TransactionForm(
                 error = ""
             },
             label = {
-                Text("نام دسته دلخواه", color = financeThemeTextSecondary(activeTheme))
+                Text("نام دسته دلخواه", color =LocalFinanceTextColor.current)
             },
             modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
             shape = financeThemeShape(activeTheme, 16),
@@ -4429,7 +4418,7 @@ private fun TransactionForm(
         value = note,
         onValueChange = { note = it },
         label = {
-            Text("توضیحات (اختیاری)", color = financeThemeTextSecondary(activeTheme))
+            Text("توضیحات (اختیاری)", color =LocalFinanceTextColor.current)
         },
         modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
         shape = financeThemeShape(activeTheme, 16),
@@ -4442,7 +4431,7 @@ private fun TransactionForm(
             modifier = Modifier.fillMaxWidth()
                 .background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), RoundedCornerShape(10.dp))
                 .padding(10.dp),
-            color = financeThemeExpenseColor(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontWeight = FontWeight.Medium
         )
     }
@@ -4486,7 +4475,7 @@ private fun TransactionForm(
 
     Text(
         "مبلغ‌ها به تومان ثبت می‌شوند و روی همین گوشی ذخیره می‌مانند.",
-        color = financeThemeTextSecondary(activeTheme),
+        color =LocalFinanceTextColor.current,
         fontSize = 12.sp
     )
 }
@@ -4518,13 +4507,13 @@ private fun TransactionAuditScreen(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             "سوابق تغییرات تراکنش‌ها",
-            color = financeThemeTextPrimary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 21.sp,
             fontWeight = FontWeight.Bold
         )
         Text(
             "ثبت، ویرایش و حذف تراکنش‌ها به‌صورت محلی روی گوشی نگهداری می‌شود.",
-            color = financeThemeTextSecondary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 12.sp
         )
         Card(
@@ -4538,12 +4527,12 @@ private fun TransactionAuditScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column {
-                    Text("کل رویدادها", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
-                    Text(formatter.format(logs.size), color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                    Text("کل رویدادها", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                    Text(formatter.format(logs.size), color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("نتایج فیلتر", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
-                    Text(formatter.format(visibleLogs.size), color = activeTheme.primary, fontWeight = FontWeight.Bold)
+                    Text("نتایج فیلتر", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                    Text(formatter.format(visibleLogs.size), color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -4552,7 +4541,7 @@ private fun TransactionAuditScreen(
             onValueChange = { searchText = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            label = { Text("جست‌وجو در دسته، توضیحات یا تاریخ", color = financeThemeTextSecondary(activeTheme)) },
+            label = { Text("جست‌وجو در دسته، توضیحات یا تاریخ", color =LocalFinanceTextColor.current) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary) },
             colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = financeThemeTextPrimary(activeTheme),
@@ -4612,34 +4601,34 @@ private fun TransactionAuditScreen(
                         ) {
                             Text(
                                 "${log.action} تراکنش ${log.transactionType}",
-                                color = actionColor,
+                                color =LocalFinanceTextColor.current,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 dateFormatter.format(Date(log.changedAt)),
-                                color = financeThemeTextSecondary(activeTheme),
+                                color =LocalFinanceTextColor.current,
                                 fontSize = 11.sp
                             )
                         }
                         if (log.action == "ویرایش") {
                             Text(
                                 "${formatter.format(log.oldAmount ?: 0L)} ← ${formatter.format(log.newAmount ?: 0L)} تومان",
-                                color = financeThemeTextPrimary(activeTheme)
+                                color =LocalFinanceTextColor.current
                             )
                             Text(
                                 "دسته: ${log.oldCategory} ← ${log.newCategory}",
-                                color = financeThemeTextSecondary(activeTheme),
+                                color =LocalFinanceTextColor.current,
                                 fontSize = 12.sp
                             )
                             if (log.oldNote != log.newNote) {
                                 Text(
                                     "توضیحات قبلی: ${log.oldNote.ifBlank { "بدون توضیح" }}",
-                                    color = financeThemeTextSecondary(activeTheme),
+                                    color =LocalFinanceTextColor.current,
                                     fontSize = 12.sp
                                 )
                                 Text(
                                     "توضیحات جدید: ${log.newNote.ifBlank { "بدون توضیح" }}",
-                                    color = financeThemeTextSecondary(activeTheme),
+                                    color =LocalFinanceTextColor.current,
                                     fontSize = 12.sp
                                 )
                             }
@@ -4648,16 +4637,16 @@ private fun TransactionAuditScreen(
                             val category = log.newCategory.ifBlank { log.oldCategory }
                             Text(
                                 "${formatter.format(amount)} تومان • دسته: $category",
-                                color = financeThemeTextPrimary(activeTheme)
+                                color =LocalFinanceTextColor.current
                             )
                             val note = log.newNote.ifBlank { log.oldNote }
                             if (note.isNotBlank()) {
-                                Text(note, color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                                Text(note, color =LocalFinanceTextColor.current, fontSize = 12.sp)
                             }
                         }
                         Text(
                             "تاریخ تراکنش: ${log.transactionDate}",
-                            color = financeThemeTextSecondary(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             fontSize = 11.sp
                         )
                     }
@@ -4746,14 +4735,14 @@ private fun CategoryManager(
                 Modifier.fillMaxWidth().padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text("خلاصه دسته‌های $type", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                Text("خلاصه دسته‌های $type", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                 Text(
                     "${categories.size} دسته  •  $totalCategoryTransactions تراکنش",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 Text(
                     "${NumberFormat.getInstance(Locale("fa", "IR")).format(totalCategoryAmount)} تومان گردش ثبت‌شده",
-                    color = activeTheme.primary,
+                    color =LocalFinanceTextColor.current,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -4762,7 +4751,7 @@ private fun CategoryManager(
         OutlinedTextField(
             value = newName,
             onValueChange = { newName = it; message = "" },
-            label = { Text("نام دسته جدید", color = financeThemeTextSecondary(activeTheme)) },
+            label = { Text("نام دسته جدید", color =LocalFinanceTextColor.current) },
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 16),
             colors = fieldColors,
@@ -4794,7 +4783,7 @@ private fun CategoryManager(
         OutlinedTextField(
             value = categorySearch,
             onValueChange = { categorySearch = it },
-            label = { Text("جست‌وجوی دسته‌ها", color = financeThemeTextSecondary(activeTheme)) },
+            label = { Text("جست‌وجوی دسته‌ها", color =LocalFinanceTextColor.current) },
             leadingIcon = {
                 Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary)
             },
@@ -4804,7 +4793,7 @@ private fun CategoryManager(
             singleLine = true
         )
 
-        Text("مرتب‌سازی دسته‌ها", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+        Text("مرتب‌سازی دسته‌ها", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -4824,17 +4813,17 @@ private fun CategoryManager(
         }
 
         if (message.isNotBlank()) {
-            Text(message, color = financeThemeTextPrimary(activeTheme))
+            Text(message, color =LocalFinanceTextColor.current)
         }
 
         Text(
             "فهرست دسته‌های $type (${visibleCategories.size})",
-            color = financeThemeTextPrimary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontWeight = FontWeight.Bold
         )
 
         if (visibleCategories.isEmpty()) {
-            Text("دسته‌ای با این نام پیدا نشد.", color = financeThemeTextSecondary(activeTheme))
+            Text("دسته‌ای با این نام پیدا نشد.", color =LocalFinanceTextColor.current)
         }
 
         visibleCategories.forEach { name ->
@@ -4852,10 +4841,10 @@ private fun CategoryManager(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(name, color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                            Text(name, color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                             Text(
                                 "$usage تراکنش ثبت‌شده",
-                                color = financeThemeTextSecondary(activeTheme),
+                                color =LocalFinanceTextColor.current,
                                 fontSize = 12.sp
                             )
                         }
@@ -4884,7 +4873,7 @@ private fun CategoryManager(
                     if (usage > 0) {
                         Text(
                             "${NumberFormat.getInstance(Locale("fa", "IR")).format(amount)} تومان",
-                            color = activeTheme.primary,
+                            color =LocalFinanceTextColor.current,
                             fontSize = 12.sp
                         )
                     }
@@ -4896,19 +4885,19 @@ private fun CategoryManager(
     editingName?.let { oldName ->
         AlertDialog(
             onDismissRequest = { editingName = null },
-            title = { Text("تغییر نام دسته", color = financeThemeTextPrimary(activeTheme)) },
+            title = { Text("تغییر نام دسته", color =LocalFinanceTextColor.current) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
                         value = editText,
                         onValueChange = { editText = it },
-                        label = { Text("نام جدید", color = financeThemeTextSecondary(activeTheme)) },
+                        label = { Text("نام جدید", color =LocalFinanceTextColor.current) },
                         colors = fieldColors,
                         singleLine = true
                     )
                     Text(
                         "با تغییر نام، دسته تراکنش‌های قبلی هم به‌روزرسانی می‌شود.",
-                        color = financeThemeTextSecondary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 12.sp
                     )
                 }
@@ -4926,12 +4915,12 @@ private fun CategoryManager(
                         message = "تغییر نام انجام نشد؛ شاید نام تکراری باشد."
                     }
                 }) {
-                    Text("ذخیره", color = financeThemeTextPrimary(activeTheme))
+                    Text("ذخیره", color =LocalFinanceTextColor.current)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editingName = null }) {
-                    Text("انصراف", color = financeThemeTextSecondary(activeTheme))
+                    Text("انصراف", color =LocalFinanceTextColor.current)
                 }
             },
             containerColor = activeTheme.surface
@@ -5043,7 +5032,7 @@ private fun AdvancedTransactionSearch(
             label = {
                 Text(
                     "جست‌وجو در مبلغ، توضیحات و دسته",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             },
             modifier = Modifier.fillMaxWidth().padding(bottom = searchSpacing - 4.dp),
@@ -5053,7 +5042,7 @@ private fun AdvancedTransactionSearch(
 
         Text(
             "نوع تراکنش",
-            color = financeThemeTextPrimary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontWeight = FontWeight.Bold
         )
 
@@ -5084,7 +5073,7 @@ private fun AdvancedTransactionSearch(
             value = categoryText,
             onValueChange = { categoryText = it },
             label = {
-                Text("فیلتر دسته‌بندی", color = financeThemeTextSecondary(activeTheme))
+                Text("فیلتر دسته‌بندی", color =LocalFinanceTextColor.current)
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -5097,7 +5086,7 @@ private fun AdvancedTransactionSearch(
             label = {
                 Text(
                     "تاریخ (مثلاً ۱۴۰۵/۰۸)",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             },
             modifier = Modifier.fillMaxWidth(),
@@ -5105,7 +5094,7 @@ private fun AdvancedTransactionSearch(
             colors = fieldColors
         )
 
-        Text("فیلتر سریع تاریخ", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+        Text("فیلتر سریع تاریخ", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -5134,7 +5123,7 @@ private fun AdvancedTransactionSearch(
                     minAmount = toEnglishDigits(it).filter(Char::isDigit)
                 },
                 label = {
-                    Text("حداقل مبلغ", color = financeThemeTextSecondary(activeTheme))
+                    Text("حداقل مبلغ", color =LocalFinanceTextColor.current)
                 },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
@@ -5147,7 +5136,7 @@ private fun AdvancedTransactionSearch(
                     maxAmount = toEnglishDigits(it).filter(Char::isDigit)
                 },
                 label = {
-                    Text("حداکثر مبلغ", color = financeThemeTextSecondary(activeTheme))
+                    Text("حداکثر مبلغ", color =LocalFinanceTextColor.current)
                 },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
@@ -5162,7 +5151,7 @@ private fun AdvancedTransactionSearch(
         ) {
             Text(
                 "ترتیب نمایش",
-                color = financeThemeTextPrimary(activeTheme),
+                color =LocalFinanceTextColor.current,
                 fontWeight = FontWeight.Bold
             )
             TextButton(
@@ -5177,7 +5166,7 @@ private fun AdvancedTransactionSearch(
                     selectedSort = "جدیدترین"
                 }
             ) {
-                Text("پاک‌کردن فیلترها", color = activeTheme.primary)
+                Text("پاک‌کردن فیلترها", color =LocalFinanceTextColor.current)
             }
         }
 
@@ -5212,7 +5201,7 @@ private fun AdvancedTransactionSearch(
             ) {
                 Text(
                     "خلاصه نتایج فیلترشده",
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontWeight = FontWeight.Bold
                 )
                 Row(
@@ -5220,18 +5209,18 @@ private fun AdvancedTransactionSearch(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column {
-                        Text("درآمد", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                        Text("درآمد", color =LocalFinanceTextColor.current, fontSize = 12.sp)
                         Text(
                             NumberFormat.getInstance(Locale("fa", "IR")).format(filteredIncome),
-                            color = financeThemeIncomeColor(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("هزینه", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                        Text("هزینه", color =LocalFinanceTextColor.current, fontSize = 12.sp)
                         Text(
                             NumberFormat.getInstance(Locale("fa", "IR")).format(filteredExpenses),
-                            color = financeThemeExpenseColor(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -5241,10 +5230,10 @@ private fun AdvancedTransactionSearch(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("مانده", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                    Text("مانده", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                     Text(
                         NumberFormat.getInstance(Locale("fa", "IR")).format(filteredBalance) + " تومان",
-                        color = if (filteredBalance >= 0) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontWeight = FontWeight.ExtraBold
                     )
                 }
@@ -5264,7 +5253,7 @@ private fun AdvancedTransactionSearch(
                 ) {
                     Text(
                         "پنج دسته پرتکرار در نتایج",
-                        color = financeThemeTextPrimary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontWeight = FontWeight.Bold
                     )
                     filteredCategoryTotals.forEachIndexed { index, entry ->
@@ -5276,10 +5265,10 @@ private fun AdvancedTransactionSearch(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("${index + 1}. ${entry.first}", color = financeThemeTextPrimary(activeTheme))
+                                Text("${index + 1}. ${entry.first}", color =LocalFinanceTextColor.current)
                                 Text(
                                     NumberFormat.getInstance(Locale("fa", "IR")).format(entry.second) + " تومان",
-                                    color = financeThemeTextSecondary(activeTheme),
+                                    color =LocalFinanceTextColor.current,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -5297,7 +5286,7 @@ private fun AdvancedTransactionSearch(
 
         Text(
             "تعداد نتایج: ${filtered.size}",
-            color = financeThemeTextPrimary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontWeight = FontWeight.Bold
         )
 
@@ -5378,21 +5367,21 @@ private fun SummaryCard(
 
             Text(
                 title,
-                color = textColor,
+                color =LocalFinanceTextColor.current,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
                 amount,
-                color = textColor,
+                color =LocalFinanceTextColor.current,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.ExtraBold
             )
 
             Text(
                 "تومان",
-                color = color,
+                color =LocalFinanceTextColor.current,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -5441,7 +5430,7 @@ private fun QuickAction(
             ) {
                 Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(25.dp))
             }
-            Text(label, color = if (isLight) Color(0xFF202020) else Color(0xFFF4F4F4), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(label, color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
     }
 }
@@ -5504,7 +5493,7 @@ private fun TransactionRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy((rowSpacing + 1.dp).coerceAtLeast(5.dp))
                 ) {
-                    Text(item.category, color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(item.category, color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Box(
                         modifier = Modifier.size(34.dp).background(accentBackground, RoundedCornerShape(11.dp)),
                         contentAlignment = Alignment.Center
@@ -5512,17 +5501,17 @@ private fun TransactionRow(
                         Icon(transactionIcon, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
                     }
                 }
-                Text(displayDate(item.date), color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                Text(displayDate(item.date), color =LocalFinanceTextColor.current, fontSize = 11.sp)
                 if (item.note.isNotBlank()) {
-                    Text(item.note, color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    Text(item.note, color =LocalFinanceTextColor.current, fontSize = 12.sp)
                 }
                 Box(
                     modifier = Modifier.background(accentBackground, RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 7.dp)
                 ) {
-                    Text((if (isIncome) "+" else "−") + displayMoney(item.amount), color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text((if (isIncome) "+" else "−") + displayMoney(item.amount), color =LocalFinanceTextColor.current, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                 }
-                Text(if (isIncome) "درآمد" else "هزینه", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(if (isIncome) "درآمد" else "هزینه", color =LocalFinanceTextColor.current, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -5588,7 +5577,7 @@ private fun BudgetScreen(
             ) {
                 Text(
                     "سقف هزینه روزانه",
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -5602,7 +5591,7 @@ private fun BudgetScreen(
                     label = {
                         Text(
                             "مبلغ به تومان",
-                            color = financeThemeTextSecondary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -5643,7 +5632,7 @@ private fun BudgetScreen(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             }
@@ -5661,19 +5650,19 @@ private fun BudgetScreen(
             ) {
                 Text(
                     "وضعیت هزینه‌های امروز",
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
                     "مجموع هزینه امروز",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Text(
                     displayMoney(todayExpenses),
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -5682,34 +5671,34 @@ private fun BudgetScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("تعداد تراکنش‌های هزینه امروز", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
-                    Text(todayExpenseCount.toString(), color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                    Text("تعداد تراکنش‌های هزینه امروز", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                    Text(todayExpenseCount.toString(), color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("مجموع هزینه این ماه", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
-                    Text(displayMoney(monthExpenses), color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                    Text("مجموع هزینه این ماه", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                    Text(displayMoney(monthExpenses), color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                 }
                 if (largestTodayExpense != null) {
                     Text(
                         "بیشترین هزینه امروز: ${largestTodayExpense.category} — ${displayMoney(largestTodayExpense.amount)}",
-                        color = financeThemeTextSecondary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 12.sp
                     )
                 }
                 if (topTodayCategory != null) {
                     Text(
                         "پرهزینه‌ترین دسته امروز: ${topTodayCategory.key} — ${displayMoney(topTodayCategory.value.sumOf { it.amount })}",
-                        color = financeThemeTextSecondary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 12.sp
                     )
                 }
 
                 Text(
                     "باقی‌مانده بودجه",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Text(
@@ -5718,7 +5707,7 @@ private fun BudgetScreen(
                     } else {
                         "سقف بودجه تعیین نشده"
                     },
-                    color = financeThemeTextSecondary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -5731,7 +5720,7 @@ private fun BudgetScreen(
                     } else {
                         "درصد مصرف: نامشخص"
                     },
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -5756,7 +5745,7 @@ private fun BudgetScreen(
                                 financeThemeShape(activeTheme, 12)
                             )
                             .padding(12.dp),
-                        color = financeThemeExpenseColor(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -5768,7 +5757,7 @@ private fun BudgetScreen(
                                 financeThemeShape(activeTheme, 12)
                             )
                             .padding(12.dp),
-                        color = financeThemeExpenseColor(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -5821,7 +5810,7 @@ private fun BudgetAlertsScreen(
             ) {
                 Text(
                     "افزودن هشدار بودجه",
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -5866,7 +5855,7 @@ private fun BudgetAlertsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("لرزش گوشی", color = financeThemeTextSecondary(activeTheme))
+                    Text("لرزش گوشی", color =LocalFinanceTextColor.current)
                     Switch(
                         checked = vibration,
                         onCheckedChange = { vibration = it },
@@ -5918,14 +5907,14 @@ private fun BudgetAlertsScreen(
                 }
 
                 if (message.isNotBlank()) {
-                    Text(message, color = financeThemeTextSecondary(activeTheme))
+                    Text(message, color =LocalFinanceTextColor.current)
                 }
             }
         }
 
         Text(
             "هشدارهای ثبت‌شده",
-            color = financeThemeTextPrimary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
@@ -5933,7 +5922,7 @@ private fun BudgetAlertsScreen(
         if (alerts.isEmpty()) {
             Text(
                 "هنوز هشداری ثبت نشده است.",
-                color = financeThemeTextSecondary(activeTheme)
+                color =LocalFinanceTextColor.current
             )
         }
 
@@ -5956,7 +5945,7 @@ private fun BudgetAlertsScreen(
                     ) {
                         Text(
                             "${alert.percentage}٪ مصرف بودجه",
-                            color = financeThemeTextPrimary(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             fontWeight = FontWeight.Bold
                         )
 
@@ -5977,17 +5966,17 @@ private fun BudgetAlertsScreen(
 
                     Text(
                         "نوع هشدار: ${alert.alertType}",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Text(
                         "مدت: ${alert.durationSeconds} ثانیه",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Text(
                         if (alert.vibration) "لرزش فعال" else "لرزش غیرفعال",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     TextButton(
@@ -5998,7 +5987,7 @@ private fun BudgetAlertsScreen(
                     ) {
                         Text(
                             "حذف هشدار",
-                            color = financeThemeExpenseColor(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -6110,7 +6099,7 @@ private fun PrivateSectionLockScreen(
             "قفل بخش‌های خصوصی",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         Text(
@@ -6118,7 +6107,7 @@ private fun PrivateSectionLockScreen(
                 "رمز چهاررقمی شما تنظیم شده است."
             else
                 "برای فعال‌کردن قفل، ابتدا یک رمز چهاررقمی بسازید.",
-            color = financeThemeTextSecondary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         if (pinConfigured) {
@@ -6247,10 +6236,7 @@ private fun PrivateSectionLockScreen(
         if (message.isNotBlank()) {
             Text(
                 message,
-                color = if (messageIsSuccess)
-                    financeThemeIncomeColor(activeTheme)
-                else
-                    financeThemeExpenseColor(activeTheme)
+                color =LocalFinanceTextColor.current
             )
         }
 
@@ -6262,12 +6248,12 @@ private fun PrivateSectionLockScreen(
             "انتخاب بخش‌های قفل‌شونده",
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         Text(
             "بخش‌هایی را که می‌خواهی با رمز محافظت شوند فعال کن.",
-            color = financeThemeTextSecondary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         sections.forEach { (name, key) ->
@@ -6291,7 +6277,7 @@ private fun PrivateSectionLockScreen(
                 ) {
                     Text(
     name,
-    color = financeThemeTextSecondary(activeTheme),
+    color =LocalFinanceTextColor.current,
     fontWeight = FontWeight.Medium
 )
 
@@ -6321,7 +6307,7 @@ private fun PrivateSectionLockScreen(
         if (!pinConfigured) {
             Text(
                 "ابتدا رمز چهاررقمی بساز تا کلیدهای قفل فعال شوند.",
-                color = financeThemeTextSecondary(activeTheme)
+                color =LocalFinanceTextColor.current
             )
         }
     }
@@ -6357,7 +6343,7 @@ private fun EmptyCard(
             }
             Text(
                 message,
-                color = financeThemeTextSecondary(activeTheme),
+                color =LocalFinanceTextColor.current,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center
@@ -6440,7 +6426,7 @@ private fun SettingsScreen(
             "تنظیمات عمومی",
             fontSize = 21.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         Card(
@@ -6458,7 +6444,7 @@ private fun SettingsScreen(
                 Text(
                     "واحد پول",
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -6494,7 +6480,7 @@ private fun SettingsScreen(
                 Text(
                     "صفحه شروع برنامه",
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 startPages.forEach { item ->
@@ -6518,7 +6504,7 @@ private fun SettingsScreen(
 
                         Text(
     item,
-    color = financeThemeTextSecondary(activeTheme)
+    color =LocalFinanceTextColor.current
 )
                     }
                 }
@@ -6530,7 +6516,7 @@ private fun SettingsScreen(
                 Text(
                     "تأیید قبل از حذف اطلاعات",
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Row(
@@ -6540,7 +6526,7 @@ private fun SettingsScreen(
                 ) {
                     Text(
                         if (confirmDelete) "فعال" else "غیرفعال",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Switch(
@@ -6567,7 +6553,7 @@ private fun SettingsScreen(
                 Text(
                     "فرمت تاریخ",
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -6615,7 +6601,7 @@ private fun SettingsScreen(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             }
@@ -6638,13 +6624,13 @@ private fun SettingsScreen(
             title = {
                 Text(
                     "بازنشانی تنظیمات",
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             },
             text = {
                 Text(
                     "تنظیمات عمومی به حالت پیش‌فرض برگردند؟ اطلاعات مالی حذف نمی‌شوند.",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             },
             confirmButton = {
@@ -6667,7 +6653,7 @@ private fun SettingsScreen(
                 ) {
                     Text(
                         "بله، بازنشانی کن",
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             },
@@ -6679,7 +6665,7 @@ private fun SettingsScreen(
                 ) {
                     Text(
                         "انصراف",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             },
@@ -6720,14 +6706,14 @@ private fun AppThemeScreen(
     ) {
         Text(
             "شخصی‌سازی ظاهر برنامه",
-            color = financeThemeTextPrimary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold
         )
 
         Text(
             "تنظیمات ظاهری و آیکون برنامه",
-            color = financeThemeTextSecondary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -6742,15 +6728,15 @@ private fun AppThemeScreen(
             ) {
                 Icon(Icons.Default.Palette, contentDescription = null, tint = activeTheme.primary, modifier = Modifier.size(25.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("دو حالت ظاهری", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
-                    Text("روشن و تیره؛ حالت پیش‌فرض از تنظیم دستگاه پیروی می‌کند.", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    Text("دو حالت ظاهری", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                    Text("روشن و تیره؛ حالت پیش‌فرض از تنظیم دستگاه پیروی می‌کند.", color =LocalFinanceTextColor.current, fontSize = 12.sp)
                 }
             }
         }
 
         Text(
             "انتخاب آیکون برنامه",
-            color = financeThemeTextPrimary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold
         )
@@ -6817,7 +6803,7 @@ private fun AppThemeScreen(
                                 }
                                 Text(
                                     item.second,
-                                    color = financeThemeTextPrimary(activeTheme),
+                                    color =LocalFinanceTextColor.current,
                                     fontSize = 12.sp,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                     textAlign = TextAlign.Center,
@@ -6845,13 +6831,13 @@ private fun AppThemeScreen(
 
         Text(
             "حالت نمایش برنامه",
-            color = financeThemeTextPrimary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold
         )
         Text(
             "ظاهر برنامه را با سلیقه‌ات یا تنظیمات دستگاه هماهنگ کن.",
-            color = financeThemeTextSecondary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 13.sp
         )
         listOf("light" to "روشن", "dark" to "تیره", "system" to "پیش‌فرض دستگاه")
@@ -6877,7 +6863,7 @@ private fun AppThemeScreen(
                     )
                     Text(
                         title,
-                        color = financeThemeTextPrimary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontWeight = if (selectedThemeId == mode) FontWeight.Bold else FontWeight.Medium
                     )
                 }
@@ -6887,11 +6873,11 @@ private fun AppThemeScreen(
 
         Text(
             "تنظیم صفحه اصلی",
-            color = financeThemeTextPrimary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold
         )
-        Text("چیدمان کارت‌ها", color = financeThemeTextSecondary(activeTheme))
+        Text("چیدمان کارت‌ها", color =LocalFinanceTextColor.current)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("کارت‌های بزرگ", "فشرده").forEach { option ->
                 FilterChip(
@@ -6911,7 +6897,7 @@ private fun AppThemeScreen(
             }
         }
 
-        Text("اندازه نوشته‌ها", color = financeThemeTextSecondary(activeTheme))
+        Text("اندازه نوشته‌ها", color =LocalFinanceTextColor.current)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("کوچک", "معمولی", "بزرگ").forEach { option ->
                 FilterChip(
@@ -6931,7 +6917,7 @@ private fun AppThemeScreen(
             }
         }
 
-        Text("اندازه و فاصله کارت‌ها", color = financeThemeTextSecondary(activeTheme))
+        Text("اندازه و فاصله کارت‌ها", color =LocalFinanceTextColor.current)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("جمع‌وجور", "متوسط", "باز").forEach { option ->
                 FilterChip(
@@ -6973,7 +6959,7 @@ private fun AppThemeScreen(
         }
         Text(
             "این تنظیمات جدا از اطلاعات مالی ذخیره می‌شوند و با تغییر تم یا بستن برنامه باقی می‌مانند.",
-            color = financeThemeTextSecondary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 12.sp
         )
     }
@@ -7193,13 +7179,13 @@ private fun FinanceCalculator(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         "تاریخچه محاسبات",
-                        color = financeThemeTextPrimary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )
                     Text(
                         "${calculationHistory.size} محاسبه ذخیره‌شده",
-                        color = financeThemeTextSecondary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 11.sp
                     )
                 }
@@ -7234,7 +7220,7 @@ private fun FinanceCalculator(
                     Text(
                         "هنوز محاسبه‌ای ثبت نشده است",
                         modifier = Modifier.padding(vertical = 12.dp),
-                        color = financeThemeTextSecondary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 13.sp
                     )
                 } else {
@@ -7265,7 +7251,7 @@ private fun FinanceCalculator(
                                     "×",
                                     fontSize = 23.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = financeThemeExpenseColor(activeTheme)
+                                    color =LocalFinanceTextColor.current
                                 )
                             }
                             Spacer(modifier = Modifier.weight(1f))
@@ -7273,7 +7259,7 @@ private fun FinanceCalculator(
                                 Text(
                                     item.first,
                                     fontSize = 13.sp,
-                                    color = financeThemeTextSecondary(activeTheme),
+                                    color =LocalFinanceTextColor.current,
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -7281,7 +7267,7 @@ private fun FinanceCalculator(
                                     "= ${item.second}",
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = financeThemeTextPrimary(activeTheme),
+                                    color =LocalFinanceTextColor.current,
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -7342,7 +7328,7 @@ private fun FinanceCalculator(
                                     if (startNewNumber) "" else display
                             } else "",
                             fontSize = 20.sp,
-                            color = financeThemeTextSecondary(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             textAlign = TextAlign.End,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -7357,7 +7343,7 @@ private fun FinanceCalculator(
                                 else -> 48.sp
                             },
                             fontWeight = FontWeight.Bold,
-                            color = financeThemeTextPrimary(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             textAlign = TextAlign.End,
                             maxLines = 1,
                             softWrap = false,
@@ -7592,10 +7578,10 @@ private fun DebtScreen(
                     "ثبت قرض و بدهی",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
-                Text("نوع حساب", color = financeThemeTextSecondary(activeTheme))
+                Text("نوع حساب", color =LocalFinanceTextColor.current)
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -7685,7 +7671,7 @@ private fun DebtScreen(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             }
@@ -7706,19 +7692,19 @@ private fun DebtScreen(
                 Text(
                     "مجموع مانده حساب‌ها",
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Text(
                     displayMoney(totalRemaining),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Text(
                     "تعداد حساب‌ها: ${debts.size}",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             }
         }
@@ -7727,7 +7713,7 @@ private fun DebtScreen(
             "خلاصه قرض و بدهی",
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -7739,8 +7725,8 @@ private fun DebtScreen(
                 shape = financeThemeShape(activeTheme, 16)
             ) {
                 Column(Modifier.padding(12.dp)) {
-                    Text("طلب باقی‌مانده", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
-                    Text(displayMoney(totalClaimRemaining), color = financeThemeIncomeColor(activeTheme), fontWeight = FontWeight.Bold)
+                    Text("طلب باقی‌مانده", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                    Text(displayMoney(totalClaimRemaining), color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                 }
             }
             Card(
@@ -7749,8 +7735,8 @@ private fun DebtScreen(
                 shape = financeThemeShape(activeTheme, 16)
             ) {
                 Column(Modifier.padding(12.dp)) {
-                    Text("بدهی باقی‌مانده", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
-                    Text(displayMoney(totalOwedRemaining), color = financeThemeExpenseColor(activeTheme), fontWeight = FontWeight.Bold)
+                    Text("بدهی باقی‌مانده", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                    Text(displayMoney(totalOwedRemaining), color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -7759,7 +7745,7 @@ private fun DebtScreen(
             "فهرست قرض و بدهی‌ها",
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
         OutlinedTextField(
             value = debtSearch,
@@ -7809,7 +7795,7 @@ private fun DebtScreen(
         }
         Text(
             "نمایش ${filteredDebts.size} مورد از ${debts.size}",
-            color = financeThemeTextSecondary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 12.sp
         )
 
@@ -7825,13 +7811,13 @@ private fun DebtScreen(
                 Text(
                     "هنوز هیچ قرض یا بدهی ثبت نکرده‌ای.",
                     modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 12.dp else if (cardStylePreference == "باز") 22.dp else 18.dp),
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             }
         }
 
         if (debts.isNotEmpty() && filteredDebts.isEmpty()) {
-            Text("موردی با این جست‌وجو یا فیلتر پیدا نشد.", color = financeThemeTextSecondary(activeTheme))
+            Text("موردی با این جست‌وجو یا فیلتر پیدا نشد.", color =LocalFinanceTextColor.current)
         }
 
         filteredDebts.forEach { debt ->
@@ -7851,40 +7837,40 @@ private fun DebtScreen(
                         debt.person,
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Text(
                         debt.type,
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Text(
                         "مبلغ اولیه: ${displayMoney(debt.amount)}",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Text(
                         "پرداخت‌شده: ${displayMoney(debt.paid)}",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Text(
                         "مانده: ${displayMoney(debt.remaining)}",
                         fontWeight = FontWeight.Bold,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     if (debt.note.isNotBlank()) {
                         Text(
                             "توضیحات: ${debt.note}",
-                            color = financeThemeTextSecondary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                     }
 
                     Text(
                         "تاریخ ثبت: ${debt.date}",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     HorizontalDivider()
@@ -7938,7 +7924,7 @@ private fun DebtScreen(
                     ) {
                         Text(
                             "حذف این حساب",
-                            color = financeThemeTextSecondary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                     }
                 }
@@ -8034,7 +8020,7 @@ private fun BankManagementScreen(
                     "افزودن حساب بانکی",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 OutlinedTextField(
@@ -8091,7 +8077,7 @@ private fun BankManagementScreen(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             }
@@ -8109,22 +8095,22 @@ private fun BankManagementScreen(
             ) {
                 Text(
                     "جمع موجودی حساب‌ها",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 Text(
                     displayMoney(totalBankBalance),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 Text(
                     "تعداد حساب‌ها: ${banks.size}",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 if (largestBankBalance > 0L) {
                     Text(
                         "بیشترین موجودی در یک حساب: ${displayMoney(largestBankBalance)}",
-                        color = financeThemeTextSecondary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 12.sp
                     )
                 }
@@ -8132,11 +8118,11 @@ private fun BankManagementScreen(
                 Text(
                     "وضعیت تطبیق موجودی",
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 Text(
                     "حساب‌های بررسی‌شده: ${reconciliationEntries.size} از ${banks.size}",
-                    color = financeThemeTextSecondary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 12.sp
                 )
                 Text(
@@ -8145,14 +8131,13 @@ private fun BankManagementScreen(
                     } else {
                         "حساب‌های دارای اختلاف: $reconciliationMismatchCount"
                     },
-                    color = if (reconciliationMismatchCount == 0) financeThemeIncomeColor(activeTheme)
-                    else financeThemeExpenseColor(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontWeight = FontWeight.SemiBold
                 )
                 if (reconciliationEntries.isNotEmpty()) {
                     Text(
                         "جمع اختلاف حساب‌های بررسی‌شده: ${displayMoney(totalReconciliationDifference)}",
-                        color = financeThemeTextSecondary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 12.sp
                     )
                 }
@@ -8163,7 +8148,7 @@ private fun BankManagementScreen(
             "حساب‌های بانکی",
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         OutlinedTextField(
@@ -8198,12 +8183,12 @@ private fun BankManagementScreen(
         if (banks.isEmpty()) {
             Text(
                 "هنوز حساب بانکی ثبت نشده است.",
-                color = financeThemeTextSecondary(activeTheme)
+                color =LocalFinanceTextColor.current
             )
         } else if (filteredBanks.isEmpty()) {
             Text(
                 "حسابی با این عبارت پیدا نشد.",
-                color = financeThemeTextSecondary(activeTheme)
+                color =LocalFinanceTextColor.current
             )
         }
 
@@ -8224,7 +8209,7 @@ private fun BankManagementScreen(
                         bank.name,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     val share = if (totalBankBalance > 0L) {
@@ -8232,7 +8217,7 @@ private fun BankManagementScreen(
                     } else 0f
                     Text(
                         "سهم از مجموع موجودی: ${(share * 100).toInt()}٪",
-                        color = financeThemeTextSecondary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontSize = 12.sp
                     )
                     LinearProgressIndicator(
@@ -8245,7 +8230,7 @@ private fun BankManagementScreen(
                     if (bank.accountNumber.isNotBlank()) {
                         Text(
                             "شماره حساب: ${bank.accountNumber}",
-                            color = financeThemeTextSecondary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                     }
 
@@ -8287,8 +8272,7 @@ private fun BankManagementScreen(
                                 difference < 0L -> "موجودی واقعی ${displayMoney(kotlin.math.abs(difference))} کمتر است."
                                 else -> "موجودی ثبت‌شده و واقعی برابرند."
                             },
-                            color = if (difference == 0L) financeThemeIncomeColor(activeTheme)
-                            else financeThemeExpenseColor(activeTheme),
+                            color =LocalFinanceTextColor.current,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp
                         )
@@ -8343,7 +8327,7 @@ private fun BankManagementScreen(
                     ) {
                         Text(
                             "حذف حساب بانکی",
-                            color = MaterialTheme.colorScheme.error
+                            color =LocalFinanceTextColor.current
                         )
                     }
                 }
@@ -8420,7 +8404,7 @@ private fun SavingsScreen(
                     "ایجاد هدف پس‌انداز",
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 OutlinedTextField(
@@ -8472,7 +8456,7 @@ private fun SavingsScreen(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             }
@@ -8485,10 +8469,10 @@ private fun SavingsScreen(
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text("نمای کلی پس‌انداز", color = financeThemeTextSecondary(activeTheme), fontWeight = FontWeight.Bold)
-                Text("مجموع هدف‌ها: ${displayMoney(totalGoalTarget)}", color = financeThemeTextPrimary(activeTheme))
-                Text("مجموع پس‌اندازشده: ${displayMoney(totalGoalSaved)}", color = financeThemeIncomeColor(activeTheme), fontWeight = FontWeight.Bold)
-                Text("مبلغ باقی‌مانده تا همه هدف‌ها: ${displayMoney(totalGoalRemaining)}", color = financeThemeTextSecondary(activeTheme))
+                Text("نمای کلی پس‌انداز", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                Text("مجموع هدف‌ها: ${displayMoney(totalGoalTarget)}", color =LocalFinanceTextColor.current)
+                Text("مجموع پس‌اندازشده: ${displayMoney(totalGoalSaved)}", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                Text("مبلغ باقی‌مانده تا همه هدف‌ها: ${displayMoney(totalGoalRemaining)}", color =LocalFinanceTextColor.current)
                 val overallProgress = if (totalGoalTarget > 0L) (totalGoalSaved.toFloat() / totalGoalTarget.toFloat()).coerceIn(0f, 1f) else 0f
                 LinearProgressIndicator(
                     progress = overallProgress,
@@ -8496,7 +8480,7 @@ private fun SavingsScreen(
                     color = activeTheme.primary,
                     trackColor = activeTheme.secondary.copy(alpha = 0.18f)
                 )
-                Text("پیشرفت کلی: ${(overallProgress * 100).toInt()}٪", color = financeThemeTextPrimary(activeTheme), fontSize = 12.sp)
+                Text("پیشرفت کلی: ${(overallProgress * 100).toInt()}٪", color =LocalFinanceTextColor.current, fontSize = 12.sp)
             }
         }
 
@@ -8504,7 +8488,7 @@ private fun SavingsScreen(
             "هدف‌های پس‌انداز من",
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
         OutlinedTextField(
             value = goalSearch,
@@ -8536,7 +8520,7 @@ private fun SavingsScreen(
         }
         Text(
             "نمایش ${filteredGoals.size} هدف از ${goals.size}",
-            color = financeThemeTextSecondary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 12.sp
         )
 
@@ -8552,13 +8536,13 @@ private fun SavingsScreen(
                 Text(
                     "هنوز هدفی ثبت نکرده‌ای.",
                     modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 12.dp else if (cardStylePreference == "باز") 22.dp else 18.dp),
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             }
         }
 
         if (goals.isNotEmpty() && filteredGoals.isEmpty()) {
-            Text("هدفی با این عنوان پیدا نشد.", color = financeThemeTextSecondary(activeTheme))
+            Text("هدفی با این عنوان پیدا نشد.", color =LocalFinanceTextColor.current)
         }
 
         filteredGoals.forEach { goal ->
@@ -8582,22 +8566,22 @@ private fun SavingsScreen(
                         goal.title,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Text(
                         "مبلغ هدف: ${displayMoney(goal.target)}",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Text(
                         "پس‌انداز شده: ${displayMoney(goal.saved)}",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Text(
                         "مانده تا هدف: ${displayMoney((goal.target - goal.saved).coerceAtLeast(0L))}",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     LinearProgressIndicator(
@@ -8611,7 +8595,7 @@ private fun SavingsScreen(
 
                     Text(
                         "پیشرفت: ${(progress * 100).toInt()}٪",
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     OutlinedTextField(
@@ -8680,7 +8664,7 @@ private fun SavingsScreen(
                     ) {
                         Text(
                             "حذف این هدف",
-                            color = financeThemeTextSecondary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                     }
                 }
@@ -8750,7 +8734,7 @@ private fun ReportScreen(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.End,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         Card(
@@ -8768,16 +8752,16 @@ private fun ReportScreen(
                 Text(
                     "خلاصه عملکرد ماه",
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 Text(
                     "مجموع درآمد: ${displayMoney(income)}",
-                    color = financeThemeIncomeColor(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 Text(
                     "مجموع هزینه: ${displayMoney(expenses)}",
-                    color = financeThemeExpenseColor(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 HorizontalDivider(color = financeThemeTextSecondary(activeTheme))
@@ -8785,30 +8769,26 @@ private fun ReportScreen(
                 Text(
                     "مانده نهایی: ${displayMoney(balance)}",
                     fontWeight = FontWeight.Bold,
-                    color = if (balance >= 0) {
-                        financeThemeIncomeColor(activeTheme)
-                    } else {
-                        financeThemeExpenseColor(activeTheme)
-                    }
+                    color =LocalFinanceTextColor.current
                 )
 
                 Text(
                     "تعداد تراکنش‌ها: ${transactions.size}",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 Text(
                     "میانگین هر هزینه: ${displayMoney(averageExpense)}",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 Text(
                     "تعداد درآمدها: ${incomeTransactions.size}  |  تعداد هزینه‌ها: ${expenseTransactions.size}",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 if (highestExpense != null) {
                     HorizontalDivider(color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.25f))
                     Text(
                         "بیشترین هزینه: ${highestExpense.category} — ${displayMoney(highestExpense.amount)}",
-                        color = financeThemeExpenseColor(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -8828,7 +8808,7 @@ private fun ReportScreen(
                 ) {
                     Text(
                         "پنج دسته پرهزینه ماه",
-                        color = financeThemeTextPrimary(activeTheme),
+                        color =LocalFinanceTextColor.current,
                         fontWeight = FontWeight.Bold
                     )
                     categoryTotals.forEachIndexed { index, pair ->
@@ -8840,12 +8820,12 @@ private fun ReportScreen(
                             ) {
                                 Text(
                                     "${index + 1}. ${pair.first}",
-                                    color = financeThemeTextPrimary(activeTheme),
+                                    color =LocalFinanceTextColor.current,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
                                     displayMoney(pair.second),
-                                    color = financeThemeExpenseColor(activeTheme),
+                                    color =LocalFinanceTextColor.current,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -8857,7 +8837,7 @@ private fun ReportScreen(
                             )
                             Text(
                                 "${(share * 100).toInt()}٪ از کل هزینه‌های ماه",
-                                color = financeThemeTextSecondary(activeTheme),
+                                color =LocalFinanceTextColor.current,
                                 fontSize = 11.sp
                             )
                         }
@@ -8880,7 +8860,7 @@ private fun ReportScreen(
             "جزئیات تراکنش‌های این ماه",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         Row(
@@ -8923,7 +8903,7 @@ private fun ReportScreen(
 
         Text(
             "نمایش ${visibleTransactions.size} از ${transactions.size} تراکنش",
-            color = financeThemeTextSecondary(activeTheme),
+            color =LocalFinanceTextColor.current,
             fontSize = 12.sp
         )
 
@@ -8939,7 +8919,7 @@ private fun ReportScreen(
                 Text(
                     "هنوز تراکنشی در این ماه ثبت نشده است.",
                     modifier = Modifier.padding(reportPadding),
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             }
         } else {
@@ -8965,28 +8945,28 @@ private fun ReportScreen(
                         Text(
                             item.type,
                             fontWeight = FontWeight.Bold,
-                            color = if (item.type == "درآمد") Green else Red
+                            color =LocalFinanceTextColor.current
                         )
 
                         Text(
                             "مبلغ: ${displayMoney(item.amount)}",
-                            color = financeThemeTextPrimary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                         Text(
                             "دسته‌بندی: ${item.category}",
-                            color = financeThemeTextSecondary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
 
                         if (item.note.isNotBlank()) {
                             Text(
                                 "توضیحات: ${item.note}",
-                                color = financeThemeTextSecondary(activeTheme)
+                                color =LocalFinanceTextColor.current
                             )
                         }
 
                         Text(
                             "تاریخ: ${displayDate(item.date)}",
-                            color = financeThemeTextSecondary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
                     }
                 }
@@ -9209,7 +9189,7 @@ private fun BackupScreen(
             "پشتیبان‌گیری اطلاعات",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         Card(
@@ -9224,16 +9204,16 @@ private fun BackupScreen(
             ) {
                 Text(
                     "از اطلاعات مالی و تنظیمات برنامه یک فایل پشتیبان تهیه کن.",
-                    color = financeThemeTextPrimary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     "فایل شامل تراکنش‌ها، حساب‌ها، دسته‌بندی‌ها، پس‌انداز، قرض و بدهی و تنظیمات شخصی‌سازی است.",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
                 Text(
                     "پشتیبان فقط با انتخاب خودت ذخیره می‌شود. فایل را در محل امن نگه دار؛ ممکن است اطلاعات مالی خصوصی داشته باشد.",
-                    color = financeThemeTextSecondary(activeTheme),
+                    color =LocalFinanceTextColor.current,
                     fontSize = 12.sp
                 )
             }
@@ -9283,7 +9263,7 @@ private fun BackupScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(Icons.Default.Info, contentDescription = null, tint = activeTheme.primary)
-                    Text(message, color = financeThemeTextPrimary(activeTheme))
+                    Text(message, color =LocalFinanceTextColor.current)
                 }
             }
         }
@@ -9304,7 +9284,7 @@ private fun BackupScreen(
                 Icon(Icons.Default.Warning, contentDescription = null, tint = financeThemeExpenseColor(activeTheme))
                 Text(
                 "مهم: بازیابی، اطلاعات فعلی را جایگزین می‌کند. قبل از ادامه، تاریخ و نام فایل را بررسی کن و اگر اطلاعات فعلی برایت مهم است، ابتدا یک نسخه پشتیبان جداگانه بگیر.",
-                color = financeThemeTextSecondary(activeTheme)
+                color =LocalFinanceTextColor.current
             )
             }
         }
@@ -9317,13 +9297,13 @@ private fun BackupScreen(
             title = {
                 Text(
                     "تأیید بازیابی",
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             },
             text = {
                 Text(
                     "با انتخاب فایل، ابتدا اعتبار و سلامت پایگاه داده بررسی می‌شود. اگر فایل معتبر باشد، اطلاعات مالی فعلی با نسخه داخل فایل جایگزین خواهد شد. مطمئنی؟",
-                    color = financeThemeTextSecondary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
             },
             confirmButton = {
@@ -9335,7 +9315,7 @@ private fun BackupScreen(
                 ) {
                     Text(
                         "ادامه",
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             },
@@ -9345,7 +9325,7 @@ private fun BackupScreen(
                 ) {
                     Text(
                         "انصراف",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             },
@@ -10053,7 +10033,7 @@ private fun SmartSupportScreen(
             ) {
                 Text(
                     "پشتیبانی هوشمند",
-                    color = supportText,
+                    color =LocalFinanceTextColor.current,
                     fontSize = 21.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.End
@@ -10074,7 +10054,7 @@ private fun SmartSupportScreen(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     "پشتیبانی هوشمند",
-                    color = supportText,
+                    color =LocalFinanceTextColor.current,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -10123,10 +10103,10 @@ private fun SmartSupportScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("سلام!", color = supportGreen, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("سلام!", color =LocalFinanceTextColor.current, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                         Text(
                             "هر سوالی درباره برنامه دارید از من بپرسید",
-                            color = supportText,
+                            color =LocalFinanceTextColor.current,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
@@ -10172,8 +10152,8 @@ private fun SmartSupportScreen(
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("سؤالات پرتکرار", color = supportText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = supportMutedText, fontSize = 12.sp)
+                        Text("سؤالات پرتکرار", color =LocalFinanceTextColor.current, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color =LocalFinanceTextColor.current, fontSize = 12.sp)
                     }
                     Icon(
                         if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -10213,7 +10193,7 @@ private fun SmartSupportScreen(
                                         Text(
                                             tile.first,
                                             modifier = Modifier.weight(1f),
-                                            color = supportText,
+                                            color =LocalFinanceTextColor.current,
                                             fontSize = 12.5.sp,
                                             fontWeight = FontWeight.Bold,
                                             textAlign = TextAlign.End,
@@ -10252,8 +10232,8 @@ private fun SmartSupportScreen(
                         Icon(Icons.Default.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("هر سؤالی دارید، همین‌جا بپرسید...", color = supportText, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("من اینجا هستم تا کمکتان کنم 💚", color = supportMutedText, fontSize = 12.sp)
+                        Text("هر سؤالی دارید، همین‌جا بپرسید...", color =LocalFinanceTextColor.current, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("من اینجا هستم تا کمکتان کنم 💚", color =LocalFinanceTextColor.current, fontSize = 12.sp)
                     }
                 }
             }
@@ -10268,7 +10248,7 @@ private fun SmartSupportScreen(
             ) {
                 Text(
                     "گفت‌وگو",
-                    color = supportText,
+                    color =LocalFinanceTextColor.current,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -10285,7 +10265,7 @@ private fun SmartSupportScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(5.dp))
-                    Text("گفت‌وگوی جدید", color = supportDarkGreen, fontWeight = FontWeight.Bold)
+                    Text("گفت‌وگوی جدید", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                 }
             }
             Column(
@@ -10315,7 +10295,7 @@ private fun SmartSupportScreen(
                             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                                 Text(
                                     question,
-                                    color = supportText,
+                                    color =LocalFinanceTextColor.current,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     lineHeight = 24.sp
@@ -10323,7 +10303,7 @@ private fun SmartSupportScreen(
                                 Text(
                                     "✓✓",
                                     modifier = Modifier.align(Alignment.End),
-                                    color = supportDarkGreen,
+                                    color =LocalFinanceTextColor.current,
                                     fontSize = 11.sp
                                 )
                             }
@@ -10366,7 +10346,7 @@ private fun SmartSupportScreen(
                             ) {
                                 Text(
                                     answer,
-                                    color = supportText,
+                                    color =LocalFinanceTextColor.current,
                                     fontSize = 14.sp,
                                     lineHeight = 22.sp
                                 )
@@ -10381,7 +10361,7 @@ private fun SmartSupportScreen(
                                     ) {
                                         Text(
                                             "مشاهده بخش مرتبط  ›",
-                                            color = supportDarkGreen,
+                                            color =LocalFinanceTextColor.current,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -10433,7 +10413,7 @@ private fun SmartSupportScreen(
                     ) {
                         Icon(Icons.Default.CloudOff, contentDescription = "پاسخگوی آفلاین", tint = supportText, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(9.dp))
-                        Text("پاسخگوی آفلاین", color = supportText, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text("پاسخگوی آفلاین", color =LocalFinanceTextColor.current, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                         Spacer(Modifier.width(9.dp))
                         Box(Modifier.size(9.dp).background(supportGreen, CircleShape))
                     }
@@ -10469,7 +10449,7 @@ private fun SmartSupportScreen(
                         value = searchText,
                         onValueChange = { searchText = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("سوال خود را بنویسید...", color = supportMutedText) },
+                        placeholder = { Text("سوال خود را بنویسید...", color =LocalFinanceTextColor.current) },
                         singleLine = true,
                         maxLines = 1,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
@@ -10584,12 +10564,12 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
             style = MaterialTheme.typography.headlineSmall,
             letterSpacing = 0.1.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         Text(
             "برای تشخیص پیامک هر بانک، کلمات و محدوده مبلغ را مشخص کن.",
-            color = financeThemeTextSecondary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         if (rulesResult.isFailure) {
@@ -10597,7 +10577,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                 "خطا در خواندن تنظیمات بانک‌ها: ${
                     rulesResult.exceptionOrNull()?.message ?: "خطای نامشخص"
                 }",
-                color = financeThemeTextSecondary(activeTheme)
+                color =LocalFinanceTextColor.current
             )
         }
 
@@ -10617,7 +10597,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     if (editingId > 0) "ویرایش بانک"
                     else "افزودن یا تنظیم بانک",
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 OutlinedTextField(
@@ -10686,7 +10666,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     colors = fieldColors
                 )
 
-                Text("واحد مبلغ", color = financeThemeTextPrimary(activeTheme))
+                Text("واحد مبلغ", color =LocalFinanceTextColor.current)
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -10736,7 +10716,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                 Text(
                     "آزمایش تنظیمات با پیامک نمونه",
                     fontWeight = FontWeight.Bold,
-                    color = financeThemeTextPrimary(activeTheme)
+                    color =LocalFinanceTextColor.current
                 )
 
                 OutlinedTextField(
@@ -10818,10 +10798,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                 if (testResult.isNotBlank()) {
                     Text(
                         testResult,
-                        color = if (testResult.startsWith("تشخیص موفق"))
-                            financeThemeIncomeColor(activeTheme)
-                        else
-                            financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
 
@@ -10832,7 +10809,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                 ) {
                     Text(
                         "فعال بودن تشخیص پیامک",
-                        color = financeThemeTextSecondary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
 
                     Switch(
@@ -10905,7 +10882,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                 if (message.isNotBlank()) {
                     Text(
                         message,
-                        color = financeThemeTextPrimary(activeTheme)
+                        color =LocalFinanceTextColor.current
                     )
                 }
             }
@@ -10916,7 +10893,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
             style = MaterialTheme.typography.titleLarge,
             letterSpacing = 0.1.sp,
             fontWeight = FontWeight.Bold,
-            color = financeThemeTextPrimary(activeTheme)
+            color =LocalFinanceTextColor.current
         )
 
         rules.groupBy { it.bankName }.forEach { (groupBankName, bankRules) ->
@@ -10940,7 +10917,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                         Text(
                             groupBankName,
                             fontWeight = FontWeight.Bold,
-                            color = financeThemeTextPrimary(activeTheme)
+                            color =LocalFinanceTextColor.current
                         )
 
                         Switch(
@@ -11001,16 +10978,16 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                                         else
                                             "قانون سفارشی",
                                         fontWeight = FontWeight.Bold,
-                                        color = financeThemeTextPrimary(activeTheme)
+                                        color =LocalFinanceTextColor.current
                                     )
 
                                     Text(
                                         "واحد مبلغ: ${rule.unit}",
-                                        color = financeThemeTextSecondary(activeTheme)
+                                        color =LocalFinanceTextColor.current
                                     )
                                     Text(
                                         if (rule.enabled) "فعال" else "غیرفعال",
-                                        color = financeThemeTextSecondary(activeTheme)
+                                        color =LocalFinanceTextColor.current
                                     )
 
                                     
