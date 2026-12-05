@@ -9549,7 +9549,6 @@ internal fun smartSupportDestination(question: String): String? {
         .replace('ك', 'ک')
         .replace('أ', 'ا')
         .replace('إ', 'ا')
-        .replace('آ', 'ا')
         .replace('ؤ', 'و')
         .replace('ئ', 'ی')
         .replace("‌", " ")
