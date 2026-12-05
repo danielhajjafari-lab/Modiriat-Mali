@@ -81,24 +81,24 @@ class ThemePresetTest {
     }
 
     @Test
-    fun buttonForegroundAlwaysMatchesTheThemeTextColorOnPrimary() {
+    fun buttonForegroundUsesReadableMonochromeTextOnPrimary() {
         appThemePresets.forEach { theme ->
-            assertEquals(
-                "${theme.id}: button text follows the theme",
-                financeThemeTextPrimary(theme),
-                financeThemeOnPrimary(theme)
-            )
+            val foreground = financeThemeOnPrimary(theme)
+            assertTrue("${theme.id}: primary button text is black or white",
+                foreground == Color.Black || foreground == Color.White)
+            assertTrue("${theme.id}: primary button text contrast",
+                contrastRatio(foreground, theme.primary) >= 4.5)
         }
     }
 
     @Test
-    fun buttonForegroundAlwaysMatchesTheThemeTextColorOnSecondary() {
+    fun buttonForegroundUsesReadableMonochromeTextOnSecondary() {
         appThemePresets.forEach { theme ->
-            assertEquals(
-                "${theme.id}: button text follows the theme",
-                financeThemeTextPrimary(theme),
-                financeThemeOnSecondary(theme)
-            )
+            val foreground = financeThemeOnSecondary(theme)
+            assertTrue("${theme.id}: secondary button text is black or white",
+                foreground == Color.Black || foreground == Color.White)
+            assertTrue("${theme.id}: secondary button text contrast",
+                contrastRatio(foreground, theme.secondary) >= 4.5)
         }
     }
 
