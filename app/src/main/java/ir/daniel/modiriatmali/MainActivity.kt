@@ -3588,20 +3588,8 @@ Row(
     Text(
         "تراکنش‌های اخیر",
         modifier = Modifier
-            .clip(
-                when (activeTheme.id) {
-                    "royal" -> RoundedCornerShape(10.dp)
-                    "neon" -> RoundedCornerShape(14.dp)
-                    else -> RoundedCornerShape(10.dp)
-                }
-            )
-            .background(
-                when (activeTheme.id) {
-                    "royal" -> Color(0xFF21190F)
-                    "neon" -> Color(0xFF111B32)
-                    else -> activeTheme.primary.copy(alpha = 0.07f)
-                }
-            )
+            .clip(RoundedCornerShape(12.dp))
+            .background(activeTheme.primary.copy(alpha = 0.08f))
             .padding(horizontal = if (compactHome) 7.dp else 10.dp, vertical = if (compactHome) 5.dp else 7.dp),
         color = financeThemeTextPrimary(activeTheme),
         fontWeight = FontWeight.Bold,
@@ -3634,36 +3622,16 @@ Row(
                 )
             },
             modifier = Modifier.heightIn(min = if (compactHome) 36.dp else 42.dp),
-            shape = when (activeTheme.id) {
-                "royal" -> RoundedCornerShape(12.dp)
-                "neon" -> RoundedCornerShape(16.dp)
-                else -> FilterChipDefaults.shape
-            },
+            shape = RoundedCornerShape(14.dp),
             colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = when (activeTheme.id) {
-                    "royal" -> Color(0xFF49350D)
-                    "neon" -> Color(0xFF103C49)
-                    else -> chipColor.copy(alpha = 0.18f)
-                },
+                selectedContainerColor = chipColor.copy(alpha = 0.16f),
                 selectedLabelColor = chipColor,
-                containerColor = when (activeTheme.id) {
-                    "royal" -> Color(0xFF21190F)
-                    "neon" -> Color(0xFF111B32)
-                    else -> activeTheme.surface
-                },
-                labelColor = activeTheme.secondary
+                containerColor = activeTheme.surface,
+                labelColor = financeThemeTextSecondary(activeTheme)
             ),
             border = androidx.compose.foundation.BorderStroke(
-                width = when {
-                    selected && (activeTheme.id == "royal" || activeTheme.id == "neon") -> 2.dp
-                    activeTheme.id == "royal" || activeTheme.id == "neon" -> 1.2.dp
-                    else -> 1.dp
-                },
-                color = if (selected) {
-                    chipColor
-                } else {
-                    activeTheme.primary.copy(alpha = 0.35f)
-                }
+                width = if (selected) 1.5.dp else 1.dp,
+                color = if (selected) chipColor else activeTheme.primary.copy(alpha = 0.22f)
             )
         )
     }
@@ -5748,15 +5716,10 @@ private fun BudgetScreen(
                     progress = { progress },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(if (activeTheme.id == "royal" || activeTheme.id == "neon") 13.dp else 10.dp),
-                    color = if (overBudget) {
-                        activeTheme.secondary
-                    } else {
-                        activeTheme.primary
-                    },
-                    trackColor = activeTheme.secondary.copy(
-                        alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.15f
-                    )
+                        .height(10.dp),
+                    color = if (overBudget) financeThemeExpenseColor(activeTheme)
+                    else financeThemeIncomeColor(activeTheme),
+                    trackColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.16f)
                 )
 
                 if (overBudget) {
@@ -5777,11 +5740,11 @@ private fun BudgetScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                activeTheme.secondary.copy(alpha = 0.15f),
+                                financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f),
                                 financeThemeShape(activeTheme, 12)
                             )
                             .padding(12.dp),
-                        color = financeThemeTextSecondary(activeTheme),
+                        color = financeThemeExpenseColor(activeTheme),
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
