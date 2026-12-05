@@ -4523,7 +4523,7 @@ private fun TransactionAuditScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            shape = financeThemeShape(activeTheme, 18)
+            shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
         ) {
             Row(
@@ -4732,7 +4732,7 @@ private fun CategoryManager(
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            shape = financeThemeShape(activeTheme, 18)
+            shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
         ) {
             Column(
@@ -7512,7 +7512,7 @@ private fun DebtScreen(
                 containerColor = activeTheme.surface
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 20)
+            shape = financeThemeShape(activeTheme, 20),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
         ) {
             Column(
@@ -7627,7 +7627,7 @@ private fun DebtScreen(
                 containerColor = activeTheme.surface
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 18)
+            shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
         ) {
             Column(
@@ -7771,7 +7771,7 @@ private fun DebtScreen(
                     containerColor = activeTheme.surface
                 ),
                 modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 18)
+                shape = financeThemeShape(activeTheme, 18),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
             ) {
                 Column(
@@ -8340,7 +8340,7 @@ private fun SavingsScreen(
                 containerColor = activeTheme.surface
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 20)
+            shape = financeThemeShape(activeTheme, 20),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
         ) {
             Column(
@@ -8412,7 +8412,7 @@ private fun SavingsScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            shape = financeThemeShape(activeTheme, 18)
+            shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -8502,7 +8502,7 @@ private fun SavingsScreen(
                     containerColor = activeTheme.surface
                 ),
                 modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 18)
+                shape = financeThemeShape(activeTheme, 18),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
             ) {
                 Column(
