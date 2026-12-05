@@ -5438,6 +5438,55 @@ private fun QuickAction(
     cardPadding: Dp = 16.dp,
     onClick: () -> Unit
 ) {
+    val accent = when {
+        label.contains("درآمد") -> if (themeId == "light") Color(0xFF2E7D32) else Color(0xFF36D399)
+        label.contains("هزینه") -> if (themeId == "light") Color(0xFFC62828) else Color(0xFFFF647C)
+        else -> tint
+    }
+    val shape = RoundedCornerShape(18.dp)
+    val isLight = themeId == "light"
+    Card(
+        modifier = modifier
+            .shadow(3.dp, shape, ambientColor = accent.copy(alpha = 0.10f))
+            .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = activeQuickActionSurface(isLight)),
+        shape = shape,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .background(accent.copy(alpha = if (isLight) 0.045f else 0.09f))
+                .padding(
+                    vertical = (cardPadding + 4.dp).coerceIn(12.dp, 26.dp),
+                    horizontal = (cardPadding * 0.75f).coerceIn(8.dp, 18.dp)
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(48.dp).background(accent.copy(alpha = 0.13f), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(25.dp))
+            }
+            Text(label, color = if (isLight) Color(0xFF202020) else Color(0xFFF4F4F4), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+private fun activeQuickActionSurface(isLight: Boolean): Color =
+    if (isLight) Color.White else Color(0xFF141414)
+
+@Composable
+private fun QuickAction(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    modifier: Modifier,
+    themeId: String,
+    cardPadding: Dp = 16.dp,
+    onClick: () -> Unit
+) {
     val isIncome = label.contains("درآمد")
     val isRoyal = themeId == "royal"
     val isNeon = themeId == "neon"
@@ -6492,93 +6541,27 @@ private fun EmptyCard(
     message: String,
     activeTheme: AppThemePreset
 ) {
-    val isRoyal = activeTheme.id == "royal"
-    val isNeon = activeTheme.id == "neon"
-    val isLight = activeTheme.id == "light" || activeTheme.id == "ocean"
-    val isGlass = activeTheme.id == "glass"
-    val isPurple = activeTheme.id == "purple"
-    val isForest = activeTheme.id == "forest"
-    val isTech = activeTheme.id == "tech"
-    val emptyIcon = when (activeTheme.id) {
-        "royal" -> Icons.Default.AccountBalance
-        "neon" -> Icons.Default.Search
-        "light" -> Icons.Default.Inbox
-        "glass" -> Icons.Default.AutoAwesome
-        "ocean" -> Icons.Default.Waves
-        "purple" -> Icons.Default.FavoriteBorder
-        "forest" -> Icons.Default.Eco
-        "tech" -> Icons.Default.Memory
-        else -> Icons.Default.ReceiptLong
-    }
-    val cardShape = when {
-        isRoyal -> financeThemeShape(activeTheme, 18)
-        isNeon -> financeThemeShape(activeTheme, 26)
-        isLight -> financeThemeShape(activeTheme, 16)
-        isGlass -> financeThemeShape(activeTheme, 30)
-        isPurple -> financeThemeShape(activeTheme, 32)
-        isForest -> financeThemeShape(activeTheme, 14)
-        isTech -> financeThemeShape(activeTheme, 9)
-        else -> financeThemeShape(activeTheme, 24)
-    }
-
+    val isLight = activeTheme.id == "light"
+    val accent = activeTheme.primary
+    val shape = RoundedCornerShape(20.dp)
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isRoyal || isNeon || isGlass) Color.Transparent else activeTheme.surface
-        ),
-        shape = cardShape,
-        border = BorderStroke(
-            if (isRoyal || isNeon || isGlass) 1.6.dp else 1.dp,
-            activeTheme.primary.copy(alpha = if (isRoyal || isNeon || isGlass) 0.75f else 0.35f)
-        )
+        colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+        shape = shape,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    if (isRoyal) Brush.linearGradient(
-                        listOf(Color(0xFF30240E), Color(0xFF17130D), Color(0xFF100E0B))
-                    ) else if (isNeon) Brush.linearGradient(
-                        listOf(Color(0xFF123747), Color(0xFF111B32), Color(0xFF0B1020))
-                    ) else if (isGlass) Brush.linearGradient(
-                        listOf(Color(0xFF44366F), Color(0xFF20284C))
-                    ) else if (isPurple) Brush.linearGradient(
-                        listOf(Color(0xFF70439A), Color(0xFF41265F), Color(0xFF211637))
-                    ) else if (isForest) Brush.linearGradient(
-                        listOf(Color(0xFF596B18), Color(0xFF2C3918), Color(0xFF151D12))
-                    ) else if (isTech) Brush.linearGradient(
-                        listOf(Color(0xFF2456B5), Color(0xFF29236F), Color(0xFF11152F))
-                    ) else Brush.linearGradient(
-                        listOf(activeTheme.surface, if (isLight) Color(0xFFF1F8F2) else activeTheme.surface)
-                    )
-                )
-                .padding(vertical = 30.dp, horizontal = 18.dp),
+            modifier = Modifier.fillMaxWidth()
+                .background(accent.copy(alpha = if (isLight) 0.035f else 0.07f))
+                .padding(vertical = 28.dp, horizontal = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
-                modifier = Modifier
-                    .size(if (isRoyal || isNeon || isGlass) 64.dp else 58.dp)
-                    .background(
-                        activeTheme.primary.copy(alpha = if (isRoyal || isGlass) 0.20f else 0.12f),
-                        when {
-                            isRoyal -> financeThemeShape(activeTheme, 16)
-                            isGlass -> financeThemeShape(activeTheme, 20)
-                            else -> CircleShape
-                        }
-                    )
-                    .then(
-                        if (isNeon) Modifier.border(1.5.dp, activeTheme.primary.copy(alpha = 0.8f), CircleShape)
-                        else Modifier
-                    ),
+                modifier = Modifier.size(60.dp).background(accent.copy(alpha = 0.12f), RoundedCornerShape(18.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    emptyIcon,
-                    contentDescription = null,
-                    tint = activeTheme.primary,
-                    modifier = Modifier.size(if (isRoyal || isNeon) 32.dp else 30.dp)
-                )
+                Icon(Icons.Default.Inbox, contentDescription = null, tint = accent, modifier = Modifier.size(30.dp))
             }
             Text(
                 message,
