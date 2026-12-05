@@ -9798,8 +9798,13 @@ private fun SmartSupportScreen(
             .replace('ۀ', 'ه')
             .replace('ة', 'ه')
             .replace("‌", " ")
-            .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.\\\\-_/]+"), " ")
-            .replace(Regex("\\\\s+"), " ")
+            .replace('أ', 'ا')
+            .replace('إ', 'ا')
+            .replace('آ', 'ا')
+            .replace('ؤ', 'و')
+            .replace('ئ', 'ی')
+            .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.\\-_/]+"), " ")
+            .replace(Regex("\\s+"), " ")
 
     fun canonicalSupportWord(rawWord: String): String {
         val word = rawWord.trim()
@@ -10119,7 +10124,11 @@ private fun SmartSupportScreen(
                         Triple("چطور برای پس‌انداز هدف بسازم؟", Icons.Default.TrackChanges, "چطور برای پس‌انداز هدف بسازم؟"),
                         Triple("چطور گزارش PDF بگیرم؟", Icons.Default.PictureAsPdf, "چطور گزارش PDF بگیرم؟"),
                         Triple("چطور تراکنش را ویرایش یا حذف کنم؟", Icons.Default.Edit, "چطور تراکنش قبلی را ویرایش یا حذف کنم؟"),
-                        Triple("چطور یک تراکنش را پیدا کنم؟", Icons.Default.Search, "چطور تراکنش قبلی را پیدا کنم؟")
+                        Triple("چطور یک تراکنش را پیدا کنم؟", Icons.Default.Search, "چطور تراکنش قبلی را پیدا کنم؟"),
+                        Triple("چطور هزینه ثبت کنم؟", Icons.Default.AccountBalanceWallet, "چطور هزینه جدید ثبت کنم؟"),
+                        Triple("چطور قرض یا بدهی ثبت کنم؟", Icons.Default.People, "چطور قرض و بدهی ثبت کنم؟"),
+                        Triple("چطور بودجه ماهانه تعیین کنم؟", Icons.Default.PieChart, "چطور بودجه ماهانه تعیین کنم؟"),
+                        Triple("چطور حالت روشن یا تیره را عوض کنم؟", Icons.Default.Settings, "چطور حالت روشن یا تیره را انتخاب کنم؟")
                     )
                     faqTiles.chunked(2).forEach { pair ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
