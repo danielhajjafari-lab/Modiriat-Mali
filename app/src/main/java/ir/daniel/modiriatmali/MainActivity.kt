@@ -3118,22 +3118,10 @@ if (dailyBudgetLimit > 0L) {
                 .fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        colors = when {
-                            budgetRoyal -> listOf(
-                                Color(0xFF38290B),
-                                Color(0xFF21190F),
-                                Color(0xFF100D08)
-                            )
-                            budgetNeon -> listOf(
-                                Color(0xFF12364A),
-                                Color(0xFF111B32),
-                                Color(0xFF070B18)
-                            )
-                            else -> listOf(
-                                activeTheme.surface,
-                                activeTheme.background
-                            )
-                        }
+                        colors = listOf(
+                            activeTheme.surface,
+                            activeTheme.background
+                        )
                     )
                 )
                 .padding(18.dp),
@@ -3145,11 +3133,7 @@ if (dailyBudgetLimit > 0L) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = when {
-                        budgetRoyal -> Icons.Default.AccountBalance
-                        budgetNeon -> Icons.Default.Speed
-                        else -> Icons.Default.PieChart
-                    },
+                    imageVector = Icons.Default.PieChart,
                     contentDescription = "بودجه روزانه",
                     tint = activeTheme.primary,
                     modifier = Modifier.size(27.dp)
@@ -3183,7 +3167,7 @@ if (dailyBudgetLimit > 0L) {
                 progress = { budgetProgress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(if (budgetNeon) 13.dp else 10.dp),
+                    .height(10.dp),
                 color = budgetColor,
                 trackColor = activeTheme.secondary.copy(alpha = 0.22f)
             )
