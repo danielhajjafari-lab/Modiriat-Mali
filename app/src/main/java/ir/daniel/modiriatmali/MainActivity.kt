@@ -2028,7 +2028,7 @@ if (pendingSmsToCategorize != null) {
                         unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
+                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
                         unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
@@ -2379,6 +2379,7 @@ val appColorScheme = if (activeTheme.id == "light") {
 CompositionLocalProvider(
     LocalCurrency provides currency,
     LocalDateFormat provides dateFormat,
+    LocalFinanceTextColor provides financeThemeTextPrimary(activeTheme),
     LocalDensity provides androidx.compose.ui.unit.Density(
         density = LocalDensity.current.density,
         fontScale = appFontScale
@@ -2436,7 +2437,7 @@ if (pendingPrivatePage != null) {
                         unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
+                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
                         unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
@@ -3864,7 +3865,7 @@ alerts.forEach { alert ->
                         unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
+                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
                         unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
@@ -4163,7 +4164,7 @@ editing?.let { item ->
                         unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
+                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
                         unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
@@ -4184,7 +4185,7 @@ editing?.let { item ->
                         unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
+                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
                         unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
@@ -4201,7 +4202,7 @@ editing?.let { item ->
                         unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
+                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
                         unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
@@ -4325,7 +4326,7 @@ private fun TransactionForm(
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
         unfocusedBorderColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.42f),
-        focusedLabelColor = activeTheme.primary,
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
         unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
         cursorColor = activeTheme.primary
     )
@@ -4550,7 +4551,7 @@ private fun TransactionAuditScreen(
                         unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
+                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
                         unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
@@ -4700,8 +4701,8 @@ private fun CategoryManager(
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-        focusedLabelColor = activeTheme.primary,
-        unfocusedLabelColor = activeTheme.secondary,
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
         cursorColor = activeTheme.primary
     )
 
@@ -5018,8 +5019,8 @@ private fun AdvancedTransactionSearch(
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-        focusedLabelColor = activeTheme.primary,
-        unfocusedLabelColor = activeTheme.secondary,
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
         cursorColor = activeTheme.primary
     )
 
@@ -5604,8 +5605,8 @@ private fun BudgetScreen(
                         unfocusedContainerColor = activeTheme.surface,
                         focusedBorderColor = activeTheme.primary,
                         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = activeTheme.primary,
-                        unfocusedLabelColor = activeTheme.secondary,
+                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
                         cursorColor = activeTheme.primary
                     )
                 )
@@ -5790,8 +5791,8 @@ private fun BudgetAlertsScreen(
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-        focusedLabelColor = activeTheme.primary,
-        unfocusedLabelColor = activeTheme.secondary,
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
         cursorColor = activeTheme.primary
     )
 
@@ -6080,8 +6081,8 @@ private fun PrivateSectionLockScreen(
     val fieldColors = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = activeTheme.primary,
     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
+    focusedLabelColor = financeThemeTextPrimary(activeTheme),
+    unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
     cursorColor = activeTheme.primary,
     focusedTextColor = financeThemeTextPrimary(activeTheme),
     unfocusedTextColor = financeThemeTextPrimary(activeTheme),
@@ -6413,7 +6414,7 @@ private fun SettingsScreen(
         selectedContainerColor = activeTheme.primary,
         selectedLabelColor = financeThemeOnPrimary(activeTheme),
         containerColor = activeTheme.surface,
-        labelColor = activeTheme.secondary
+        labelColor = financeThemeTextPrimary(activeTheme)
     )
 
     Column(
@@ -7551,8 +7552,8 @@ private fun DebtScreen(
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-        focusedLabelColor = activeTheme.primary,
-        unfocusedLabelColor = activeTheme.secondary,
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
         cursorColor = activeTheme.primary
     )
 
@@ -7988,8 +7989,8 @@ private fun BankManagementScreen(
     unfocusedContainerColor = activeTheme.surface,
     focusedBorderColor = activeTheme.primary,
     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
+    focusedLabelColor = financeThemeTextPrimary(activeTheme),
+    unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
     cursorColor = activeTheme.primary
 )
 
@@ -8377,8 +8378,8 @@ private fun SavingsScreen(
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-        focusedLabelColor = activeTheme.primary,
-        unfocusedLabelColor = activeTheme.secondary,
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
         cursorColor = activeTheme.primary
     )
 
@@ -10538,14 +10539,14 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
     unfocusedContainerColor = activeTheme.surface,
     focusedBorderColor = activeTheme.primary,
     unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-    focusedLabelColor = activeTheme.primary,
-    unfocusedLabelColor = activeTheme.secondary,
+    focusedLabelColor = financeThemeTextPrimary(activeTheme),
+    unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
     cursorColor = activeTheme.primary
 )
 
 
     val outlinedButtonColors = ButtonDefaults.outlinedButtonColors(
-        contentColor = activeTheme.primary
+        contentColor = financeThemeTextPrimary(activeTheme)
     )
 
     val outlinedButtonBorder = BorderStroke(
@@ -10679,7 +10680,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                             selectedContainerColor = activeTheme.primary,
                             selectedLabelColor = financeThemeOnPrimary(activeTheme),
                             containerColor = activeTheme.surface,
-                            labelColor = activeTheme.secondary
+                            labelColor = financeThemeTextPrimary(activeTheme)
                         )
                     )
 
@@ -10691,7 +10692,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                             selectedContainerColor = activeTheme.primary,
                             selectedLabelColor = financeThemeOnPrimary(activeTheme),
                             containerColor = activeTheme.surface,
-                            labelColor = activeTheme.secondary
+                            labelColor = financeThemeTextPrimary(activeTheme)
                         )
                     )
                 }
