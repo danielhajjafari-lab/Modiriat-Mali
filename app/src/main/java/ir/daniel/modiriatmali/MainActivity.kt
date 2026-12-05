@@ -3205,6 +3205,10 @@ if (dailyBudgetLimit > 0L) {
     }
 }
 
+// Legacy theme branches are disabled: only light and dark themes remain.
+val isRoyalTheme = false
+val isNeonTheme = false
+
 val balanceCardShape = RoundedCornerShape(24.dp)
 
 Card(
