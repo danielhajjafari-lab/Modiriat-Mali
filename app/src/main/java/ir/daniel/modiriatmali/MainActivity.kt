@@ -6718,6 +6718,24 @@ private fun AppThemeScreen(
             "تنظیمات ظاهری و آیکون برنامه",
             color = financeThemeTextSecondary(activeTheme)
         )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 16),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.22f)),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(Icons.Default.Palette, contentDescription = null, tint = activeTheme.primary, modifier = Modifier.size(25.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("دو حالت ظاهری", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                    Text("روشن و تیره؛ حالت پیش‌فرض از تنظیم دستگاه پیروی می‌کند.", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                }
+            }
+        }
 
         Text(
             "انتخاب آیکون برنامه",
@@ -6830,7 +6848,12 @@ private fun AppThemeScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth().clip(financeThemeShape(activeTheme, 14))
                         .clickable { onThemeSelected(mode) }
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                        .background(
+                            if (selectedThemeId == mode) activeTheme.primary.copy(alpha = 0.10f)
+                            else activeTheme.surface,
+                            financeThemeShape(activeTheme, 14)
+                        )
+                        .padding(vertical = 8.dp, horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     RadioButton(
@@ -6928,10 +6951,14 @@ private fun AppThemeScreen(
                     .putString("card_style", cardStyle)
                     .apply()
             },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary)
+            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+            shape = financeThemeShape(activeTheme, 16),
+            border = BorderStroke(1.dp, financeThemeExpenseColor(activeTheme).copy(alpha = 0.65f)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = financeThemeExpenseColor(activeTheme))
         ) {
-            Text("بازگردانی تنظیمات شخصی‌سازی")
+            Icon(Icons.Default.RestartAlt, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("بازگردانی تنظیمات شخصی‌سازی", fontWeight = FontWeight.SemiBold)
         }
         Text(
             "این تنظیمات جدا از اطلاعات مالی ذخیره می‌شوند و با تغییر تم یا بستن برنامه باقی می‌مانند.",
