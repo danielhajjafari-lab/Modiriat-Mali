@@ -3392,20 +3392,8 @@ Card(
             Text(
                 "نمودار درآمد و هزینه",
                 modifier = Modifier
-                    .clip(
-                        when (activeTheme.id) {
-                            "royal" -> RoundedCornerShape(10.dp)
-                            "neon" -> RoundedCornerShape(14.dp)
-                            else -> RoundedCornerShape(10.dp)
-                        }
-                    )
-                    .background(
-                        when (activeTheme.id) {
-                            "royal" -> Color(0xFF21190F)
-                            "neon" -> Color(0xFF111B32)
-                            else -> activeTheme.primary.copy(alpha = 0.08f)
-                        }
-                    )
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(activeTheme.primary.copy(alpha = 0.08f))
                     .padding(horizontal = if (compactHome) 7.dp else 10.dp, vertical = if (compactHome) 5.dp else 7.dp),
                 color = financeThemeTextPrimary(activeTheme),
                 fontSize = 15.sp,
@@ -3445,10 +3433,8 @@ Card(
                         .height(
                             12.dp
                         ),
-                    color = activeTheme.primary,
-                    trackColor = activeTheme.primary.copy(
-                        alpha = 0.12f
-                    )
+                    color = financeThemeIncomeColor(activeTheme),
+                    trackColor = financeThemeIncomeColor(activeTheme).copy(alpha = 0.12f)
                 )
             }
 
@@ -3461,7 +3447,7 @@ Card(
                 ) {
                     Text(
                         "هزینه",
-                        color = financeThemeTextSecondary(activeTheme),
+                        color = financeThemeExpenseColor(activeTheme),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -3469,7 +3455,7 @@ Card(
                     Text(
                         NumberFormat.getInstance(Locale("fa", "IR"))
                             .format(monthlyExpenses) + " تومان",
-                        color = financeThemeTextSecondary(activeTheme),
+                        color = financeThemeExpenseColor(activeTheme),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -3482,14 +3468,9 @@ Card(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(
-                            if (activeTheme.id == "royal" || activeTheme.id == "neon") 14.dp
-                            else 12.dp
-                        ),
-                    color = activeTheme.secondary,
-                    trackColor = activeTheme.secondary.copy(
-                        alpha = if (activeTheme.id == "royal" || activeTheme.id == "neon") 0.24f else 0.12f
-                    )
+                        .height(12.dp),
+                    color = financeThemeExpenseColor(activeTheme),
+                    trackColor = financeThemeExpenseColor(activeTheme).copy(alpha = 0.12f)
                 )
             }
         }
@@ -3519,7 +3500,7 @@ Card(
             Text(
                 NumberFormat.getInstance(Locale("fa", "IR"))
                     .format(monthlyBalance) + " تومان",
-                color = if (monthlyBalance >= 0) activeTheme.primary else activeTheme.secondary,
+                color = if (monthlyBalance >= 0) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme),
                 fontSize = 21.sp,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -3532,7 +3513,7 @@ Card(
 ) {
     val homeActions = listOf(
         Triple("ثبت درآمد", Icons.Default.AddCircle, activeTheme.primary),
-        Triple("ثبت هزینه", Icons.Default.RemoveCircle, activeTheme.secondary),
+        Triple("ثبت هزینه", Icons.Default.RemoveCircle, financeThemeExpenseColor(activeTheme)),
         Triple("گزارش‌ها", Icons.Default.Assessment, activeTheme.primary),
         Triple("پس‌انداز", Icons.Default.Savings, activeTheme.secondary),
         Triple("ماشین‌حساب", Icons.Default.Calculate, activeTheme.primary)
@@ -3636,8 +3617,8 @@ Row(
         val selected = transactionFilter == type
 
         val chipColor = when (type) {
-    "درآمد" -> activeTheme.primary
-    "هزینه" -> activeTheme.secondary
+    "درآمد" -> financeThemeIncomeColor(activeTheme)
+    "هزینه" -> financeThemeExpenseColor(activeTheme)
     else -> activeTheme.primary
         }
 
@@ -5634,7 +5615,7 @@ private fun TransactionRow(
     cardStylePreference: String = "متوسط",
     onEdit: () -> Unit,
     onDelete: () -> Unit
- ) {
+) {
     val rowPadding = when (cardStylePreference) {
         "جمع‌وجور" -> 9.dp
         "باز" -> 20.dp
@@ -5646,238 +5627,61 @@ private fun TransactionRow(
         else -> 7.dp
     }
     val isIncome = item.type == "درآمد"
-    val isRoyal = activeTheme.id == "royal"
-    val isNeon = activeTheme.id == "neon"
-    val isLight = activeTheme.id == "light"
-    val isGlass = activeTheme.id == "glass"
-    val isOcean = activeTheme.id == "ocean"
-    val isPurple = activeTheme.id == "purple"
-    val isForest = activeTheme.id == "forest"
-    val isTech = activeTheme.id == "tech"
-    val isExpressive = isOcean || isPurple || isForest || isTech
-
-    val accent = if (isIncome) activeTheme.primary else activeTheme.secondary
-    val accentBackground = when {
-        isRoyal && isIncome -> Color(0xFF3B2C0D)
-        isRoyal -> Color(0xFF302018)
-        isNeon && isIncome -> Color(0xFF103C49)
-        isNeon -> Color(0xFF302044)
-        isLight -> accent.copy(alpha = 0.10f)
-        isGlass -> accent.copy(alpha = 0.24f)
-        isOcean -> accent.copy(alpha = 0.22f)
-        isPurple -> accent.copy(alpha = 0.25f)
-        isForest -> accent.copy(alpha = 0.16f)
-        isTech -> accent.copy(alpha = 0.24f)
-        else -> accent.copy(alpha = 0.12f)
-    }
-    val cardShape = when {
-        isRoyal -> financeThemeShape(activeTheme, 16)
-        isNeon -> financeThemeShape(activeTheme, 22)
-        isLight -> financeThemeShape(activeTheme, 14)
-        isGlass -> financeThemeShape(activeTheme, 26)
-        isOcean -> financeThemeShape(activeTheme, 24)
-        isPurple -> financeThemeShape(activeTheme, 30)
-        isForest -> financeThemeShape(activeTheme, 13)
-        isTech -> financeThemeShape(activeTheme, 8)
-        else -> financeThemeShape(activeTheme, 20)
-    }
-    val transactionIcon = when {
-        isRoyal && isIncome -> Icons.Default.AccountBalance
-        isRoyal -> Icons.Default.ReceiptLong
-        isNeon && isIncome -> Icons.Default.Paid
-        isNeon -> Icons.Default.CreditCard
-        isLight && isIncome -> Icons.Default.Savings
-        isLight -> Icons.Default.ShoppingCart
-        isGlass && isIncome -> Icons.Default.AutoAwesome
-        isGlass -> Icons.Default.Diamond
-        isOcean && isIncome -> Icons.Default.Sailing
-        isOcean -> Icons.Default.Waves
-        isPurple && isIncome -> Icons.Default.Favorite
-        isPurple -> Icons.Default.Palette
-        isForest && isIncome -> Icons.Default.Eco
-        isForest -> Icons.Default.Park
-        isTech && isIncome -> Icons.Default.Memory
-        isTech -> Icons.Default.DeveloperBoard
-        else -> if (isIncome) Icons.Default.TrendingUp else Icons.Default.TrendingDown
-    }
+    val accent = if (isIncome) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme)
+    val accentBackground = accent.copy(alpha = if (activeTheme.id == "light") 0.10f else 0.16f)
+    val cardShape = RoundedCornerShape(18.dp)
+    val transactionIcon = if (isIncome) Icons.Default.TrendingUp else Icons.Default.TrendingDown
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 9.dp)
-            .shadow(
-                elevation = when {
-                    isRoyal -> 9.dp
-                    isNeon -> 14.dp
-                    isGlass -> 12.dp
-                    isLight -> 2.dp
-                    isOcean -> 13.dp
-                    isPurple -> 16.dp
-                    isForest -> 6.dp
-                    isTech -> 15.dp
-                    else -> 5.dp
-                },
-                shape = cardShape,
-                ambientColor = accent.copy(alpha = if (isNeon) 0.35f else 0.18f),
-                spotColor = accent.copy(alpha = 0.30f)
-            ),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isRoyal || isNeon || isGlass || isExpressive) Color.Transparent else activeTheme.surface
-        ),
+            .shadow(3.dp, cardShape, ambientColor = accent.copy(alpha = 0.12f), spotColor = accent.copy(alpha = 0.18f)),
+        colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
         shape = cardShape,
-        border = BorderStroke(
-            width = if (isRoyal || isNeon || isGlass || isExpressive) 1.6.dp else 1.dp,
-            color = accent.copy(alpha = if (isRoyal || isNeon || isGlass || isExpressive) 0.8f else 0.35f)
-        )
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    if (isRoyal) {
-                        Brush.linearGradient(
-                            listOf(Color(0xFF30240E), Color(0xFF17130D), Color(0xFF100E0B))
-                        )
-                    } else if (isNeon) {
-                        Brush.linearGradient(
-                            listOf(Color(0xFF123747), Color(0xFF111B32), Color(0xFF0B1020))
-                        )
-                    } else if (isGlass) {
-                        Brush.linearGradient(
-                            listOf(Color(0xFF44366F), Color(0xFF20284C))
-                        )
-                    } else if (isExpressive) {
-                        Brush.linearGradient(
-                            when {
-                                isOcean -> listOf(Color(0xFF147D8A), Color(0xFF0A3045))
-                                isPurple -> listOf(Color(0xFF70439A), Color(0xFF241738))
-                                isForest -> listOf(Color(0xFF596B18), Color(0xFF172012))
-                                else -> listOf(Color(0xFF2456B5), Color(0xFF11152F))
-                            }
-                        )
-                    } else {
-                        Brush.linearGradient(
-                            listOf(activeTheme.surface, activeTheme.surface)
-                        )
-                    }
-                )
-                .padding(rowPadding)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(rowPadding),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Default.Edit, contentDescription = "ویرایش", tint = activeTheme.primary)
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Default.Delete, contentDescription = "حذف", tint = financeThemeExpenseColor(activeTheme))
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(rowSpacing)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onEdit) {
-                        Icon(
-                            Icons.Default.Edit,
-                            contentDescription = "ویرایش",
-                            tint = activeTheme.primary
-                        )
-                    }
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            Icons.Default.Delete,
-                            contentDescription = "حذف",
-                            tint = activeTheme.secondary
-                        )
-                    }
-                }
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 8.dp),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(rowSpacing)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy((rowSpacing + 1.dp).coerceAtLeast(5.dp))
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy((rowSpacing + 1.dp).coerceAtLeast(5.dp))
-                    ) {
-                        Text(
-                            item.category,
-                            color = financeThemeTextPrimary(activeTheme),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(if (isRoyal || isNeon || isExpressive) 36.dp else 32.dp)
-                                .background(
-                                    accentBackground,
-                                    when {
-                                        isRoyal -> financeThemeShape(activeTheme, 11)
-                                        isTech -> financeThemeShape(activeTheme, 7)
-                                        isForest -> financeThemeShape(activeTheme, 10)
-                                        isOcean -> financeThemeShape(activeTheme, 14)
-                                        else -> CircleShape
-                                    }
-                                )
-                                .then(
-                                    if (isNeon || isExpressive) Modifier.border(
-                                        1.dp,
-                                        accent.copy(alpha = 0.8f),
-                                        when {
-                                            isTech -> financeThemeShape(activeTheme, 7)
-                                            isForest -> financeThemeShape(activeTheme, 10)
-                                            isOcean -> financeThemeShape(activeTheme, 14)
-                                            else -> CircleShape
-                                        }
-                                    ) else Modifier
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                transactionIcon,
-                                contentDescription = null,
-                                tint = accent,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-                    }
-
-                    Text(
-                        displayDate(item.date),
-                        color = financeThemeTextSecondary(activeTheme),
-                        fontSize = 11.sp
-                    )
-
-                    if (item.note.isNotBlank()) {
-                        Text(
-                            item.note,
-                            color = financeThemeTextSecondary(activeTheme),
-                            fontSize = 12.sp
-                        )
-                    }
-
+                    Text(item.category, color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Box(
-                        modifier = Modifier
-                            .background(accentBackground, RoundedCornerShape(if (isRoyal) 8.dp else 12.dp))
-                            .then(
-                                if (isRoyal || isNeon) Modifier.border(
-                                    1.dp,
-                                    accent.copy(alpha = 0.55f),
-                                    RoundedCornerShape(if (isRoyal) 8.dp else 12.dp)
-                                ) else Modifier
-                            )
-                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                        modifier = Modifier.size(34.dp).background(accentBackground, RoundedCornerShape(11.dp)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            (if (isIncome) "+" else "−") + displayMoney(item.amount),
-                            color = accent,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 16.sp
-                        )
+                        Icon(transactionIcon, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
                     }
-
-                    Text(
-                        if (isIncome) "درآمد" else "هزینه",
-                        color = accent,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
                 }
+                Text(displayDate(item.date), color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                if (item.note.isNotBlank()) {
+                    Text(item.note, color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                }
+                Box(
+                    modifier = Modifier.background(accentBackground, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                ) {
+                    Text((if (isIncome) "+" else "−") + displayMoney(item.amount), color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                }
+                Text(if (isIncome) "درآمد" else "هزینه", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
