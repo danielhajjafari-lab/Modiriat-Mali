@@ -4328,9 +4328,9 @@ private fun TransactionForm(
         focusedContainerColor = activeTheme.surface,
         unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary,
-        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        unfocusedBorderColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.42f),
         focusedLabelColor = activeTheme.primary,
-        unfocusedLabelColor = activeTheme.secondary,
+        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
         cursorColor = activeTheme.primary
     )
 
@@ -4412,6 +4412,7 @@ private fun TransactionForm(
                 Text("نام دسته دلخواه", color = financeThemeTextSecondary(activeTheme))
             },
             modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
+            shape = financeThemeShape(activeTheme, 16),
             colors = fieldColors,
             singleLine = true
         )
@@ -4429,7 +4430,14 @@ private fun TransactionForm(
     )
 
     if (error.isNotBlank()) {
-        Text(error, color = Red)
+        Text(
+            error,
+            modifier = Modifier.fillMaxWidth()
+                .background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), RoundedCornerShape(10.dp))
+                .padding(10.dp),
+            color = financeThemeExpenseColor(activeTheme),
+            fontWeight = FontWeight.Medium
+        )
     }
 
     Button(
@@ -4454,11 +4462,13 @@ private fun TransactionForm(
         modifier = Modifier.fillMaxWidth(),
         shape = financeThemeShape(activeTheme, 18),
         colors = ButtonDefaults.buttonColors(
-            containerColor = activeTheme.primary,
-            contentColor = financeThemeOnPrimary(activeTheme)
+            containerColor = if (page == "ثبت درآمد") financeThemeIncomeColor(activeTheme)
+            else financeThemeExpenseColor(activeTheme),
+            contentColor = Color.White
         ),
         elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 5.dp
+            defaultElevation = 2.dp,
+            pressedElevation = 1.dp
         )
     ) {
         Text(
@@ -5787,10 +5797,9 @@ private fun BudgetAlertsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
-            colors = CardDefaults.cardColors(
-                containerColor = activeTheme.surface
-            ),
-            shape = financeThemeShape(activeTheme, 20)
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            shape = financeThemeShape(activeTheme, 20),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.20f))
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -5811,6 +5820,7 @@ private fun BudgetAlertsScreen(
                     },
                     label = { Text("درصد هشدار (۱ تا ۱۰۰)") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -5820,6 +5830,7 @@ private fun BudgetAlertsScreen(
                     onValueChange = { alertType = it },
                     label = { Text("نوع هشدار") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -5831,6 +5842,7 @@ private fun BudgetAlertsScreen(
                     },
                     label = { Text("مدت هشدار صوتی به ثانیه") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -5881,12 +5893,14 @@ private fun BudgetAlertsScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 14),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
                         contentColor = financeThemeOnPrimary(activeTheme)
-                    )
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
                 ) {
-                    Text("ثبت هشدار")
+                    Text("ثبت هشدار", fontWeight = FontWeight.Bold)
                 }
 
                 if (message.isNotBlank()) {
@@ -5911,10 +5925,9 @@ private fun BudgetAlertsScreen(
 
         alerts.forEach { alert ->
             Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = activeTheme.surface
-                ),
-                shape = financeThemeShape(activeTheme, 16)
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                shape = financeThemeShape(activeTheme, 16),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.20f))
             ) {
                 Column(
                     modifier = Modifier
@@ -5971,7 +5984,8 @@ private fun BudgetAlertsScreen(
                     ) {
                         Text(
                             "حذف هشدار",
-                            color = financeThemeTextSecondary(activeTheme)
+                            color = financeThemeExpenseColor(activeTheme),
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
