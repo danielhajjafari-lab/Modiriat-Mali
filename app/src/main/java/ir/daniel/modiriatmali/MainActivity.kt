@@ -3622,7 +3622,7 @@ Row(
             shape = RoundedCornerShape(14.dp),
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = chipColor.copy(alpha = 0.16f),
-                selectedLabelColor = chipColor,
+                selectedLabelColor = financeThemeTextPrimary(activeTheme),
                 containerColor = activeTheme.surface,
                 labelColor = financeThemeTextSecondary(activeTheme)
             ),
@@ -4461,7 +4461,7 @@ private fun TransactionForm(
         colors = ButtonDefaults.buttonColors(
             containerColor = if (page == "ثبت درآمد") financeThemeIncomeColor(activeTheme)
             else financeThemeExpenseColor(activeTheme),
-            contentColor = Color.White
+            contentColor = financeThemeTextPrimary(activeTheme)
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 2.dp,
@@ -6952,7 +6952,7 @@ private fun AppThemeScreen(
             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
             shape = financeThemeShape(activeTheme, 16),
             border = BorderStroke(1.dp, financeThemeExpenseColor(activeTheme).copy(alpha = 0.65f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = financeThemeExpenseColor(activeTheme))
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = financeThemeTextPrimary(activeTheme))
         ) {
             Icon(Icons.Default.RestartAlt, contentDescription = null)
             Spacer(Modifier.width(8.dp))
