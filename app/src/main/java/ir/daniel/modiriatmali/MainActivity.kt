@@ -50,6 +50,7 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10494,11 +10495,12 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
             "تنظیم پیامک بانک‌ها",
             style = MaterialTheme.typography.headlineSmall,
+            letterSpacing = 0.1.sp,
             fontWeight = FontWeight.Bold,
             color = financeThemeTextPrimary(activeTheme)
         )
@@ -10526,8 +10528,8 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
             )
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
                     if (editingId > 0) "ویرایش بانک"
@@ -10540,8 +10542,10 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = bankName,
                     onValueChange = { bankName = it },
                     label = { Text("نام بانک") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     colors = fieldColors
                 )
 
@@ -10549,8 +10553,10 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = senderKeyword,
                     onValueChange = { senderKeyword = it },
                     label = { Text("کلمه شناسایی فرستنده پیامک") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     colors = fieldColors
                 )
 
@@ -10558,7 +10564,10 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = incomeKeywords,
                     onValueChange = { incomeKeywords = it },
                     label = { Text("کلمات واریز (با ویرگول جدا کن)") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     colors = fieldColors
                 )
 
@@ -10566,7 +10575,10 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = expenseKeywords,
                     onValueChange = { expenseKeywords = it },
                     label = { Text("کلمات برداشت (با ویرگول جدا کن)") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     colors = fieldColors
                 )
 
@@ -10574,7 +10586,10 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = amountStart,
                     onValueChange = { amountStart = it },
                     label = { Text("عبارت قبل از مبلغ") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     colors = fieldColors
                 )
 
@@ -10582,7 +10597,10 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = amountEnd,
                     onValueChange = { amountEnd = it },
                     label = { Text("عبارت بعد از مبلغ") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     colors = fieldColors
                 )
 
@@ -10594,7 +10612,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     FilterChip(
                         selected = unit == "ریال",
                         onClick = { unit = "ریال" },
-                        label = { Text("ریال") },
+                        label = { Text("ریال", fontWeight = FontWeight.SemiBold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = activeTheme.primary,
                             selectedLabelColor = financeThemeOnPrimary(activeTheme),
@@ -10606,7 +10624,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     FilterChip(
                         selected = unit == "تومان",
                         onClick = { unit = "تومان" },
-                        label = { Text("تومان") },
+                        label = { Text("تومان", fontWeight = FontWeight.SemiBold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = activeTheme.primary,
                             selectedLabelColor = financeThemeOnPrimary(activeTheme),
@@ -10622,7 +10640,10 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     label = {
                         Text("کلمه موجودی برای نادیده‌گرفتن مبلغ")
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     colors = fieldColors
                 )
 
@@ -10640,8 +10661,10 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = sampleSender,
                     onValueChange = { sampleSender = it },
                     label = { Text("شماره یا نام فرستنده نمونه") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     colors = fieldColors
                 )
 
@@ -10652,8 +10675,10 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                         testResult = ""
                     },
                     label = { Text("متن کامل پیامک نمونه") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     minLines = 3,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     colors = fieldColors
                 )
 
@@ -10701,11 +10726,11 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                             }
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = outlinedButtonColors,
                     border = outlinedButtonBorder
                 ) {
-                    Text("آزمایش پیامک")
+                    Text("آزمایش پیامک", fontWeight = FontWeight.SemiBold)
                 }
 
                 if (testResult.isNotBlank()) {
@@ -10772,7 +10797,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                             }
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
                         contentColor = financeThemeOnPrimary(activeTheme)
@@ -10807,6 +10832,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
         Text(
             "بانک‌های ثبت‌شده",
             style = MaterialTheme.typography.titleLarge,
+            letterSpacing = 0.1.sp,
             fontWeight = FontWeight.Bold,
             color = financeThemeTextPrimary(activeTheme)
         )
