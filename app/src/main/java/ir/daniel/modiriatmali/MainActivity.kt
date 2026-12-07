@@ -180,7 +180,7 @@ internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
 
 internal val appThemePresets = listOf(
     AppThemePreset("light", "روشن", "سفید با سبز زمردی و رنگ‌های ملایم", "☀️",
-        Color(0xFFF5F7FA), Color(0xFFFFFFFF), Color(0xFF087A54), Color(0xFF9AA5B1)),
+        Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFF087A54), Color(0xFF9AA5B1)),
     AppThemePreset("dark", "تیره", "مشکی با سبز و قرمز", "🌙",
         Color(0xFF000000), Color(0xFF141414), Color(0xFF36D399), Color(0xFF81C784))
 )
