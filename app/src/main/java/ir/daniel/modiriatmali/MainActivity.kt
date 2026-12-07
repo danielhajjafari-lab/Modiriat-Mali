@@ -153,9 +153,9 @@ private fun financeThemeShape(theme: AppThemePreset, base: Int = 18): RoundedCor
     RoundedCornerShape(base.dp)
 
 internal fun financeThemeTextPrimary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF202833) else Color(0xFFF4F7F5)
+    if (theme.id == "light") Color.Black else Color.White
 internal fun financeThemeTextSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF788391) else Color(0xFFB4C0BA)
+    if (theme.id == "light") Color.Black else Color.White
 internal fun financeThemeCardText(themeId: String): Color =
     financeThemeTextPrimary(themeId)
 private fun financeThemeOnColor(background: Color): Color {
@@ -174,13 +174,13 @@ internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
     financeThemeOnColor(theme.secondary)
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF0FAF78) else Color(0xFF36D399)
+    if (theme.id == "light") Color(0xFF087A54) else Color(0xFF36D399)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFFF16F83) else Color(0xFFFF647C)
+    if (theme.id == "light") Color(0xFFB3263E) else Color(0xFFFF647C)
 
 internal val appThemePresets = listOf(
     AppThemePreset("light", "روشن", "سفید با سبز زمردی و رنگ‌های ملایم", "☀️",
-        Color(0xFFF5F7FA), Color(0xFFFFFFFF), Color(0xFF0FAF78), Color(0xFF9AA5B1)),
+        Color(0xFFF5F7FA), Color(0xFFFFFFFF), Color(0xFF087A54), Color(0xFF9AA5B1)),
     AppThemePreset("dark", "تیره", "مشکی با سبز و قرمز", "🌙",
         Color(0xFF000000), Color(0xFF141414), Color(0xFF36D399), Color(0xFF81C784))
 )
