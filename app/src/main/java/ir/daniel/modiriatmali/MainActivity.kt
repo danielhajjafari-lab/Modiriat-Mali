@@ -7031,6 +7031,8 @@ private fun FinanceCalculator(
     var isHandleDragging by remember { mutableStateOf(false) }
     val dragThreshold = with(LocalDensity.current) { 64.dp.toPx() }
 
+    // Keep gesture callbacks synchronized with the latest panel stage.
+    // pointerInput(Unit) stays active during a drag, so a plain captured value can become stale.
     var calculationHistory by remember {
         mutableStateOf(
             runCatching {
@@ -7047,6 +7049,7 @@ private fun FinanceCalculator(
 
     // تنها وضعیت کشویی ماشین‌حساب؛ ۰ بسته، ۱ نیمه‌باز، ۲ کاملاً باز
     var historyStage by remember { mutableStateOf(CalculatorPanelMotion.CLOSED) }
+    val latestHistoryStage by rememberUpdatedState(historyStage)
     var display by remember { mutableStateOf("0") }
     var storedValue by remember { mutableStateOf<Double?>(null) }
     var pendingOperator by remember { mutableStateOf<String?>(null) }
@@ -7064,7 +7067,7 @@ private fun FinanceCalculator(
             handleDragOffset = 0f
             handleOffset.animateTo(
                 0f,
-                animationSpec = tween(260, easing = FastOutSlowInEasing)
+                animationSpec = tween(460, easing = FastOutSlowInEasing)
             )
         }
     }
@@ -7407,7 +7410,7 @@ private fun FinanceCalculator(
                         onDragEnd = {
                             val releaseOffset = handleDragOffset
                             historyStage = CalculatorPanelMotion.stageAfterDrag(
-                                historyStage,
+                                latestHistoryStage,
                                 totalDrag,
                                 dragThreshold
                             )
