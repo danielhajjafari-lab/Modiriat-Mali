@@ -3559,6 +3559,7 @@ Card(
 }
 
 Row(
+    modifier = Modifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 10.dp)
 ) {
