@@ -5680,6 +5680,8 @@ private fun BudgetScreen(
                 )
 
                 Button(
+                    shape = RoundedCornerShape(16.dp),
+
                     onClick = {
                         val amount = limitText.toLongOrNull()
                         if (amount == null || amount <= 0L) {
@@ -6191,6 +6193,8 @@ private fun PrivateSectionLockScreen(
 
         if (pinConfigured) {
             OutlinedTextField(
+                    shape = RoundedCornerShape(18.dp),
+
                 value = currentPin,
                 onValueChange = {
                     if (it.length <= 4 && it.all(Char::isDigit)) {
@@ -6210,6 +6214,8 @@ private fun PrivateSectionLockScreen(
         }
 
         OutlinedTextField(
+                    shape = RoundedCornerShape(18.dp),
+
             value = newPin,
             onValueChange = {
                 if (it.length <= 4 && it.all(Char::isDigit)) {
@@ -6230,6 +6236,8 @@ private fun PrivateSectionLockScreen(
         )
 
         OutlinedTextField(
+                    shape = RoundedCornerShape(18.dp),
+
             value = confirmPin,
             onValueChange = {
                 if (it.length <= 4 && it.all(Char::isDigit)) {
@@ -10864,6 +10872,8 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                 )
 
                 OutlinedButton(
+                    shape = RoundedCornerShape(16.dp),
+
                     onClick = {
                         if (bankName.isBlank()) {
                             testResult = "ابتدا نام بانک را وارد کن."
@@ -10944,6 +10954,8 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                 }
 
                 Button(
+                    shape = RoundedCornerShape(16.dp),
+
                     onClick = {
                         if (bankName.isBlank()) {
                             message = "نام بانک را وارد کن"
@@ -10989,6 +11001,8 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
 
                 if (editingId > 0) {
                     OutlinedButton(
+                    shape = RoundedCornerShape(16.dp),
+
                         onClick = { clearForm() },
                         modifier = Modifier.fillMaxWidth(),
                         colors = outlinedButtonColors,
@@ -11057,6 +11071,8 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     }
 
                     OutlinedButton(
+                    shape = RoundedCornerShape(16.dp),
+
                         onClick = {
                             expandedBanks =
                                 if (groupBankName in expandedBanks) {
@@ -11114,6 +11130,8 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         OutlinedButton(
+                    shape = RoundedCornerShape(16.dp),
+
                                             onClick = {
                                                 editingId = rule.id
                                                 bankName = rule.bankName
@@ -11138,6 +11156,8 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
 
                                         if (!rule.isDefault) {
                                             OutlinedButton(
+                    shape = RoundedCornerShape(16.dp),
+
                                                 onClick = {
                                                     db.deleteSmsBankRule(rule.id)
 
