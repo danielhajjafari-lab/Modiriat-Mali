@@ -2962,12 +2962,18 @@ Row(
     if (unreadNotificationCount > 0) {
         Box(
             modifier = Modifier
-                .size(9.dp)
-                .background(
-                    MaterialTheme.colorScheme.error,
-                    CircleShape
-                )
-        )
+                .defaultMinSize(minWidth = 19.dp, minHeight = 19.dp)
+                .background(MaterialTheme.colorScheme.error, CircleShape)
+                .padding(horizontal = 5.dp, vertical = 2.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (unreadNotificationCount > 99) "۹۹+" else NumberFormat.getInstance(Locale("fa", "IR")).format(unreadNotificationCount),
+                color = Color.White,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
     }
     }
 
@@ -2975,13 +2981,6 @@ Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compactHome) 7.dp else 10.dp)
     ) {
-        Text(
-            " ",
-            color =LocalFinanceTextColor.current,
-            fontSize = 21.sp,
-            fontWeight = FontWeight.Bold
-        )
-
                 val bankIcon = Icons.Default.AccountBalanceWallet
 
         Box(
@@ -3020,6 +3019,7 @@ if (dailyBudgetLimit > 0L) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable { navigateTo("بودجه‌بندی") }
             .shadow(
                 elevation = if (activeTheme.id == "light") 3.dp else 7.dp,
                 shape = budgetShape,
@@ -3227,7 +3227,7 @@ Card(
             )
 
             Text(
-                "تومان",
+                currency,
                 color =LocalFinanceTextColor.current,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold
@@ -3243,7 +3243,8 @@ Card(
         activeTheme.primary,
         Modifier.weight(1f),
         activeTheme.id,
-        homeCardPadding
+        homeCardPadding,
+        onClick = { transactionFilter = "درآمد" }
     )
 
     SummaryCard(
@@ -3252,7 +3253,8 @@ Card(
         activeTheme.secondary,
         Modifier.weight(1f),
         activeTheme.id,
-        homeCardPadding
+        homeCardPadding,
+        onClick = { transactionFilter = "هزینه" }
     )
            }
                     
@@ -3260,6 +3262,7 @@ Card(
 Card(
     modifier = Modifier
         .fillMaxWidth()
+        .clickable { navigateTo("گزارش‌ها و PDF") }
         .shadow(
             elevation = 5.dp,
             shape = RoundedCornerShape(24.dp),
@@ -3350,7 +3353,7 @@ Card(
                 )
 
                 Text(
-                    "تومان",
+                    currency,
                     color =LocalFinanceTextColor.current,
                     fontSize = 11.sp
                 )
@@ -3376,7 +3379,7 @@ Card(
                 )
 
                 Text(
-                    "تومان",
+                    currency,
                     color =LocalFinanceTextColor.current,
                     fontSize = 11.sp
                 )
@@ -3424,7 +3427,7 @@ Card(
 
                     Text(
                         NumberFormat.getInstance(Locale("fa", "IR"))
-                            .format(monthlyIncome) + " تومان",
+                            .format(monthlyIncome) + " " + currency,
                         color =LocalFinanceTextColor.current,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -3462,7 +3465,7 @@ Card(
 
                     Text(
                         NumberFormat.getInstance(Locale("fa", "IR"))
-                            .format(monthlyExpenses) + " تومان",
+                            .format(monthlyExpenses) + " " + currency,
                         color =LocalFinanceTextColor.current,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -3507,7 +3510,7 @@ Card(
 
             Text(
                 NumberFormat.getInstance(Locale("fa", "IR"))
-                    .format(monthlyBalance) + " تومان",
+                    .format(monthlyBalance) + " " + currency,
                 color =LocalFinanceTextColor.current,
                 fontSize = 21.sp,
                 fontWeight = FontWeight.ExtraBold
@@ -3603,6 +3606,13 @@ Row(
         fontWeight = FontWeight.Bold,
         fontSize = if (compactHome) 16.sp else 18.sp
     )
+    Spacer(Modifier.weight(1f))
+    TextButton(
+        onClick = { navigateTo("جستجو و تاریخچه") },
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+    ) {
+        Text("مشاهده همه", color = activeTheme.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
 }
                     Row(
     modifier = Modifier.fillMaxWidth(),
@@ -5327,7 +5337,8 @@ private fun SummaryCard(
     color: Color,
     modifier: Modifier,
     themeId: String,
-    cardPadding: Dp = 16.dp
+    cardPadding: Dp = 16.dp,
+    onClick: () -> Unit = {}
 ) {
     val isIncome = title.contains("درآمد")
     val isLight = themeId == "light"
@@ -5337,7 +5348,9 @@ private fun SummaryCard(
     val textColor = financeThemeCardText(themeId)
 
     Card(
-        modifier = modifier.shadow(
+        modifier = modifier
+            .clickable(onClick = onClick)
+            .shadow(
             elevation = if (isLight) 3.dp else 8.dp,
             shape = cardShape,
             ambientColor = color.copy(alpha = 0.12f),
@@ -5392,7 +5405,7 @@ private fun SummaryCard(
             )
 
             Text(
-                "تومان",
+                LocalCurrency.current,
                 color =LocalFinanceTextColor.current,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
