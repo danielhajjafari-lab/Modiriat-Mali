@@ -6506,6 +6506,7 @@ private fun SettingsScreen(
         Card(
             colors = fieldCardColors,
             shape = financeThemeShape(activeTheme, 20),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
                 activeTheme.primary.copy(alpha = 0.35f)
@@ -6664,6 +6665,7 @@ private fun SettingsScreen(
                     onClick = { showResetDialog = true },
                     modifier = Modifier.fillMaxWidth(),
                     shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                     colors = ButtonDefaults.buttonColors(
     containerColor = activeTheme.secondary,
     contentColor = financeThemeOnSecondary(activeTheme)
@@ -7647,7 +7649,9 @@ private fun DebtScreen(
             ),
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 20),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         ) {
             Column(
                 modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -7697,6 +7701,7 @@ private fun DebtScreen(
                     label = { Text("نام شخص") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -7709,6 +7714,7 @@ private fun DebtScreen(
                     label = { Text("مبلغ به تومان") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -7719,6 +7725,7 @@ private fun DebtScreen(
                     label = { Text("توضیحات (اختیاری)") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                     colors = fieldColors
                 )
 
@@ -7762,7 +7769,9 @@ private fun DebtScreen(
             ),
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 18),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         ) {
             Column(
                 modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -7832,6 +7841,7 @@ private fun DebtScreen(
             label = { Text("جست‌وجوی نام یا توضیحات") },
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             singleLine = true,
             colors = fieldColors,
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
@@ -7882,7 +7892,9 @@ private fun DebtScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 20),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -7906,7 +7918,9 @@ private fun DebtScreen(
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 18),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             ) {
                 Column(
                     modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -7967,6 +7981,7 @@ private fun DebtScreen(
                         label = { Text("مجموع پرداخت یا دریافت‌شده") },
                         modifier = Modifier.fillMaxWidth(),
                         shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                         singleLine = true,
                         colors = fieldColors
                     )
@@ -8473,7 +8488,9 @@ private fun SavingsScreen(
             ),
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 20),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         ) {
             Column(
                 modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -8492,6 +8509,7 @@ private fun SavingsScreen(
                     label = { Text("عنوان هدف؛ مثلاً خرید گوشی") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -8504,6 +8522,7 @@ private fun SavingsScreen(
                     label = { Text("مبلغ هدف به تومان") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -8545,7 +8564,9 @@ private fun SavingsScreen(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             shape = financeThemeShape(activeTheme, 18),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("نمای کلی پس‌انداز", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
@@ -8575,6 +8596,7 @@ private fun SavingsScreen(
             label = { Text("جست‌وجوی عنوان هدف") },
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             singleLine = true,
             colors = fieldColors,
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
@@ -8607,7 +8629,9 @@ private fun SavingsScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 20),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -8635,7 +8659,9 @@ private fun SavingsScreen(
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 18),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             ) {
                 Column(
                     modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -8685,6 +8711,7 @@ private fun SavingsScreen(
                         label = { Text("مبلغ پس‌انداز فعلی به تومان") },
                         modifier = Modifier.fillMaxWidth(),
                         shape = financeThemeShape(activeTheme, 16),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                         singleLine = true,
                         colors = fieldColors
                     )
@@ -8819,7 +8846,9 @@ private fun ReportScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 20),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             )
@@ -8878,7 +8907,9 @@ private fun ReportScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 20),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
             ) {
                 Column(
@@ -8990,7 +9021,9 @@ private fun ReportScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 20),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -9012,7 +9045,9 @@ private fun ReportScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = financeThemeShape(activeTheme, 20),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                     border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             colors = CardDefaults.cardColors(
                         containerColor = activeTheme.surface
                     )
