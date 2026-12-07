@@ -7433,7 +7433,11 @@ private fun FinanceCalculator(
 
         AnimatedVisibility(
             visible = CalculatorPanelMotion.showsKeypad(historyStage),
-            modifier = Modifier.weight(1f),
+            modifier = if (CalculatorPanelMotion.showsKeypad(historyStage)) {
+                Modifier.weight(1f)
+            } else {
+                Modifier
+            },
             enter = fadeIn(animationSpec = tween(180)) +
                 expandVertically(
                     expandFrom = Alignment.Top,
