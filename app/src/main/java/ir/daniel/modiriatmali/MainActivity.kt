@@ -2058,6 +2058,7 @@ if (pendingSmsToCategorize != null) {
 
                 Divider()
                 OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
                     value = customSmsCategory,
                     onValueChange = { customSmsCategory = it },
                     label = { Text("نام دسته جدید") },
@@ -2455,6 +2456,7 @@ if (pendingPrivatePage != null) {
                 Text("برای ورود، رمز چهاررقمی را وارد کن.")
 
                 OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
                     value = privatePinInput,
                     onValueChange = {
                         if (
@@ -3902,6 +3904,7 @@ alerts.forEach { alert ->
         )
 
         OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
             value = notificationSearch,
             onValueChange = { notificationSearch = it },
             modifier = Modifier.fillMaxWidth(),
@@ -4203,6 +4206,7 @@ editing?.let { item ->
                 )
 
                 OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
                     value = editAmount,
                     onValueChange = {
                         editAmount = toEnglishDigits(it).filter(Char::isDigit)
@@ -4224,6 +4228,7 @@ editing?.let { item ->
                 )
 
                 OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
                     value = editCategory,
                     onValueChange = {
                         editCategory = it
@@ -4245,6 +4250,7 @@ editing?.let { item ->
                 )
 
                 OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
                     value = editNote,
                     onValueChange = { editNote = it },
                     label = { Text("توضیحات") },
@@ -4611,6 +4617,7 @@ private fun TransactionAuditScreen(
             }
         }
         OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
             value = searchText,
             onValueChange = { searchText = it },
             modifier = Modifier.fillMaxWidth(),
@@ -4964,6 +4971,7 @@ private fun CategoryManager(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
                         value = editText,
                         onValueChange = { editText = it },
                         label = { Text("نام جدید", color =LocalFinanceTextColor.current) },
@@ -5104,6 +5112,7 @@ private fun AdvancedTransactionSearch(
         verticalArrangement = Arrangement.spacedBy(searchSpacing)
     ) {
         OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
             value = searchText,
             onValueChange = { searchText = it },
             label = {
@@ -5147,6 +5156,7 @@ private fun AdvancedTransactionSearch(
         }
 
         OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
             value = categoryText,
             onValueChange = { categoryText = it },
             label = {
@@ -5158,6 +5168,7 @@ private fun AdvancedTransactionSearch(
         )
 
         OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
             value = dateText,
             onValueChange = { dateText = it },
             label = {
@@ -5195,6 +5206,7 @@ private fun AdvancedTransactionSearch(
             horizontalArrangement = Arrangement.spacedBy((searchSpacing - 4.dp).coerceAtLeast(4.dp))
         ) {
             OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
                 value = minAmount,
                 onValueChange = {
                     minAmount = toEnglishDigits(it).filter(Char::isDigit)
@@ -5208,6 +5220,7 @@ private fun AdvancedTransactionSearch(
             )
 
             OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
                 value = maxAmount,
                 onValueChange = {
                     maxAmount = toEnglishDigits(it).filter(Char::isDigit)
@@ -6429,7 +6442,7 @@ private fun EmptyCard(
     val accent = activeTheme.primary
     val shape = RoundedCornerShape(20.dp)
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().shadow(2.dp, shape, ambientColor = accent.copy(alpha = 0.10f)).padding(vertical = 5.dp),
         colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
         shape = shape,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
@@ -10270,7 +10283,7 @@ private fun SmartSupportScreen(
 
         // کارت سؤالات پرتکرار و شش میانبر دو ستونه
         Card(
-            modifier = Modifier.fillMaxWidth().animateContentSize(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(26.dp)).animateContentSize(),
             shape = RoundedCornerShape(26.dp),
             colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
             border = BorderStroke(1.5.dp, supportBorder)
