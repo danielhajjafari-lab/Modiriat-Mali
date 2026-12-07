@@ -6335,7 +6335,9 @@ private fun PrivateSectionLockScreen(
 
         sections.forEach { (name, key) ->
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(2.dp, financeThemeShape(activeTheme, 18)),
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 ),
@@ -8087,9 +8089,11 @@ private fun BankManagementScreen(
         verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 8.dp else if (cardStylePreference == "باز") 18.dp else 14.dp)
     ) {
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, financeThemeShape(activeTheme, 20)),
             shape = financeThemeShape(activeTheme, 20),
-            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.14f)),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             )
@@ -10666,9 +10670,11 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, financeThemeShape(activeTheme, 20)),
             shape = financeThemeShape(activeTheme, 20),
-            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.14f)),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             )
