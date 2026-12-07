@@ -1942,6 +1942,7 @@ if (showSmsPermissionDialog) {
         },
         confirmButton = {
             TextButton(
+            shape = RoundedCornerShape(16.dp),
                 onClick = {
                     showSmsPermissionDialog = false
 
@@ -1965,6 +1966,7 @@ if (showSmsPermissionDialog) {
         },
         dismissButton = {
             TextButton(
+            shape = RoundedCornerShape(16.dp),
                 onClick = {
                     showSmsPermissionDialog = false
                 }
@@ -2108,6 +2110,7 @@ if (pendingSmsToCategorize != null) {
         },
         confirmButton = {
             TextButton(
+            shape = RoundedCornerShape(16.dp),
                 onClick = {
                     pendingSmsToCategorize = null
                 }
@@ -2117,6 +2120,7 @@ if (pendingSmsToCategorize != null) {
         },
         dismissButton = {
             TextButton(
+            shape = RoundedCornerShape(16.dp),
                 onClick = {
                     db.deletePendingSms(sms.id)
                     refresh++
@@ -2493,6 +2497,7 @@ if (pendingPrivatePage != null) {
         },
         confirmButton = {
             TextButton(
+            shape = RoundedCornerShape(16.dp),
                 onClick = {
                     val salt = themePreferences.getString(
                         "private_pin_salt",
@@ -2537,6 +2542,7 @@ if (pendingPrivatePage != null) {
         },
         dismissButton = {
             TextButton(
+            shape = RoundedCornerShape(16.dp),
                 onClick = {
                     pendingPrivatePage = null
                     privatePinInput = ""
@@ -3630,6 +3636,7 @@ Row(
     )
     Spacer(Modifier.weight(1f))
     TextButton(
+            shape = RoundedCornerShape(16.dp),
         onClick = { navigateTo("جستجو و تاریخچه") },
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
     ) {
@@ -4045,6 +4052,7 @@ if (appNotifications.isEmpty()) {
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(
+            shape = RoundedCornerShape(16.dp),
                         onClick = {
                             if (!notification.isRead) {
                                 db.markNotificationAsRead(notification.id)
@@ -4061,6 +4069,7 @@ if (appNotifications.isEmpty()) {
 
                     if (!notification.isRead) {
                         TextButton(
+            shape = RoundedCornerShape(16.dp),
                             onClick = {
                                 db.markNotificationAsRead(notification.id)
                                 refresh++
@@ -4074,6 +4083,7 @@ if (appNotifications.isEmpty()) {
                     }
 
                     TextButton(
+            shape = RoundedCornerShape(16.dp),
                         onClick = {
                             db.deleteNotification(notification.id)
                             refresh++
@@ -4258,6 +4268,7 @@ editing?.let { item ->
         },
         confirmButton = {
             TextButton(
+            shape = RoundedCornerShape(16.dp),
                 onClick = {
                     val amount = editAmount.toLongOrNull()
                     when {
@@ -4285,7 +4296,8 @@ editing?.let { item ->
             }
         },
         dismissButton = {
-            TextButton(onClick = { editing = null }) {
+            TextButton(
+            shape = RoundedCornerShape(16.dp),onClick = { editing = null }) {
                 Text("انصراف", color =LocalFinanceTextColor.current)
             }
         },
@@ -4311,6 +4323,7 @@ deleting?.let { item ->
         },
         confirmButton = {
             TextButton(
+            shape = RoundedCornerShape(16.dp),
                 onClick = {
                     db.delete(item)
                     refresh++
@@ -4321,7 +4334,8 @@ deleting?.let { item ->
             }
         },
         dismissButton = {
-            TextButton(onClick = { deleting = null }) {
+            TextButton(
+            shape = RoundedCornerShape(16.dp),onClick = { deleting = null }) {
                 Text("انصراف", color =LocalFinanceTextColor.current)
             }
         },
@@ -4964,7 +4978,8 @@ private fun CategoryManager(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(
+            shape = RoundedCornerShape(16.dp),onClick = {
                     if (editText.isBlank()) {
                         message = "نام جدید را وارد کن."
                     } else if (db.renameCategory(type, oldName, editText.trim())) {
@@ -4980,7 +4995,8 @@ private fun CategoryManager(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { editingName = null }) {
+                TextButton(
+            shape = RoundedCornerShape(16.dp),onClick = { editingName = null }) {
                     Text("انصراف", color =LocalFinanceTextColor.current)
                 }
             },
@@ -5216,6 +5232,7 @@ private fun AdvancedTransactionSearch(
                 fontWeight = FontWeight.Bold
             )
             TextButton(
+            shape = RoundedCornerShape(16.dp),
                 onClick = {
                     searchText = ""
                     categoryText = ""
@@ -6725,6 +6742,7 @@ private fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(
+            shape = RoundedCornerShape(16.dp),
                     onClick = {
                         preferences.edit()
                             .remove("currency")
@@ -6749,6 +6767,7 @@ private fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(
+            shape = RoundedCornerShape(16.dp),
                     onClick = {
                         showResetDialog = false
                     }
@@ -10378,6 +10397,7 @@ private fun SmartSupportScreen(
                     fontWeight = FontWeight.ExtraBold
                 )
                 TextButton(
+            shape = RoundedCornerShape(16.dp),
                     onClick = {
                         messages.clear()
                         showFaq = true
@@ -10478,6 +10498,7 @@ private fun SmartSupportScreen(
                                 val destination = smartSupportDestination(question)
                                 if (destination != null) {
                                     TextButton(
+            shape = RoundedCornerShape(16.dp),
                                         onClick = { onNavigate(destination) },
                                         modifier = Modifier
                                             .align(Alignment.End)
