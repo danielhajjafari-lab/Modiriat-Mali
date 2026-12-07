@@ -6509,6 +6509,7 @@ private fun SettingsScreen(
         )
 
         Card(
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 24)),
             colors = fieldCardColors,
             shape = financeThemeShape(activeTheme, 24),
             border = androidx.compose.foundation.BorderStroke(
@@ -6839,6 +6840,7 @@ private fun AppThemeScreen(
                         modifier = Modifier
                             .weight(1f)
                             .height(122.dp)
+                            .shadow(3.dp, financeThemeShape(activeTheme, 18))
                             .clickable { onIconSelected(item.first) },
                         border = if (selected) {
                             androidx.compose.foundation.BorderStroke(
@@ -6922,7 +6924,12 @@ private fun AppThemeScreen(
         listOf("light" to "روشن", "dark" to "تیره", "system" to "پیش‌فرض دستگاه")
             .forEach { (mode, title) ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().clip(financeThemeShape(activeTheme, 14))
+                    modifier = Modifier.fillMaxWidth()
+                        .shadow(
+                            if (selectedThemeId == mode) 2.dp else 0.dp,
+                            financeThemeShape(activeTheme, 14)
+                        )
+                        .clip(financeThemeShape(activeTheme, 14))
                         .clickable { onThemeSelected(mode) }
                         .background(
                             if (selectedThemeId == mode) activeTheme.primary.copy(alpha = 0.10f)
