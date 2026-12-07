@@ -6005,6 +6005,7 @@ private fun BudgetAlertsScreen(
 
         alerts.forEach { alert ->
             Card(
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 16)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                 shape = financeThemeShape(activeTheme, 16),
                 border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.20f))
@@ -6057,6 +6058,7 @@ private fun BudgetAlertsScreen(
                     )
 
                     TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
                         onClick = {
                             db.deleteBudgetAlert(alert.id)
                             refresh++
@@ -7735,6 +7737,7 @@ private fun DebtScreen(
                 )
 
                 Button(
+                    shape = financeThemeShape(activeTheme, 16),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
                         contentColor = financeThemeOnPrimary(activeTheme)
@@ -7811,7 +7814,7 @@ private fun DebtScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Card(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).shadow(2.dp, financeThemeShape(activeTheme, 16)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                 shape = financeThemeShape(activeTheme, 16)
             ) {
@@ -7821,7 +7824,7 @@ private fun DebtScreen(
                 }
             }
             Card(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).shadow(2.dp, financeThemeShape(activeTheme, 16)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                 shape = financeThemeShape(activeTheme, 16)
             ) {
@@ -7984,6 +7987,7 @@ private fun DebtScreen(
                     )
 
                     Button(
+                    shape = financeThemeShape(activeTheme, 16),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = activeTheme.primary,
                             contentColor = financeThemeOnPrimary(activeTheme)
@@ -8006,6 +8010,7 @@ private fun DebtScreen(
                     }
 
                     TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
                         onClick = {
                             db.deleteDebt(debt.id)
                             message = "حساب حذف شد."
@@ -8117,6 +8122,7 @@ private fun BankManagementScreen(
                 )
 
                 OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("نام بانک") },
@@ -8126,6 +8132,7 @@ private fun BankManagementScreen(
                 )
 
                 OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
                     value = accountNumber,
                     onValueChange = { accountNumber = it },
                     label = { Text("شماره حساب یا کارت (اختیاری)") },
@@ -8135,6 +8142,7 @@ private fun BankManagementScreen(
                 )
 
                 OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
                     value = balance,
                     onValueChange = {
                         balance = toEnglishDigits(it).filter(Char::isDigit)
@@ -8146,6 +8154,7 @@ private fun BankManagementScreen(
                 )
 
                 Button(
+                    shape = financeThemeShape(activeTheme, 16),
                     onClick = {
                         val amount = balance.toLongOrNull() ?: 0L
 
@@ -8245,6 +8254,7 @@ private fun BankManagementScreen(
         )
 
         OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
             value = bankSearch,
             onValueChange = { bankSearch = it },
             label = { Text("جست‌وجوی بانک یا شماره حساب") },
@@ -8328,6 +8338,7 @@ private fun BankManagementScreen(
                     }
 
                     OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
                         value = balanceInputs[bank.id] ?: bank.balance.toString(),
                         onValueChange = {
                             balanceInputs = balanceInputs.toMutableMap().apply {
@@ -8344,6 +8355,7 @@ private fun BankManagementScreen(
                     )
 
                     OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
                         value = actualBalanceInputs[bank.id] ?: "",
                         onValueChange = {
                             actualBalanceInputs = actualBalanceInputs.toMutableMap().apply {
@@ -8372,6 +8384,7 @@ private fun BankManagementScreen(
                     }
 
                     OutlinedButton(
+                    shape = financeThemeShape(activeTheme, 16),
                         onClick = {
                             val actual = actualBalanceInputs[bank.id]?.toLongOrNull()
                             if (actual == null) {
@@ -8392,6 +8405,7 @@ private fun BankManagementScreen(
                     }
 
                     Button(
+                    shape = financeThemeShape(activeTheme, 16),
                         onClick = {
                             val amount = balanceInputs[bank.id]?.toLongOrNull()
 
@@ -8411,6 +8425,7 @@ private fun BankManagementScreen(
                     }
 
                     TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
                         onClick = {
                             db.deleteBank(bank.id)
                             message = "حساب بانکی حذف شد."
@@ -8523,6 +8538,7 @@ private fun SavingsScreen(
                 )
 
                 Button(
+                    shape = financeThemeShape(activeTheme, 16),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = activeTheme.primary,
                         contentColor = financeThemeOnPrimary(activeTheme)
@@ -8708,6 +8724,7 @@ private fun SavingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 5.dp else if (cardStylePreference == "باز") 11.dp else 8.dp)
                     ) {
                         Button(
+                    shape = financeThemeShape(activeTheme, 16),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = activeTheme.primary,
                                 contentColor = financeThemeOnPrimary(activeTheme)
@@ -8725,6 +8742,7 @@ private fun SavingsScreen(
                         }
 
                         Button(
+                    shape = financeThemeShape(activeTheme, 16),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = activeTheme.primary,
                                 contentColor = financeThemeOnPrimary(activeTheme)
@@ -8748,6 +8766,7 @@ private fun SavingsScreen(
                     }
 
                     TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
                         onClick = {
                             db.deleteSavingsGoal(goal.id)
                             editingId = null
@@ -8940,6 +8959,7 @@ private fun ReportScreen(
         }
 
         Button(
+                    shape = financeThemeShape(activeTheme, 16),
             onClick = onExport,
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
@@ -9403,6 +9423,7 @@ private fun BackupScreen(
             },
             confirmButton = {
                 TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
                     onClick = {
                         showConfirm = false
                         onRestore()
@@ -9416,6 +9437,7 @@ private fun BackupScreen(
             },
             dismissButton = {
                 TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
                     onClick = { showConfirm = false }
                 ) {
                     Text(
