@@ -3837,7 +3837,7 @@ alerts.forEach { alert ->
     onEdit = { item ->
                                     editing = item
                                     editAmount = item.amount.toString()
-                                    editCategory = item.category
+                                    editCategory = item.category.toString()
                                     editNote = item.note
                                     editError = ""
                                 },
