@@ -6505,7 +6505,7 @@ private fun SettingsScreen(
 
         Card(
             colors = fieldCardColors,
-            shape = financeThemeShape(activeTheme, 20),
+            shape = financeThemeShape(activeTheme, 24),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
                 activeTheme.primary.copy(alpha = 0.35f)
@@ -7646,8 +7646,8 @@ private fun DebtScreen(
                 containerColor = activeTheme.surface
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 20),
-            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+            shape = financeThemeShape(activeTheme, 24),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
         ) {
             Column(
                 modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -7762,7 +7762,7 @@ private fun DebtScreen(
             ),
             modifier = Modifier.fillMaxWidth(),
             shape = financeThemeShape(activeTheme, 18),
-            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
         ) {
             Column(
                 modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -7881,8 +7881,8 @@ private fun DebtScreen(
         if (debts.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 20),
-                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                shape = financeThemeShape(activeTheme, 24),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -7906,7 +7906,7 @@ private fun DebtScreen(
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 18),
-                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             ) {
                 Column(
                     modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -8472,8 +8472,8 @@ private fun SavingsScreen(
                 containerColor = activeTheme.surface
             ),
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 20),
-            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+            shape = financeThemeShape(activeTheme, 24),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
         ) {
             Column(
                 modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -8545,7 +8545,7 @@ private fun SavingsScreen(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             shape = financeThemeShape(activeTheme, 18),
-            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("نمای کلی پس‌انداز", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
@@ -8606,8 +8606,8 @@ private fun SavingsScreen(
         if (goals.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 20),
-                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                shape = financeThemeShape(activeTheme, 24),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -8635,7 +8635,7 @@ private fun SavingsScreen(
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 shape = financeThemeShape(activeTheme, 18),
-                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             ) {
                 Column(
                     modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
@@ -8809,7 +8809,7 @@ private fun ReportScreen(
     ) {
         Text(
             "گزارش مالی ماه $month",
-            fontSize = 21.sp,
+            fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.End,
@@ -8818,8 +8818,8 @@ private fun ReportScreen(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = financeThemeShape(activeTheme, 20),
-            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+            shape = financeThemeShape(activeTheme, 24),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             )
@@ -8877,8 +8877,8 @@ private fun ReportScreen(
         if (categoryTotals.isNotEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 20),
-                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                shape = financeThemeShape(activeTheme, 24),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
             ) {
                 Column(
@@ -8989,8 +8989,8 @@ private fun ReportScreen(
         if (transactions.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = financeThemeShape(activeTheme, 20),
-                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                shape = financeThemeShape(activeTheme, 24),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 )
@@ -9011,8 +9011,8 @@ private fun ReportScreen(
             visibleTransactions.forEach { item ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 20),
-                    border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                    shape = financeThemeShape(activeTheme, 24),
+                    border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
                         containerColor = activeTheme.surface
                     )
