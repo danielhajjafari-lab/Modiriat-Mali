@@ -150,7 +150,7 @@ data class AppThemePreset(
 )
 
 private fun financeThemeShape(theme: AppThemePreset, base: Int = 18): RoundedCornerShape =
-    RoundedCornerShape(base.dp)
+    RoundedCornerShape((base + 2).coerceAtMost(26).dp)
 
 internal fun financeThemeTextPrimary(theme: AppThemePreset): Color =
     if (theme.id == "light") Color.Black else Color.White
@@ -3138,10 +3138,10 @@ Card(
     modifier = Modifier
         .fillMaxWidth()
         .shadow(
-            elevation = if (activeTheme.id == "light") 4.dp else 10.dp,
+            elevation = if (activeTheme.id == "light") 2.dp else 7.dp,
             shape = balanceCardShape,
-            ambientColor = activeTheme.primary.copy(alpha = 0.30f),
-            spotColor = activeTheme.secondary.copy(alpha = 0.28f)
+            ambientColor = activeTheme.primary.copy(alpha = 0.16f),
+            spotColor = activeTheme.secondary.copy(alpha = 0.18f)
         ),
     colors = CardDefaults.cardColors(
         containerColor = Color.Transparent
@@ -3149,9 +3149,9 @@ Card(
     shape = balanceCardShape,
     border = BorderStroke(
         width = 1.dp,
-        color = activeTheme.primary.copy(alpha = 0.55f)
+        color = activeTheme.primary.copy(alpha = 0.22f)
     ),
-    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
 ) {
     Box(
         modifier = Modifier
@@ -4374,6 +4374,17 @@ private fun TransactionForm(
         cursorColor = activeTheme.primary
     )
 
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+        shape = financeThemeShape(activeTheme, 22),
+        border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(formSpacing)
+        ) {
     OutlinedTextField(
         value = amountText,
         onValueChange = {
@@ -4504,7 +4515,10 @@ private fun TransactionForm(
         colors = ButtonDefaults.buttonColors(
             containerColor = if (page == "ثبت درآمد") financeThemeIncomeColor(activeTheme)
             else financeThemeExpenseColor(activeTheme),
-            contentColor = financeThemeTextPrimary(activeTheme)
+            contentColor = financeThemeOnColor(
+                if (page == "ثبت درآمد") financeThemeIncomeColor(activeTheme)
+                else financeThemeExpenseColor(activeTheme)
+            )
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 2.dp,
@@ -4522,6 +4536,7 @@ private fun TransactionForm(
         color =LocalFinanceTextColor.current,
         fontSize = 12.sp
     )
+    }
 }
 
 @Composable
@@ -4759,9 +4774,10 @@ private fun CategoryManager(
                         categorySearch = ""
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (type == itemType) activeTheme.primary else activeTheme.surface,
-                        contentColor = if (type == itemType) financeThemeOnPrimary(activeTheme) else financeThemeTextSecondary(activeTheme)
+                        containerColor = if (type == itemType) activeTheme.primary else activeTheme.primary.copy(alpha = 0.07f),
+                        contentColor = if (type == itemType) financeThemeOnPrimary(activeTheme) else activeTheme.primary
                     ),
+                    shape = financeThemeShape(activeTheme, 16),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text("دسته‌های $itemType")
@@ -4877,7 +4893,7 @@ private fun CategoryManager(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                 shape = financeThemeShape(activeTheme, 18),
-                border = androidx.compose.foundation.BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.35f))
+                border = androidx.compose.foundation.BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f))
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(10.dp),
@@ -5613,10 +5629,15 @@ private fun BudgetScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, financeThemeShape(activeTheme, 24)),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             ),
-            shape = financeThemeShape(activeTheme, 24)
+            shape = financeThemeShape(activeTheme, 24),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
@@ -5686,10 +5707,15 @@ private fun BudgetScreen(
         }
 
         Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, financeThemeShape(activeTheme, 24)),
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             ),
-            shape = financeThemeShape(activeTheme, 24)
+            shape = financeThemeShape(activeTheme, 24),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
