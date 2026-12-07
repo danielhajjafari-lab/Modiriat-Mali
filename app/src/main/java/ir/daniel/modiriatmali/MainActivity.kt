@@ -338,7 +338,7 @@ private fun createTransactionAuditTable(db: SQLiteDatabase) {
     )
 }
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 13) {
+    SQLiteOpenHelper(context, "finance.db", null, 14) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -449,6 +449,9 @@ if (oldVersion < 13) {
     db.execSQL("ALTER TABLE pending_bank_sms ADD COLUMN fingerprint TEXT NOT NULL DEFAULT ''")
     db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_pending_sms_fingerprint ON pending_bank_sms(fingerprint) WHERE fingerprint != ''")
 }
+if (oldVersion < 14) {
+    createSmsBankRulesTable(db)
+}
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
     db.execSQL(
@@ -469,26 +472,51 @@ if (oldVersion < 13) {
         """.trimIndent()
     )
 
-    val defaults = listOf(
-        "ملی",
-        "مهر ایران",
-        "بلو"
+    // نسخه‌های قبلی به دلیل اجرای این تابع هنگام هر بار خواندن،
+    // ممکن است چند نسخه از قوانین پیش‌فرض ساخته باشند؛ موارد تکراری پاک می‌شوند.
+    db.execSQL(
+        """
+        DELETE FROM sms_bank_rules
+        WHERE is_default = 1
+          AND id NOT IN (
+              SELECT MIN(id)
+              FROM sms_bank_rules
+              WHERE is_default = 1
+              GROUP BY TRIM(bank_name) COLLATE NOCASE
+          )
+        """.trimIndent()
     )
 
-    defaults.forEach { bank ->
-        val values = ContentValues().apply {
-            put("bank_name", bank)
-            put("enabled", 1)
-            put("is_default", 1)
-            put("unit", "ریال")
-        }
+    // ایندکس یکتا جلوی ساخته‌شدن دوباره قوانین پیش‌فرض را می‌گیرد.
+    db.execSQL(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_sms_default_bank_name " +
+            "ON sms_bank_rules(bank_name COLLATE NOCASE) WHERE is_default = 1"
+    )
 
-        db.insertWithOnConflict(
-            "sms_bank_rules",
-            null,
-            values,
-            SQLiteDatabase.CONFLICT_IGNORE
-        )
+    val defaults = listOf("ملی", "مهر ایران", "بلو")
+
+    defaults.forEach { bank ->
+        val exists = db.rawQuery(
+            "SELECT 1 FROM sms_bank_rules " +
+                "WHERE is_default = 1 AND TRIM(bank_name) = ? COLLATE NOCASE LIMIT 1",
+            arrayOf(bank)
+        ).use { it.moveToFirst() }
+
+        if (!exists) {
+            val values = ContentValues().apply {
+                put("bank_name", bank)
+                put("enabled", 1)
+                put("is_default", 1)
+                put("unit", "ریال")
+            }
+
+            db.insertWithOnConflict(
+                "sms_bank_rules",
+                null,
+                values,
+                SQLiteDatabase.CONFLICT_IGNORE
+            )
+        }
     }
  }
     
