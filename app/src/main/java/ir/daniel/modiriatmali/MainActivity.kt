@@ -4536,6 +4536,7 @@ private fun TransactionForm(
         color =LocalFinanceTextColor.current,
         fontSize = 12.sp
     )
+        }
     }
 }
 
