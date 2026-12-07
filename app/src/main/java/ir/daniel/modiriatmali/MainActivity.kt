@@ -50,7 +50,8 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -7366,23 +7367,48 @@ private fun FinanceCalculator(
                 .graphicsLayer {
                     translationY = if (isHandleDragging) handleDragOffset else handleOffset.value
                 }
-                .clickable {
-                    historyStage = CalculatorPanelMotion.nextTapStage(historyStage)
-                }
-                .pointerInput(Unit) {
-                    var totalDrag = 0f
-                    detectVerticalDragGestures(
-                        onDragStart = {
-                            totalDrag = 0f
-                            isHandleDragging = true
-                            handleDragOffset = 0f
-                        },
-                        onVerticalDrag = { change, dragAmount ->
-                            change.consume()
-                            totalDrag += dragAmount
-                            handleDragOffset = CalculatorPanelMotion.clampDragOffset(totalDrag, dragThreshold, maxStages = 2.15f)
-                        },
-                        onDragEnd = {
+                .pointerInput(dragThreshold) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var totalDrag = 0f
+                        var lastY = down.position.y
+                        var dragging = false
+                        var released = false
+
+                        while (!released) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id }
+                                ?: break
+                            val currentY = change.position.y
+                            val dragAmount = currentY - lastY
+                            lastY = currentY
+
+                            if (change.pressed) {
+                                totalDrag += dragAmount
+                                if (
+                                    !dragging &&
+                                    (totalDrag > viewConfiguration.touchSlop ||
+                                        totalDrag < -viewConfiguration.touchSlop)
+                                ) {
+                                    dragging = true
+                                    isHandleDragging = true
+                                    handleDragOffset = 0f
+                                }
+
+                                if (dragging) {
+                                    change.consume()
+                                    handleDragOffset = CalculatorPanelMotion.clampDragOffset(
+                                        totalDrag,
+                                        dragThreshold,
+                                        maxStages = 2.15f
+                                    )
+                                }
+                            } else {
+                                released = true
+                            }
+                        }
+
+                        if (dragging) {
                             val releaseOffset = handleDragOffset
                             historyStage = CalculatorPanelMotion.stageAfterDrag(
                                 latestHistoryStage,
@@ -7390,12 +7416,10 @@ private fun FinanceCalculator(
                                 dragThreshold
                             )
                             settleHandle(releaseOffset)
-                        },
-                        onDragCancel = {
-                            val releaseOffset = handleDragOffset
-                            settleHandle(releaseOffset)
+                        } else {
+                            historyStage = CalculatorPanelMotion.nextTapStage(latestHistoryStage)
                         }
-                    )
+                    }
                 },
             contentAlignment = Alignment.Center
         ) {
