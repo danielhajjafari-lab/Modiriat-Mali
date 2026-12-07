@@ -5874,9 +5874,12 @@ private fun BudgetAlertsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, financeThemeShape(activeTheme, 20)),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             shape = financeThemeShape(activeTheme, 20),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.20f))
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f))
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -9272,9 +9275,11 @@ private fun BackupScreen(
         )
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, financeThemeShape(activeTheme, 20)),
             shape = financeThemeShape(activeTheme, 20),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.22f)),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f)),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
         ) {
             Column(
