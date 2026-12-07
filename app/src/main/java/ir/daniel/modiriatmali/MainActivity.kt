@@ -2039,6 +2039,7 @@ if (pendingSmsToCategorize != null) {
 
                 categories.forEach { category ->
                     OutlinedButton(
+                    shape = RoundedCornerShape(14.dp),
                         onClick = {
                             db.add(
                                 type = sms.type,
@@ -2077,6 +2078,7 @@ if (pendingSmsToCategorize != null) {
                     )
                 )
                 Button(
+                    shape = RoundedCornerShape(14.dp),
                     onClick = {
                         val categoryName = customSmsCategory.trim()
                         if (categoryName.isBlank()) {
@@ -3949,6 +3951,7 @@ alerts.forEach { alert ->
         ) {
             if (unreadCount > 0) {
                 OutlinedButton(
+                    shape = RoundedCornerShape(14.dp),
                     onClick = {
                         db.markAllNotificationsAsRead()
                         refresh++
@@ -3960,6 +3963,7 @@ alerts.forEach { alert ->
             }
             if (appNotifications.any { it.isRead }) {
                 OutlinedButton(
+                    shape = RoundedCornerShape(14.dp),
                     onClick = {
                         db.deleteReadNotifications()
                         refresh++
@@ -4841,6 +4845,7 @@ private fun CategoryManager(
         )
 
         Button(
+                    shape = RoundedCornerShape(14.dp),
             onClick = {
                 if (newName.isBlank()) {
                     message = "نام دسته را وارد کن."
@@ -5137,6 +5142,7 @@ private fun AdvancedTransactionSearch(
         ) {
             listOf("همه", "درآمد", "هزینه").forEach { type ->
                 Button(
+                    shape = RoundedCornerShape(14.dp),
                     onClick = { selectedType = type },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (selectedType == type)
