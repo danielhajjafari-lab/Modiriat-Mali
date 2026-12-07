@@ -7205,19 +7205,6 @@ private fun FinanceCalculator(
                     .padding(horizontal = calculatorOuterPadding),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "تاریخچه محاسبات",
-                        color =LocalFinanceTextColor.current,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
-                    Text(
-                        "${calculationHistory.size} محاسبه ذخیره‌شده",
-                        color =LocalFinanceTextColor.current,
-                        fontSize = 11.sp
-                    )
-                }
                 Spacer(modifier = Modifier.weight(1f))
                 IconButton(
                     onClick = {
@@ -7245,14 +7232,7 @@ private fun FinanceCalculator(
                     .padding(horizontal = calculatorOuterPadding),
                 horizontalAlignment = Alignment.End
             ) {
-                if (calculationHistory.isEmpty()) {
-                    Text(
-                        "هنوز محاسبه‌ای ثبت نشده است",
-                        modifier = Modifier.padding(vertical = 12.dp),
-                        color =LocalFinanceTextColor.current,
-                        fontSize = 13.sp
-                    )
-                } else {
+                if (calculationHistory.isNotEmpty()) {
                     calculationHistory.forEachIndexed { index, item ->
                         Row(
                             modifier = Modifier
@@ -7301,11 +7281,6 @@ private fun FinanceCalculator(
                                     softWrap = false
                                 )
                             }
-                        }
-                        if (!compact && index < calculationHistory.lastIndex) {
-                            HorizontalDivider(
-                                color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.2f)
-                            )
                         }
                     }
                 }
