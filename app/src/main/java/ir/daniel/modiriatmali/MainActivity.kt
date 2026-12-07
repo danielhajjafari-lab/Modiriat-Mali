@@ -7411,7 +7411,8 @@ private fun FinanceCalculator(
                 ),
             shape = financeThemeShape(activeTheme, 24),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.36f))
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.36f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
                 modifier = if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
@@ -10292,7 +10293,8 @@ private fun SmartSupportScreen(
             modifier = Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(26.dp)).animateContentSize(),
             shape = RoundedCornerShape(26.dp),
             colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
-            border = BorderStroke(1.5.dp, supportBorder)
+            border = BorderStroke(1.5.dp, supportBorder),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
                 modifier = Modifier.padding(10.dp),
