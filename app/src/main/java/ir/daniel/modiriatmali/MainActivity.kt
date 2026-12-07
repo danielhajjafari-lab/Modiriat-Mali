@@ -4577,7 +4577,7 @@ private fun TransactionAuditScreen(
             fontSize = 12.sp
         )
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
@@ -4645,7 +4645,7 @@ private fun TransactionAuditScreen(
                     else -> activeTheme.primary
                 }
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                     colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                     shape = financeThemeShape(activeTheme, 16),
                     border = androidx.compose.foundation.BorderStroke(1.dp, actionColor.copy(alpha = 0.35f))
@@ -4787,7 +4787,7 @@ private fun CategoryManager(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
@@ -4891,7 +4891,7 @@ private fun CategoryManager(
             val usage = categoryUsage[name]?.first ?: 0
             val amount = categoryUsage[name]?.second ?: 0L
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                 shape = financeThemeShape(activeTheme, 18),
                 border = androidx.compose.foundation.BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f))
@@ -5251,7 +5251,7 @@ private fun AdvancedTransactionSearch(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
@@ -5303,7 +5303,7 @@ private fun AdvancedTransactionSearch(
 
         if (filteredCategoryTotals.isNotEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 18),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
@@ -6795,7 +6795,7 @@ private fun AppThemeScreen(
             color =LocalFinanceTextColor.current
         )
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             shape = financeThemeShape(activeTheme, 16),
             border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.22f)),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
@@ -7650,7 +7650,7 @@ private fun DebtScreen(
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             shape = financeThemeShape(activeTheme, 24),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
         ) {
@@ -7765,7 +7765,7 @@ private fun DebtScreen(
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
         ) {
@@ -7885,7 +7885,7 @@ private fun DebtScreen(
 
         if (debts.isEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 24),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
@@ -7909,7 +7909,7 @@ private fun DebtScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 18),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             ) {
@@ -8170,7 +8170,7 @@ private fun BankManagementScreen(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
@@ -8280,7 +8280,7 @@ private fun BankManagementScreen(
 
         filteredBanks.forEach { bank ->
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 16),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
                 colors = CardDefaults.cardColors(
@@ -8478,7 +8478,7 @@ private fun SavingsScreen(
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             shape = financeThemeShape(activeTheme, 24),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
         ) {
@@ -8549,7 +8549,7 @@ private fun SavingsScreen(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             shape = financeThemeShape(activeTheme, 18),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
@@ -8612,7 +8612,7 @@ private fun SavingsScreen(
 
         if (goals.isEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 24),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
@@ -8640,7 +8640,7 @@ private fun SavingsScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = activeTheme.surface
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 18),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             ) {
@@ -8824,7 +8824,7 @@ private fun ReportScreen(
         )
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             shape = financeThemeShape(activeTheme, 24),
             border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
@@ -8883,7 +8883,7 @@ private fun ReportScreen(
 
         if (categoryTotals.isNotEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 24),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
@@ -8995,7 +8995,7 @@ private fun ReportScreen(
 
         if (transactions.isEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 24),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
@@ -9017,7 +9017,7 @@ private fun ReportScreen(
             }
             visibleTransactions.forEach { item ->
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                     shape = financeThemeShape(activeTheme, 24),
                     border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
             colors = CardDefaults.cardColors(
@@ -9340,7 +9340,7 @@ private fun BackupScreen(
 
         if (message.isNotBlank()) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 14),
                 border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.28f)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
@@ -9357,7 +9357,7 @@ private fun BackupScreen(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             shape = financeThemeShape(activeTheme, 20),
             border = BorderStroke(1.dp, financeThemeExpenseColor(activeTheme).copy(alpha = 0.30f)),
             colors = CardDefaults.cardColors(
@@ -10988,7 +10988,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
 
         rules.groupBy { it.bankName }.forEach { (groupBankName, bankRules) ->
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                 shape = financeThemeShape(activeTheme, 20),
                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
             colors = CardDefaults.cardColors(
@@ -11051,7 +11051,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     if (groupBankName in expandedBanks) {
                         bankRules.forEach { rule ->
                             Card(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
                                 shape = financeThemeShape(activeTheme, 20),
                                 border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
             colors = CardDefaults.cardColors(
