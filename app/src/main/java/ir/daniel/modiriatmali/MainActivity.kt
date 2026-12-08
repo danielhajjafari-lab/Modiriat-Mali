@@ -2969,22 +2969,21 @@ ModalNavigationDrawer(
                     val isLightHome = activeTheme.id == "light"
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
-                    val recentHomeTransactions = transactions.take(3)
-                    val homeDailyNet = transactions
-                        .groupBy { it.date.substringBefore(" ") }
-                        .toSortedMap()
-                        .values
-                        .takeLast(7)
-                        .map { dayTransactions ->
-                            dayTransactions.sumOf { if (it.type == "درآمد") it.amount else -it.amount }.toFloat()
-                        }
-                    val homeTrendPoints = if (homeDailyNet.isEmpty()) {
+                    val recentHomeTransactions = transactions.take(5)
+                    val homeDailyTotals = sortedMapOf<String, Long>()
+                    transactions.forEach { transaction: MoneyTransaction ->
+                        val dayKey = transaction.date.substringBefore(" ")
+                        val signedAmount = if (transaction.type == "درآمد") transaction.amount else -transaction.amount
+                        homeDailyTotals[dayKey] = (homeDailyTotals[dayKey] ?: 0L) + signedAmount
+                    }
+                    val homeDailyNet: List<Float> = homeDailyTotals.values.toList().takeLast(7).map { amount -> amount.toFloat() }
+                    val homeTrendPoints: List<Float> = if (homeDailyNet.isEmpty()) {
                         listOf(0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f)
                     } else {
                         val minNet = homeDailyNet.minOrNull() ?: 0f
                         val maxNet = homeDailyNet.maxOrNull() ?: 0f
                         val range = (maxNet - minNet).takeIf { it > 0f } ?: 1f
-                        homeDailyNet.map { 0.15f + ((it - minNet) / range) * 0.7f }
+                        homeDailyNet.map { amount -> 0.15f + ((amount - minNet) / range) * 0.7f }
                     }
 
                     Card(
