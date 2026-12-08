@@ -4940,13 +4940,17 @@ colors = FilterChipDefaults.filterChipColors(
                                 fontSize = 12.sp
                             )
                         }
-                        IconButton(onClick = {
-                            editingName = name
-                            editText = name
-                        }) {
+                        IconButton(
+                            onClick = {
+                                editingName = name
+                                editText = name
+                            },
+                            modifier = Modifier.size(36.dp).background(activeTheme.primary.copy(alpha = 0.10f), CircleShape)
+                        ) {
                             Icon(Icons.Default.Edit, contentDescription = "ویرایش", tint = activeTheme.primary)
                         }
-                        IconButton(onClick = {
+                        IconButton(
+                            onClick = {
                             if (name == "سایر") {
                                 message = "دسته «سایر» قابل حذف نیست."
                             } else if (usage > 0) {
@@ -4958,7 +4962,9 @@ colors = FilterChipDefaults.filterChipColors(
                             } else {
                                 message = "حذف دسته انجام نشد."
                             }
-                        }) {
+                            },
+                            modifier = Modifier.size(36.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)
+                        ) {
                             Icon(Icons.Default.Delete, contentDescription = "حذف", tint = financeThemeExpenseColor(activeTheme))
                         }
                     }
@@ -5583,10 +5589,10 @@ private fun TransactionRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onEdit) {
+                IconButton(onClick = onEdit, modifier = Modifier.size(36.dp).background(activeTheme.primary.copy(alpha = 0.10f), CircleShape)) {
                     Icon(Icons.Default.Edit, contentDescription = "ویرایش", tint = activeTheme.primary)
                 }
-                IconButton(onClick = onDelete) {
+                IconButton(onClick = onDelete, modifier = Modifier.size(36.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)) {
                     Icon(Icons.Default.Delete, contentDescription = "حذف", tint = financeThemeExpenseColor(activeTheme))
                 }
             }
@@ -7334,7 +7340,7 @@ private fun FinanceCalculator(
                         saveHistory()
                     },
                     enabled = calculationHistory.isNotEmpty(),
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(40.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)
                 ) {
                     Icon(
                         Icons.Default.Delete,
@@ -7376,13 +7382,13 @@ private fun FinanceCalculator(
                                         calculationHistory.filterIndexed { rowIndex, _ -> rowIndex != index }
                                     saveHistory()
                                 },
-                                modifier = Modifier.size(36.dp)
+                                modifier = Modifier.size(36.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)
                             ) {
                                 Text(
                                     "×",
                                     fontSize = 23.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color =LocalFinanceTextColor.current
+                                    color = financeThemeExpenseColor(activeTheme)
                                 )
                             }
                             Spacer(modifier = Modifier.weight(1f))
