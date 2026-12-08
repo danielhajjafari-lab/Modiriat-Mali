@@ -3100,7 +3100,13 @@ ModalNavigationDrawer(
                                         }
                                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             Text(item.category.ifBlank { item.type }, color = financeThemeTextPrimary(activeTheme), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                            Text(displayDate(item.date), color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                                            Text(
+                                                if (item.note.isBlank()) displayDate(item.date)
+                                                else "${displayDate(item.date)} • ${item.note}",
+                                                color = financeThemeTextSecondary(activeTheme),
+                                                fontSize = 11.sp,
+                                                maxLines = 1
+                                            )
                                         }
                                         Text((if (isIncome) "+" else "−") + homeNumber.format(item.amount) + "  " + currency, color = if (isIncome) homeIncomeColor else homeExpenseColor, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
                                     }
@@ -3110,6 +3116,40 @@ ModalNavigationDrawer(
                         }
                     }
 
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Card(
+                            Modifier.weight(1f).height(56.dp).clickable { navigateTo("ثبت درآمد") },
+                            shape = RoundedCornerShape(17.dp),
+                            colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFE7F8F0) else Color(0xFF173B2E)),
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFD1F0E2) else Color(0xFF28513F))
+                        ) {
+                            Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.TrendingUp, null, tint = homeIncomeColor, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(7.dp))
+                                Text("ثبت درآمد", color = homePrimaryText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            }
+                        }
+                        Card(
+                            Modifier.weight(1f).height(56.dp).clickable { navigateTo("ثبت هزینه") },
+                            shape = RoundedCornerShape(17.dp),
+                            colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF0F1) else Color(0xFF321D23)),
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF6DDE1) else Color(0xFF56303A))
+                        ) {
+                            Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.ShoppingCart, null, tint = homeExpenseColor, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(7.dp))
+                                Text("ثبت هزینه", color = homePrimaryText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            }
+                        }
+                    }
+
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("دسترسی سریع", color = homePrimaryText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("۶ میانبر", color = homeSecondaryText, fontSize = 11.sp)
+                    }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val homeActions = listOf(
                             Triple("پس‌انداز", Icons.Default.Savings, "پس‌انداز"),
