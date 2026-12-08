@@ -2911,8 +2911,17 @@ ModalNavigationDrawer(
                 )
             },
             bottomBar = {
-                if (page == "خانه") {
-                    NavigationBar(containerColor = activeTheme.surface, tonalElevation = 4.dp) {
+                val mainNavigationPages = setOf(
+                    "خانه",
+                    "جستجو و تاریخچه",
+                    "گزارش‌ها و PDF",
+                    "تنظیمات"
+                )
+                if (page in mainNavigationPages) {
+                    NavigationBar(
+                        containerColor = activeTheme.surface,
+                        tonalElevation = 4.dp
+                    ) {
                         val navItems = listOf(
                             Triple("خانه", Icons.Default.Home, "خانه"),
                             Triple("تراکنش‌ها", Icons.Default.ReceiptLong, "جستجو و تاریخچه"),
@@ -2921,8 +2930,10 @@ ModalNavigationDrawer(
                         )
                         navItems.forEach { item ->
                             NavigationBarItem(
-                                selected = item.first == "خانه",
-                                onClick = { if (item.first != "خانه") navigateTo(item.third) },
+                                selected = page == item.third,
+                                onClick = {
+                                    if (page != item.third) navigateTo(item.third)
+                                },
                                 icon = { Icon(item.second, contentDescription = item.first) },
                                 label = { Text(item.first, fontSize = 11.sp) },
                                 colors = NavigationBarItemDefaults.colors(
