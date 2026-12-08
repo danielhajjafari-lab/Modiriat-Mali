@@ -6810,7 +6810,15 @@ private fun FinanceCalculator(
                     .padding(horizontal = calculatorOuterPadding),
                 horizontalAlignment = Alignment.End
             ) {
-                if (calculationHistory.isNotEmpty()) {
+                if (calculationHistory.isEmpty()) {
+                    Text(
+                        "هنوز محاسبه‌ای در حافظه ثبت نشده",
+                        modifier = Modifier.fillMaxWidth().padding(vertical = if (compact) 18.dp else 30.dp),
+                        color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.58f),
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center
+                    )
+                } else {
                     calculationHistory.forEachIndexed { index, item ->
                         Row(
                             modifier = Modifier
@@ -6821,9 +6829,9 @@ private fun FinanceCalculator(
                                     storedValue = null
                                     pendingOperator = null
                                     startNewNumber = true
-                                    historyStage = 0
+                                    historyStage = CalculatorPanelMotion.CLOSED
                                 }
-                                .padding(vertical = if (compact) 3.dp else 8.dp),
+                                .padding(horizontal = 3.dp, vertical = if (compact) 5.dp else 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             IconButton(
@@ -6899,6 +6907,12 @@ private fun FinanceCalculator(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = if (historyStage == CalculatorPanelMotion.CLOSED) 132.dp else 112.dp)
+                            .background(
+                                if (activeTheme.id == "light") Color(0xFFFCFDFC)
+                                else Color(0xFF171B19),
+                                RoundedCornerShape(18.dp)
+                            )
                             .padding(
                                 horizontal = calculatorDisplayPadding,
                                 vertical = calculatorDisplayPadding
@@ -6941,10 +6955,15 @@ private fun FinanceCalculator(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp)
+                .height(48.dp)
                 .graphicsLayer {
                     translationY = if (isHandleDragging) handleDragOffset else handleOffset.value
                 }
+                .clip(RoundedCornerShape(24.dp))
+                .background(
+                    if (activeTheme.id == "light") Color(0xFFF1F5F3)
+                    else Color(0xFF1B211E)
+                )
                 .pointerInput(dragThreshold) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
