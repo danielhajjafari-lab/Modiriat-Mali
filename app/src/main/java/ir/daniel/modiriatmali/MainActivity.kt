@@ -3049,7 +3049,7 @@ ModalNavigationDrawer(
                     }
 
                     Card(
-                        Modifier.fillMaxWidth(),
+                        Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(22.dp)),
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                         border = BorderStroke(1.dp, Color(0xFFE9EAED))
@@ -3096,7 +3096,7 @@ ModalNavigationDrawer(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                 actionRow.forEach { action ->
                                     Card(
-                                        Modifier.weight(1f).height(91.dp).clickable { navigateTo(action.third) },
+                                        Modifier.weight(1f).height(96.dp).shadow(2.dp, RoundedCornerShape(20.dp)).clickable { navigateTo(action.third) },
                                         shape = RoundedCornerShape(20.dp),
                                         colors = CardDefaults.cardColors(containerColor = if (activeTheme.id == "light") Color(0xFFFAFBFD) else activeTheme.surface),
                                         border = BorderStroke(1.dp, if (activeTheme.id == "light") Color(0xFFE8EBEF) else activeTheme.secondary.copy(alpha = 0.18f))
@@ -3120,7 +3120,7 @@ ModalNavigationDrawer(
                     }
 
                     Card(
-                        Modifier.fillMaxWidth().clickable { navigateTo("بودجه‌بندی") },
+                        Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(22.dp)).clickable { navigateTo("بودجه‌بندی") },
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFEAF8F2) else Color(0xFF173329)),
                         border = BorderStroke(1.dp, if (isLightHome) Color(0xFFDDF1E8) else Color(0xFF28513F))
