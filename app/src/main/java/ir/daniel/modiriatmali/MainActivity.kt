@@ -10227,26 +10227,11 @@ private fun SmartSupportScreen(
                 .padding(horizontal = 14.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-        // سربرگ دو ردیفه مطابق تصویر مرجع
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+        // سربرگ یکپارچه؛ عنوان فقط یک‌بار نمایش داده می‌شود
+        Row(
+            modifier = Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "پشتیبانی هوشمند",
-                    color =LocalFinanceTextColor.current,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.End
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().height(58.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -10260,7 +10245,7 @@ private fun SmartSupportScreen(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     "پشتیبانی هوشمند",
-                    color =LocalFinanceTextColor.current,
+                    color = supportText,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -10309,10 +10294,10 @@ private fun SmartSupportScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("سلام!", color =LocalFinanceTextColor.current, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("سلام!", color = supportText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                         Text(
                             "هر سوالی درباره برنامه دارید از من بپرسید",
-                            color =LocalFinanceTextColor.current,
+                            color = supportText,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
@@ -10359,8 +10344,8 @@ private fun SmartSupportScreen(
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("سؤالات پرتکرار", color =LocalFinanceTextColor.current, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                        Text("سؤالات پرتکرار", color = supportText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = supportText, fontSize = 12.sp)
                     }
                     Icon(
                         if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -10400,7 +10385,7 @@ private fun SmartSupportScreen(
                                         Text(
                                             tile.first,
                                             modifier = Modifier.weight(1f),
-                                            color =LocalFinanceTextColor.current,
+                                            color = supportText,
                                             fontSize = 12.5.sp,
                                             fontWeight = FontWeight.Bold,
                                             textAlign = TextAlign.End,
@@ -10439,8 +10424,8 @@ private fun SmartSupportScreen(
                         Icon(Icons.Default.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("هر سؤالی دارید، همین‌جا بپرسید...", color =LocalFinanceTextColor.current, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("من اینجا هستم تا کمکتان کنم 💚", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                        Text("هر سؤالی دارید، همین‌جا بپرسید...", color = supportText, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("من اینجا هستم تا کمکتان کنم 💚", color = supportText, fontSize = 12.sp)
                     }
                 }
             }
@@ -10455,7 +10440,7 @@ private fun SmartSupportScreen(
             ) {
                 Text(
                     "گفت‌وگو",
-                    color =LocalFinanceTextColor.current,
+                    color = supportText,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -10473,7 +10458,7 @@ private fun SmartSupportScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(5.dp))
-                    Text("گفت‌وگوی جدید", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                    Text("گفت‌وگوی جدید", color = supportText, fontWeight = FontWeight.Bold)
                 }
             }
             Column(
@@ -10503,7 +10488,7 @@ private fun SmartSupportScreen(
                             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                                 Text(
                                     question,
-                                    color =LocalFinanceTextColor.current,
+                                    color = supportText,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     lineHeight = 24.sp
@@ -10511,7 +10496,7 @@ private fun SmartSupportScreen(
                                 Text(
                                     "✓✓",
                                     modifier = Modifier.align(Alignment.End),
-                                    color =LocalFinanceTextColor.current,
+                                    color = supportText,
                                     fontSize = 11.sp
                                 )
                             }
@@ -10554,7 +10539,7 @@ private fun SmartSupportScreen(
                             ) {
                                 Text(
                                     answer,
-                                    color =LocalFinanceTextColor.current,
+                                    color = supportText,
                                     fontSize = 14.sp,
                                     lineHeight = 22.sp
                                 )
@@ -10570,7 +10555,7 @@ private fun SmartSupportScreen(
                                     ) {
                                         Text(
                                             "مشاهده بخش مرتبط  ›",
-                                            color =LocalFinanceTextColor.current,
+                                            color = supportText,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -10602,29 +10587,48 @@ private fun SmartSupportScreen(
                         .clip(CircleShape).background(supportGreen.copy(alpha = 0.55f))
                 )
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(34.dp))
-                        .background(supportSurface)
-                        .border(1.dp, supportBorder, RoundedCornerShape(34.dp))
-                        .padding(7.dp),
-                    horizontalArrangement = Arrangement.Center
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(28.dp))
-                            .background(Brush.horizontalGradient(listOf(supportAccentSoft, supportAccentSoft)))
-                            .border(1.5.dp, supportBorder, RoundedCornerShape(28.dp))
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = supportSurface),
+                        border = BorderStroke(1.5.dp, supportGreen),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
-                        Icon(Icons.Default.CloudOff, contentDescription = "پاسخگوی آفلاین", tint = supportText, modifier = Modifier.size(24.dp))
-                        Spacer(Modifier.width(9.dp))
-                        Text("پاسخگوی آفلاین", color =LocalFinanceTextColor.current, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                        Spacer(Modifier.width(9.dp))
-                        Box(Modifier.size(9.dp).background(supportGreen, CircleShape))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 11.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.CloudOff, contentDescription = "پاسخگوی آفلاین", tint = supportGreen, modifier = Modifier.size(21.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("پاسخگوی آفلاین", color = supportText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                Text("فعال", color = supportGreen, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
+                        border = BorderStroke(1.dp, supportBorder),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 9.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.CloudQueue, contentDescription = "پاسخگوی آنلاین", tint = supportMutedText, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("پاسخگوی آنلاین", color = supportText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                Text("در آپدیت‌های بعدی فعال می‌شود", color = supportMutedText, fontWeight = FontWeight.Medium, fontSize = 9.sp)
+                            }
+                        }
                     }
                 }
                 Row(
@@ -10658,7 +10662,7 @@ private fun SmartSupportScreen(
                         value = searchText,
                         onValueChange = { searchText = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("سوال خود را بنویسید...", color =LocalFinanceTextColor.current) },
+                        placeholder = { Text("سوال خود را بنویسید...", color = supportText) },
                         singleLine = true,
                         maxLines = 1,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
