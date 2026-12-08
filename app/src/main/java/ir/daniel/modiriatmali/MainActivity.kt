@@ -3023,7 +3023,8 @@ ModalNavigationDrawer(
                                 Text(currency, color = Color(0xFF353941), fontSize = 12.sp)
                                 Text("↑ درآمدها", color = Color(0xFF16A875), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
-                        }                        Card(
+                        }
+                        Card(
                             Modifier.weight(1f).heightIn(min = 104.dp).clickable { transactionFilter = "هزینه"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3F4)),
