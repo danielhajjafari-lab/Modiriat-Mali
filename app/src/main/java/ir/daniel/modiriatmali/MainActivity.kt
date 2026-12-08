@@ -10232,35 +10232,32 @@ private fun SmartSupportScreen(
             modifier = Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-                verticalAlignment = Alignment.CenterVertically
+            Icon(
+                Icons.Default.HeadsetMic,
+                contentDescription = "پشتیبانی",
+                tint = supportDarkGreen,
+                modifier = Modifier.size(36.dp)
+            )
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.size(11.dp).background(supportGreen, CircleShape))
+            Spacer(Modifier.width(9.dp))
+            Text(
+                "پشتیبانی هوشمند",
+                color = supportText,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Spacer(Modifier.width(8.dp))
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(42.dp).background(supportAccentSoft, CircleShape)
             ) {
                 Icon(
-                    Icons.Default.HeadsetMic,
-                    contentDescription = "پشتیبانی",
-                    tint = supportDarkGreen,
-                    modifier = Modifier.size(40.dp)
+                    Icons.Default.ArrowBack,
+                    contentDescription = "بازگشت",
+                    tint = supportText,
+                    modifier = Modifier.size(23.dp)
                 )
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.size(13.dp).background(supportGreen, CircleShape))
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    "پشتیبانی هوشمند",
-                    color = supportText,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Spacer(Modifier.weight(1f))
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier.size(44.dp).background(supportAccentSoft, CircleShape)
-                ) {
-                    Icon(
-                        Icons.Default.ArrowBack,
-                        contentDescription = "بازگشت",
-                        tint = supportText,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
             }
         }
 
@@ -10622,7 +10619,7 @@ private fun SmartSupportScreen(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.CloudQueue, contentDescription = "پاسخگوی آنلاین", tint = supportMutedText, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Cloud, contentDescription = "پاسخگوی آنلاین", tint = supportMutedText, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(5.dp))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("پاسخگوی آنلاین", color = supportText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
