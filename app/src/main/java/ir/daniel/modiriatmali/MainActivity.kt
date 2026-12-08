@@ -2970,20 +2970,22 @@ ModalNavigationDrawer(
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
                     val recentHomeTransactions = transactions.take(5)
-                    val homeDailyTotals = sortedMapOf<String, Long>()
-                    transactions.forEach { transaction: MoneyTransaction ->
-                        val dayKey = transaction.date.substringBefore(" ")
-                        val signedAmount = if (transaction.type == "درآمد") transaction.amount else -transaction.amount
-                        homeDailyTotals[dayKey] = (homeDailyTotals[dayKey] ?: 0L) + signedAmount
-                    }
-                    val homeDailyNet: List<Float> = homeDailyTotals.values.toList().takeLast(7).map { amount -> amount.toFloat() }
-                    val homeTrendPoints: List<Float> = if (homeDailyNet.isEmpty()) {
+                    val homeTrendBalances: List<Long> = transactions
+                        .take(7)
+                        .asReversed()
+                        .runningFold(0L) { balance: Long, transaction: MoneyTransaction ->
+                            balance + if (transaction.type == "درآمد") transaction.amount else -transaction.amount
+                        }
+                        .drop(1)
+                    val homeTrendPoints: List<Float> = if (homeTrendBalances.isEmpty()) {
                         listOf(0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f)
                     } else {
-                        val minNet = homeDailyNet.minOrNull() ?: 0f
-                        val maxNet = homeDailyNet.maxOrNull() ?: 0f
-                        val range = (maxNet - minNet).takeIf { it > 0f } ?: 1f
-                        homeDailyNet.map { amount -> 0.15f + ((amount - minNet) / range) * 0.7f }
+                        val minBalance = homeTrendBalances.minOrNull() ?: 0L
+                        val maxBalance = homeTrendBalances.maxOrNull() ?: 0L
+                        val range = (maxBalance - minBalance).toFloat().takeIf { it > 0f } ?: 1f
+                        homeTrendBalances.map { balance ->
+                            0.15f + ((balance - minBalance).toFloat() / range) * 0.7f
+                        }
                     }
 
                     Card(
