@@ -2970,6 +2970,22 @@ ModalNavigationDrawer(
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
                     val recentHomeTransactions = transactions.take(3)
+                    val homeDailyNet = transactions
+                        .groupBy { it.date.substringBefore(" ") }
+                        .toSortedMap()
+                        .values
+                        .takeLast(7)
+                        .map { dayTransactions ->
+                            dayTransactions.sumOf { if (it.type == "درآمد") it.amount else -it.amount }.toFloat()
+                        }
+                    val homeTrendPoints = if (homeDailyNet.isEmpty()) {
+                        listOf(0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f)
+                    } else {
+                        val minNet = homeDailyNet.minOrNull() ?: 0f
+                        val maxNet = homeDailyNet.maxOrNull() ?: 0f
+                        val range = (maxNet - minNet).takeIf { it > 0f } ?: 1f
+                        homeDailyNet.map { 0.15f + ((it - minNet) / range) * 0.7f }
+                    }
 
                     Card(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 176.dp)
@@ -3000,16 +3016,15 @@ ModalNavigationDrawer(
                                     Icon(Icons.Default.TrendingUp, contentDescription = null, tint = Color(0xFF159B70), modifier = Modifier.size(16.dp))
                                 }
                                 androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(32.dp)) {
-                                    val points = listOf(0.12f, 0.28f, 0.18f, 0.48f, 0.34f, 0.72f, 0.58f, 0.86f)
                                     val path = androidx.compose.ui.graphics.Path()
-                                    points.forEachIndexed { index, value ->
-                                        val x = size.width * index / (points.size - 1)
+                                    homeTrendPoints.forEachIndexed { index, value ->
+                                        val x = size.width * index / (homeTrendPoints.size - 1)
                                         val y = size.height * (1f - value)
                                         if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
                                     }
                                     drawPath(path, Color(0xFF19B982), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
-                                    points.forEachIndexed { index, value ->
-                                        drawCircle(Color(0xFF19B982), radius = 2.4.dp.toPx(), center = androidx.compose.ui.geometry.Offset(size.width * index / (points.size - 1), size.height * (1f - value)))
+                                    homeTrendPoints.forEachIndexed { index, value ->
+                                        drawCircle(Color(0xFF19B982), radius = 2.4.dp.toPx(), center = androidx.compose.ui.geometry.Offset(size.width * index / (homeTrendPoints.size - 1), size.height * (1f - value)))
                                     }
                                 }
                             }
