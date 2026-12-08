@@ -2040,6 +2040,8 @@ if (pendingSmsToCategorize != null) {
                 categories.forEach { category ->
                     OutlinedButton(
                     shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary),
+                        border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.42f)),
                         onClick = {
                             db.add(
                                 type = sms.type,
@@ -2079,6 +2081,7 @@ if (pendingSmsToCategorize != null) {
                 )
                 Button(
                     shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme)),
                     onClick = {
                         val categoryName = customSmsCategory.trim()
                         if (categoryName.isBlank()) {
@@ -3953,6 +3956,8 @@ colors = FilterChipDefaults.filterChipColors(
             if (unreadCount > 0) {
                 OutlinedButton(
                     shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary),
+                    border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.42f)),
                     onClick = {
                         db.markAllNotificationsAsRead()
                         refresh++
@@ -3965,6 +3970,8 @@ colors = FilterChipDefaults.filterChipColors(
             if (appNotifications.any { it.isRead }) {
                 OutlinedButton(
                     shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary),
+                    border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.42f)),
                     onClick = {
                         db.deleteReadNotifications()
                         refresh++
@@ -4438,6 +4445,7 @@ private fun TransactionForm(
             },
             trailingIcon = {
                 IconButton(onClick = { expanded = true }) {
+                    modifier = Modifier.size(36.dp).background(activeTheme.primary.copy(alpha = 0.10f), CircleShape),
                     Icon(
                         Icons.Default.ArrowDropDown,
                         contentDescription = "انتخاب دسته",
@@ -7886,6 +7894,7 @@ colors = FilterChipDefaults.filterChipColors(
                 modifier = Modifier.weight(1f).shadow(2.dp, financeThemeShape(activeTheme, 16)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                 shape = financeThemeShape(activeTheme, 16)
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
             ) {
                 Column(Modifier.padding(12.dp)) {
                     Text("طلب باقی‌مانده", color =LocalFinanceTextColor.current, fontSize = 12.sp)
@@ -7896,6 +7905,7 @@ colors = FilterChipDefaults.filterChipColors(
                 modifier = Modifier.weight(1f).shadow(2.dp, financeThemeShape(activeTheme, 16)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                 shape = financeThemeShape(activeTheme, 16)
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
             ) {
                 Column(Modifier.padding(12.dp)) {
                     Text("بدهی باقی‌مانده", color =LocalFinanceTextColor.current, fontSize = 12.sp)
@@ -8457,6 +8467,8 @@ colors = FilterChipDefaults.filterChipColors(
 
                     OutlinedButton(
                     shape = financeThemeShape(activeTheme, 16),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary),
+                        border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.42f)),
                         onClick = {
                             val actual = actualBalanceInputs[bank.id]?.toLongOrNull()
                             if (actual == null) {
