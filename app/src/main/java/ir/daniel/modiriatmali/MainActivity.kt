@@ -6595,9 +6595,14 @@ private fun FinanceCalculator(
         else -> 18.dp
     }
     val calculatorKeyFontSize = when (cardStylePreference) {
-        "جمع‌وجور" -> 22.sp
-        "باز" -> 28.sp
-        else -> 25.sp
+        "جمع‌وجور" -> 23.sp
+        "باز" -> 30.sp
+        else -> 27.sp
+    }
+    val calculatorKeyMinHeight = when (cardStylePreference) {
+        "جمع‌وجور" -> 56.dp
+        "باز" -> 68.dp
+        else -> 62.dp
     }
     val calculatorPrefs = LocalContext.current.getSharedPreferences(
         "calculator_history",
@@ -7072,7 +7077,7 @@ private fun FinanceCalculator(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
-                                    .heightIn(min = 54.dp),
+                                    .heightIn(min = calculatorKeyMinHeight),
                                 contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp),
                                 shape = RoundedCornerShape(calculatorKeyRadius),
                                 elevation = ButtonDefaults.buttonElevation(
@@ -7092,9 +7097,11 @@ private fun FinanceCalculator(
                                     contentColor = when (key) {
                                         "+", "−", "×", "÷" -> financeThemeOnPrimary(activeTheme)
                                         "AC" -> if (activeTheme.id == "light") Color(0xFF087A54) else Color(0xFF071A12)
-                                        "=" -> financeThemeTextSecondary(activeTheme).copy(alpha = 0.62f)
+                                        "=" -> financeThemeTextSecondary(activeTheme).copy(alpha = 0.88f)
                                         else -> financeThemeTextPrimary(activeTheme)
-                                    }
+                                    },
+                                    disabledContainerColor = if (activeTheme.id == "light") Color(0xFFF0F2F3) else Color(0xFF202522),
+                                    disabledContentColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.48f)
                                 ),
                                 border = BorderStroke(
                                     1.dp,
