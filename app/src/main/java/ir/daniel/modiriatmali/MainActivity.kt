@@ -2968,11 +2968,16 @@ ModalNavigationDrawer(
                         colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFE4F9F0) else Color(0xFF173B2E)),
                         border = BorderStroke(1.dp, if (isLightHome) Color(0xFFD5F2E5) else Color(0xFF28513F))
                     ) {
-                        Box(Modifier.fillMaxWidth().background(
-                            Brush.linearGradient(if (isLightHome)
-                                listOf(Color(0xFFE7FBF3), Color(0xFFD9F8EC))
-                            else listOf(Color(0xFF173B2E), Color(0xFF102D23))
-                        ).padding(horizontal = 20.dp, vertical = 17.dp)) {
+                        Box(
+                            Modifier.fillMaxWidth()
+                                .background(
+                                    Brush.linearGradient(
+                                        if (isLightHome) listOf(Color(0xFFE7FBF3), Color(0xFFD9F8EC))
+                                        else listOf(Color(0xFF173B2E), Color(0xFF102D23))
+                                    )
+                                )
+                                .padding(horizontal = 20.dp, vertical = 17.dp)
+                        ) {
                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End,
                                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
