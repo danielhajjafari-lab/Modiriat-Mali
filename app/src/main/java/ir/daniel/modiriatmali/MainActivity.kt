@@ -2970,6 +2970,13 @@ ModalNavigationDrawer(
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
                     val recentHomeTransactions = transactions.take(5)
+                    val monthlyIncomeCount = monthlyTransactions.count { it.type == "درآمد" }
+                    val monthlyExpenseCount = monthlyTransactions.count { it.type == "هزینه" }
+                    val topMonthlyExpense = monthlyTransactions
+                        .filter { it.type == "هزینه" }
+                        .groupBy { it.category.ifBlank { "بدون دسته‌بندی" } }
+                        .mapValues { (_, items) -> items.sumOf { it.amount } }
+                        .maxByOrNull { it.value }
                     val homeTrendBalances: List<Long> = transactions
                         .take(7)
                         .asReversed()
@@ -3105,6 +3112,71 @@ ModalNavigationDrawer(
                                 )
                             }
                             Icon(Icons.Default.AccountBalance, null, tint = Color(0xFF159B70), modifier = Modifier.size(28.dp))
+                        }
+                    }
+
+                    Card(
+                        Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(20.dp)).clickable { navigateTo("جستجو و تاریخچه") },
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                        border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f))
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(15.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("خلاصه عملکرد ماه", color = homePrimaryText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Default.Insights, null, tint = Color(0xFF159B70), modifier = Modifier.size(22.dp))
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(
+                                    Triple("کل تراکنش‌ها", monthlyTransactions.size.toString(), Color(0xFF3986D8)),
+                                    Triple("تعداد درآمد", monthlyIncomeCount.toString(), homeIncomeColor),
+                                    Triple("تعداد هزینه", monthlyExpenseCount.toString(), homeExpenseColor)
+                                ).forEach { metric ->
+                                    Column(
+                                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                                            .background(metric.third.copy(alpha = if (isLightHome) 0.09f else 0.16f))
+                                            .padding(vertical = 11.dp, horizontal = 5.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(metric.second, color = homePrimaryText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(metric.first, color = homeSecondaryText, fontSize = 10.sp, textAlign = TextAlign.Center)
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.15f))
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(
+                                        topMonthlyExpense?.let { homeNumber.format(it.value) } ?: "—",
+                                        color = homeExpenseColor,
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(currency, color = homeSecondaryText, fontSize = 10.sp)
+                                }
+                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("بیشترین هزینه در دسته", color = homeSecondaryText, fontSize = 11.sp)
+                                    Text(
+                                        topMonthlyExpense?.key ?: "هنوز هزینه‌ای ثبت نشده",
+                                        color = homePrimaryText,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                Icon(Icons.Default.Leaderboard, null, tint = homeExpenseColor, modifier = Modifier.size(23.dp))
+                            }
                         }
                     }
 
