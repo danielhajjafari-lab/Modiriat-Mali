@@ -3935,7 +3935,8 @@ alerts.forEach { alert ->
                     selected = notificationFilter == filter,
                     onClick = { notificationFilter = filter },
                     label = { Text(filter) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -4471,6 +4472,8 @@ private fun TransactionForm(
                         expanded = false
                         error = ""
                     }
+                ,
+                    colors = MenuDefaults.itemColors(textColor = financeThemeTextPrimary(activeTheme))
                 )
             }
         }
@@ -4649,7 +4652,8 @@ private fun TransactionAuditScreen(
                     selected = selectedAction == action,
                     onClick = { selectedAction = action },
                     label = { Text(action) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         labelColor = financeThemeTextSecondary(activeTheme)
@@ -4890,7 +4894,8 @@ private fun CategoryManager(
                     selected = categorySort == sort,
                     onClick = { categorySort = sort },
                     label = { Text(sort) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         labelColor = financeThemeTextSecondary(activeTheme)
@@ -5198,7 +5203,8 @@ private fun AdvancedTransactionSearch(
                     selected = selectedPeriod == period,
                     onClick = { selectedPeriod = period },
                     label = { Text(period) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -5276,7 +5282,8 @@ private fun AdvancedTransactionSearch(
                     selected = selectedSort == sort,
                     onClick = { selectedSort = sort },
                     label = { Text(sort) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -6583,7 +6590,8 @@ private fun SettingsScreen(
                                 .apply()
                         },
                         label = { Text("تومان") },
-                        colors = chipColors
+                        shape = RoundedCornerShape(14.dp),
+colors = chipColors
                     )
 
                     FilterChip(
@@ -6595,7 +6603,8 @@ private fun SettingsScreen(
                                 .apply()
                         },
                         label = { Text("ریال") },
-                        colors = chipColors
+                        shape = RoundedCornerShape(14.dp),
+colors = chipColors
                     )
                 }
 
@@ -6692,7 +6701,8 @@ private fun SettingsScreen(
                                 .apply()
                         },
                         label = { Text("شمسی") },
-                        colors = chipColors
+                        shape = RoundedCornerShape(14.dp),
+colors = chipColors
                     )
 
                     FilterChip(
@@ -6704,7 +6714,8 @@ private fun SettingsScreen(
                                 .apply()
                         },
                         label = { Text("میلادی") },
-                        colors = chipColors
+                        shape = RoundedCornerShape(14.dp),
+colors = chipColors
                     )
                 }
 
@@ -7021,7 +7032,8 @@ private fun AppThemeScreen(
                         savePersonalization("home_layout", option)
                     },
                     label = { Text(option) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -7041,7 +7053,8 @@ private fun AppThemeScreen(
                         savePersonalization("text_scale", option)
                     },
                     label = { Text(option) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -7061,7 +7074,8 @@ private fun AppThemeScreen(
                         savePersonalization("card_style", option)
                     },
                     label = { Text(option) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -7731,7 +7745,8 @@ private fun DebtScreen(
                         selected = type == "طلب از دیگران",
                         onClick = { type = "طلب از دیگران" },
                         label = { Text("طلب از دیگران") },
-                        colors = FilterChipDefaults.filterChipColors(
+                        shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -7743,7 +7758,8 @@ private fun DebtScreen(
                         selected = type == "بدهی به دیگران",
                         onClick = { type = "بدهی به دیگران" },
                         label = { Text("بدهی به دیگران") },
-                        colors = FilterChipDefaults.filterChipColors(
+                        shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -7907,7 +7923,8 @@ private fun DebtScreen(
                     selected = debtFilter == option,
                     onClick = { debtFilter = option },
                     label = { Text(option) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -7925,7 +7942,8 @@ private fun DebtScreen(
                     selected = debtSort == option,
                     onClick = { debtSort = option },
                     label = { Text(option) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -8320,7 +8338,8 @@ private fun BankManagementScreen(
                     selected = bankSort == option,
                     onClick = { bankSort = option },
                     label = { Text(option) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -8665,7 +8684,8 @@ private fun SavingsScreen(
                     selected = goalSort == option,
                     onClick = { goalSort = option },
                     label = { Text(option) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -9033,7 +9053,8 @@ private fun ReportScreen(
                     onClick = { detailFilter = type },
                     label = { Text(type) },
                     modifier = Modifier.weight(1f),
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.primary,
                         selectedLabelColor = financeThemeOnPrimary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -9051,7 +9072,8 @@ private fun ReportScreen(
                     selected = detailSort == sort,
                     onClick = { detailSort = sort },
                     label = { Text(sort, fontSize = 11.sp) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = activeTheme.secondary,
                         selectedLabelColor = financeThemeOnSecondary(activeTheme),
                         containerColor = activeTheme.surface,
@@ -10844,7 +10866,8 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                         selected = unit == "ریال",
                         onClick = { unit = "ریال" },
                         label = { Text("ریال", fontWeight = FontWeight.SemiBold) },
-                        colors = FilterChipDefaults.filterChipColors(
+                        shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = activeTheme.primary,
                             selectedLabelColor = financeThemeOnPrimary(activeTheme),
                             containerColor = activeTheme.surface,
@@ -10856,7 +10879,8 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                         selected = unit == "تومان",
                         onClick = { unit = "تومان" },
                         label = { Text("تومان", fontWeight = FontWeight.SemiBold) },
-                        colors = FilterChipDefaults.filterChipColors(
+                        shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = activeTheme.primary,
                             selectedLabelColor = financeThemeOnPrimary(activeTheme),
                             containerColor = activeTheme.surface,
