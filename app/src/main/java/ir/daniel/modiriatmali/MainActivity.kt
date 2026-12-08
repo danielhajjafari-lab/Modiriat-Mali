@@ -10261,7 +10261,8 @@ private fun SmartSupportScreen(
             }
         }
 
-        // ربات در سمت راست و حباب خوشامدگویی در سمت چپ
+        // کارت خوشامدگویی فقط پیش از شروع گفت‌وگو نمایش داده می‌شود
+        if (messages.isEmpty()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -10312,7 +10313,9 @@ private fun SmartSupportScreen(
             )
         }
 
-        // کارت سؤالات پرتکرار و شش میانبر دو ستونه
+        }
+
+        // کارت سؤالات پرتکرار و میانبرهای دو ستونه
         Card(
             modifier = Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(26.dp)).animateContentSize(),
             shape = RoundedCornerShape(26.dp),
@@ -10342,7 +10345,7 @@ private fun SmartSupportScreen(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("سؤالات پرتکرار", color = supportText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = supportText, fontSize = 12.sp)
+                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = supportMutedText, fontSize = 12.sp)
                     }
                     Icon(
                         if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -10368,7 +10371,7 @@ private fun SmartSupportScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { tile ->
                                 Card(
-                                    modifier = Modifier.weight(1f).heightIn(min = 70.dp).clickable { sendQuestion(tile.third) },
+                                    modifier = Modifier.weight(1f).heightIn(min = 74.dp).clickable { sendQuestion(tile.third) },
                                     shape = RoundedCornerShape(20.dp),
                                     colors = CardDefaults.cardColors(containerColor = supportSurface),
                                     border = BorderStroke(1.dp, supportBorder),
@@ -10623,7 +10626,7 @@ private fun SmartSupportScreen(
                             Spacer(Modifier.width(5.dp))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("پاسخگوی آنلاین", color = supportText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                                Text("در آپدیت‌های بعدی فعال می‌شود", color = supportMutedText, fontWeight = FontWeight.Medium, fontSize = 9.sp)
+                                Text("در آپدیت‌های بعدی فعال می‌شود", color = supportMutedText, fontWeight = FontWeight.Medium, fontSize = 10.sp)
                             }
                         }
                     }
@@ -10651,9 +10654,9 @@ private fun SmartSupportScreen(
                                 Toast.makeText(context, "ورودی صوتی روی این دستگاه در دسترس نیست.", Toast.LENGTH_SHORT).show()
                             }
                         },
-                        modifier = Modifier.size(44.dp).background(supportGreen, CircleShape)
+                        modifier = Modifier.size(46.dp).background(supportGreen, CircleShape)
                     ) {
-                        Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = supportText, modifier = Modifier.size(23.dp))
+                        Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = Color.White, modifier = Modifier.size(23.dp))
                     }
                     OutlinedTextField(
                         value = searchText,
@@ -10682,7 +10685,7 @@ private fun SmartSupportScreen(
                     IconButton(
                         onClick = { sendQuestion(searchText) },
                         enabled = searchText.isNotBlank(),
-                        modifier = Modifier.size(44.dp).background(
+                        modifier = Modifier.size(46.dp).background(
                             if (searchText.isNotBlank()) supportAccentSoft else supportDisabled,
                             CircleShape
                         )
