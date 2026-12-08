@@ -3076,6 +3076,39 @@ ModalNavigationDrawer(
                     }
 
                     Card(
+                        Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(20.dp)).clickable { navigateTo("جستجو و تاریخچه") },
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFF7FAF9) else Color(0xFF171F1B)),
+                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFE1EEE8) else Color(0xFF294438))
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("خالص این ماه", color = homeSecondaryText, fontSize = 12.sp)
+                                Text(
+                                    (if (monthlyIncome - monthlyExpenses > 0) "+" else "") + homeNumber.format(monthlyIncome - monthlyExpenses),
+                                    color = if (monthlyIncome - monthlyExpenses >= 0) homeIncomeColor else homeExpenseColor,
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(currency, color = homeSecondaryText, fontSize = 11.sp)
+                            }
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("تراز درآمد و هزینه", color = homePrimaryText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(
+                                    if (monthlyIncome >= monthlyExpenses) "این ماه مازاد داشته‌ای" else "هزینه‌ها از درآمد بیشتر بوده",
+                                    color = homeSecondaryText,
+                                    fontSize = 11.sp
+                                )
+                            }
+                            Icon(Icons.Default.AccountBalance, null, tint = Color(0xFF159B70), modifier = Modifier.size(28.dp))
+                        }
+                    }
+
+                    Card(
                         Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(22.dp)),
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
@@ -3084,8 +3117,11 @@ ModalNavigationDrawer(
                         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text("تراکنش‌های اخیر", color = financeThemeTextPrimary(activeTheme), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                TextButton(onClick = { navigateTo("جستجو و تاریخچه") }, contentPadding = PaddingValues(0.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("${transactions.size} مورد", color = homeSecondaryText, fontSize = 11.sp)
+                                    TextButton(onClick = { navigateTo("جستجو و تاریخچه") }, contentPadding = PaddingValues(0.dp)) {
                                     Text("مشاهده همه ←", color = Color(0xFF159B70), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    }
                                 }
                             }
                             HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.18f))
