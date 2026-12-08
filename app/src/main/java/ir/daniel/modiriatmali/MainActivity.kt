@@ -3078,13 +3078,13 @@ ModalNavigationDrawer(
                             } else {
                                 recentHomeTransactions.forEachIndexed { index, item ->
                                     val isIncome = item.type == "درآمد"
-                                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable { navigateTo("جستجو و تاریخچه") }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable { transactionFilter = item.type; navigateTo("جستجو و تاریخچه") }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                         Box(Modifier.size(44.dp).clip(CircleShape).background(if (isIncome) Color(0xFFDDF8EC) else Color(0xFFFFE6E9)), contentAlignment = Alignment.Center) {
                                             Icon(if (isIncome) Icons.Default.Work else Icons.Default.ShoppingBag, null, tint = if (isIncome) homeIncomeColor else homeExpenseColor, modifier = Modifier.size(22.dp))
                                         }
                                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             Text(item.category.ifBlank { item.type }, color = financeThemeTextPrimary(activeTheme), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                            Text(item.date.substringAfter(" ", item.date), color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                                            Text(displayDate(item.date), color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
                                         }
                                         Text((if (isIncome) "+" else "−") + homeNumber.format(item.amount) + "  " + currency, color = if (isIncome) homeIncomeColor else homeExpenseColor, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
                                     }
