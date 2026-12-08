@@ -10225,11 +10225,11 @@ private fun SmartSupportScreen(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 14.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
         // سربرگ یکپارچه؛ عنوان فقط یک‌بار نمایش داده می‌شود
         Row(
-            modifier = Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 4.dp),
+            modifier = Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -10265,7 +10265,7 @@ private fun SmartSupportScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(176.dp)
+                .height(154.dp)
                 .clip(RoundedCornerShape(30.dp))
                 .background(
                     Brush.horizontalGradient(
@@ -10368,7 +10368,7 @@ private fun SmartSupportScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { tile ->
                                 Card(
-                                    modifier = Modifier.weight(1f).heightIn(min = 78.dp).clickable { sendQuestion(tile.third) },
+                                    modifier = Modifier.weight(1f).heightIn(min = 70.dp).clickable { sendQuestion(tile.third) },
                                     shape = RoundedCornerShape(20.dp),
                                     colors = CardDefaults.cardColors(containerColor = supportSurface),
                                     border = BorderStroke(1.dp, supportBorder),
@@ -10383,7 +10383,7 @@ private fun SmartSupportScreen(
                                             tile.first,
                                             modifier = Modifier.weight(1f),
                                             color = supportText,
-                                            fontSize = 12.5.sp,
+                                            .fontSize = 13.5.sp,
                                             fontWeight = FontWeight.Bold,
                                             textAlign = TextAlign.End,
                                             lineHeight = 18.sp
@@ -10659,7 +10659,7 @@ private fun SmartSupportScreen(
                         value = searchText,
                         onValueChange = { searchText = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("سوال خود را بنویسید...", color = supportText) },
+                        placeholder = { Text("از پاسخگوی آفلاین بپرسید...", color = supportMutedText) },
                         singleLine = true,
                         maxLines = 1,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
