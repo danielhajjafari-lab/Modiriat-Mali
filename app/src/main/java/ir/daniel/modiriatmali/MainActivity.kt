@@ -6585,9 +6585,9 @@ private fun FinanceCalculator(
         else -> 8.dp
     }
     val calculatorKeyRadius = when (cardStylePreference) {
-        "جمع‌وجور" -> 18.dp
-        "باز" -> 12.dp
-        else -> 24.dp
+        "جمع‌وجور" -> 22.dp
+        "باز" -> 26.dp
+        else -> 28.dp
     }
     val calculatorDisplayPadding = when (cardStylePreference) {
         "جمع‌وجور" -> 12.dp
@@ -7065,22 +7065,25 @@ private fun FinanceCalculator(
                                 ),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = when (key) {
-                                        "+", "−", "×", "÷", "=" -> activeTheme.primary
-                                        "AC" -> activeTheme.secondary
-                                        else -> activeTheme.surface
+                                        "+", "−", "×", "÷" -> activeTheme.primary
+                                        "AC" -> if (activeTheme.id == "light") Color(0xFFDDF7E9) else Color(0xFF81C784)
+                                        "=" -> if (activeTheme.id == "light") Color(0xFFE9EDF0) else Color(0xFF252A28)
+                                        else -> if (activeTheme.id == "light") Color(0xFFF5F7F8) else Color(0xFF141414)
                                     },
                                     contentColor = when (key) {
-                                        "+", "−", "×", "÷", "=" -> financeThemeOnPrimary(activeTheme)
-                                        "AC" -> financeThemeOnSecondary(activeTheme)
+                                        "+", "−", "×", "÷" -> financeThemeOnPrimary(activeTheme)
+                                        "AC" -> if (activeTheme.id == "light") Color(0xFF087A54) else Color(0xFF071A12)
+                                        "=" -> financeThemeTextSecondary(activeTheme).copy(alpha = 0.62f)
                                         else -> financeThemeTextPrimary(activeTheme)
                                     }
                                 ),
                                 border = BorderStroke(
                                     1.dp,
                                     when (key) {
-                                        "+", "−", "×", "÷", "=" -> activeTheme.primary.copy(alpha = 0.22f)
-                                        "AC" -> activeTheme.secondary.copy(alpha = 0.28f)
-                                        else -> activeTheme.secondary.copy(alpha = 0.20f)
+                                        "+", "−", "×", "÷" -> activeTheme.primary.copy(alpha = 0.20f)
+                                        "AC" -> if (activeTheme.id == "light") Color(0xFFC9EEDB) else Color(0xFF81C784).copy(alpha = 0.35f)
+                                        "=" -> if (activeTheme.id == "light") Color(0xFFE1E6EA) else Color(0xFF343A37)
+                                        else -> if (activeTheme.id == "light") Color(0xFFE7EBEF) else Color(0xFF303632)
                                     }
                                 )
                             ) {
