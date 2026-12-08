@@ -10383,7 +10383,7 @@ private fun SmartSupportScreen(
                                             tile.first,
                                             modifier = Modifier.weight(1f),
                                             color = supportText,
-                                            .fontSize = 13.5.sp,
+                                            fontSize = 13.5.sp,
                                             fontWeight = FontWeight.Bold,
                                             textAlign = TextAlign.End,
                                             lineHeight = 18.sp
