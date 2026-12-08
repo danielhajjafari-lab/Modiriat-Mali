@@ -3021,17 +3021,17 @@ ModalNavigationDrawer(
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Card(
-                            Modifier.weight(1f).heightIn(min = 104.dp).clickable { transactionFilter = "درآمد"; navigateTo("جستجو و تاریخچه") },
+                            Modifier.weight(1f).heightIn(min = 104.dp).shadow(2.dp, RoundedCornerShape(22.dp)).clickable { transactionFilter = "درآمد"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFF0FCF8) else Color(0xFF142C24)),
                             border = BorderStroke(1.dp, if (isLightHome) Color(0xFFDFF5EC) else Color(0xFF28513F))
                         ) {
                             Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(46.dp).clip(CircleShape).background(Color(0xFFD8F8EA)), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(46.dp).clip(CircleShape).background(if (isLightHome) Color(0xFFD8F8EA) else Color(0xFF214A3B)), contentAlignment = Alignment.Center) {
                                         Icon(Icons.Default.AccountBalanceWallet, null, tint = Color(0xFF16A875), modifier = Modifier.size(25.dp))
                                     }
-                                    Text("درآمد این ماه", color = Color(0xFF20232A), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("درآمد این ماه", color = homePrimaryText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 Text(homeNumber.format(monthlyIncome), color = homePrimaryText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(currency, color = homeSecondaryText, fontSize = 12.sp)
@@ -3039,17 +3039,17 @@ ModalNavigationDrawer(
                             }
                         }
                         Card(
-                            Modifier.weight(1f).heightIn(min = 104.dp).clickable { transactionFilter = "هزینه"; navigateTo("جستجو و تاریخچه") },
+                            Modifier.weight(1f).heightIn(min = 104.dp).shadow(2.dp, RoundedCornerShape(22.dp)).clickable { transactionFilter = "هزینه"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF3F4) else Color(0xFF321D23)),
                             border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF9E5E8) else Color(0xFF56303A))
                         ) {
                             Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(46.dp).clip(CircleShape).background(Color(0xFFFFDDE2)), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(46.dp).clip(CircleShape).background(if (isLightHome) Color(0xFFFFDDE2) else Color(0xFF542B34)), contentAlignment = Alignment.Center) {
                                         Icon(Icons.Default.ShoppingCart, null, tint = Color(0xFFE84A60), modifier = Modifier.size(25.dp))
                                     }
-                                    Text("هزینه‌های این ماه", color = Color(0xFF20232A), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("هزینه‌های این ماه", color = homePrimaryText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 Text(homeNumber.format(monthlyExpenses), color = homePrimaryText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(currency, color = homeSecondaryText, fontSize = 12.sp)
@@ -3063,7 +3063,7 @@ ModalNavigationDrawer(
                         Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(22.dp)),
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-                        border = BorderStroke(1.dp, Color(0xFFE9EAED))
+                        border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f))
                     ) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -3072,7 +3072,7 @@ ModalNavigationDrawer(
                                     Text("مشاهده همه ←", color = Color(0xFF159B70), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
-                            HorizontalDivider(color = Color(0xFFE9EAED))
+                            HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.18f))
                             if (recentHomeTransactions.isEmpty()) {
                                 Text("هنوز تراکنشی ثبت نشده است.", modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp), color = financeThemeTextSecondary(activeTheme), textAlign = TextAlign.Center)
                             } else {
@@ -3088,7 +3088,7 @@ ModalNavigationDrawer(
                                         }
                                         Text((if (isIncome) "+" else "−") + homeNumber.format(item.amount) + "  " + currency, color = if (isIncome) homeIncomeColor else homeExpenseColor, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
                                     }
-                                    if (index != recentHomeTransactions.lastIndex) HorizontalDivider(color = Color(0xFFF0F0F0))
+                                    if (index != recentHomeTransactions.lastIndex) HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.12f))
                                 }
                             }
                         }
