@@ -10131,6 +10131,29 @@ private fun SmartSupportScreen(
             return helpItems.first { it.title == "قابلیت‌های پشتیبانی آفلاین" }.answer
         }
 
+        val priorityTitle = when {
+            normalized.contains("پیامک") && (normalized.contains("موجودی") || normalized.contains("مانده")) ->
+                "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟"
+            normalized.contains("پیامک") && (normalized.contains("دوبار") || normalized.contains("تکراری")) ->
+                "چرا پیامک دوبار ثبت می‌شود؟"
+            normalized.contains("پیامک") && (normalized.contains("ریال") || normalized.contains("تومان")) ->
+                "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟"
+            normalized.contains("پیامک") && (normalized.contains("بلو") || normalized.contains("خرید اینترنت")) ->
+                "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟"
+            (normalized.contains("بکاپ") || normalized.contains("پشتیبان")) && (normalized.contains("بازیابی") || normalized.contains("برگرد")) ->
+                "بازیابی نسخه پشتیبان"
+            normalized.contains("بکاپ") || normalized.contains("پشتیبان") ->
+                "پشتیبان‌گیری"
+            normalized.contains("قفل") || normalized.contains("رمز") ->
+                "قفل بخش‌های خصوصی"
+            normalized.contains("نقدی") && (normalized.contains("حساب") || normalized.contains("افزودن")) ->
+                "افزودن حساب نقدی"
+            else -> null
+        }
+        if (priorityTitle != null) {
+            helpItems.firstOrNull { it.title == priorityTitle }?.let { return it.answer }
+        }
+
         val words = supportWords(question)
         val match = helpItems
             .map { item ->
@@ -10365,7 +10388,11 @@ private fun SmartSupportScreen(
                         Triple("چطور هزینه ثبت کنم؟", Icons.Default.AccountBalanceWallet, "چطور هزینه جدید ثبت کنم؟"),
                         Triple("چطور قرض یا بدهی ثبت کنم؟", Icons.Default.People, "چطور قرض و بدهی ثبت کنم؟"),
                         Triple("چطور بودجه ماهانه تعیین کنم؟", Icons.Default.PieChart, "چطور بودجه ماهانه تعیین کنم؟"),
-                        Triple("چطور حالت روشن یا تیره را عوض کنم؟", Icons.Default.Settings, "چطور حالت روشن یا تیره را انتخاب کنم؟")
+                        Triple("چطور حالت روشن یا تیره را عوض کنم؟", Icons.Default.Settings, "چطور حالت روشن یا تیره را انتخاب کنم؟"),
+                        Triple("چطور از اطلاعاتم پشتیبان بگیرم؟", Icons.Default.Backup, "چطور نسخه پشتیبان تهیه کنم؟"),
+                        Triple("چطور نسخه پشتیبان را بازیابی کنم؟", Icons.Default.Restore, "چطور نسخه پشتیبان را بازیابی کنم؟"),
+                        Triple("چطور بخش‌های خصوصی را قفل کنم؟", Icons.Default.Lock, "چطور قفل بخش‌های خصوصی را فعال کنم؟"),
+                        Triple("چطور حساب نقدی اضافه کنم؟", Icons.Default.AccountBalance, "چطور حساب نقدی اضافه کنم؟")
                     )
                     faqTiles.chunked(2).forEach { pair ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
