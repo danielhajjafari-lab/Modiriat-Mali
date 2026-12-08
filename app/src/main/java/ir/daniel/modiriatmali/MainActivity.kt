@@ -2955,6 +2955,9 @@ ModalNavigationDrawer(
                     val homeIncomeColor = financeThemeIncomeColor(activeTheme)
                     val homeExpenseColor = financeThemeExpenseColor(activeTheme)
                     val homeNumber = NumberFormat.getInstance(Locale("fa", "IR"))
+                    val isLightHome = activeTheme.id == "light"
+                    val homePrimaryText = financeThemeTextPrimary(activeTheme)
+                    val homeSecondaryText = financeThemeTextSecondary(activeTheme)
                     val recentHomeTransactions = transactions.take(3)
 
                     Card(
@@ -2962,11 +2965,11 @@ ModalNavigationDrawer(
                             .shadow(3.dp, RoundedCornerShape(24.dp)),
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-                        border = BorderStroke(1.dp, Color(0xFFD8F4E9))
+                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFD8F4E9) else Color(0xFF28513F))
                     ) {
                         Box(
                             modifier = Modifier.fillMaxWidth()
-                                .background(Brush.linearGradient(listOf(Color(0xFFE7FBF3), Color(0xFFD5F7E9), Color(0xFFE9FFF6))))
+                                .background(Brush.linearGradient(if (isLightHome) listOf(Color(0xFFE7FBF3), Color(0xFFD5F7E9), Color(0xFFE9FFF6)) else listOf(Color(0xFF173B2E), Color(0xFF102D23), Color(0xFF183D30))))
                                 .padding(horizontal = 18.dp, vertical = 17.dp)
                         ) {
                             Column(
@@ -2976,12 +2979,12 @@ ModalNavigationDrawer(
                             ) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.Visibility, contentDescription = "موجودی کل", tint = Color(0xFF159B70), modifier = Modifier.size(25.dp))
-                                    Text("موجودی کل", color = Color(0xFF172B26), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("موجودی کل", color = homePrimaryText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                                 }
-                                Text(homeNumber.format(income - expenses), color = Color(0xFF111C19), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(currency, color = Color(0xFF263B35), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(homeNumber.format(income - expenses), color = homePrimaryText, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(currency, color = homePrimaryText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                                    Text("جمع درآمد منهای هزینه‌ها", color = Color(0xFF55746A), fontSize = 12.sp)
+                                    Text("جمع درآمد منهای هزینه‌ها", color = homeSecondaryText, fontSize = 12.sp)
                                     Spacer(Modifier.width(6.dp))
                                     Icon(Icons.Default.TrendingUp, contentDescription = null, tint = Color(0xFF159B70), modifier = Modifier.size(16.dp))
                                 }
@@ -3009,8 +3012,8 @@ ModalNavigationDrawer(
                         Card(
                             Modifier.weight(1f).heightIn(min = 104.dp).clickable { transactionFilter = "درآمد"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FCF8)),
-                            border = BorderStroke(1.dp, Color(0xFFDFF5EC))
+                            colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFF0FCF8) else Color(0xFF142C24)),
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFDFF5EC) else Color(0xFF28513F))
                         ) {
                             Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -3019,16 +3022,16 @@ ModalNavigationDrawer(
                                     }
                                     Text("درآمد این ماه", color = Color(0xFF20232A), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
-                                Text(homeNumber.format(monthlyIncome), color = Color(0xFF17191E), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(currency, color = Color(0xFF353941), fontSize = 12.sp)
+                                Text(homeNumber.format(monthlyIncome), color = homePrimaryText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(currency, color = homeSecondaryText, fontSize = 12.sp)
                                 Text("↑ درآمدها", color = Color(0xFF16A875), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Card(
                             Modifier.weight(1f).heightIn(min = 104.dp).clickable { transactionFilter = "هزینه"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3F4)),
-                            border = BorderStroke(1.dp, Color(0xFFF9E5E8))
+                            colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF3F4) else Color(0xFF321D23)),
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF9E5E8) else Color(0xFF56303A))
                         ) {
                             Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -3037,8 +3040,8 @@ ModalNavigationDrawer(
                                     }
                                     Text("هزینه‌های این ماه", color = Color(0xFF20232A), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
-                                Text(homeNumber.format(monthlyExpenses), color = Color(0xFF17191E), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(currency, color = Color(0xFF353941), fontSize = 12.sp)
+                                Text(homeNumber.format(monthlyExpenses), color = homePrimaryText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(currency, color = homeSecondaryText, fontSize = 12.sp)
                                 Text("↓ هزینه‌ها", color = Color(0xFFE84A60), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
@@ -3119,14 +3122,14 @@ ModalNavigationDrawer(
                     Card(
                         Modifier.fillMaxWidth().clickable { navigateTo("بودجه‌بندی") },
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF8F2)),
-                        border = BorderStroke(1.dp, Color(0xFFDDF1E8))
+                        colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFEAF8F2) else Color(0xFF173329)),
+                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFDDF1E8) else Color(0xFF28513F))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(Icons.Default.Lightbulb, null, tint = Color(0xFFE6AD32), modifier = Modifier.size(35.dp))
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("می‌دانستید؟", color = Color(0xFF16845F), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text("با تنظیم بودجه، هزینه‌های خود را بهتر مدیریت کنید.", color = Color(0xFF263A34), fontSize = 12.sp)
+                                Text("می‌دانستید؟", color = if (isLightHome) Color(0xFF16845F) else Color(0xFF7DDBAE), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text("با تنظیم بودجه، هزینه‌های خود را بهتر مدیریت کنید.", color = homePrimaryText, fontSize = 12.sp)
                             }
                             Icon(Icons.Default.ChevronLeft, null, tint = Color(0xFF16845F))
                         }
