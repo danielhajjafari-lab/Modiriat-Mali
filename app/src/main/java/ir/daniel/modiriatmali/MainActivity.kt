@@ -4444,8 +4444,10 @@ private fun TransactionForm(
                 )
             },
             trailingIcon = {
-                IconButton(onClick = { expanded = true }) {
-                    modifier = Modifier.size(36.dp).background(activeTheme.primary.copy(alpha = 0.10f), CircleShape),
+                IconButton(
+                    onClick = { expanded = true },
+                    modifier = Modifier.size(36.dp).background(activeTheme.primary.copy(alpha = 0.10f), CircleShape)
+                ) {
                     Icon(
                         Icons.Default.ArrowDropDown,
                         contentDescription = "انتخاب دسته",
@@ -7893,7 +7895,7 @@ colors = FilterChipDefaults.filterChipColors(
             Card(
                 modifier = Modifier.weight(1f).shadow(2.dp, financeThemeShape(activeTheme, 16)),
                 colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-                shape = financeThemeShape(activeTheme, 16)
+                shape = financeThemeShape(activeTheme, 16),
                 border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
             ) {
                 Column(Modifier.padding(12.dp)) {
