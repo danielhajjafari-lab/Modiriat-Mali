@@ -2966,7 +2966,7 @@ ModalNavigationDrawer(
                             .shadow(if (isLightHome) 1.dp else 3.dp, RoundedCornerShape(26.dp)),
                         shape = RoundedCornerShape(26.dp),
                         colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFE4F9F0) else Color(0xFF173B2E)),
-                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFD5F2E5) else Color(0xFF28513F)
+                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFD5F2E5) else Color(0xFF28513F))
                     ) {
                         Box(Modifier.fillMaxWidth().background(
                             Brush.linearGradient(if (isLightHome)
