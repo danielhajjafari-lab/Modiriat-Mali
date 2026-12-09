@@ -2264,6 +2264,7 @@ LaunchedEffect(Unit) {
         "پس‌انداز" -> "lock_savings"
         "مدیریت بانک‌ها" -> "lock_banks"
         "ماشین‌حساب" -> "lock_calculator"
+        "جستجو و تاریخچه" -> "lock_history"
         else -> null
     }
 
@@ -2853,6 +2854,7 @@ ModalNavigationDrawer(
                                         "پس‌انداز" -> "lock_savings"
                                         "مدیریت بانک‌ها" -> "lock_banks"
                                         "ماشین‌حساب" -> "lock_calculator"
+                                        "جستجو و تاریخچه" -> "lock_history"
                                         else -> null
                                     }
 
@@ -5754,7 +5756,8 @@ private fun PrivateSectionLockScreen(
         "قرض و بدهی" to "lock_debts",
         "پس‌انداز" to "lock_savings",
         "مدیریت بانک‌ها" to "lock_banks",
-        "ماشین‌حساب" to "lock_calculator"
+        "ماشین‌حساب" to "lock_calculator",
+        "جستجو و تاریخچه" to "lock_history"
     )
 
     var pinConfigured by remember {
