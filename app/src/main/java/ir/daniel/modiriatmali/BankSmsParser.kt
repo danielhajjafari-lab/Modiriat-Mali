@@ -106,10 +106,29 @@ object BankSmsParser {
             .filter { it.isNotBlank() }
     }
 
-    // طبق قاعده برنامه، فقط رقم آخر مبلغ پیامک حذف می‌شود.
-    // این کار برای همه بانک‌ها و بدون وابستگی به برچسب ریال/تومان یکسان است.
-    private fun normalizeSmsAmount(amount: Long): Long? {
-        return (amount / 10L).takeIf { it > 0L }
+    private fun amountToToman(amount: Long, unit: String): Long? {
+        val result = when (unit) {
+            "ریال" -> amount / 10L
+            "تومان" -> amount
+            else -> return null
+        }
+        return result.takeIf { it > 0L }
+    }
+
+    private fun resolveAmountUnit(
+        amountText: String,
+        configuredUnit: String
+    ): String? {
+        val hasRial = amountText.contains("ریال")
+        val hasToman = amountText.contains("تومان")
+        if (hasRial && hasToman) return null
+        return when {
+            hasRial -> "ریال"
+            hasToman -> "تومان"
+            configuredUnit == "ریال" || configuredUnit == "تومان" ->
+                configuredUnit
+            else -> null
+        }
     }
 
     fun parse(
@@ -246,8 +265,11 @@ var rule = matchingRules.sortedWith(
 
                     if (amount <= 0L) continue
 
+                    val amountUnit =
+                        resolveAmountUnit(line, selectedRule.unit)
+                            ?: return null
                     val amountToman =
-                        normalizeSmsAmount(amount)
+                        amountToToman(amount, amountUnit)
                             ?: return null
 
                     return ParsedBankSms(
@@ -311,6 +333,7 @@ var rule = matchingRules.sortedWith(
             }
 
         var amount: Long? = null
+        var amountUnitSource: String? = null
 
         for (line in candidateLines) {
 
@@ -384,14 +407,18 @@ var rule = matchingRules.sortedWith(
 
             if (parsedNumber != null && parsedNumber > 0L) {
                 amount = parsedNumber
+                amountUnitSource = safeAmountSource
                 break
             }
         }
 
         val finalAmount = amount ?: return null
 
+        val amountUnit =
+            resolveAmountUnit(amountUnitSource.orEmpty(), selectedRule.unit)
+                ?: return null
         val amountToman =
-            normalizeSmsAmount(finalAmount)
+            amountToToman(finalAmount, amountUnit)
                 ?: return null
 
         return ParsedBankSms(
