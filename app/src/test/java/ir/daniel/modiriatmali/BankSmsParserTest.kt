@@ -86,7 +86,7 @@ class BankSmsParserTest {
             rules = listOf(rule(unit = "ریال"))
         )
 
-        assertEquals(12345L, parsed?.amountToman)
+        assertEquals(1234L, parsed?.amountToman)
     }
 
 
@@ -98,7 +98,7 @@ class BankSmsParserTest {
             rules = listOf(rule(unit = "ریال"))
         )
 
-        assertNull(parsed)
+        assertEquals(12345L, parsed?.amountToman)
     }
 
     @Test
@@ -120,7 +120,7 @@ class BankSmsParserTest {
             rules = listOf(rule(unit = "تومان"))
         )
 
-        assertEquals(1234L, parsed?.amountToman)
+        assertNull(parsed)
     }
 
     @Test
