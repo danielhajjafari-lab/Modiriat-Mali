@@ -1094,6 +1094,9 @@ fun addSavingsGoal(title: String, target: Long): Boolean {
 }
 
 fun updateSavingsAmount(id: Long, amount: Long): Boolean {
+    // موجودی پس‌انداز نباید با مقدار منفی جایگزین شود.
+    if (id <= 0L || amount < 0L) return false
+
     val oldSaved: Long
     val goalTitle: String
     val target: Long
@@ -1107,7 +1110,7 @@ fun updateSavingsAmount(id: Long, amount: Long): Boolean {
         oldSaved = cursor.getLong(2)
     }
 
-    val newAmount = amount.coerceAtLeast(0L)
+    val newAmount = amount
     val updated = writableDatabase.update(
         "savings_goals",
         ContentValues().apply { put("saved", newAmount) },
