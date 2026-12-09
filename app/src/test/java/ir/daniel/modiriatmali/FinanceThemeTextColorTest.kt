@@ -8,18 +8,18 @@ import org.junit.Test
 class FinanceThemeTextColorTest {
 
     @Test
-    fun lightThemeUsesPureBlackForAllTextRoles() {
+    fun lightThemeUsesDistinctReadablePrimaryAndSecondaryText() {
         val theme = financeThemePreset("light")
         assertEquals(Color.Black, financeThemeTextPrimary(theme))
-        assertEquals(Color.Black, financeThemeTextSecondary(theme))
+        assertEquals(Color(0xFF595959), financeThemeTextSecondary(theme))
         assertEquals(Color.Black, financeThemeCardText("light"))
     }
 
     @Test
-    fun darkThemeUsesPureWhiteForAllTextRoles() {
+    fun darkThemeUsesDistinctReadablePrimaryAndSecondaryText() {
         val theme = financeThemePreset("dark")
         assertEquals(Color.White, financeThemeTextPrimary(theme))
-        assertEquals(Color.White, financeThemeTextSecondary(theme))
+        assertEquals(Color(0xFFB3B3B3), financeThemeTextSecondary(theme))
         assertEquals(Color.White, financeThemeCardText("dark"))
     }
 
