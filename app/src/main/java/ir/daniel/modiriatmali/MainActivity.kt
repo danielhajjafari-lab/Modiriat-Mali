@@ -9212,11 +9212,21 @@ private fun restoreFinanceBackup(
                     }
 
                     "settings.properties" -> {
-                        val bytes = zip.readBytes()
-                        if (bytes.size.toLong() > maxSettingsBytes) {
-                            throw Exception("حجم تنظیمات داخل فایل بیش از حد مجاز است.")
+                        val bytes = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(4096)
+                        var copied = 0L
+                        while (true) {
+                            val count = zip.read(buffer)
+                            if (count < 0) break
+                            copied += count
+                            if (copied > maxSettingsBytes) {
+                                throw Exception("حجم تنظیمات داخل فایل بیش از حد مجاز است.")
+                            }
+                            bytes.write(buffer, 0, count)
                         }
-                        settings.load(java.io.ByteArrayInputStream(bytes))
+                        settings.load(
+                            java.io.ByteArrayInputStream(bytes.toByteArray())
+                        )
                         settingsFound = true
                     }
 
@@ -9289,6 +9299,40 @@ if (!settingsFound || settings.isEmpty) {
     throw Exception("تنظیمات داخل فایل پشتیبان پیدا نشد.")
 }
 
+// تنظیمات را پیش از جایگزینی پایگاه داده اعتبارسنجی می‌کنیم تا فایل
+// ناقص یا دست‌کاری‌شده باعث بازیابی نیمه‌کاره نشود.
+val restoredPreferences = mutableMapOf<String, Any>()
+try {
+    settings.stringPropertyNames().forEach { key ->
+        val value = settings.getProperty(key) ?: return@forEach
+        val separator = value.indexOf('|')
+        if (separator <= 0) {
+            throw Exception("ساختار یکی از تنظیمات فایل پشتیبان معتبر نیست.")
+        }
+        val type = value.substring(0, separator)
+        val content = value.substring(separator + 1)
+        val parsed: Any = when (type) {
+            "S" -> content
+            "B" -> when (content) {
+                "true" -> true
+                "false" -> false
+                else -> throw Exception("مقدار یکی از تنظیمات بولی معتبر نیست.")
+            }
+            "I" -> content.toIntOrNull()
+                ?: throw Exception("مقدار عددی یکی از تنظیمات معتبر نیست.")
+            "L" -> content.toLongOrNull()
+                ?: throw Exception("مقدار عددی یکی از تنظیمات معتبر نیست.")
+            "F" -> content.toFloatOrNull()?.takeIf { it.isFinite() }
+                ?: throw Exception("مقدار اعشاری یکی از تنظیمات معتبر نیست.")
+            else -> throw Exception("نوع یکی از تنظیمات فایل پشتیبان پشتیبانی نمی‌شود.")
+        }
+        restoredPreferences[key] = parsed
+    }
+} catch (error: Exception) {
+    tempDatabase.delete()
+    throw error
+}
+
 db.close()
 
     val databaseFile = context.getDatabasePath("finance.db")
@@ -9333,26 +9377,19 @@ tempDatabase.delete()
     db.writableDatabase
 
     val editor = preferences.edit().clear()
-
-    settings.stringPropertyNames().forEach { key ->
-        val value = settings.getProperty(key) ?: return@forEach
-        val separator = value.indexOf('|')
-
-        if (separator < 0) return@forEach
-
-        val type = value.substring(0, separator)
-        val content = value.substring(separator + 1)
-
-        when (type) {
-            "S" -> editor.putString(key, content)
-            "B" -> editor.putBoolean(key, content.toBoolean())
-            "I" -> editor.putInt(key, content.toInt())
-            "L" -> editor.putLong(key, content.toLong())
-            "F" -> editor.putFloat(key, content.toFloat())
+    restoredPreferences.forEach { (key, value) ->
+        when (value) {
+            is String -> editor.putString(key, value)
+            is Boolean -> editor.putBoolean(key, value)
+            is Int -> editor.putInt(key, value)
+            is Long -> editor.putLong(key, value)
+            is Float -> editor.putFloat(key, value)
         }
     }
 
-    editor.apply()
+    if (!editor.commit()) {
+        throw Exception("پایگاه داده بازیابی شد، اما ذخیره تنظیمات ناموفق بود.")
+    }
 }
 internal fun smartSupportDestination(question: String): String? {
     val normalized = question
