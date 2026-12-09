@@ -1801,6 +1801,47 @@ private suspend fun playBudgetAlert(
         vibrator?.cancel()
     }
 }
+private fun enqueueBudgetAlertsForCurrentDay(
+    context: Context,
+    db: FinanceDb
+) {
+    val today = SimpleDateFormat(
+        "yyyy/MM/dd",
+        Locale("fa", "IR")
+    ).format(Date())
+    val dailyLimit = db.getDailyLimit()
+    if (dailyLimit <= 0L) return
+
+    val todayExpenses = db.all()
+        .asSequence()
+        .filter { it.type == "هزینه" && it.date.startsWith(today) }
+        .sumOf { it.amount }
+    val percentage = (
+        todayExpenses.toDouble() / dailyLimit.toDouble() * 100
+    ).toInt().coerceAtLeast(0)
+
+    db.getBudgetAlertsForPercentage(percentage, today).forEach { alert ->
+        val data = Data.Builder()
+            .putLong("alert_id", alert.id)
+            .putInt("percentage", alert.percentage)
+            .putString("alert_type", alert.alertType)
+            .putString("sound_uri", alert.soundUri)
+            .putInt("duration", alert.durationSeconds)
+            .putBoolean("vibration", alert.vibration)
+            .build()
+
+        val request = OneTimeWorkRequestBuilder<BudgetAlertWorker>()
+            .setInputData(data)
+            .build()
+
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "budget-alert-${alert.id}-$today",
+            ExistingWorkPolicy.KEEP,
+            request
+        )
+    }
+}
+
 class BudgetAlertWorker(
     context: Context,
     params: WorkerParameters
@@ -2086,6 +2127,9 @@ if (pendingSmsToCategorize != null) {
                                 category = category,
                                 note = "ثبت خودکار از پیامک بانک ${sms.bankName}"
                             )
+                            if (sms.type == "هزینه") {
+                                enqueueBudgetAlertsForCurrentDay(context, db)
+                            }
                             db.deletePendingSms(sms.id)
                             refresh++
                             pendingSmsToCategorize = null
@@ -2136,6 +2180,9 @@ if (pendingSmsToCategorize != null) {
                                     category = categoryName,
                                     note = "ثبت خودکار از پیامک بانک ${sms.bankName}"
                                 )
+                                if (sms.type == "هزینه") {
+                                    enqueueBudgetAlertsForCurrentDay(context, db)
+                                }
                                 db.deletePendingSms(sms.id)
                                 refresh++
                                 pendingSmsToCategorize = null
@@ -3262,54 +3309,7 @@ ModalNavigationDrawer(
     db.add(transactionType, amount, category, note)
 refresh++
     if (transactionType == "هزینه") {
-        val today = SimpleDateFormat(
-            "yyyy/MM/dd",
-            Locale("fa", "IR")
-        ).format(Date())
-
-        val dailyLimit = db.getDailyLimit()
-
-        if (dailyLimit > 0L) {
-            val todayExpenses = db.all()
-                .filter {
-                    it.type == "هزینه" &&
-                    it.date.startsWith(today)
-                }
-                .sumOf { it.amount }
-
-            val percentage = (
-                todayExpenses.toDouble() /
-                dailyLimit.toDouble() * 100
-            ).toInt().coerceAtLeast(0)
-
-            
-val alerts = db.getBudgetAlertsForPercentage(
-    percentage,
-    today
-)
-
-alerts.forEach { alert ->
-    val data = Data.Builder()
-        .putLong("alert_id", alert.id)
-        .putInt("percentage", alert.percentage)
-        .putString("alert_type", alert.alertType)
-        .putString("sound_uri", alert.soundUri)
-        .putInt("duration", alert.durationSeconds)
-        .putBoolean("vibration", alert.vibration)
-        .build()
-
-    val request = OneTimeWorkRequestBuilder<BudgetAlertWorker>()
-        .setInputData(data)
-        .build()
-
-    WorkManager.getInstance(context).enqueueUniqueWork(
-        "budget-alert-${alert.id}-$today",
-        ExistingWorkPolicy.KEEP,
-        request
-    )
-}
-
-        }
+        enqueueBudgetAlertsForCurrentDay(context, db)
     }
 
         
@@ -3815,6 +3815,9 @@ editing?.let { item ->
                                     note = editNote.trim()
                                 )
                             )
+                            if (item.type == "هزینه") {
+                                enqueueBudgetAlertsForCurrentDay(context, db)
+                            }
                             refresh++
                             editing = null
                         }
