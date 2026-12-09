@@ -9916,52 +9916,6 @@ private fun SmartSupportScreen(
             }
         }
 
-        // کارت خوشامدگویی با تصویر ربات و متن هم‌راستا با مرجع
-        if (messages.isEmpty()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 205.dp)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(supportAccentSoft, supportSurface, supportAccentSoft)
-                        )
-                    )
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_support_mascot),
-                    contentDescription = "ربات پشتیبان با هدفون",
-                    modifier = Modifier.weight(1.05f).height(184.dp),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
-                )
-                Column(
-                    modifier = Modifier.weight(1f).padding(end = 7.dp),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    Text("سلام! 👋", color = supportText, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        "من دستیار هوشمند شما هستم.",
-                        color = supportText,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.End
-                    )
-                    Text(
-                        "هر سؤالی درباره برنامه دارید، در خدمتم.",
-                        color = supportMutedText,
-                        fontSize = 13.sp,
-                        lineHeight = 23.sp,
-                        textAlign = TextAlign.End
-                    )
-                }
-            }
-        }
-
         // کارت سؤالات پرتکرار و میانبرهای دو ستونه
         Card(
             modifier = Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(26.dp)).animateContentSize(),
@@ -10053,6 +10007,52 @@ private fun SmartSupportScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+
+        // کارت خوشامدگویی با تصویر ربات و متن هم‌راستا با مرجع
+        if (messages.isEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 205.dp)
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(supportAccentSoft, supportSurface, supportAccentSoft)
+                        )
+                    )
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_support_mascot),
+                    contentDescription = "ربات پشتیبان با هدفون",
+                    modifier = Modifier.weight(1.05f).height(184.dp),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                )
+                Column(
+                    modifier = Modifier.weight(1f).padding(end = 7.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text("سلام! 👋", color = supportText, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        "من دستیار هوشمند شما هستم.",
+                        color = supportText,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.End
+                    )
+                    Text(
+                        "هر سؤالی درباره برنامه دارید، در خدمتم.",
+                        color = supportMutedText,
+                        fontSize = 13.sp,
+                        lineHeight = 23.sp,
+                        textAlign = TextAlign.End
+                    )
                 }
             }
         }
