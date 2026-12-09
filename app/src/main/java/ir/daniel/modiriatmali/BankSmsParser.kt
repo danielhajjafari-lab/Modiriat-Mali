@@ -124,6 +124,23 @@ object BankSmsParser {
         return result.takeIf { it > 0L }
     }
 
+    private fun resolveAmountUnit(
+        amountText: String,
+        configuredUnit: String
+    ): String? {
+        val hasRial = amountText.contains("ریال")
+        val hasToman = amountText.contains("تومان")
+
+        // اگر خود پیامک هر دو واحد را ذکر کرده باشد، از ثبت مبلغ مبهم جلوگیری می‌کنیم.
+        if (hasRial && hasToman) return null
+
+        return when {
+            hasRial -> "ریال"
+            hasToman -> "تومان"
+            else -> configuredUnit
+        }
+    }
+
     fun parse(
         sender: String,
         message: String,
@@ -258,8 +275,11 @@ var rule = matchingRules.sortedWith(
 
                     if (amount <= 0L) continue
 
+                    val amountUnit =
+                        resolveAmountUnit(line, selectedRule.unit)
+                            ?: return null
                     val amountToman =
-                        amountToToman(amount, selectedRule.unit)
+                        amountToToman(amount, amountUnit)
                             ?: return null
 
                     return ParsedBankSms(
@@ -323,6 +343,7 @@ var rule = matchingRules.sortedWith(
             }
 
         var amount: Long? = null
+        var amountUnitSource: String? = null
 
         for (line in candidateLines) {
 
@@ -396,14 +417,18 @@ var rule = matchingRules.sortedWith(
 
             if (parsedNumber != null && parsedNumber > 0L) {
                 amount = parsedNumber
+                amountUnitSource = candidate
                 break
             }
         }
 
         val finalAmount = amount ?: return null
 
+        val amountUnit =
+            resolveAmountUnit(amountUnitSource.orEmpty(), selectedRule.unit)
+                ?: return null
         val amountToman =
-            amountToToman(finalAmount, selectedRule.unit)
+            amountToToman(finalAmount, amountUnit)
                 ?: return null
 
         return ParsedBankSms(
