@@ -106,39 +106,10 @@ object BankSmsParser {
             .filter { it.isNotBlank() }
     }
 
-    private fun amountToToman(
-        amount: Long,
-        unit: String
-    ): Long? {
-        val result = when (unit) {
-            // از بریدن رقم‌های ریالی جلوگیری می‌کنیم؛ تبدیل فقط وقتی دقیق است
-            // که مبلغ ریالی مضرب ۱۰ باشد.
-            "ریال" -> {
-                if (amount % 10L != 0L) return null
-                amount / 10L
-            }
-            "تومان" -> amount
-            else -> return null
-        }
-
-        return result.takeIf { it > 0L }
-    }
-
-    private fun resolveAmountUnit(
-        amountText: String,
-        configuredUnit: String
-    ): String? {
-        val hasRial = amountText.contains("ریال")
-        val hasToman = amountText.contains("تومان")
-
-        // اگر خود پیامک هر دو واحد را ذکر کرده باشد، از ثبت مبلغ مبهم جلوگیری می‌کنیم.
-        if (hasRial && hasToman) return null
-
-        return when {
-            hasRial -> "ریال"
-            hasToman -> "تومان"
-            else -> configuredUnit
-        }
+    // طبق قاعده برنامه، فقط رقم آخر مبلغ پیامک حذف می‌شود.
+    // این کار برای همه بانک‌ها و بدون وابستگی به برچسب ریال/تومان یکسان است.
+    private fun normalizeSmsAmount(amount: Long): Long? {
+        return (amount / 10L).takeIf { it > 0L }
     }
 
     fun parse(
@@ -275,11 +246,8 @@ var rule = matchingRules.sortedWith(
 
                     if (amount <= 0L) continue
 
-                    val amountUnit =
-                        resolveAmountUnit(line, selectedRule.unit)
-                            ?: return null
                     val amountToman =
-                        amountToToman(amount, amountUnit)
+                        normalizeSmsAmount(amount)
                             ?: return null
 
                     return ParsedBankSms(
@@ -343,7 +311,6 @@ var rule = matchingRules.sortedWith(
             }
 
         var amount: Long? = null
-        var amountUnitSource: String? = null
 
         for (line in candidateLines) {
 
@@ -417,18 +384,14 @@ var rule = matchingRules.sortedWith(
 
             if (parsedNumber != null && parsedNumber > 0L) {
                 amount = parsedNumber
-                amountUnitSource = candidate
                 break
             }
         }
 
         val finalAmount = amount ?: return null
 
-        val amountUnit =
-            resolveAmountUnit(amountUnitSource.orEmpty(), selectedRule.unit)
-                ?: return null
         val amountToman =
-            amountToToman(finalAmount, amountUnit)
+            normalizeSmsAmount(finalAmount)
                 ?: return null
 
         return ParsedBankSms(
