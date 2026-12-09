@@ -5102,16 +5102,9 @@ private fun BudgetScreen(
     }
     val todayExpenses = todayExpenseTransactions.sumOf { it.amount }
     val monthPrefix = today.substringBeforeLast("/")
-    val monthExpenseTransactions = transactions
+    val monthExpenses = transactions
         .filter { it.type == "هزینه" && it.date.startsWith(monthPrefix) }
-    val monthExpenses = monthExpenseTransactions.sumOf { it.amount }
-    val monthlyCategoryTotals = monthExpenseTransactions
-        .groupBy { it.category.ifBlank { "بدون دسته‌بندی" } }
-        .mapValues { entry -> entry.value.sumOf { it.amount } }
-        .entries
-        .sortedByDescending { it.value }
-        .take(5)
-    val largestMonthlyCategory = monthlyCategoryTotals.firstOrNull()
+        .sumOf { it.amount }
     val todayExpenseCount = todayExpenseTransactions.size
     val largestTodayExpense = todayExpenseTransactions.maxByOrNull { it.amount }
     val topTodayCategory = todayExpenseTransactions
@@ -5346,65 +5339,1793 @@ private fun BudgetScreen(
                 }
             }
         }
+    }
+}
+ 
+@Composable
+private fun BudgetAlertsScreen(
+    db: FinanceDb,
+    activeTheme: AppThemePreset
+) {
+    var refresh by remember { mutableIntStateOf(0) }
+    var percentageText by remember { mutableStateOf("") }
+    var alertType by remember { mutableStateOf("صدا") }
+    var durationText by remember { mutableStateOf("5") }
+    var vibration by remember { mutableStateOf(true) }
+    var message by remember { mutableStateOf("") }
 
-        if (monthlyCategoryTotals.isNotEmpty()) {
+    val alerts = remember(refresh) {
+        db.getBudgetAlerts()
+    }
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+        focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
+        cursorColor = activeTheme.primary
+    )
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, financeThemeShape(activeTheme, 20)),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            shape = financeThemeShape(activeTheme, 20),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f))
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    "افزودن هشدار بودجه",
+                    color =LocalFinanceTextColor.current,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                OutlinedTextField(
+                    value = percentageText,
+                    onValueChange = {
+                        percentageText = toEnglishDigits(it).filter(Char::isDigit)
+                        message = ""
+                    },
+                    label = { Text("درصد هشدار (۱ تا ۱۰۰)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                OutlinedTextField(
+                    value = alertType,
+                    onValueChange = { alertType = it },
+                    label = { Text("نوع هشدار") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                OutlinedTextField(
+                    value = durationText,
+                    onValueChange = {
+                        durationText = toEnglishDigits(it).filter(Char::isDigit)
+                    },
+                    label = { Text("مدت هشدار صوتی به ثانیه") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("لرزش گوشی", color =LocalFinanceTextColor.current)
+                    Switch(
+                        checked = vibration,
+                        onCheckedChange = { vibration = it },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
+                            checkedTrackColor = activeTheme.primary,
+                            uncheckedThumbColor = activeTheme.secondary,
+                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                        )
+                    )
+                }
+
+                Button(
+                    onClick = {
+                        val percentage = percentageText.toIntOrNull()
+                        val duration = durationText.toIntOrNull() ?: 5
+
+                        if (percentage == null || percentage !in 1..100) {
+                            message = "درصد باید بین ۱ تا ۱۰۰ باشد."
+                        } else if (alertType.isBlank()) {
+                            message = "نوع هشدار را وارد کن."
+                        } else {
+                            val added = db.addBudgetAlert(
+                                percentage = percentage,
+                                alertType = alertType.trim(),
+                                durationSeconds = duration.coerceAtLeast(1),
+                                vibration = vibration
+                            )
+
+                            message = if (added) {
+                                percentageText = ""
+                                "هشدار اضافه شد."
+                            } else {
+                                "ثبت هشدار انجام نشد."
+                            }
+
+                            if (added) refresh++
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = activeTheme.primary,
+                        contentColor = financeThemeOnPrimary(activeTheme)
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                ) {
+                    Text("ثبت هشدار", fontWeight = FontWeight.Bold)
+                }
+
+                if (message.isNotBlank()) {
+                    Text(message, color =LocalFinanceTextColor.current)
+                }
+            }
+        }
+
+        Text(
+            "هشدارهای ثبت‌شده",
+            color =LocalFinanceTextColor.current,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        if (alerts.isEmpty()) {
+            Text(
+                "هنوز هشداری ثبت نشده است.",
+                color =LocalFinanceTextColor.current
+            )
+        }
+
+        alerts.forEach { alert ->
+            Card(
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 16)),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                shape = financeThemeShape(activeTheme, 16),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.20f))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "${alert.percentage}٪ مصرف بودجه",
+                            color =LocalFinanceTextColor.current,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Switch(
+                            checked = alert.enabled,
+                            onCheckedChange = {
+                                db.setBudgetAlertEnabled(alert.id, it)
+                                refresh++
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = financeThemeOnPrimary(activeTheme),
+                                checkedTrackColor = activeTheme.primary,
+                                uncheckedThumbColor = activeTheme.secondary,
+                                uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                            )
+                        )
+                    }
+
+                    Text(
+                        "نوع هشدار: ${alert.alertType}",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    Text(
+                        "مدت: ${alert.durationSeconds} ثانیه",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    Text(
+                        if (alert.vibration) "لرزش فعال" else "لرزش غیرفعال",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
+                        onClick = {
+                            db.deleteBudgetAlert(alert.id)
+                            refresh++
+                        }
+                    ) {
+                        Text(
+                            "حذف هشدار",
+                            color =LocalFinanceTextColor.current,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun createPrivatePinSalt(): String {
+    val bytes = ByteArray(16)
+    java.security.SecureRandom().nextBytes(bytes)
+    return android.util.Base64.encodeToString(
+        bytes,
+        android.util.Base64.NO_WRAP
+    )
+}
+
+private fun hashPrivatePin(pin: String, salt: String): String {
+    val saltBytes = android.util.Base64.decode(
+        salt,
+        android.util.Base64.NO_WRAP
+    )
+
+    val spec = javax.crypto.spec.PBEKeySpec(
+        pin.toCharArray(),
+        saltBytes,
+        120000,
+        256
+    )
+
+    val hash = javax.crypto.SecretKeyFactory
+        .getInstance("PBKDF2WithHmacSHA1")
+        .generateSecret(spec)
+        .encoded
+
+    spec.clearPassword()
+
+    return android.util.Base64.encodeToString(
+        hash,
+        android.util.Base64.NO_WRAP
+    )
+}
+
+@Composable
+private fun PrivateSectionLockScreen(
+    preferences: android.content.SharedPreferences,
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط"
+) {
+    val lockPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val lockSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 14.dp
+    }
+    val sections = listOf(
+        "گزارش‌ها و PDF" to "lock_reports",
+        "قرض و بدهی" to "lock_debts",
+        "پس‌انداز" to "lock_savings",
+        "مدیریت بانک‌ها" to "lock_banks",
+        "ماشین‌حساب" to "lock_calculator"
+    )
+
+    var pinConfigured by remember {
+        mutableStateOf(
+            !preferences.getString("private_pin_hash", "").isNullOrBlank() &&
+            !preferences.getString("private_pin_salt", "").isNullOrBlank()
+        )
+    }
+
+    var currentPin by remember { mutableStateOf("") }
+    var newPin by remember { mutableStateOf("") }
+    var confirmPin by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var messageIsSuccess by remember { mutableStateOf(false) }
+
+    var lockStates by remember {
+        mutableStateOf(
+            sections.associate { (_, key) ->
+                key to preferences.getBoolean(key, false)
+            }
+        )
+    }
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = financeThemeTextPrimary(activeTheme),
+    unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
+    cursorColor = activeTheme.primary,
+    focusedTextColor = financeThemeTextPrimary(activeTheme),
+    unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+    focusedContainerColor = activeTheme.surface,
+    unfocusedContainerColor = activeTheme.surface
+)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+             .padding(lockPadding),
+        verticalArrangement = Arrangement.spacedBy(lockSpacing)
+    ) {
+        Text(
+            "قفل بخش‌های خصوصی",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color =LocalFinanceTextColor.current
+        )
+
+        Text(
+            if (pinConfigured)
+                "رمز چهاررقمی شما تنظیم شده است."
+            else
+                "برای فعال‌کردن قفل، ابتدا یک رمز چهاررقمی بسازید.",
+            color =LocalFinanceTextColor.current
+        )
+
+        if (pinConfigured) {
+            OutlinedTextField(
+                    shape = RoundedCornerShape(18.dp),
+
+                value = currentPin,
+                onValueChange = {
+                    if (it.length <= 4 && it.all(Char::isDigit)) {
+                        currentPin = it
+                        message = ""
+                    }
+                },
+                label = { Text("رمز فعلی") },
+                singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                ),
+                modifier = Modifier.fillMaxWidth(),
+                colors = fieldColors
+            )
+        }
+
+        OutlinedTextField(
+                    shape = RoundedCornerShape(18.dp),
+
+            value = newPin,
+            onValueChange = {
+                if (it.length <= 4 && it.all(Char::isDigit)) {
+                    newPin = it
+                    message = ""
+                }
+            },
+            label = {
+                Text(if (pinConfigured) "رمز جدید" else "رمز چهاررقمی")
+            },
+            singleLine = true,
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            colors = fieldColors
+        )
+
+        OutlinedTextField(
+                    shape = RoundedCornerShape(18.dp),
+
+            value = confirmPin,
+            onValueChange = {
+                if (it.length <= 4 && it.all(Char::isDigit)) {
+                    confirmPin = it
+                    message = ""
+                }
+            },
+            label = { Text("تکرار رمز") },
+            singleLine = true,
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            colors = fieldColors
+        )
+
+        Button(
+            onClick = {
+                val savedSalt = preferences.getString(
+                    "private_pin_salt", ""
+                ) ?: ""
+
+                val savedHash = preferences.getString(
+                    "private_pin_hash", ""
+                ) ?: ""
+
+                when {
+                    pinConfigured && currentPin.length != 4 -> {
+                        message = "رمز فعلی باید چهار رقم باشد."
+                        messageIsSuccess = false
+                    }
+
+                    pinConfigured &&
+                        hashPrivatePin(currentPin, savedSalt) != savedHash -> {
+                        message = "رمز فعلی اشتباه است."
+                        messageIsSuccess = false
+                    }
+
+                    newPin.length != 4 -> {
+                        message = "رمز جدید باید دقیقاً چهار رقم باشد."
+                        messageIsSuccess = false
+                    }
+
+                    newPin != confirmPin -> {
+                        message = "تکرار رمز با رمز جدید مطابقت ندارد."
+                        messageIsSuccess = false
+                    }
+
+                    else -> {
+                        val salt = createPrivatePinSalt()
+
+                        preferences.edit()
+                            .putString("private_pin_salt", salt)
+                            .putString(
+                                "private_pin_hash",
+                                hashPrivatePin(newPin, salt)
+                            )
+                            .apply()
+
+                        pinConfigured = true
+                        currentPin = ""
+                        newPin = ""
+                        confirmPin = ""
+                        message = "رمز با موفقیت ذخیره شد."
+                        messageIsSuccess = true
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 16),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = activeTheme.primary,
+                contentColor = financeThemeOnPrimary(activeTheme)
+            )
+        ) {
+            Text(
+                if (pinConfigured) "تغییر رمز" else "ذخیره رمز",
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        if (message.isNotBlank()) {
+            Text(
+                message,
+                color =LocalFinanceTextColor.current
+            )
+        }
+
+        HorizontalDivider(
+            color = financeThemeTextSecondary(activeTheme)
+        )
+
+        Text(
+            "انتخاب بخش‌های قفل‌شونده",
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            color =LocalFinanceTextColor.current
+        )
+
+        Text(
+            "بخش‌هایی را که می‌خواهی با رمز محافظت شوند فعال کن.",
+            color =LocalFinanceTextColor.current
+        )
+
+        sections.forEach { (name, key) ->
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(2.dp, financeThemeShape(activeTheme, 24)),
-                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-                shape = financeThemeShape(activeTheme, 24),
-                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    .shadow(2.dp, financeThemeShape(activeTheme, 18)),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                shape = financeThemeShape(activeTheme, 18),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    activeTheme.primary.copy(alpha = 0.35f)
+                )
             ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(lockPadding),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        "دسته‌بندی‌های پرهزینه این ماه",
-                        color = financeThemeTextPrimary(activeTheme),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+    name,
+    color =LocalFinanceTextColor.current,
+    fontWeight = FontWeight.Medium
+)
+
+                    Switch(
+                        checked = lockStates[key] == true,
+                        enabled = pinConfigured,
+                        onCheckedChange = { enabled ->
+                            preferences.edit()
+                                .putBoolean(key, enabled)
+                                .apply()
+
+                            lockStates = lockStates.toMutableMap().apply {
+                                put(key, enabled)
+                            }
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
+                            checkedTrackColor = activeTheme.primary,
+                            uncheckedThumbColor = activeTheme.secondary,
+                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                        )
                     )
+                }
+            }
+        }
+
+        if (!pinConfigured) {
+            Text(
+                "ابتدا رمز چهاررقمی بساز تا کلیدهای قفل فعال شوند.",
+                color =LocalFinanceTextColor.current
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun EmptyCard(
+    message: String,
+    activeTheme: AppThemePreset
+) {
+    val isLight = activeTheme.id == "light"
+    val accent = activeTheme.primary
+    val shape = RoundedCornerShape(20.dp)
+    Card(
+        modifier = Modifier.fillMaxWidth().shadow(2.dp, shape, ambientColor = accent.copy(alpha = 0.10f)).padding(vertical = 5.dp),
+        colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+        shape = shape,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .background(accent.copy(alpha = if (isLight) 0.035f else 0.07f))
+                .padding(vertical = 28.dp, horizontal = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(60.dp).background(accent.copy(alpha = 0.12f), RoundedCornerShape(18.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.Inbox, contentDescription = null, tint = accent, modifier = Modifier.size(30.dp))
+            }
+            Text(
+                message,
+                color =LocalFinanceTextColor.current,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen(
+    preferences: android.content.SharedPreferences,
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
+    selectedThemeId: String,
+    onThemeSelected: (String) -> Unit,
+    selectedIconId: String,
+    onIconSelected: (String) -> Unit
+) {
+    val settingsOuterPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val settingsInnerPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val settingsSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 12.dp
+    }
+    var currency by remember {
+        mutableStateOf(preferences.getString("currency", "تومان") ?: "تومان")
+    }
+
+    var startPage by remember {
+        mutableStateOf(preferences.getString("start_page", "خانه") ?: "خانه")
+    }
+
+    var confirmDelete by remember {
+        mutableStateOf(preferences.getBoolean("confirm_delete", true))
+    }
+
+    var dateFormat by remember {
+        mutableStateOf(preferences.getString("date_format", "شمسی") ?: "شمسی")
+    }
+
+    var showResetDialog by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+
+    val startPages = listOf(
+        "خانه",
+        "ثبت درآمد",
+        "ثبت هزینه",
+        "مدیریت بانک‌ها",
+        "قرض و بدهی",
+        "پس‌انداز"
+    )
+
+    val fieldCardColors = CardDefaults.cardColors(
+        containerColor = activeTheme.surface
+    )
+
+    val chipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = activeTheme.primary,
+        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+        containerColor = activeTheme.surface,
+        labelColor = financeThemeTextPrimary(activeTheme)
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+             .padding(settingsOuterPadding),
+        verticalArrangement = Arrangement.spacedBy(settingsSpacing)
+    ) {
+        Text(
+            "تنظیمات عمومی",
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Bold,
+            color =LocalFinanceTextColor.current
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 24)),
+            colors = fieldCardColors,
+            shape = financeThemeShape(activeTheme, 24),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                activeTheme.primary.copy(alpha = 0.35f)
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(settingsInnerPadding),
+                verticalArrangement = Arrangement.spacedBy(settingsSpacing)
+            ) {
+                Text(
+                    "واحد پول",
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = currency == "تومان",
+                        onClick = {
+                            currency = "تومان"
+                            preferences.edit()
+                                .putString("currency", currency)
+                                .apply()
+                        },
+                        label = { Text("تومان") },
+                        shape = RoundedCornerShape(14.dp),
+colors = chipColors
+                    )
+
+                    FilterChip(
+                        selected = currency == "ریال",
+                        onClick = {
+                            currency = "ریال"
+                            preferences.edit()
+                                .putString("currency", currency)
+                                .apply()
+                        },
+                        label = { Text("ریال") },
+                        shape = RoundedCornerShape(14.dp),
+colors = chipColors
+                    )
+                }
+
+                HorizontalDivider(
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+
+                Text(
+                    "صفحه شروع برنامه",
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                startPages.forEach { item ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = startPage == item,
+                            onClick = {
+                                startPage = item
+                                preferences.edit()
+                                    .putString("start_page", item)
+                                    .apply()
+                            },
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = activeTheme.primary,
+                                unselectedColor = activeTheme.secondary
+                            )
+                        )
+
+                        Text(
+    item,
+    color =LocalFinanceTextColor.current
+)
+                    }
+                }
+
+                HorizontalDivider(
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+
+                Text(
+                    "تأیید قبل از حذف اطلاعات",
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Text(
-                        "بیشترین سهم هزینه مربوط به ${largestMonthlyCategory?.key ?: "—"} است.",
-                        color = financeThemeTextSecondary(activeTheme),
-                        fontSize = 12.sp
+                        if (confirmDelete) "فعال" else "غیرفعال",
+                        color =LocalFinanceTextColor.current
                     )
-                    monthlyCategoryTotals.forEach { entry ->
-                        val share = if (monthExpenses > 0L) {
-                            (entry.value.toFloat() / monthExpenses.toFloat()).coerceIn(0f, 1f)
-                        } else 0f
-                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+
+                    Switch(
+                        checked = confirmDelete,
+                        onCheckedChange = {
+                            confirmDelete = it
+                            preferences.edit()
+                                .putBoolean("confirm_delete", it)
+                                .apply()
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
+                            checkedTrackColor = activeTheme.primary,
+                            uncheckedThumbColor = activeTheme.secondary,
+                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                        )
+                    )
+                }
+
+                HorizontalDivider(
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+
+                Text(
+                    "فرمت تاریخ",
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = dateFormat == "شمسی",
+                        onClick = {
+                            dateFormat = "شمسی"
+                            preferences.edit()
+                                .putString("date_format", dateFormat)
+                                .apply()
+                        },
+                        label = { Text("شمسی") },
+                        shape = RoundedCornerShape(14.dp),
+colors = chipColors
+                    )
+
+                    FilterChip(
+                        selected = dateFormat == "میلادی",
+                        onClick = {
+                            dateFormat = "میلادی"
+                            preferences.edit()
+                                .putString("date_format", dateFormat)
+                                .apply()
+                        },
+                        label = { Text("میلادی") },
+                        shape = RoundedCornerShape(14.dp),
+colors = chipColors
+                    )
+                }
+
+                HorizontalDivider(
+                    color = financeThemeTextSecondary(activeTheme)
+                )
+
+                Button(
+                    onClick = { showResetDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    colors = ButtonDefaults.buttonColors(
+    containerColor = activeTheme.secondary,
+    contentColor = financeThemeOnSecondary(activeTheme)
+)
+                ) {
+                    Text("بازنشانی تنظیمات")
+                }
+
+                if (message.isNotBlank()) {
+                    Text(
+                        message,
+                        color =LocalFinanceTextColor.current
+                    )
+                }
+            }
+        }
+    }
+
+    AppThemeScreen(
+        selectedThemeId = selectedThemeId,
+        onThemeSelected = onThemeSelected,
+        selectedIconId = selectedIconId,
+        onIconSelected = onIconSelected,
+        activeTheme = activeTheme
+    )
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showResetDialog = false
+            },
+            title = {
+                Text(
+                    "بازنشانی تنظیمات",
+                    color =LocalFinanceTextColor.current
+                )
+            },
+            text = {
+                Text(
+                    "تنظیمات عمومی به حالت پیش‌فرض برگردند؟ اطلاعات مالی حذف نمی‌شوند.",
+                    color =LocalFinanceTextColor.current
+                )
+            },
+            confirmButton = {
+                TextButton(
+            shape = RoundedCornerShape(16.dp),
+                    onClick = {
+                        preferences.edit()
+                            .remove("currency")
+                            .remove("start_page")
+                            .remove("confirm_delete")
+                            .remove("date_format")
+                            .apply()
+
+                        currency = "تومان"
+                        startPage = "خانه"
+                        confirmDelete = true
+                        dateFormat = "شمسی"
+                        message = "تنظیمات بازنشانی شدند."
+                        showResetDialog = false
+                    }
+                ) {
+                    Text(
+                        "بله، بازنشانی کن",
+                        color =LocalFinanceTextColor.current
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+            shape = RoundedCornerShape(16.dp),
+                    onClick = {
+                        showResetDialog = false
+                    }
+                ) {
+                    Text(
+                        "انصراف",
+                        color =LocalFinanceTextColor.current
+                    )
+                }
+            },
+            containerColor = activeTheme.surface
+        )
+    }
+}
+
+@Composable
+private fun AppThemeScreen(
+    selectedThemeId: String,
+    onThemeSelected: (String) -> Unit,
+    selectedIconId: String,
+    onIconSelected: (String) -> Unit,
+    activeTheme: AppThemePreset
+) {
+    val context = LocalContext.current
+    val personalizationPrefs = remember {
+        context.getSharedPreferences("finance_personalization", Context.MODE_PRIVATE)
+    }
+    var homeLayout by remember {
+        mutableStateOf(personalizationPrefs.getString("home_layout", "کارت‌های بزرگ") ?: "کارت‌های بزرگ")
+    }
+    var textScale by remember {
+        mutableStateOf(personalizationPrefs.getString("text_scale", "معمولی") ?: "معمولی")
+    }
+    var cardStyle by remember {
+        mutableStateOf(personalizationPrefs.getString("card_style", "متوسط") ?: "متوسط")
+    }
+    fun savePersonalization(key: String, value: String) {
+        personalizationPrefs.edit().putString(key, value).apply()
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text(
+            "شخصی‌سازی ظاهر برنامه",
+            color =LocalFinanceTextColor.current,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            "تنظیمات ظاهری و آیکون برنامه",
+            color =LocalFinanceTextColor.current
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+            shape = financeThemeShape(activeTheme, 16),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.22f)),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(Icons.Default.Palette, contentDescription = null, tint = activeTheme.primary, modifier = Modifier.size(25.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("دو حالت ظاهری", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                    Text("روشن و تیره؛ حالت پیش‌فرض از تنظیم دستگاه پیروی می‌کند.", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                }
+            }
+        }
+
+        Text(
+            "انتخاب آیکون برنامه",
+            color =LocalFinanceTextColor.current,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        val launcherIcons = listOf(
+            Triple("coin", "سکه", Icons.Default.Paid),
+            Triple("wallet", "کیف پول", Icons.Default.AccountBalanceWallet),
+            Triple("bank", "بانک", Icons.Default.AccountBalance),
+            Triple("savings", "پس‌انداز", Icons.Default.Savings),
+            Triple("chart", "گزارش مالی", Icons.Default.BarChart)
+        )
+
+        launcherIcons.chunked(3).forEach { iconRow ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                iconRow.forEach { item ->
+                    val selected = selectedIconId == item.first
+                    Card(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(122.dp)
+                            .shadow(3.dp, financeThemeShape(activeTheme, 18))
+                            .clickable { onIconSelected(item.first) },
+                        border = if (selected) {
+                            androidx.compose.foundation.BorderStroke(
+                                2.dp,
+                                activeTheme.primary
+                            )
+                        } else {
+                            androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                activeTheme.secondary.copy(alpha = 0.22f)
+                            )
+                        },
+                        shape = financeThemeShape(activeTheme, 18),
+                        colors = CardDefaults.cardColors(
+                            containerColor = activeTheme.surface
+                        )
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
                             ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(58.dp)
+                                        .clip(financeThemeShape(activeTheme, 15))
+                                        .background(activeTheme.background),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        item.third,
+                                        contentDescription = item.second,
+                                        tint = activeTheme.primary,
+                                        modifier = Modifier.size(43.dp)
+                                    )
+                                }
                                 Text(
-                                    entry.key,
-                                    color = financeThemeTextPrimary(activeTheme),
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 13.sp
-                                )
-                                Text(
-                                    displayMoney(entry.value),
-                                    color = financeThemeTextPrimary(activeTheme),
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 12.sp
+                                    item.second,
+                                    color =LocalFinanceTextColor.current,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1
                                 )
                             }
-                            LinearProgressIndicator(
-                                progress = { share },
-                                modifier = Modifier.fillMaxWidth().height(8.dp),
-                                color = activeTheme.primary,
-                                trackColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.14f)
+                            if (selected) {
+                                Icon(
+                                    Icons.Default.CheckCircle,
+                                    contentDescription = "آیکون انتخاب‌شده",
+                                    tint = activeTheme.primary,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(19.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                repeat(3 - iconRow.size) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+
+        Text(
+            "حالت نمایش برنامه",
+            color =LocalFinanceTextColor.current,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            "ظاهر برنامه را با سلیقه‌ات یا تنظیمات دستگاه هماهنگ کن.",
+            color =LocalFinanceTextColor.current,
+            fontSize = 13.sp
+        )
+        listOf("light" to "روشن", "dark" to "تیره", "system" to "پیش‌فرض دستگاه")
+            .forEach { (mode, title) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .shadow(
+                            if (selectedThemeId == mode) 2.dp else 0.dp,
+                            financeThemeShape(activeTheme, 14)
+                        )
+                        .clip(financeThemeShape(activeTheme, 14))
+                        .clickable { onThemeSelected(mode) }
+                        .background(
+                            if (selectedThemeId == mode) activeTheme.primary.copy(alpha = 0.10f)
+                            else activeTheme.surface,
+                            financeThemeShape(activeTheme, 14)
+                        )
+                        .padding(vertical = 8.dp, horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = selectedThemeId == mode,
+                        onClick = { onThemeSelected(mode) },
+                        colors = RadioButtonDefaults.colors(
+                            selectedColor = activeTheme.primary,
+                            unselectedColor = financeThemeTextSecondary(activeTheme)
+                        )
+                    )
+                    Text(
+                        title,
+                        color =LocalFinanceTextColor.current,
+                        fontWeight = if (selectedThemeId == mode) FontWeight.Bold else FontWeight.Medium
+                    )
+                }
+            }
+
+        HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.35f))
+
+        Text(
+            "تنظیم صفحه اصلی",
+            color =LocalFinanceTextColor.current,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text("چیدمان کارت‌ها", color =LocalFinanceTextColor.current)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("کارت‌های بزرگ", "فشرده").forEach { option ->
+                FilterChip(
+                    selected = homeLayout == option,
+                    onClick = {
+                        homeLayout = option
+                        savePersonalization("home_layout", option)
+                    },
+                    label = { Text(option) },
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        Text("اندازه نوشته‌ها", color =LocalFinanceTextColor.current)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("کوچک", "معمولی", "بزرگ").forEach { option ->
+                FilterChip(
+                    selected = textScale == option,
+                    onClick = {
+                        textScale = option
+                        savePersonalization("text_scale", option)
+                    },
+                    label = { Text(option) },
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        Text("اندازه و فاصله کارت‌ها", color =LocalFinanceTextColor.current)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("جمع‌وجور", "متوسط", "باز").forEach { option ->
+                FilterChip(
+                    selected = cardStyle == option,
+                    onClick = {
+                        cardStyle = option
+                        savePersonalization("card_style", option)
+                    },
+                    label = { Text(option) },
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        OutlinedButton(
+            onClick = {
+                homeLayout = "کارت‌های بزرگ"
+                textScale = "معمولی"
+                cardStyle = "متوسط"
+                personalizationPrefs.edit()
+                    .putString("home_layout", homeLayout)
+                    .putString("text_scale", textScale)
+                    .putString("card_style", cardStyle)
+                    .apply()
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+            shape = financeThemeShape(activeTheme, 16),
+            border = BorderStroke(1.dp, financeThemeExpenseColor(activeTheme).copy(alpha = 0.65f)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = financeThemeTextPrimary(activeTheme))
+        ) {
+            Icon(Icons.Default.RestartAlt, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("بازگردانی تنظیمات شخصی‌سازی", fontWeight = FontWeight.SemiBold)
+        }
+        Text(
+            "این تنظیمات جدا از اطلاعات مالی ذخیره می‌شوند و با تغییر تم یا بستن برنامه باقی می‌مانند.",
+            color =LocalFinanceTextColor.current,
+            fontSize = 12.sp
+        )
+    }
+}
+
+@Composable
+private fun FinanceCalculator(
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط"
+) {
+    val calculatorOuterPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 12.dp
+    }
+    val calculatorSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 5.dp
+        "باز" -> 12.dp
+        else -> 8.dp
+    }
+    val calculatorKeyRadius = when (cardStylePreference) {
+        "جمع‌وجور" -> 22.dp
+        "باز" -> 26.dp
+        else -> 28.dp
+    }
+    val calculatorDisplayPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 12.dp
+        "باز" -> 22.dp
+        else -> 18.dp
+    }
+    val calculatorKeyFontSize = when (cardStylePreference) {
+        "جمع‌وجور" -> 23.sp
+        "باز" -> 30.sp
+        else -> 27.sp
+    }
+    val calculatorKeyMinHeight = when (cardStylePreference) {
+        "جمع‌وجور" -> 56.dp
+        "باز" -> 68.dp
+        else -> 62.dp
+    }
+    val calculatorPrefs = LocalContext.current.getSharedPreferences(
+        "calculator_history",
+        Context.MODE_PRIVATE
+    )
+    val scope = rememberCoroutineScope()
+    val handleOffset = remember { Animatable(0f) }
+    var handleDragOffset by remember { mutableStateOf(0f) }
+    var isHandleDragging by remember { mutableStateOf(false) }
+    val dragThreshold = with(LocalDensity.current) { 64.dp.toPx() }
+
+    // Keep gesture callbacks synchronized with the latest panel stage.
+    // pointerInput(Unit) stays active during a drag, so a plain captured value can become stale.
+    var calculationHistory by remember {
+        mutableStateOf(
+            runCatching {
+                val array = org.json.JSONArray(
+                    calculatorPrefs.getString("history", "[]") ?: "[]"
+                )
+                List(array.length()) { index ->
+                    val item = array.getJSONObject(index)
+                    item.getString("expression") to item.getString("result")
+                }
+            }.getOrDefault(emptyList())
+        )
+    }
+
+    // تنها وضعیت کشویی ماشین‌حساب؛ ۰ بسته، ۱ نیمه‌باز، ۲ کاملاً باز
+    var historyStage by remember { mutableStateOf(CalculatorPanelMotion.CLOSED) }
+    val latestHistoryStage by rememberUpdatedState(historyStage)
+    var display by remember { mutableStateOf("0") }
+    var storedValue by remember { mutableStateOf<Double?>(null) }
+    var pendingOperator by remember { mutableStateOf<String?>(null) }
+    var startNewNumber by remember { mutableStateOf(false) }
+
+    // حافظه عددی قدیمی دیگر استفاده نمی‌شود؛ فقط تاریخچه محاسبات باقی می‌ماند.
+    LaunchedEffect(Unit) {
+        calculatorPrefs.edit().remove("memory_value").apply()
+    }
+
+    fun settleHandle(releaseOffset: Float) {
+        scope.launch {
+            handleOffset.snapTo(releaseOffset)
+            isHandleDragging = false
+            handleDragOffset = 0f
+            handleOffset.animateTo(
+                0f,
+                animationSpec = tween(460, easing = FastOutSlowInEasing)
+            )
+        }
+    }
+
+    fun formatNumber(value: Double): String {
+        if (!value.isFinite()) return "خطا"
+        if (kotlin.math.abs(value) < 0.00000001) return "0"
+        return if (value % 1.0 == 0.0) {
+            value.toLong().toString()
+        } else {
+            String.format(Locale.US, "%.8f", value)
+                .trimEnd('0')
+                .trimEnd('.')
+        }
+    }
+
+    fun saveHistory() {
+        val array = org.json.JSONArray()
+        calculationHistory.forEach { item ->
+            array.put(
+                org.json.JSONObject()
+                    .put("expression", item.first)
+                    .put("result", item.second)
+            )
+        }
+        calculatorPrefs.edit().putString("history", array.toString()).apply()
+    }
+
+    fun press(key: String) {
+        when (key) {
+            "AC" -> {
+                display = "0"
+                storedValue = null
+                pendingOperator = null
+                startNewNumber = false
+            }
+            "⌫" -> {
+                if (!startNewNumber && display != "خطا") {
+                    display = if (
+                        display.length <= 1 ||
+                        (display.length == 2 && display.startsWith("-"))
+                    ) "0" else display.dropLast(1)
+                }
+            }
+            "+/−" -> {
+                if (display != "0" && display != "خطا") {
+                    display = if (display.startsWith("-")) display.drop(1) else "-$display"
+                }
+            }
+            "%" -> {
+                val value = display.toDoubleOrNull() ?: return
+                display = formatNumber(value / 100.0)
+            }
+            "+", "−", "×", "÷" -> {
+                val current = display.toDoubleOrNull() ?: return
+                if (storedValue != null && pendingOperator != null && !startNewNumber) {
+                    val result = CalculatorMath.calculate(
+                        storedValue!!,
+                        current,
+                        pendingOperator!!
+                    )
+                    if (result == null) {
+                        display = "خطا"
+                        storedValue = null
+                        pendingOperator = null
+                        return
+                    }
+                    storedValue = result
+                    display = formatNumber(result)
+                } else {
+                    storedValue = current
+                }
+                pendingOperator = key
+                startNewNumber = true
+            }
+            "=" -> {
+                val first = storedValue
+                val op = pendingOperator
+                val second = display.toDoubleOrNull()
+                if (first != null && op != null && second != null) {
+                    val result = CalculatorMath.calculate(first, second, op)
+                    if (result != null) {
+                        val expression = "${formatNumber(first)} $op ${formatNumber(second)}"
+                        val resultText = formatNumber(result)
+                        calculationHistory =
+                            (listOf(expression to resultText) + calculationHistory).take(100)
+                        saveHistory()
+                        display = resultText
+                    } else {
+                        display = "خطا"
+                    }
+                    storedValue = null
+                    pendingOperator = null
+                    startNewNumber = true
+                }
+            }
+            "." -> {
+                if (startNewNumber || display == "خطا") {
+                    display = "0."
+                    startNewNumber = false
+                } else if (!display.contains(".")) {
+                    display += "."
+                }
+            }
+            else -> {
+                if (key.all { it.isDigit() }) {
+                    if (startNewNumber || display == "0" || display == "خطا") {
+                        display = key
+                        startNewNumber = false
+                    } else if (display.length < 15) {
+                        display += key
+                    }
+                }
+            }
+        }
+    }
+
+    val rows = listOf(
+        listOf("AC", "⌫", "%", "÷"),
+        listOf("7", "8", "9", "×"),
+        listOf("4", "5", "6", "−"),
+        listOf("1", "2", "3", "+"),
+        listOf("+/−", "0", ".", "=")
+    )
+
+    @Composable
+    fun historyPanel(modifier: Modifier = Modifier, compact: Boolean) {
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.End
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = calculatorOuterPadding),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.weight(1f))
+                IconButton(
+                    onClick = {
+                        calculationHistory = emptyList()
+                        saveHistory()
+                    },
+                    enabled = calculationHistory.isNotEmpty(),
+                    modifier = Modifier.size(40.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)
+                ) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = "پاک کردن همه محاسبات",
+                        tint = if (calculationHistory.isEmpty()) financeThemeTextSecondary(activeTheme).copy(alpha = 0.45f) else financeThemeExpenseColor(activeTheme)
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (compact) Modifier.heightIn(max = 148.dp)
+                        else Modifier.weight(1f)
+                    )
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = calculatorOuterPadding),
+                horizontalAlignment = Alignment.End
+            ) {
+                if (calculationHistory.isEmpty()) {
+                    Text(
+                        "هنوز محاسبه‌ای در حافظه ثبت نشده",
+                        modifier = Modifier.fillMaxWidth().padding(vertical = if (compact) 18.dp else 30.dp),
+                        color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.58f),
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center
+                    )
+                } else {
+                    calculationHistory.forEachIndexed { index, item ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    display = item.second
+                                    storedValue = null
+                                    pendingOperator = null
+                                    startNewNumber = true
+                                    historyStage = CalculatorPanelMotion.CLOSED
+                                }
+                                .padding(horizontal = 3.dp, vertical = if (compact) 5.dp else 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(
+                                onClick = {
+                                    calculationHistory =
+                                        calculationHistory.filterIndexed { rowIndex, _ -> rowIndex != index }
+                                    saveHistory()
+                                },
+                                modifier = Modifier.size(36.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)
+                            ) {
+                                Text(
+                                    "×",
+                                    fontSize = 23.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = financeThemeExpenseColor(activeTheme)
+                                )
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    item.first,
+                                    fontSize = 13.sp,
+                                    color =financeThemeTextPrimary(activeTheme),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                                Text(
+                                    "= ${item.second}",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color =financeThemeTextPrimary(activeTheme),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(calculatorOuterPadding),
+        verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.weight(1f) else Modifier.wrapContentHeight())
+                .animateContentSize(
+                    animationSpec = tween(460, easing = FastOutSlowInEasing)
+                ),
+            shape = financeThemeShape(activeTheme, 24),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.36f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(
+                modifier = if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+            ) {
+                if (CalculatorPanelMotion.showsHistory(historyStage)) {
+                    // تاریخچه و نمایشگر در یک کارت واحد و بدون خط جداکننده
+                    historyPanel(
+                        modifier = if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.weight(1f) else Modifier,
+                        compact = CalculatorPanelMotion.isCompactHistory(historyStage)
+                    )
+                }
+
+                if (CalculatorPanelMotion.showsDisplay(historyStage)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = if (historyStage == CalculatorPanelMotion.CLOSED) 132.dp else 112.dp)
+                            .background(
+                                if (activeTheme.id == "light") Color(0xFFFCFDFC)
+                                else Color(0xFF171B19),
+                                RoundedCornerShape(18.dp)
                             )
-                            Text(
-                                "${(share * 100).toInt()}٪ از هزینه‌های ماه",
-                                color = financeThemeTextSecondary(activeTheme),
-                                fontSize = 10.sp
+                            .padding(
+                                horizontal = calculatorDisplayPadding,
+                                vertical = calculatorDisplayPadding
+                            ),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        Text(
+                            if (storedValue != null && pendingOperator != null) {
+                                "${formatNumber(storedValue!!)} $pendingOperator " +
+                                    if (startNewNumber) "" else display
+                            } else "",
+                            fontSize = 20.sp,
+                            color =financeThemeTextPrimary(activeTheme),
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(calculatorSpacing + 4.dp))
+                        Text(
+                            display,
+                            fontSize = when {
+                                display.length > 13 -> 26.sp
+                                display.length > 11 -> 30.sp
+                                display.length > 9 -> 36.sp
+                                display.length > 6 -> 42.sp
+                                else -> 48.sp
+                            },
+                            fontWeight = FontWeight.Bold,
+                            color =financeThemeTextPrimary(activeTheme),
+                            textAlign = TextAlign.End,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        }
+
+        // دستگیره تنها کنترل سه مرحله است؛ هیچ نوشته یا دکمه حافظه‌ای ندارد.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .graphicsLayer {
+                    translationY = if (isHandleDragging) handleDragOffset else handleOffset.value
+                }
+                .clip(RoundedCornerShape(24.dp))
+                .background(
+                    if (activeTheme.id == "light") Color(0xFFF1F5F3)
+                    else Color(0xFF1B211E)
+                )
+                .pointerInput(dragThreshold) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var totalDrag = 0f
+                        var lastY = down.position.y
+                        var dragging = false
+                        var released = false
+
+                        while (!released) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id }
+                                ?: break
+                            val currentY = change.position.y
+                            val dragAmount = currentY - lastY
+                            lastY = currentY
+
+                            if (change.pressed) {
+                                totalDrag += dragAmount
+                                if (
+                                    !dragging &&
+                                    (totalDrag > viewConfiguration.touchSlop ||
+                                        totalDrag < -viewConfiguration.touchSlop)
+                                ) {
+                                    dragging = true
+                                    isHandleDragging = true
+                                    handleDragOffset = 0f
+                                }
+
+                                if (dragging) {
+                                    change.consume()
+                                    handleDragOffset = CalculatorPanelMotion.clampDragOffset(
+                                        totalDrag,
+                                        dragThreshold,
+                                        maxStages = 2.15f
+                                    )
+                                }
+                            } else {
+                                released = true
+                            }
+                        }
+
+                        if (dragging) {
+                            val releaseOffset = handleDragOffset
+                            historyStage = CalculatorPanelMotion.stageAfterDrag(
+                                latestHistoryStage,
+                                totalDrag,
+                                dragThreshold
                             )
+                            settleHandle(releaseOffset)
+                        } else {
+                            historyStage = CalculatorPanelMotion.nextTapStage(latestHistoryStage)
+                        }
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(62.dp)
+                    .height(7.dp)
+                    .background(activeTheme.primary, RoundedCornerShape(50))
+            )
+        }
+
+        AnimatedVisibility(
+            visible = CalculatorPanelMotion.showsKeypad(historyStage),
+            modifier = if (CalculatorPanelMotion.showsKeypad(historyStage)) {
+                Modifier.weight(1f)
+            } else {
+                Modifier
+            },
+            enter = fadeIn(animationSpec = tween(180)) +
+                expandVertically(
+                    expandFrom = Alignment.Top,
+                    animationSpec = tween(460, easing = FastOutSlowInEasing)
+                ),
+            exit = fadeOut(animationSpec = tween(120)) +
+                shrinkVertically(
+                    shrinkTowards = Alignment.Top,
+                    animationSpec = tween(420, easing = FastOutSlowInEasing)
+                )
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
+            ) {
+                rows.forEach { row ->
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(calculatorSpacing)
+                    ) {
+                        row.forEach { key ->
+                            Button(
+                                onClick = { press(key) },
+                                enabled = when (key) {
+                                    "=" -> storedValue != null &&
+                                        pendingOperator != null &&
+                                        display.toDoubleOrNull() != null
+                                    "⌫" -> !startNewNumber && display != "خطا" && display != "0"
+                                    "%" -> !startNewNumber && display.toDoubleOrNull() != null
+                                    "+/−" -> !startNewNumber && display != "خطا" && display != "0"
+                                    else -> true
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .heightIn(min = calculatorKeyMinHeight),
+                                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp),
+                                shape = RoundedCornerShape(calculatorKeyRadius),
+                                elevation = ButtonDefaults.buttonElevation(
+                                    defaultElevation = 2.dp,
+                                    pressedElevation = 0.dp,
+                                    focusedElevation = 2.dp,
+                                    hoveredElevation = 2.dp,
+                                    disabledElevation = 0.dp
+                                ),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = when (key) {
+                                        "+", "−", "×", "÷" -> activeTheme.primary
+                                        "AC" -> if (activeTheme.id == "light") Color(0xFFDDF7E9) else Color(0xFF81C784)
+                                        "=" -> if (activeTheme.id == "light") Color(0xFFE9EDF0) else Color(0xFF252A28)
+                                        else -> if (activeTheme.id == "light") Color(0xFFF5F7F8) else Color(0xFF141414)
+                                    },
+                                    contentColor = when (key) {
+                                        "+", "−", "×", "÷" -> financeThemeOnPrimary(activeTheme)
+                                        "AC" -> if (activeTheme.id == "light") Color(0xFF087A54) else Color(0xFF071A12)
+                                        "=" -> financeThemeTextSecondary(activeTheme).copy(alpha = 0.88f)
+                                        else -> financeThemeTextPrimary(activeTheme)
+                                    },
+                                    disabledContainerColor = if (activeTheme.id == "light") Color(0xFFF0F2F3) else Color(0xFF202522),
+                                    disabledContentColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.48f)
+                                ),
+                                border = BorderStroke(
+                                    1.dp,
+                                    when (key) {
+                                        "+", "−", "×", "÷" -> activeTheme.primary.copy(alpha = 0.20f)
+                                        "AC" -> if (activeTheme.id == "light") Color(0xFFC9EEDB) else Color(0xFF81C784).copy(alpha = 0.35f)
+                                        "=" -> if (activeTheme.id == "light") Color(0xFFE1E6EA) else Color(0xFF343A37)
+                                        else -> if (activeTheme.id == "light") Color(0xFFE7EBEF) else Color(0xFF303632)
+                                    }
+                                )
+                            ) {
+                                Text(
+                                    key,
+                                    fontSize = when {
+                                        key == "AC" || key == "⌫" -> when (cardStylePreference) {
+                                            "جمع‌وجور" -> 20.sp
+                                            "باز" -> 26.sp
+                                            else -> 23.sp
+                                        }
+                                        else -> calculatorKeyFontSize
+                                    },
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
@@ -5412,7 +7133,2724 @@ private fun BudgetScreen(
         }
     }
 }
- برای پس‌انداز هدف بسازم؟", Icons.Default.TrackChanges, "چطور برای پس‌انداز هدف بسازم؟"),
+@Composable
+private fun DebtScreen(
+    db: FinanceDb,
+    refresh: Int,
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
+    onChanged: () -> Unit
+) {
+    var person by remember { mutableStateOf("") }
+    var amount by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf("طلب از دیگران") }
+    var message by remember { mutableStateOf("") }
+    var debtSearch by remember { mutableStateOf("") }
+    var debtFilter by remember { mutableStateOf("همه") }
+    var debtSort by remember { mutableStateOf("جدیدترین") }
+
+    val debts = remember(refresh) {
+        db.getDebts()
+    }
+    val totalClaimRemaining = debts.filter { it.type == "طلب از دیگران" }.sumOf { it.remaining }
+    val totalOwedRemaining = debts.filter { it.type == "بدهی به دیگران" }.sumOf { it.remaining }
+    val filteredDebts = remember(debts, debtSearch, debtFilter, debtSort) {
+        val filtered = debts.filter { debt ->
+            val matchesSearch = debt.person.contains(debtSearch.trim(), ignoreCase = true) ||
+                debt.note.contains(debtSearch.trim(), ignoreCase = true)
+            val matchesType = when (debtFilter) {
+                "طلب‌ها" -> debt.type == "طلب از دیگران"
+                "بدهی‌ها" -> debt.type == "بدهی به دیگران"
+                "تسویه‌شده" -> debt.remaining == 0L
+                "مانده‌دار" -> debt.remaining > 0L
+                else -> true
+            }
+            matchesSearch && matchesType
+        }
+        when (debtSort) {
+            "بیشترین مانده" -> filtered.sortedByDescending { it.remaining }
+            "نام شخص" -> filtered.sortedBy { it.person }
+            else -> filtered.sortedByDescending { it.id }
+        }
+    }
+
+    var paidInputs by remember(refresh) {
+        mutableStateOf(
+            debts.associate { it.id to it.paid.toString() }
+        )
+    }
+
+    val totalRemaining = debts.sumOf { it.remaining }
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+        focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
+        cursorColor = activeTheme.primary
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 8.dp else if (cardStylePreference == "باز") 18.dp else 14.dp)
+    ) {
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            ),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+            shape = financeThemeShape(activeTheme, 24),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+        ) {
+            Column(
+                modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 7.dp else if (cardStylePreference == "باز") 15.dp else 12.dp)
+            ) {
+                Text(
+                    "ثبت قرض و بدهی",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                Text("نوع حساب", color =LocalFinanceTextColor.current)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 5.dp else if (cardStylePreference == "باز") 11.dp else 8.dp)
+                ) {
+                    FilterChip(
+                        selected = type == "طلب از دیگران",
+                        onClick = { type = "طلب از دیگران" },
+                        label = { Text("طلب از دیگران") },
+                        shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                    )
+
+                    FilterChip(
+                        selected = type == "بدهی به دیگران",
+                        onClick = { type = "بدهی به دیگران" },
+                        label = { Text("بدهی به دیگران") },
+                        shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                    )
+                }
+
+                OutlinedTextField(
+                    value = person,
+                    onValueChange = { person = it },
+                    label = { Text("نام شخص") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = {
+                        amount = toEnglishDigits(it).filter(Char::isDigit)
+                    },
+                    label = { Text("مبلغ به تومان") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("توضیحات (اختیاری)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    colors = fieldColors
+                )
+
+                Button(
+                    shape = financeThemeShape(activeTheme, 16),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = activeTheme.primary,
+                        contentColor = financeThemeOnPrimary(activeTheme)
+                    ),
+                    onClick = {
+                        val value = amount.toLongOrNull()
+
+                        if (person.isBlank() || value == null || value <= 0L) {
+                            message = "نام شخص و مبلغ معتبر وارد کن."
+                        } else if (db.addDebt(person, type, value, note)) {
+                            person = ""
+                            amount = ""
+                            note = ""
+                            message = "با موفقیت ثبت شد."
+                            onChanged()
+                        } else {
+                            message = "ثبت اطلاعات انجام نشد."
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("ثبت اطلاعات")
+                }
+
+                if (message.isNotBlank()) {
+                    Text(
+                        message,
+                        color =LocalFinanceTextColor.current
+                    )
+                }
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            ),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+            shape = financeThemeShape(activeTheme, 18),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+        ) {
+            Column(
+                modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 5.dp else if (cardStylePreference == "باز") 11.dp else 8.dp)
+            ) {
+                Text(
+                    "مجموع مانده حساب‌ها",
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                Text(
+                    displayMoney(totalRemaining),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                Text(
+                    "تعداد حساب‌ها: ${debts.size}",
+                    color =LocalFinanceTextColor.current
+                )
+            }
+        }
+
+        Text(
+            "خلاصه قرض و بدهی",
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            color =LocalFinanceTextColor.current
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Card(
+                modifier = Modifier.weight(1f).shadow(2.dp, financeThemeShape(activeTheme, 16)),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                shape = financeThemeShape(activeTheme, 16),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("طلب باقی‌مانده", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                    Text(displayMoney(totalClaimRemaining), color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                }
+            }
+            Card(
+                modifier = Modifier.weight(1f).shadow(2.dp, financeThemeShape(activeTheme, 16)),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                shape = financeThemeShape(activeTheme, 16),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("بدهی باقی‌مانده", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+                    Text(displayMoney(totalOwedRemaining), color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        Text(
+            "فهرست قرض و بدهی‌ها",
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            color =LocalFinanceTextColor.current
+        )
+        OutlinedTextField(
+            value = debtSearch,
+            onValueChange = { debtSearch = it },
+            label = { Text("جست‌وجوی نام یا توضیحات") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 16),
+            singleLine = true,
+            colors = fieldColors,
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("همه", "طلب‌ها", "بدهی‌ها", "مانده‌دار", "تسویه‌شده").forEach { option ->
+                FilterChip(
+                    selected = debtFilter == option,
+                    onClick = { debtFilter = option },
+                    label = { Text(option) },
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("جدیدترین", "بیشترین مانده", "نام شخص").forEach { option ->
+                FilterChip(
+                    selected = debtSort == option,
+                    onClick = { debtSort = option },
+                    label = { Text(option) },
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+        Text(
+            "نمایش ${filteredDebts.size} مورد از ${debts.size}",
+            color =LocalFinanceTextColor.current,
+            fontSize = 12.sp
+        )
+
+        if (debts.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+                shape = financeThemeShape(activeTheme, 24),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+            colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
+            ) {
+                Text(
+                    "هنوز هیچ قرض یا بدهی ثبت نکرده‌ای.",
+                    modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 12.dp else if (cardStylePreference == "باز") 22.dp else 18.dp),
+                    color =LocalFinanceTextColor.current
+                )
+            }
+        }
+
+        if (debts.isNotEmpty() && filteredDebts.isEmpty()) {
+            Text("موردی با این جست‌وجو یا فیلتر پیدا نشد.", color =LocalFinanceTextColor.current)
+        }
+
+        filteredDebts.forEach { debt ->
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+                shape = financeThemeShape(activeTheme, 18),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+            ) {
+                Column(
+                    modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 6.dp else if (cardStylePreference == "باز") 12.dp else 9.dp)
+                ) {
+                    Text(
+                        debt.person,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    Text(
+                        debt.type,
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    Text(
+                        "مبلغ اولیه: ${displayMoney(debt.amount)}",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    Text(
+                        "پرداخت‌شده: ${displayMoney(debt.paid)}",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    Text(
+                        "مانده: ${displayMoney(debt.remaining)}",
+                        fontWeight = FontWeight.Bold,
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    if (debt.note.isNotBlank()) {
+                        Text(
+                            "توضیحات: ${debt.note}",
+                            color =LocalFinanceTextColor.current
+                        )
+                    }
+
+                    Text(
+                        "تاریخ ثبت: ${debt.date}",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    HorizontalDivider()
+
+                    OutlinedTextField(
+                        value = paidInputs[debt.id] ?: debt.paid.toString(),
+                        onValueChange = {
+                            paidInputs = paidInputs.toMutableMap().apply {
+                                put(
+                                    debt.id,
+                                    toEnglishDigits(it).filter(Char::isDigit)
+                                )
+                            }
+                        },
+                        label = { Text("مجموع پرداخت یا دریافت‌شده") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = financeThemeShape(activeTheme, 16),
+                        singleLine = true,
+                        colors = fieldColors
+                    )
+
+                    Button(
+                    shape = financeThemeShape(activeTheme, 16),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = activeTheme.primary,
+                            contentColor = financeThemeOnPrimary(activeTheme)
+                        ),
+                        onClick = {
+                            val paid = paidInputs[debt.id]?.toLongOrNull()
+
+                            if (paid == null || paid < 0L || paid > debt.amount) {
+                                message = "مبلغ باید بین صفر و مبلغ اولیه باشد."
+                            } else if (db.updateDebtPaid(debt.id, paid)) {
+                                message = "مبلغ به‌روزرسانی شد."
+                                onChanged()
+                            } else {
+                                message = "به‌روزرسانی انجام نشد."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("ذخیره پرداخت")
+                    }
+
+                    TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
+                        onClick = {
+                            db.deleteDebt(debt.id)
+                            message = "حساب حذف شد."
+                            onChanged()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "حذف این حساب",
+                            color =LocalFinanceTextColor.current
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BankManagementScreen(
+    db: FinanceDb,
+    refresh: Int,
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
+    onChanged: () -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var accountNumber by remember { mutableStateOf("") }
+    var balance by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+
+    val banks = remember(refresh) {
+        db.getBanks()
+    }
+    var bankSearch by remember { mutableStateOf("") }
+    var bankSort by remember { mutableStateOf("نام") }
+    val totalBankBalance = banks.sumOf { it.balance }
+    val largestBankBalance = banks.maxOfOrNull { it.balance } ?: 0L
+    val filteredBanks = remember(banks, bankSearch, bankSort) {
+        val filtered = banks.filter {
+            it.name.contains(bankSearch.trim(), ignoreCase = true) ||
+                it.accountNumber.contains(bankSearch.trim(), ignoreCase = true)
+        }
+        when (bankSort) {
+            "بیشترین موجودی" -> filtered.sortedByDescending { it.balance }
+            "کمترین موجودی" -> filtered.sortedBy { it.balance }
+            else -> filtered.sortedBy { it.name }
+        }
+    }
+
+    var balanceInputs by remember(refresh) {
+        mutableStateOf(
+            banks.associate { it.id to it.balance.toString() }
+        )
+    }
+    var actualBalanceInputs by remember(refresh) {
+        mutableStateOf(emptyMap<Long, String>())
+    }
+    val reconciliationEntries = banks.mapNotNull { bank ->
+        actualBalanceInputs[bank.id]?.toLongOrNull()?.let { actual ->
+            bank to (actual - bank.balance)
+        }
+    }
+    val reconciliationMismatchCount = reconciliationEntries.count { it.second != 0L }
+    val totalReconciliationDifference = reconciliationEntries.sumOf { it.second }
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = financeThemeTextPrimary(activeTheme),
+    unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+    focusedContainerColor = activeTheme.surface,
+    unfocusedContainerColor = activeTheme.surface,
+    focusedBorderColor = activeTheme.primary,
+    unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+    focusedLabelColor = financeThemeTextPrimary(activeTheme),
+    unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
+    cursorColor = activeTheme.primary
+)
+
+    val buttonColors = ButtonDefaults.buttonColors(
+    containerColor = activeTheme.primary,
+    contentColor = financeThemeOnPrimary(activeTheme)
+)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 8.dp else if (cardStylePreference == "باز") 18.dp else 14.dp)
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, financeThemeShape(activeTheme, 20)),
+            shape = financeThemeShape(activeTheme, 20),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.14f)),
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 7.dp else if (cardStylePreference == "باز") 15.dp else 12.dp)
+            ) {
+                Text(
+                    "افزودن حساب بانکی",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("نام بانک") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
+                    value = accountNumber,
+                    onValueChange = { accountNumber = it },
+                    label = { Text("شماره حساب یا کارت (اختیاری)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
+                    value = balance,
+                    onValueChange = {
+                        balance = toEnglishDigits(it).filter(Char::isDigit)
+                    },
+                    label = { Text("موجودی اولیه به تومان") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                Button(
+                    shape = financeThemeShape(activeTheme, 16),
+                    onClick = {
+                        val amount = balance.toLongOrNull() ?: 0L
+
+                        if (name.isBlank()) {
+                            message = "نام بانک را وارد کن."
+                        } else if (db.addBank(name, accountNumber, amount)) {
+                            name = ""
+                            accountNumber = ""
+                            balance = ""
+                            message = "حساب بانکی اضافه شد."
+                            onChanged()
+                        } else {
+                            message = "ثبت حساب انجام نشد."
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = buttonColors
+                ) {
+                    Text("افزودن بانک")
+                }
+
+                if (message.isNotBlank()) {
+                    Text(
+                        message,
+                        color =LocalFinanceTextColor.current
+                    )
+                }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+            shape = financeThemeShape(activeTheme, 18),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "جمع موجودی حساب‌ها",
+                    color =LocalFinanceTextColor.current
+                )
+                Text(
+                    displayMoney(totalBankBalance),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+                Text(
+                    "تعداد حساب‌ها: ${banks.size}",
+                    color =LocalFinanceTextColor.current
+                )
+                if (largestBankBalance > 0L) {
+                    Text(
+                        "بیشترین موجودی در یک حساب: ${displayMoney(largestBankBalance)}",
+                        color =LocalFinanceTextColor.current,
+                        fontSize = 12.sp
+                    )
+                }
+                Divider(color = activeTheme.secondary.copy(alpha = 0.18f))
+                Text(
+                    "وضعیت تطبیق موجودی",
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+                Text(
+                    "حساب‌های بررسی‌شده: ${reconciliationEntries.size} از ${banks.size}",
+                    color =LocalFinanceTextColor.current,
+                    fontSize = 12.sp
+                )
+                Text(
+                    if (reconciliationMismatchCount == 0 && reconciliationEntries.isNotEmpty()) {
+                        "همه حساب‌های بررسی‌شده با موجودی واقعی برابرند."
+                    } else {
+                        "حساب‌های دارای اختلاف: $reconciliationMismatchCount"
+                    },
+                    color =LocalFinanceTextColor.current,
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (reconciliationEntries.isNotEmpty()) {
+                    Text(
+                        "جمع اختلاف حساب‌های بررسی‌شده: ${displayMoney(totalReconciliationDifference)}",
+                        color =LocalFinanceTextColor.current,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+
+        Text(
+            "حساب‌های بانکی",
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            color =LocalFinanceTextColor.current
+        )
+
+        OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
+            value = bankSearch,
+            onValueChange = { bankSearch = it },
+            label = { Text("جست‌وجوی بانک یا شماره حساب") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            colors = fieldColors,
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("نام", "بیشترین موجودی", "کمترین موجودی").forEach { option ->
+                FilterChip(
+                    selected = bankSort == option,
+                    onClick = { bankSort = option },
+                    label = { Text(option) },
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        if (banks.isEmpty()) {
+            Text(
+                "هنوز حساب بانکی ثبت نشده است.",
+                color =LocalFinanceTextColor.current
+            )
+        } else if (filteredBanks.isEmpty()) {
+            Text(
+                "حسابی با این عبارت پیدا نشد.",
+                color =LocalFinanceTextColor.current
+            )
+        }
+
+        filteredBanks.forEach { bank ->
+            Card(
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+                shape = financeThemeShape(activeTheme, 16),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.16f)),
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 6.dp else if (cardStylePreference == "باز") 13.dp else 10.dp)
+                ) {
+                    Text(
+                        bank.name,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    val share = if (totalBankBalance > 0L) {
+                        (bank.balance.toFloat() / totalBankBalance.toFloat()).coerceIn(0f, 1f)
+                    } else 0f
+                    Text(
+                        "سهم از مجموع موجودی: ${(share * 100).toInt()}٪",
+                        color =LocalFinanceTextColor.current,
+                        fontSize = 12.sp
+                    )
+                    LinearProgressIndicator(
+                        progress = { share },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = activeTheme.primary,
+                        trackColor = activeTheme.secondary.copy(alpha = 0.18f)
+                    )
+
+                    if (bank.accountNumber.isNotBlank()) {
+                        Text(
+                            "شماره حساب: ${bank.accountNumber}",
+                            color =LocalFinanceTextColor.current
+                        )
+                    }
+
+                    OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
+                        value = balanceInputs[bank.id] ?: bank.balance.toString(),
+                        onValueChange = {
+                            balanceInputs = balanceInputs.toMutableMap().apply {
+                                put(
+                                    bank.id,
+                                    toEnglishDigits(it).filter(Char::isDigit)
+                                )
+                            }
+                        },
+                        label = { Text("موجودی ثبت‌شده به تومان") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        colors = fieldColors
+                    )
+
+                    OutlinedTextField(
+                    shape = financeThemeShape(activeTheme, 16),
+                        value = actualBalanceInputs[bank.id] ?: "",
+                        onValueChange = {
+                            actualBalanceInputs = actualBalanceInputs.toMutableMap().apply {
+                                put(bank.id, toEnglishDigits(it).filter(Char::isDigit))
+                            }
+                        },
+                        label = { Text("موجودی واقعی از اپ بانک یا کارت‌خوان") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        colors = fieldColors
+                    )
+
+                    val actualBalance = actualBalanceInputs[bank.id]?.toLongOrNull()
+                    if (actualBalance != null) {
+                        val difference = actualBalance - bank.balance
+                        Text(
+                            when {
+                                difference > 0L -> "موجودی واقعی ${displayMoney(difference)} بیشتر است."
+                                difference < 0L -> "موجودی واقعی ${displayMoney(kotlin.math.abs(difference))} کمتر است."
+                                else -> "موجودی ثبت‌شده و واقعی برابرند."
+                            },
+                            color =LocalFinanceTextColor.current,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp
+                        )
+                    }
+
+                    OutlinedButton(
+                    shape = financeThemeShape(activeTheme, 16),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary),
+                        border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.42f)),
+                        onClick = {
+                            val actual = actualBalanceInputs[bank.id]?.toLongOrNull()
+                            if (actual == null) {
+                                message = "ابتدا موجودی واقعی حساب را وارد کن."
+                            } else if (db.updateBankBalance(bank.id, actual)) {
+                                balanceInputs = balanceInputs.toMutableMap().apply {
+                                    put(bank.id, actual.toString())
+                                }
+                                message = "موجودی واقعی با موفقیت تطبیق و ذخیره شد."
+                                onChanged()
+                            } else {
+                                message = "ذخیره موجودی واقعی انجام نشد."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("تطبیق و ذخیره موجودی واقعی")
+                    }
+
+                    Button(
+                    shape = financeThemeShape(activeTheme, 16),
+                        onClick = {
+                            val amount = balanceInputs[bank.id]?.toLongOrNull()
+
+                            if (amount == null) {
+                                message = "موجودی معتبر وارد کن."
+                            } else if (db.updateBankBalance(bank.id, amount)) {
+                                message = "موجودی به‌روزرسانی شد."
+                                onChanged()
+                            } else {
+                                message = "به‌روزرسانی انجام نشد."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = buttonColors
+                    ) {
+                        Text("ذخیره موجودی")
+                    }
+
+                    TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
+                        onClick = {
+                            db.deleteBank(bank.id)
+                            message = "حساب بانکی حذف شد."
+                            onChanged()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "حذف حساب بانکی",
+                            color =LocalFinanceTextColor.current
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavingsScreen(
+    db: FinanceDb,
+    refresh: Int,
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
+    onChanged: () -> Unit
+) {
+    var title by remember { mutableStateOf("") }
+    var target by remember { mutableStateOf("") }
+    var editingId by remember { mutableStateOf<Long?>(null) }
+    var savedAmount by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var goalSearch by remember { mutableStateOf("") }
+    var goalSort by remember { mutableStateOf("پیشرفت بیشتر") }
+
+    val goals = remember(refresh) {
+        db.getSavingsGoals()
+    }
+    val totalGoalTarget = goals.sumOf { it.target }
+    val totalGoalSaved = goals.sumOf { it.saved }
+    val totalGoalRemaining = (totalGoalTarget - totalGoalSaved).coerceAtLeast(0L)
+    val filteredGoals = remember(goals, goalSearch, goalSort) {
+        val filtered = goals.filter { it.title.contains(goalSearch.trim(), ignoreCase = true) }
+        when (goalSort) {
+            "بیشترین مبلغ باقی‌مانده" -> filtered.sortedByDescending { (it.target - it.saved).coerceAtLeast(0L) }
+            "نام هدف" -> filtered.sortedBy { it.title }
+            "جدیدترین" -> filtered.sortedByDescending { it.id }
+            else -> filtered.sortedByDescending {
+                if (it.target > 0L) it.saved.toDouble() / it.target.toDouble() else 0.0
+            }
+        }
+    }
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+        focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
+        cursorColor = activeTheme.primary
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 8.dp else if (cardStylePreference == "باز") 18.dp else 14.dp)
+    ) {
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            ),
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+            shape = financeThemeShape(activeTheme, 24),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+        ) {
+            Column(
+                modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 7.dp else if (cardStylePreference == "باز") 15.dp else 12.dp)
+            ) {
+                Text(
+                    "ایجاد هدف پس‌انداز",
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("عنوان هدف؛ مثلاً خرید گوشی") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                OutlinedTextField(
+                    value = target,
+                    onValueChange = {
+                        target = toEnglishDigits(it).filter(Char::isDigit)
+                    },
+                    label = { Text("مبلغ هدف به تومان") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = financeThemeShape(activeTheme, 16),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                Button(
+                    shape = financeThemeShape(activeTheme, 16),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = activeTheme.primary,
+                        contentColor = financeThemeOnPrimary(activeTheme)
+                    ),
+                    onClick = {
+                        val amount = target.toLongOrNull()
+
+                        if (title.isBlank() || amount == null || amount <= 0L) {
+                            message = "عنوان و مبلغ معتبر وارد کن."
+                        } else if (db.addSavingsGoal(title, amount)) {
+                            title = ""
+                            target = ""
+                            message = "هدف پس‌انداز اضافه شد."
+                            onChanged()
+                        } else {
+                            message = "ثبت هدف انجام نشد."
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("افزودن هدف")
+                }
+
+                if (message.isNotBlank()) {
+                    Text(
+                        message,
+                        color =LocalFinanceTextColor.current
+                    )
+                }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            shape = financeThemeShape(activeTheme, 18),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("نمای کلی پس‌انداز", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                Text("مجموع هدف‌ها: ${displayMoney(totalGoalTarget)}", color =LocalFinanceTextColor.current)
+                Text("مجموع پس‌اندازشده: ${displayMoney(totalGoalSaved)}", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                Text("مبلغ باقی‌مانده تا همه هدف‌ها: ${displayMoney(totalGoalRemaining)}", color =LocalFinanceTextColor.current)
+                val overallProgress = if (totalGoalTarget > 0L) (totalGoalSaved.toFloat() / totalGoalTarget.toFloat()).coerceIn(0f, 1f) else 0f
+                LinearProgressIndicator(
+                    progress = overallProgress,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = activeTheme.primary,
+                    trackColor = activeTheme.secondary.copy(alpha = 0.18f)
+                )
+                Text("پیشرفت کلی: ${(overallProgress * 100).toInt()}٪", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+            }
+        }
+
+        Text(
+            "هدف‌های پس‌انداز من",
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            color =LocalFinanceTextColor.current
+        )
+        OutlinedTextField(
+            value = goalSearch,
+            onValueChange = { goalSearch = it },
+            label = { Text("جست‌وجوی عنوان هدف") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = financeThemeShape(activeTheme, 16),
+            singleLine = true,
+            colors = fieldColors,
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("پیشرفت بیشتر", "بیشترین مبلغ باقی‌مانده", "نام هدف", "جدیدترین").forEach { option ->
+                FilterChip(
+                    selected = goalSort == option,
+                    onClick = { goalSort = option },
+                    label = { Text(option) },
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+        Text(
+            "نمایش ${filteredGoals.size} هدف از ${goals.size}",
+            color =LocalFinanceTextColor.current,
+            fontSize = 12.sp
+        )
+
+        if (goals.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+                shape = financeThemeShape(activeTheme, 24),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+            colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
+            ) {
+                Text(
+                    "هنوز هدفی ثبت نکرده‌ای.",
+                    modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 12.dp else if (cardStylePreference == "باز") 22.dp else 18.dp),
+                    color =LocalFinanceTextColor.current
+                )
+            }
+        }
+
+        if (goals.isNotEmpty() && filteredGoals.isEmpty()) {
+            Text("هدفی با این عنوان پیدا نشد.", color =LocalFinanceTextColor.current)
+        }
+
+        filteredGoals.forEach { goal ->
+            val progress = (
+                goal.saved.toFloat() / goal.target.toFloat()
+            ).coerceIn(0f, 1f)
+
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                ),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+                shape = financeThemeShape(activeTheme, 18),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+            ) {
+                Column(
+                    modifier = Modifier.padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 6.dp else if (cardStylePreference == "باز") 13.dp else 10.dp)
+                ) {
+                    Text(
+                        goal.title,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    Text(
+                        "مبلغ هدف: ${displayMoney(goal.target)}",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    Text(
+                        "پس‌انداز شده: ${displayMoney(goal.saved)}",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    Text(
+                        "مانده تا هدف: ${displayMoney((goal.target - goal.saved).coerceAtLeast(0L))}",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    LinearProgressIndicator(
+                        progress = progress,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(10.dp),
+                        color = financeThemeIncomeColor(activeTheme),
+                        trackColor = financeThemeIncomeColor(activeTheme).copy(alpha = 0.18f)
+                    )
+
+                    Text(
+                        "پیشرفت: ${(progress * 100).toInt()}٪",
+                        color =LocalFinanceTextColor.current
+                    )
+
+                    OutlinedTextField(
+                        value = if (editingId == goal.id) savedAmount else "",
+                        onValueChange = {
+                            savedAmount = toEnglishDigits(it).filter(Char::isDigit)
+                        },
+                        label = { Text("مبلغ پس‌انداز فعلی به تومان") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = financeThemeShape(activeTheme, 16),
+                        singleLine = true,
+                        colors = fieldColors
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 5.dp else if (cardStylePreference == "باز") 11.dp else 8.dp)
+                    ) {
+                        Button(
+                    shape = financeThemeShape(activeTheme, 16),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = activeTheme.primary,
+                                contentColor = financeThemeOnPrimary(activeTheme)
+                            ),
+                            onClick = {
+                                editingId = goal.id
+                                val amount = savedAmount.toLongOrNull()
+                                if (amount == null) {
+                                    savedAmount = goal.saved.toString()
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("ویرایش مبلغ")
+                        }
+
+                        Button(
+                    shape = financeThemeShape(activeTheme, 16),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = activeTheme.primary,
+                                contentColor = financeThemeOnPrimary(activeTheme)
+                            ),
+                            onClick = {
+                                val amount = savedAmount.toLongOrNull()
+
+                                if (editingId != goal.id || amount == null) {
+                                    message = "ابتدا مبلغ را وارد کن و ویرایش را بزن."
+                                } else if (db.updateSavingsAmount(goal.id, amount)) {
+                                    editingId = null
+                                    savedAmount = ""
+                                    message = "مبلغ پس‌انداز به‌روزرسانی شد."
+                                    onChanged()
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("ذخیره مبلغ")
+                        }
+                    }
+
+                    TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
+                        onClick = {
+                            db.deleteSavingsGoal(goal.id)
+                            editingId = null
+                            savedAmount = ""
+                            onChanged()
+                        }
+                    ) {
+                        Text(
+                            "حذف این هدف",
+                            color =LocalFinanceTextColor.current
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReportScreen(
+    transactions: List<MoneyTransaction>,
+    month: String,
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
+    onExport: () -> Unit
+) {
+    val reportPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val reportSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 20.dp
+        else -> 14.dp
+    }
+    val income = transactions
+        .filter { it.type == "درآمد" }
+        .sumOf { it.amount }
+
+    val expenses = transactions
+        .filter { it.type == "هزینه" }
+        .sumOf { it.amount }
+
+    val balance = income - expenses
+    val expenseTransactions = transactions.filter { it.type == "هزینه" }
+    val incomeTransactions = transactions.filter { it.type == "درآمد" }
+    val averageExpense = if (expenseTransactions.isNotEmpty()) expenses / expenseTransactions.size else 0L
+    val highestExpense = expenseTransactions.maxByOrNull { it.amount }
+    val categoryTotals = expenseTransactions
+        .groupBy { it.category.ifBlank { "بدون دسته" } }
+        .mapValues { entry -> entry.value.sumOf { it.amount } }
+        .toList()
+        .sortedByDescending { it.second }
+        .take(5)
+    var detailFilter by remember { mutableStateOf("همه") }
+    var detailSort by remember { mutableStateOf("جدیدترین") }
+    val visibleTransactions = transactions
+        .filter { detailFilter == "همه" || it.type == detailFilter }
+        .let { list ->
+            when (detailSort) {
+                "بیشترین مبلغ" -> list.sortedByDescending { it.amount }
+                "کمترین مبلغ" -> list.sortedBy { it.amount }
+                else -> list.sortedByDescending { it.date }
+            }
+        }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(reportPadding),
+        verticalArrangement = Arrangement.spacedBy(reportSpacing)
+    ) {
+        Text(
+            "گزارش مالی ماه $month",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.End,
+            color =LocalFinanceTextColor.current
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+            shape = financeThemeShape(activeTheme, 24),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(reportPadding),
+                verticalArrangement = Arrangement.spacedBy(reportSpacing - 2.dp)
+            ) {
+                Text(
+                    "خلاصه عملکرد ماه",
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                Text(
+                    "مجموع درآمد: ${displayMoney(income)}",
+                    color =LocalFinanceTextColor.current
+                )
+                Text(
+                    "مجموع هزینه: ${displayMoney(expenses)}",
+                    color =LocalFinanceTextColor.current
+                )
+
+                HorizontalDivider(color = financeThemeTextSecondary(activeTheme))
+
+                Text(
+                    "مانده نهایی: ${displayMoney(balance)}",
+                    fontWeight = FontWeight.Bold,
+                    color =LocalFinanceTextColor.current
+                )
+
+                Text(
+                    "تعداد تراکنش‌ها: ${transactions.size}",
+                    color =LocalFinanceTextColor.current
+                )
+                Text(
+                    "میانگین هر هزینه: ${displayMoney(averageExpense)}",
+                    color =LocalFinanceTextColor.current
+                )
+                Text(
+                    "تعداد درآمدها: ${incomeTransactions.size}  |  تعداد هزینه‌ها: ${expenseTransactions.size}",
+                    color =LocalFinanceTextColor.current
+                )
+                if (highestExpense != null) {
+                    HorizontalDivider(color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.25f))
+                    Text(
+                        "بیشترین هزینه: ${highestExpense.category} — ${displayMoney(highestExpense.amount)}",
+                        color =LocalFinanceTextColor.current,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        if (categoryTotals.isNotEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+                shape = financeThemeShape(activeTheme, 24),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(reportPadding),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "پنج دسته پرهزینه ماه",
+                        color =LocalFinanceTextColor.current,
+                        fontWeight = FontWeight.Bold
+                    )
+                    categoryTotals.forEachIndexed { index, pair ->
+                        val share = if (expenses > 0L) (pair.second.toFloat() / expenses).coerceIn(0f, 1f) else 0f
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    "${index + 1}. ${pair.first}",
+                                    color =LocalFinanceTextColor.current,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    displayMoney(pair.second),
+                                    color =LocalFinanceTextColor.current,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { share },
+                                modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                                color = financeThemeExpenseColor(activeTheme),
+                                trackColor = financeThemeExpenseColor(activeTheme).copy(alpha = 0.14f)
+                            )
+                            Text(
+                                "${(share * 100).toInt()}٪ از کل هزینه‌های ماه",
+                                color =LocalFinanceTextColor.current,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Button(
+                    shape = financeThemeShape(activeTheme, 16),
+            onClick = onExport,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = activeTheme.primary
+            )
+        ) {
+            Text("ذخیره گزارش به صورت PDF")
+        }
+
+        Text(
+            "جزئیات تراکنش‌های این ماه",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color =LocalFinanceTextColor.current
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            listOf("همه", "درآمد", "هزینه").forEach { type ->
+                FilterChip(
+                    selected = detailFilter == type,
+                    onClick = { detailFilter = type },
+                    label = { Text(type) },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            listOf("جدیدترین", "بیشترین مبلغ", "کمترین مبلغ").forEach { sort ->
+                FilterChip(
+                    selected = detailSort == sort,
+                    onClick = { detailSort = sort },
+                    label = { Text(sort, fontSize = 11.sp) },
+                    shape = RoundedCornerShape(14.dp),
+colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.secondary,
+                        selectedLabelColor = financeThemeOnSecondary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+
+        Text(
+            "نمایش ${visibleTransactions.size} از ${transactions.size} تراکنش",
+            color =LocalFinanceTextColor.current,
+            fontSize = 12.sp
+        )
+
+        if (transactions.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+                shape = financeThemeShape(activeTheme, 24),
+                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+            colors = CardDefaults.cardColors(
+                    containerColor = activeTheme.surface
+                )
+            ) {
+                Text(
+                    "هنوز تراکنشی در این ماه ثبت نشده است.",
+                    modifier = Modifier.padding(reportPadding),
+                    color =LocalFinanceTextColor.current
+                )
+            }
+        } else {
+            if (visibleTransactions.isEmpty()) {
+                EmptyCard(
+                    message = "برای این نوع تراکنش موردی در این ماه ثبت نشده است.",
+                    activeTheme = activeTheme
+                )
+            }
+            visibleTransactions.forEach { item ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+                    shape = financeThemeShape(activeTheme, 24),
+                    border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
+            colors = CardDefaults.cardColors(
+                        containerColor = activeTheme.surface
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(reportPadding - 2.dp),
+                        verticalArrangement = Arrangement.spacedBy((reportSpacing / 2).coerceAtLeast(4.dp))
+                    ) {
+                        Text(
+                            item.type,
+                            fontWeight = FontWeight.Bold,
+                            color =LocalFinanceTextColor.current
+                        )
+
+                        Text(
+                            "مبلغ: ${displayMoney(item.amount)}",
+                            color =LocalFinanceTextColor.current
+                        )
+                        Text(
+                            "دسته‌بندی: ${item.category}",
+                            color =LocalFinanceTextColor.current
+                        )
+
+                        if (item.note.isNotBlank()) {
+                            Text(
+                                "توضیحات: ${item.note}",
+                                color =LocalFinanceTextColor.current
+                            )
+                        }
+
+                        Text(
+                            "تاریخ: ${displayDate(item.date)}",
+                            color =LocalFinanceTextColor.current
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun buildPdfLayout(
+    text: String,
+    width: Int,
+    textSize: Float,
+    bold: Boolean
+): StaticLayout {
+    val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.BLACK
+        this.textSize = textSize
+        typeface = Typeface.create(
+            "sans-serif",
+            if (bold) Typeface.BOLD else Typeface.NORMAL
+        )
+    }
+
+    return StaticLayout.Builder.obtain(
+        text,
+        0,
+        text.length,
+        paint,
+        width
+    )
+        .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
+        .setTextDirection(TextDirectionHeuristics.RTL)
+        .setIncludePad(false)
+        .build()
+}
+
+private fun createMonthlyPdf(
+    context: Context,
+    uri: Uri,
+    transactions: List<MoneyTransaction>,
+    month: String,
+    currency: String,
+    dateFormat: String
+) {
+    val document = PdfDocument()
+
+    var pageNumber = 0
+    var currentPage: PdfDocument.Page? = null
+    var canvas: Canvas? = null
+    var y = 0f
+
+    val income = transactions
+        .filter { it.type == "درآمد" }
+        .sumOf { it.amount }
+
+    val expenses = transactions
+        .filter { it.type == "هزینه" }
+        .sumOf { it.amount }
+
+    val balance = income - expenses
+    val incomeTransactions = transactions.filter { it.type == "درآمد" }
+    val expenseTransactions = transactions.filter { it.type == "هزینه" }
+    val averageExpense = if (expenseTransactions.isNotEmpty()) {
+        expenses / expenseTransactions.size
+    } else 0L
+    val largestExpense = expenseTransactions.maxByOrNull { it.amount }
+    val categoryTotals = expenseTransactions
+        .groupBy { it.category }
+        .mapValues { (_, items) -> items.sumOf { it.amount } }
+        .toList()
+        .sortedByDescending { it.second }
+
+    fun startPage() {
+        currentPage?.let { document.finishPage(it) }
+
+        pageNumber++
+
+        val info = PdfDocument.PageInfo.Builder(
+            595,
+            842,
+            pageNumber
+        ).create()
+
+        currentPage = document.startPage(info)
+        canvas = currentPage!!.canvas
+        y = 45f
+
+        val titleLayout = buildPdfLayout(
+            "گزارش مالی ماه $month",
+            515,
+            21f,
+            true
+        )
+
+        canvas!!.save()
+        canvas!!.translate(40f, y)
+        titleLayout.draw(canvas!!)
+        canvas!!.restore()
+
+        y += titleLayout.height + 25f
+    }
+
+    fun writeLine(
+        text: String,
+        size: Float = 14f,
+        bold: Boolean = false
+    ) {
+        val layout = buildPdfLayout(text, 515, size, bold)
+
+        if (y + layout.height > 790f) {
+            startPage()
+        }
+
+        canvas!!.save()
+        canvas!!.translate(40f, y)
+        layout.draw(canvas!!)
+        canvas!!.restore()
+
+        y += layout.height + 12f
+    }
+
+    try {
+        startPage()
+
+        writeLine("خلاصه عملکرد ماه", 17f, true)
+        writeLine("مجموع درآمد: ${money(income, currency)}")
+        writeLine("مجموع هزینه: ${money(expenses, currency)}")
+        writeLine("مانده نهایی: ${money(balance, currency)}", 15f, true)
+        writeLine("تعداد تراکنش‌ها: ${transactions.size}")
+        writeLine("تعداد درآمدها: ${incomeTransactions.size}")
+        writeLine("تعداد هزینه‌ها: ${expenseTransactions.size}")
+        writeLine("میانگین هر هزینه: ${money(averageExpense, currency)}")
+        largestExpense?.let {
+            writeLine("بیشترین هزینه: ${money(it.amount, currency)} - ${it.category}")
+        }
+        writeLine("----------------------------------------")
+
+        writeLine("هزینه‌ها به تفکیک دسته‌بندی", 17f, true)
+        if (categoryTotals.isEmpty()) {
+            writeLine("هزینه‌ای برای دسته‌بندی وجود ندارد.")
+        } else {
+            categoryTotals.forEachIndexed { index, entry ->
+                val (category, amount) = entry
+                val share = if (expenses > 0L) amount * 100.0 / expenses else 0.0
+                writeLine("${index + 1}. $category: ${money(amount, currency)} (${"%.1f".format(Locale.US, share)}٪)")
+            }
+        }
+        writeLine("----------------------------------------")
+
+        writeLine("جزئیات تراکنش‌ها", 17f, true)
+
+        if (transactions.isEmpty()) {
+            writeLine("در این ماه هیچ تراکنشی ثبت نشده است.")
+        } else {
+            transactions.sortedByDescending { it.date }.forEach { item ->
+                writeLine(
+                    "${item.type} - ${money(item.amount, currency)}",
+                    14f,
+                    true
+                )
+                writeLine("دسته‌بندی: ${item.category}")
+
+                if (item.note.isNotBlank()) {
+                    writeLine("توضیحات: ${item.note}")
+                }
+
+                writeLine("تاریخ: ${formatDisplayDate(item.date, dateFormat)}")
+                writeLine("----------------------------------------")
+            }
+        }
+
+        currentPage?.let {
+            document.finishPage(it)
+            currentPage = null
+        }
+
+        val output = context.contentResolver.openOutputStream(uri)
+            ?: throw Exception("امکان باز کردن فایل وجود ندارد.")
+
+        output.use {
+            document.writeTo(it)
+        }
+
+    } catch (e: Exception) {
+        e.printStackTrace()
+    } finally {
+        currentPage?.let {
+            document.finishPage(it)
+        }
+        document.close()
+    }
+}
+@Composable
+private fun BackupScreen(
+    message: String,
+    activeTheme: AppThemePreset,
+    cardStylePreference: String = "متوسط",
+    onCreateBackup: () -> Unit,
+    onRestore: () -> Unit
+) {
+    val backupPadding = when (cardStylePreference) {
+        "جمع‌وجور" -> 10.dp
+        "باز" -> 22.dp
+        else -> 16.dp
+    }
+    val backupSpacing = when (cardStylePreference) {
+        "جمع‌وجور" -> 8.dp
+        "باز" -> 18.dp
+        else -> 16.dp
+    }
+    var showConfirm by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+             .padding(backupPadding),
+        verticalArrangement = Arrangement.spacedBy(backupSpacing)
+    ) {
+        Text(
+            "پشتیبان‌گیری اطلاعات",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color =LocalFinanceTextColor.current
+        )
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, financeThemeShape(activeTheme, 20)),
+            shape = financeThemeShape(activeTheme, 20),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f)),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+        ) {
+            Column(
+                modifier = Modifier.padding(backupPadding),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "از اطلاعات مالی و تنظیمات برنامه یک فایل پشتیبان تهیه کن.",
+                    color =LocalFinanceTextColor.current,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "فایل شامل تراکنش‌ها، حساب‌ها، دسته‌بندی‌ها، پس‌انداز، قرض و بدهی و تنظیمات شخصی‌سازی است.",
+                    color =LocalFinanceTextColor.current
+                )
+                Text(
+                    "پشتیبان فقط با انتخاب خودت ذخیره می‌شود. فایل را در محل امن نگه دار؛ ممکن است اطلاعات مالی خصوصی داشته باشد.",
+                    color =LocalFinanceTextColor.current,
+                    fontSize = 12.sp
+                )
+            }
+        }
+
+        Button(
+            onClick = onCreateBackup,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+            shape = financeThemeShape(activeTheme, 16),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = activeTheme.primary,
+                contentColor = financeThemeOnPrimary(activeTheme)
+            )
+        ) {
+            Icon(Icons.Default.Backup, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("ایجاد فایل پشتیبان", fontWeight = FontWeight.Bold)
+        }
+
+        OutlinedButton(
+            onClick = { showConfirm = true },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+            shape = financeThemeShape(activeTheme, 16),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = financeThemeTextPrimary(activeTheme)
+            ),
+            border = BorderStroke(
+                1.dp,
+                financeThemeExpenseColor(activeTheme).copy(alpha = 0.75f)
+            )
+        ) {
+            Icon(Icons.Default.Restore, contentDescription = null, tint = financeThemeExpenseColor(activeTheme))
+            Spacer(Modifier.width(8.dp))
+            Text("بازیابی اطلاعات از فایل", fontWeight = FontWeight.SemiBold)
+        }
+
+        if (message.isNotBlank()) {
+            Card(
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+                shape = financeThemeShape(activeTheme, 14),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.28f)),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Default.Info, contentDescription = null, tint = activeTheme.primary)
+                    Text(message, color =LocalFinanceTextColor.current)
+                }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
+            shape = financeThemeShape(activeTheme, 20),
+            border = BorderStroke(1.dp, financeThemeExpenseColor(activeTheme).copy(alpha = 0.30f)),
+            colors = CardDefaults.cardColors(
+                containerColor = activeTheme.surface
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Icon(Icons.Default.Warning, contentDescription = null, tint = financeThemeExpenseColor(activeTheme))
+                Text(
+                "مهم: بازیابی، اطلاعات فعلی را جایگزین می‌کند. قبل از ادامه، تاریخ و نام فایل را بررسی کن و اگر اطلاعات فعلی برایت مهم است، ابتدا یک نسخه پشتیبان جداگانه بگیر.",
+                color =LocalFinanceTextColor.current
+            )
+            }
+        }
+    }
+
+    if (showConfirm) {
+        AlertDialog(
+            onDismissRequest = { showConfirm = false },
+            containerColor = activeTheme.surface,
+            title = {
+                Text(
+                    "تأیید بازیابی",
+                    color =LocalFinanceTextColor.current
+                )
+            },
+            text = {
+                Text(
+                    "با انتخاب فایل، ابتدا اعتبار و سلامت پایگاه داده بررسی می‌شود. اگر فایل معتبر باشد، اطلاعات مالی فعلی با نسخه داخل فایل جایگزین خواهد شد. مطمئنی؟",
+                    color =LocalFinanceTextColor.current
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
+                    onClick = {
+                        showConfirm = false
+                        onRestore()
+                    }
+                ) {
+                    Text(
+                        "ادامه",
+                        color =LocalFinanceTextColor.current
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    shape = financeThemeShape(activeTheme, 16),
+                    onClick = { showConfirm = false }
+                ) {
+                    Text(
+                        "انصراف",
+                        color =LocalFinanceTextColor.current
+                    )
+                }
+            },
+            titleContentColor = financeThemeTextPrimary(activeTheme),
+            textContentColor = financeThemeTextSecondary(activeTheme)
+        )
+    }
+}
+private fun createFinanceBackup(
+    context: Context,
+    db: FinanceDb,
+    preferences: android.content.SharedPreferences,
+    uri: Uri
+) {
+    val databaseFile = context.getDatabasePath("finance.db")
+
+    db.writableDatabase.rawQuery(
+    "PRAGMA wal_checkpoint(FULL)",
+    null
+).use { cursor ->
+    cursor.moveToFirst()
+    }
+    db.close()
+
+    try {
+        if (!databaseFile.exists() || databaseFile.length() == 0L) {
+            throw Exception("فایل اطلاعات برنامه پیدا نشد.")
+        }
+
+        val settings = Properties()
+
+        preferences.all.forEach { (key, value) ->
+            when (value) {
+                is String -> settings.setProperty(key, "S|$value")
+                is Boolean -> settings.setProperty(key, "B|$value")
+                is Int -> settings.setProperty(key, "I|$value")
+                is Long -> settings.setProperty(key, "L|$value")
+                is Float -> settings.setProperty(key, "F|$value")
+            }
+        }
+
+        val output = context.contentResolver.openOutputStream(uri)
+            ?: throw Exception("فایل قابل ذخیره نیست.")
+
+        ZipOutputStream(output).use { zip ->
+            zip.putNextEntry(ZipEntry("finance.db"))
+
+            FileInputStream(databaseFile).use { input ->
+                input.copyTo(zip)
+            }
+
+            zip.closeEntry()
+
+            zip.putNextEntry(ZipEntry("settings.properties"))
+            settings.store(zip, "Finance App Backup")
+            zip.closeEntry()
+
+            val backupInfo = Properties().apply {
+                setProperty("format", "1")
+                setProperty("app", "مدیریت مالی")
+                setProperty("createdAt", System.currentTimeMillis().toString())
+                setProperty("database", "finance.db")
+            }
+            zip.putNextEntry(ZipEntry("backup-info.properties"))
+            backupInfo.store(zip, "Finance App Backup Information")
+            zip.closeEntry()
+        }
+    } finally {
+        db.writableDatabase
+    }
+}
+
+private fun restoreFinanceBackup(
+    context: Context,
+    db: FinanceDb,
+    preferences: android.content.SharedPreferences,
+    uri: Uri
+) {
+    val tempDatabase = File(context.cacheDir, "restore_finance.db")
+    val settings = Properties()
+    val backupInfo = Properties()
+    var databaseFound = false
+    var settingsFound = false
+    val seenEntries = mutableSetOf<String>()
+    val maxDatabaseBytes = 100L * 1024L * 1024L
+    val maxSettingsBytes = 2L * 1024L * 1024L
+
+    val input = context.contentResolver.openInputStream(uri)
+        ?: throw Exception("فایل قابل خواندن نیست.")
+
+    try {
+        ZipInputStream(input).use { zip ->
+            var entry = zip.nextEntry
+
+            while (entry != null) {
+                if (!seenEntries.add(entry.name)) {
+                    throw Exception("فایل پشتیبان ورودی تکراری دارد.")
+                }
+
+                when (entry.name) {
+                    "finance.db" -> {
+                        var copied = 0L
+                        FileOutputStream(tempDatabase).use { output ->
+                            val buffer = ByteArray(8192)
+                            while (true) {
+                                val count = zip.read(buffer)
+                                if (count < 0) break
+                                copied += count
+                                if (copied > maxDatabaseBytes) {
+                                    throw Exception("حجم پایگاه داده داخل فایل بیش از حد مجاز است.")
+                                }
+                                output.write(buffer, 0, count)
+                            }
+                            output.fd.sync()
+                        }
+                        databaseFound = true
+                    }
+
+                    "settings.properties" -> {
+                        val bytes = zip.readBytes()
+                        if (bytes.size.toLong() > maxSettingsBytes) {
+                            throw Exception("حجم تنظیمات داخل فایل بیش از حد مجاز است.")
+                        }
+                        settings.load(java.io.ByteArrayInputStream(bytes))
+                        settingsFound = true
+                    }
+
+                    "backup-info.properties" -> {
+                        val bytes = zip.readBytes()
+                        if (bytes.size.toLong() > 64L * 1024L) {
+                            throw Exception("اطلاعات شناسنامه فایل معتبر نیست.")
+                        }
+                        backupInfo.load(java.io.ByteArrayInputStream(bytes))
+                    }
+                }
+
+                zip.closeEntry()
+                entry = zip.nextEntry
+            }
+        }
+    } catch (e: Exception) {
+        tempDatabase.delete()
+        throw e
+    }
+
+    if (!backupInfo.isEmpty) {
+        if (backupInfo.getProperty("app") != "مدیریت مالی" ||
+            backupInfo.getProperty("format") != "1" ||
+            backupInfo.getProperty("database") != "finance.db"
+        ) {
+            tempDatabase.delete()
+            throw Exception("این فایل متعلق به نسخه پشتیبان قابل پشتیبانی برنامه نیست.")
+        }
+    }
+
+    if (!databaseFound || tempDatabase.length() == 0L) {
+    tempDatabase.delete()
+    throw Exception("فایل پشتیبان معتبر نیست.")
+}
+
+val checkDatabase = SQLiteDatabase.openDatabase(
+    tempDatabase.absolutePath,
+    null,
+    SQLiteDatabase.OPEN_READONLY
+)
+val databaseIsHealthy = checkDatabase.rawQuery(
+    "PRAGMA quick_check",
+    null
+).use { cursor ->
+    cursor.moveToFirst() && cursor.getString(0) == "ok"
+}
+
+if (!databaseIsHealthy) {
+    checkDatabase.close()
+    tempDatabase.delete()
+    throw Exception("فایل پشتیبان خراب است و قابل بازیابی نیست.")
+}
+val hasTransactionsTable = checkDatabase.rawQuery(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name='transactions'",
+    null
+).use { cursor ->
+    cursor.moveToFirst()
+}
+
+checkDatabase.close()
+
+if (!hasTransactionsTable) {
+    tempDatabase.delete()
+    throw Exception("ساختار فایل پشتیبان معتبر نیست.")
+}
+
+if (!settingsFound || settings.isEmpty) {
+    tempDatabase.delete()
+    throw Exception("تنظیمات داخل فایل پشتیبان پیدا نشد.")
+}
+
+db.close()
+
+    val databaseFile = context.getDatabasePath("finance.db")
+databaseFile.parentFile?.mkdirs()
+
+val newDatabaseFile = File(databaseFile.parentFile, "finance_restore.db")
+
+FileInputStream(tempDatabase).use { inputStream ->
+    FileOutputStream(newDatabaseFile).use { output ->
+        inputStream.copyTo(output)
+        output.fd.sync()
+    }
+}
+
+File(databaseFile.path + "-wal").delete()
+File(databaseFile.path + "-shm").delete()
+
+val oldDatabaseFile = File(
+    databaseFile.parentFile,
+    "finance_before_restore.db"
+)
+
+oldDatabaseFile.delete()
+
+if (databaseFile.exists() && !databaseFile.renameTo(oldDatabaseFile)) {
+    newDatabaseFile.delete()
+    throw Exception("ذخیره اطلاعات قبلی ناموفق بود.")
+}
+
+if (!newDatabaseFile.renameTo(databaseFile)) {
+    if (oldDatabaseFile.exists()) {
+        oldDatabaseFile.renameTo(databaseFile)
+    }
+    newDatabaseFile.delete()
+    throw Exception("بازیابی انجام نشد؛ اطلاعات قبلی حفظ شدند.")
+}
+
+oldDatabaseFile.delete()
+
+tempDatabase.delete()
+
+    db.writableDatabase
+
+    val editor = preferences.edit().clear()
+
+    settings.stringPropertyNames().forEach { key ->
+        val value = settings.getProperty(key) ?: return@forEach
+        val separator = value.indexOf('|')
+
+        if (separator < 0) return@forEach
+
+        val type = value.substring(0, separator)
+        val content = value.substring(separator + 1)
+
+        when (type) {
+            "S" -> editor.putString(key, content)
+            "B" -> editor.putBoolean(key, content.toBoolean())
+            "I" -> editor.putInt(key, content.toInt())
+            "L" -> editor.putLong(key, content.toLong())
+            "F" -> editor.putFloat(key, content.toFloat())
+        }
+    }
+
+    editor.apply()
+}
+internal fun smartSupportDestination(question: String): String? {
+    val normalized = question
+        .trim()
+        .lowercase()
+        .replace('ي', 'ی')
+        .replace('ك', 'ک')
+        .replace('أ', 'ا')
+        .replace('إ', 'ا')
+        .replace('ؤ', 'و')
+        .replace('ئ', 'ی')
+        .replace("‌", " ")
+        .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.]+"), " ")
+        .replace(Regex("\\s+"), " ")
+
+    if (normalized.isBlank()) return null
+
+    fun hasAny(vararg phrases: String): Boolean =
+        phrases.any { normalized.contains(it) }
+
+    return when {
+        hasAny("پشتیبانی هوشمند", "راهنمای پشتیبانی", "چطور از پشتیبانی استفاده کنم", "این ربات چیکار می کند") -> "پشتیبانی هوشمند"
+        hasAny("خانه", "صفحه اصلی", "داشبورد", "برگشت به صفحه اول", "صفحه اول برنامه") -> "خانه"
+        hasAny("تنظیمات برنامه", "تنظیمات عمومی", "تنظیمات کجاست", "تنظیمات برنامه کجاست") -> "تنظیمات"
+        hasAny("تغییر نام برنامه", "اسم برنامه", "نام برنامه") -> "تنظیمات"
+        hasAny(
+            "ماشین حساب", "ماشین‌حساب", "حسابگر", "محاسبه کن", "ماشین حساب کجاست",
+            "جمع و تفریق", "ضرب و تقسیم", "حساب کتاب", "با چی حساب کنم", "ماشین حسابو باز کن",
+            "حافظه ماشین حساب", "ذخیره عدد در ماشین حساب", "ام سی", "ام آر", "m+", "m-",
+            "محاسبه مبلغ", "درصد حساب کن", "درصد بگیر", "ماشین حساب باز شه", "ماشین حساب گوشی برنامه"
+        ) -> "ماشین‌حساب"
+
+        hasAny(
+            "پس انداز", "پس‌انداز", "هدف مالی", "جمع کردن پول", "پس انداز بسازم",
+            "قلک", "پول کنار بذارم", "پول پس انداز کنم", "چجوری پس انداز کنم",
+            "برای آینده پول جمع", "هدف پس انداز", "میخوام پول جمع کنم",
+            "موجودی پس انداز", "برداشت از پس انداز", "واریز به پس انداز", "چقدر تا هدفم مونده",
+            "هدفم چقدر پیشرفت کرده", "پس اندازم چقدره", "از قلکم پول بردارم",
+            "به هدفم پول اضافه کنم", "پس انداز ماهانه", "هدف پس انداز جدید",
+            "پول جمع شده برای هدف", "چقدر دیگه باید پس انداز کنم"
+        ) -> "پس‌انداز"
+
+        hasAny(
+            "قرض", "بدهی", "وام", "طلب", "پول قرض دادم", "قرض ثبت کنم",
+            "پول قرض گرفتم", "بدهکار", "طلبکار", "به کسی پول دادم",
+            "از کسی پول گرفتم", "پول دستی دادم", "پول دستی گرفتم",
+            "باید بهش پول پس بدم", "یکی بهم بدهکاره", "پولمو پس داد", "قرضمو تسویه کنم",
+            "قسط بدهی", "تسویه قرض", "بدهی من چقدره", "طلب من چقدره",
+            "پول قرضی رو پس گرفتم", "قرض جدید", "بدهی جدید", "ثبت طلب",
+            "کی باید پولمو پس بده", "به کی بدهکارم", "پرداخت بدهی", "دریافت طلب"
+        ) -> "قرض و بدهی"
+
+        hasAny(
+            "پیامک ثبت نمی شود", "پیامک ثبت نمیشه", "پیامک بانکی ثبت",
+            "ریال به تومان", "تومان به ریال", "موجودی به جای مبلغ",
+            "موجودی بجای مبلغ", "مبلغ تراکنش", "خرید اینترنت بلو",
+            "بسته اینترنت", "شارژ اینترنت", "پیامک بانک نمیاد",
+            "پیامک بانک نمیاد تو برنامه", "پیامک رو نمی خونه",
+            "پیامک نمی خونه", "اس ام اس نمی خونه", "پیامک نمیاد",
+            "پول واریز شد ولی ثبت نشد", "برداشت ثبت نشده",
+            "پیامک تکراری", "ثبت دوباره تراکنش", "دو بار ثبت شدن پیامک", "مجوز پیامک", "اجازه پیامک", "پیامک دسترسی ندارد",
+            "پیامک بانکی کار نمی کنه", "تراکنش خودکار ثبت نمیشه", "پیامک رو دریافت نمی کنه",
+            "مبلغ پیامک اشتباهه", "پیامک تکراری ثبت شد", "چرا پیامک دوبار ثبت شد"
+        ) -> "تنظیم پیامک بانک‌ها"
+
+        hasAny(
+            "پیامک", "اس ام اس", "sms", "قانون بانک", "تشخیص بانک",
+            "پیام بانک", "ثبت خودکار پیامک", "پیامک بانکی"
+        ) -> "تنظیم پیامک بانک‌ها"
+
+        hasAny(
+            "دسته بندی", "دسته‌بندی", "گروه هزینه", "گروه درآمد",
+            "دسته جدید", "دسته سفارشی", "ساخت گروه", "گروه بندی", "رنگ و آیکون دسته", "دسته اضافه کنم", "دسته بندی جدید", "دسته هزینه جدید", "دسته درآمد جدید", "آیکون دسته", "گروه درآمد جدید", "گروه هزینه جدید", "دسته درآمد بسازم", "دسته هزینه بسازم",
+            "رنگ دسته", "ویرایش دسته", "حذف دسته"
+        ) -> "دسته‌بندی‌ها"
+
+        hasAny(
+            "تطبیق موجودی", "موجودی واقعی", "موجودی ثبت شده", "موجودی ثبت‌شده",
+            "موجودی با بانک یکی نیست", "موجودی حساب اشتباه", "اختلاف موجودی",
+            "موجودی کیف پول", "مانده حساب", "موجودی نقدی", "پول نقد", "موجودی اولیه", "اصلاح موجودی", "موجودی اشتباه", "موجودی بانکمو اصلاح کنم",
+            "بانک", "حساب بانکی", "موجودی حساب", "اضافه کردن حساب",
+            "افزودن حساب", "شماره حساب", "حساب جدید", "کارت بانکی", "حساب نقدی"
+        ) -> "مدیریت بانک‌ها"
+
+        hasAny(
+            "مرکز اعلان", "اعلان های برنامه", "زنگوله برنامه", "اعلان گوشی", "هشدارهای برنامه", "اعلان‌های برنامه", "اعلان های خوانده نشده", "اعلان‌های خوانده نشده", "پیام های برنامه",
+            "پیام‌های برنامه", "اعلان خوانده نشده", "اعلان ها کجاست", "زنگوله",
+            "اعلان جدید", "پیام جدید برنامه"
+        ) -> "مرکز اعلان‌ها"
+
+        hasAny(
+            "هشدار", "اعلان بودجه", "درصد هشدار", "آلارم",
+            "اعلان مالی", "اخطار هزینه", "وقتی خرج زیاد شد",
+            "خبرم کن", "هشدار مصرف", "لرزش هشدار", "صدای اعلان", "اعلان با صدا", "اعلان بدون صدا", "هشدار نزدیک سقف", "هشدار صد درصد",
+            "هشدار هشتاد درصد", "صدای هشدار", "هشدار با لرزش", "اعلان بی صدا"
+        ) -> "تنظیم هشدارها"
+
+        hasAny(
+            "بودجه", "سقف هزینه", "محدودیت خرج", "برنامه ریزی خرج",
+            "حد خرج", "بودجه ماهانه", "چقدر برای خرج کنار بذارم",
+            "سقف مخارج", "بودجه هر دسته", "بودجه خوراک", "بودجه ماه جاری",
+            "چقدر از بودجه مونده", "مصرف بودجه", "بودجه بندی دسته ها",
+            "بودجه این ماه تموم شد", "چقدر دیگه میتونم خرج کنم",
+            "برای هر دسته چقدر تعیین کنم", "بودجه جدید بسازم",
+            "بودجه ماه بعد", "هزینه از سقف بودجه رد شد",
+            "باقی مانده بودجه", "میزان مصرف دسته", "سقف خرج ماهانه"
+        ) -> "بودجه‌بندی"
+
+        hasAny(
+            "گزارش", "pdf", "پی دی اف", "خروجی گرفتن",
+            "فایل گزارش", "چاپ گزارش", "گزارش ماهانه", "گزارش هزینه ها",
+            "گزارش درآمدها", "گزارش روزانه", "گزارش ماه", "فایل pdf", "پی دی اف بگیرم", "گزارش ذخیره کنم", "گزارش هفتگی", "ذخیره گزارش در گوشی"
+        ) -> "گزارش‌ها و PDF"
+
+        hasAny(
+            "پشتیبان", "بکاپ", "backup", "ذخیره اطلاعات", "کپی اطلاعات", "انتقال به گوشی جدید", "فایل بکاپ", "بازیابی اطلاعات",
+            "نسخه پشتیبان", "انتقال اطلاعات", "برگرداندن اطلاعات",
+            "بکاپ گرفتن", "بازیابی بکاپ", "اطلاعاتمو منتقل کنم", "فایل پشتیبان کجاست", "برگردوندن نسخه پشتیبان", "بازیابی فایل پشتیبان", "اطلاعات قبلی رو برگردونم"
+        ) -> "پشتیبان‌گیری"
+
+        hasAny(
+            "رمز", "قفل", "امنیت", "محافظت", "قفل کردن بخش",
+            "رمز چهار رقمی", "رمز چهاررقمی", "بخش خصوصی",
+            "قفل گزارش", "قفل پس انداز", "قفل تاریخچه", "رمز بخش ها", "رمز ماشین حساب"
+        ) -> "قفل بخش‌های خصوصی"
+
+        hasAny(
+            "شخصی سازی", "شخصی‌سازی", "تم", "قالب", "آیکون",
+            "ظاهر برنامه", "رنگ برنامه", "تغییر شکل", "اندازه نوشته",
+            "فونت برنامه", "چیدمان صفحه", "تم عوض کنم", "رنگ نوشته",
+            "نوشته ها خوانا نیست", "متن ها دیده نمیشن", "ظاهر برنامه رو عوض کنم",
+            "تم روشن", "تم تاریک", "رنگ نوشته ها", "آیکون شناور", "آیکون ربات", "اندازه متن ها"
+        ) -> "شخصی‌سازی"
+
+        hasAny(
+            "جستجو", "تاریخچه", "تراکنش های قبلی", "سوابق",
+            "تراکنش قبلی", "پیدا کردن تراکنش", "فیلتر تراکنش",
+            "تراکنش تکراری", "تراکنش اشتباه", "پیدا کردن پرداخت", "پیدا کردن واریز",
+            "ویرایش تراکنش", "حذف تراکنش", "پاک کردن تراکنش",
+            "تراکنشم کجاست", "تراکنش امروز", "هزینه های امروز", "درآمدهای امروز", "فیلتر تاریخ", "جستجوی مبلغ", "تراکنش دیروز", "تراکنش دیروز", "تراکنش با مبلغ مشخص",
+            "تراکنش های یک بانک", "تراکنش اشتباه ثبت شده"
+        ) -> "جستجو و تاریخچه"
+
+        hasAny(
+            "درآمد", "حقوق", "واریزی", "پول گرفتم", "ثبت پول",
+            "دریافت پول", "پول واریز شد", "پول وارد برنامه کنم",
+            "ثبت دریافتی", "درآمد جدید", "حقوقم", "درآمد نقدی", "پول نقد گرفتم",
+            "کارت هدیه گرفتم", "هدیه نقدی", "ثبت حقوق ماهانه", "پاداش گرفتم", "درآمد متفرقه"
+        ) -> "ثبت درآمد"
+
+        hasAny(
+            "هزینه", "خرج", "خرید", "پرداخت کردم", "ثبت پرداخت",
+            "پول خرج کردم", "برداشت پول", "ثبت مخارج",
+            "هزینه روزانه", "پول از حسابم کم شد", "ثبت خرید", "ثبت قبض", "پرداخت قبض", "هزینه با کارت", "پرداخت جدید",
+            "خرید روزانه", "هزینه نقدی", "خرج نقدی", "پرداخت با کارت", "هزینه متفرقه", "پول خرج کردم"
+        ) -> "ثبت هزینه"
+
+        else -> null
+    }
+}
+
+private fun smartSupportAnswer(destination: String): String = when (destination) {
+    "خانه" -> "برای دیدن نمای کلی و میانبرهای اصلی، گزینه «خانه» را از منوی کناری انتخاب کن. از کارت‌های صفحه اصلی یا منوی کناری می‌توانی به بخش‌های مختلف بروی."
+    "تنظیمات" -> "از منوی کناری، بخش «تنظیمات» را باز کن. تنظیمات ظاهر، انتخاب آیکون و حالت روشن، تیره یا پیش‌فرض دستگاه را از همان بخش انجام بده. نام برنامه همیشه «مدیریت مالی» است و قابل تغییر نیست."
+    "پشتیبانی هوشمند" -> "این بخش فقط از راهنمای آفلاین داخلی استفاده می‌کند و به اینترنت یا سرور هوش مصنوعی وصل نمی‌شود. سؤال را بنویس یا از سؤالات پرتکرار انتخاب کن؛ در صورت وجود مسیر مرتبط، دکمه رفتن به بخش مربوط را بزن."
+    "ماشین‌حساب" -> "از صفحه اصلی یا منوی کناری ماشین‌حساب را باز کن. عددها و عملگرها را وارد کن؛ محاسبات و تاریخچه محاسبه‌ها در همان بخش در دسترس‌اند."
+    "پس‌انداز" -> "برای شروع، در بخش پس‌انداز هدفی با نام و مبلغ موردنظر بساز. برای افزایش موجودی، واریز و برای کم‌کردن آن، برداشت ثبت کن. در صفحه هدف، موجودی فعلی، مبلغ باقی‌مانده و درصد پیشرفت را بررسی کن."
+    "قرض و بدهی" -> "در بخش قرض و بدهی، مورد جدید بساز و مشخص کن پول را قرض داده‌ای یا گرفته‌ای. مبلغ، شخص و توضیحات را ثبت کن؛ هنگام پس‌دادن یا دریافت پول، پرداخت یا دریافت مربوط را ثبت کن تا مانده و سوابق هر مورد قابل پیگیری باشد."
+    "تنظیم پیامک بانک‌ها" -> "در تنظیم پیامک بانک‌ها، قانون بانک را فعال و تطابق نام بانک یا کلیدواژه فرستنده را بررسی کن. کلیدواژه‌های واریز و برداشت، واحد ریال/تومان و در صورت نیاز الگوی شروع و پایان مبلغ را تنظیم کن. کلیدواژه موجودی کمک می‌کند خط موجودی از مبلغ تراکنش جدا بماند. برای اطمینان، پیامک نمونه را آزمایش کن؛ برنامه فقط اطلاعات استخراج‌شده تراکنش را نگه می‌دارد، نه متن خام پیامک."
+    "مرکز اعلان‌ها" -> "از مرکز اعلان‌ها، پیام‌های برنامه و هشدارهای مالی را ببین. اعلان‌های خوانده‌نشده مشخص‌اند؛ با بازکردن هر اعلان می‌توانی به بخش مرتبط بروی و وضعیت خوانده‌شدن آن را مدیریت کنی."
+    "دسته‌بندی‌ها" -> "در بخش دسته‌بندی‌ها می‌توانی گروه‌های درآمد و هزینه را ببینی، دسته جدید بسازی و برای دسته‌های سفارشی نام، رنگ و آیکون انتخاب کنی. برای اصلاح یا حذف، دسته موردنظر را باز کن."
+    "مدیریت بانک‌ها" -> "از منوی برنامه وارد مدیریت بانک‌ها شو. برای افزودن حساب، گزینه افزودن را بزن و نام بانک یا حساب نقدی و اطلاعات خواسته‌شده را ثبت کن. برای اصلاح، حساب را باز کن و ویرایش را بزن. اگر موجودی برنامه با موجودی واقعی بانک یا پول نقدت فرق دارد، موجودی واقعی را بررسی و مانده ثبت‌شده را اصلاح کن؛ قبل از اصلاح، تراکنش‌های اخیر همان حساب را هم مرور کن تا اختلاف دوباره ایجاد نشود."
+    "تنظیم هشدارها" -> "در تنظیم هشدارها، آستانه و نوع اعلان موردنظرت را انتخاب کن تا هشدارها مطابق تنظیماتت نمایش داده شوند."
+    "بودجه‌بندی" -> "در بخش بودجه‌بندی، دسته هزینه و ماه موردنظر را انتخاب کن و سقف بودجه را ثبت کن. در ادامه مقدار خرج‌شده و باقی‌مانده هر دسته را بررسی کن؛ هشدارهای نزدیک‌شدن به سقف را نیز از تنظیم هشدارها مدیریت کن."
+    "گزارش‌ها و PDF" -> "بازه و اطلاعات گزارش را انتخاب کن و خروجی PDF بگیر. هنگام ذخیره، پوشه مقصد را مشخص کن."
+    "پشتیبان‌گیری" -> "از بخش پشتیبان‌گیری، نسخه پشتیبان دستی تهیه کن و فایل را در محل امن نگه دار. پیش از بازیابی، مطمئن شو فایل متعلق به همین برنامه و نسخه قابل پشتیبانی است."
+    "قفل بخش‌های خصوصی" -> "ابتدا رمز چهاررقمی بخش‌های خصوصی را تنظیم کن؛ سپس فقط بخش‌هایی را که می‌خواهی محافظت شوند انتخاب کن."
+    "شخصی‌سازی" -> "در تنظیمات، ظاهر برنامه را روی روشن، تیره یا پیش‌فرض دستگاه قرار بده. پیش‌فرض دستگاه فقط بین دو تم روشن و تیره جابه‌جا می‌شود. آیکون و چیدمان صفحه اصلی نیز از تنظیمات قابل تغییرند؛ نام برنامه ثابت است."
+    "جستجو و تاریخچه" -> "در جستجو و تاریخچه، تراکنش‌ها را با فیلترهایی مثل نوع، مبلغ، تاریخ، بانک و دسته‌بندی محدود کن و سوابق را بررسی کن."
+    "ثبت درآمد" -> "ثبت درآمد را باز کن، مبلغ و دسته‌بندی را وارد کن، تاریخ و توضیحات لازم را مشخص کن و ذخیره بزن. اگر پول نقد دریافت کرده‌ای، حساب نقدی را انتخاب کن."
+    "ثبت هزینه" -> "ثبت هزینه را باز کن، مبلغ و دسته‌بندی مناسب را انتخاب کن و پس از بررسی تاریخ، حساب پرداخت و توضیحات، تراکنش را ذخیره کن."
+    else -> "موضوع موردنظر را از آموزش‌های پایین انتخاب کن تا راهنمای مرحله‌به‌مرحله آن را ببینی."
+}
+
+@Composable
+private fun SmartSupportScreen(
+    activeTheme: AppThemePreset,
+    onNavigate: (String) -> Unit,
+    onBack: () -> Unit
+) {
+    var searchText by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    var showFaq by remember { mutableStateOf(true) }
+    val messages = remember { mutableStateListOf<Pair<String, String>>() }
+    val messageScrollState = rememberScrollState()
+
+    LaunchedEffect(messages.size) {
+        messageScrollState.animateScrollTo(messageScrollState.maxValue)
+    }
+
+    data class HelpItem(
+        val category: String,
+        val title: String,
+        val answer: String
+    )
+
+    val helpItems = listOf(
+        HelpItem("تراکنش‌ها", "ثبت درآمد", "۱. وارد ثبت درآمد شو.\n۲. مبلغ درآمد را وارد کن.\n۳. دسته‌بندی و تاریخ را انتخاب کن.\n۴. اطلاعات را ذخیره کن."),
+        HelpItem("تراکنش‌ها", "ثبت هزینه", "۱. وارد ثبت هزینه شو.\n۲. مبلغ هزینه را وارد کن.\n۳. دسته‌بندی مناسب را انتخاب کن.\n۴. تراکنش را ذخیره کن."),
+        HelpItem("تراکنش‌ها", "جستجو و تاریخچه", "برای پیدا کردن تراکنش، از فیلترهای تاریخ، مبلغ، نوع، بانک یا دسته‌بندی استفاده کن. اگر نتیجه زیاد است، ابتدا بازه تاریخ را محدود کن؛ برای اصلاح یا حذف، تراکنش را باز کن و گزینه مربوط را انتخاب کن."),
+        HelpItem("حساب‌ها", "مدیریت بانک‌ها", "از منوی برنامه وارد «مدیریت بانک‌ها» شو. حساب یا بانک موردنظر را انتخاب کن؛ برای افزودن حساب، گزینه افزودن را بزن و مشخصات خواسته‌شده را وارد و ذخیره کن. برای اصلاح اطلاعات نیز همان حساب را باز کن و ویرایش را بزن."),
+        HelpItem("حساب‌ها", "تنظیم پیامک بانک‌ها", "وارد «تنظیم پیامک بانک‌ها» شو. بانک موردنظر را فعال کن. برای بانک جدید، نام بانک، کلیدواژه فرستنده، کلمات واریز و برداشت و الگوی مبلغ را وارد کن. واحد ریال یا تومان و کلیدواژه موجودی را مشخص کن؛ سپس یک پیامک نمونه وارد و آزمایش کن و در پایان ذخیره بزن."),
+        HelpItem("حساب‌ها", "چرا پیامک بانکی ثبت نمی‌شود؟", "۱. مجوز دریافت پیامک برنامه را بررسی کن.\n۲. قانون بانک و کلیدواژه فرستنده باید فعال و مطابق پیامک باشد.\n۳. کلمات واریز و برداشت را با متن واقعی پیامک تطبیق بده.\n۴. الگوی مبلغ و واحد ریال/تومان را بررسی کن.\n۵. پیامک نمونه را در صفحه تنظیم پیامک آزمایش کن."),
+        HelpItem("حساب‌ها", "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟", "واحد قانون بانک را با متن واقعی پیامک تطبیق بده. اگر مبلغ پیامک ریال است، واحد «ریال» را انتخاب کن تا به تومان تبدیل شود؛ اگر مبلغ از ابتدا تومان است، «تومان» را بگذار. سپس پیامک نمونه را آزمایش کن."),
+        HelpItem("حساب‌ها", "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟", "در قانون بانک، عبارت موجودی مانند «موجودی:» یا «مانده:» را در فیلد کلیدواژه موجودی وارد کن. برنامه متن بعد از این عبارت را از خط کنار می‌گذارد و مبلغ تراکنش قبل از آن را نگه می‌دارد. سپس پیامک نمونه را آزمایش کن."),
+        HelpItem("حساب‌ها", "چرا پیامک دوبار ثبت می‌شود؟", "برای جلوگیری از ثبت تکراری، نسخه برنامه باید شناسه یکتای پیامک را بررسی کند. اگر پیامک قدیمی دوباره وارد شده، تاریخ و مبلغ تراکنش را در تاریخچه بررسی کن؛ از واردکردن دوباره همان پیامک خودداری کن."),
+        HelpItem("حساب‌ها", "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟", "در قانون بلو، کلیدواژه «خرید» باید در کلمات هزینه باشد. اگر کلمات هزینه را دستی تغییر داده‌ای، «خرید» را هم در فهرست قرار بده. واحد مبلغ پیامک بلو را مطابق متن پیامک روی «ریال» بگذار و نمونه را آزمایش کن."),
+        HelpItem("حساب‌ها", "قرض و بدهی", "از منوی برنامه وارد «قرض و بدهی» شو. برای ثبت مورد جدید، مشخص کن پول را قرض داده‌ای یا گرفته‌ای؛ سپس نام شخص، مبلغ و توضیحات را وارد و ذخیره کن. پرداخت یا دریافت‌های بعدی را هم روی همان مورد ثبت کن."),
+        HelpItem("برنامه‌ریزی", "پس‌انداز", "۱. وارد بخش پس‌انداز شو.\n۲. هدف جدید بساز و نام و مبلغ هدف را وارد کن.\n۳. برای افزایش یا کاهش موجودی هدف، واریز یا برداشت ثبت کن.\n۴. پیشرفت و تاریخچه را بررسی کن."),
+        HelpItem("برنامه‌ریزی", "بودجه‌بندی", "دسته هزینه را انتخاب کن، سقف ماهانه را وارد و ذخیره کن. در طول ماه مقدار مصرف‌شده و باقی‌مانده را بررسی کن. برای هر دسته می‌توانی سقف جداگانه داشته باشی."),
+        HelpItem("برنامه‌ریزی", "تنظیم هشدارها", "از بخش هشدارها، حد یا درصد موردنظر و نوع اعلان را انتخاب کن و تنظیمات را ذخیره کن. مقادیر را متناسب با بودجه خودت تعیین کن."),
+        HelpItem("ابزارها", "گزارش‌ها و PDF", "وارد بخش گزارش‌ها شو و بازه زمانی و اطلاعات موردنظر را انتخاب کن. برای خروجی، گزینه ذخیره یا دریافت PDF را بزن و پوشه مقصد را انتخاب کن. فایل خروجی باید با پسوند PDF ذخیره شود."),
+        HelpItem("امنیت", "قفل بخش‌های خصوصی", "وارد تنظیم قفل بخش‌های خصوصی شو. ابتدا رمز چهاررقمی را تنظیم کن؛ سپس بخش‌هایی را که می‌خواهی محافظت شوند انتخاب و ذخیره کن. رمز را در جای امن نگه دار."),
+        HelpItem("امنیت", "پشتیبان‌گیری", "از بخش پشتیبان‌گیری، نسخه پشتیبان دستی تهیه کن و فایل را در محل امن نگه دار. قبل از بازیابی، از اطلاعات فعلی هم نسخه جداگانه بگیر؛ بازیابی ممکن است اطلاعات فعلی را جایگزین کند."),
+        HelpItem("تنظیمات", "شخصی‌سازی ظاهر و آیکون", "از تنظیمات، یکی از سه حالت روشن، تیره یا پیش‌فرض دستگاه را انتخاب کن. پیش‌فرض دستگاه تم سوم نیست و فقط مطابق ظاهر اندروید بین روشن و تیره جابه‌جا می‌شود. آیکون برنامه نیز از همین بخش قابل انتخاب است؛ نام برنامه ثابت می‌ماند."),
+        HelpItem("ابزارها", "ماشین‌حساب", "از منوی برنامه وارد ماشین‌حساب شو. محاسبات را با صفحه‌کلید انجام بده. با کشیدن دستگیره، سه مرحله را جابه‌جا کن: نمایشگر و اعداد؛ تاریخچهٔ ادغام‌شده با نمایشگر و اعداد؛ و در نهایت فقط تاریخچه و دستگیره. کنار هر محاسبه × برای حذف تکی و بالای تاریخچه سطل زباله برای پاک‌کردن همه وجود دارد."),
+        HelpItem("تراکنش‌ها", "ویرایش یا حذف تراکنش", "وارد جستجو و تاریخچه شو، تراکنش موردنظر را با تاریخ، مبلغ یا دسته پیدا کن و آن را باز کن. گزینه ویرایش را برای اصلاح اطلاعات و گزینه حذف را برای پاک‌کردن انتخاب کن. قبل از حذف، مبلغ و تاریخ را دوباره بررسی کن."),
+        HelpItem("تراکنش‌ها", "ثبت هزینه با حساب بانکی", "در صفحه ثبت هزینه، مبلغ و دسته‌بندی را وارد کن و حساب بانکی یا نقدی موردنظر را انتخاب کن. پیش از ذخیره، نوع هزینه، حساب و مبلغ را دوباره بررسی کن."),
+        HelpItem("تراکنش‌ها", "ثبت درآمد نقدی", "در صفحه ثبت درآمد، نوع یا حساب دریافت را روی نقدی قرار بده، مبلغ و دسته درآمد را وارد کن و در صورت نیاز شخص یا دلیل دریافت را بنویس؛ سپس ذخیره کن."),
+        HelpItem("تراکنش‌ها", "ساخت دسته‌بندی سفارشی", "از بخش دسته‌بندی‌ها، افزودن دسته را انتخاب کن. نوع درآمد یا هزینه، نام، رنگ و آیکون را مشخص و ذخیره کن. دسته جدید پس از ذخیره در فرم ثبت تراکنش قابل انتخاب خواهد بود."),
+        HelpItem("حساب‌ها", "افزودن حساب نقدی", "از مدیریت بانک‌ها گزینه افزودن حساب را بزن و نوع حساب را نقدی انتخاب کن. نام دلخواه و موجودی اولیه را وارد و ذخیره کن؛ سپس هنگام ثبت درآمد یا هزینه، حساب نقدی را انتخاب کن."),
+        HelpItem("برنامه‌ریزی", "چطور موجودی پس‌انداز را ببینم؟", "در صفحه پس‌انداز، هدف موردنظر را باز کن. مبلغ ذخیره‌شده، مبلغ باقی‌مانده و درصد پیشرفت همان‌جا نمایش داده می‌شود؛ برای جزئیات بیشتر، تاریخچه واریز و برداشت را بررسی کن."),
+        HelpItem("برنامه‌ریزی", "برداشت از پس‌انداز", "وارد بخش پس‌انداز شو، هدف موردنظر را انتخاب کن و گزینه برداشت را بزن. مبلغ برداشت و توضیح را وارد و ثبت کن. پس از ثبت، موجودی و درصد پیشرفت هدف به‌روزرسانی می‌شود."),
+        HelpItem("برنامه‌ریزی", "سوابق قرض و بدهی", "در بخش قرض و بدهی، مورد موردنظر را باز کن تا مبلغ اولیه، پرداخت‌ها یا دریافت‌های ثبت‌شده و مانده باقی‌مانده را ببینی. برای تسویه، عملیات پرداخت یا دریافت را از همان پرونده ثبت کن."),
+        HelpItem("امنیت", "آیا بازیابی نسخه پشتیبان اطلاعات فعلی را پاک می‌کند؟", "بازیابی ممکن است اطلاعات فعلی را با اطلاعات داخل فایل جایگزین کند. قبل از بازیابی، از اطلاعات فعلی نسخه پشتیبان جداگانه بگیر و مطمئن شو فایل انتخابی درست است."),
+        HelpItem("امنیت", "بازیابی نسخه پشتیبان", "در بخش پشتیبان‌گیری گزینه بازیابی را انتخاب و فایل پشتیبان معتبر را مشخص کن. قبل از تأیید، مطمئن شو فایل درست است و از اطلاعات فعلی هم نسخه پشتیبان جداگانه داری؛ بازیابی ممکن است اطلاعات فعلی را جایگزین کند."),
+        HelpItem("ابزارها", "چطور اعلان‌ها را پاک یا بخوانم؟", "از مرکز اعلان‌ها، پیام موردنظر را باز کن تا جزئیاتش را ببینی. اگر گزینه مدیریت یا پاک‌کردن برای آن اعلان نمایش داده می‌شود، از همان‌جا استفاده کن."),
+        HelpItem("ابزارها", "مرکز اعلان‌ها", "از منوی برنامه وارد مرکز اعلان‌ها شو تا هشدارها و پیام‌های برنامه را ببینی. اعلان را باز کن تا جزئیات و در صورت وجود، مسیر رفتن به بخش مرتبط را مشاهده کنی."),
+        HelpItem("شروع کار", "خانه و داشبورد", "صفحه خانه نمای کلی برنامه و میانبرهای اصلی را نشان می‌دهد. برای رفتن به هر بخش از کارت‌های صفحه اصلی یا منوی کناری استفاده کن. برای برگشت به خانه، گزینه «خانه» را از منو انتخاب کن."),
+        HelpItem("تنظیمات", "چطور حالت روشن یا تیره را انتخاب کنم؟", "از تنظیمات، حالت روشن یا تیره را انتخاب کن. گزینه پیش‌فرض دستگاه تم جداگانه‌ای نیست و فقط ظاهر برنامه را با حالت روشن یا تیره اندروید هماهنگ می‌کند."),
+        HelpItem("تنظیمات", "تنظیمات برنامه", "از منوی کناری وارد «تنظیمات» شو. انتخاب حالت روشن، تیره یا پیش‌فرض دستگاه و تغییر آیکون برنامه در همین بخش انجام می‌شود."),
+        HelpItem("ابزارها", "راهنمای پشتیبانی هوشمند", "این نسخه فقط راهنمای آفلاین داخلی دارد و به اینترنت یا سرور هوش مصنوعی وصل نمی‌شود. سؤال را به زبان ساده و با نام بخش یا کاری که می‌خواهی انجام بدهی بنویس؛ پاسخ‌ها از راهنماهای داخلی برنامه پیدا می‌شوند و اگر مسیر مشخصی وجود داشته باشد، می‌توانی مستقیم وارد همان بخش شوی."),
+        HelpItem("تنظیمات", "تغییر آیکون برنامه", "از منوی کناری وارد «تنظیمات» شو و از قسمت آیکون برنامه، طرح دلخواه را انتخاب کن. تغییر آیکون فقط ظاهر میانبر برنامه را عوض می‌کند."),
+        HelpItem("تنظیمات", "تغییر نام برنامه", "نام برنامه در این نسخه ثابت و «مدیریت مالی» است و گزینه‌ای برای تغییر نام در برنامه وجود ندارد. برای شخصی‌سازی ظاهر، می‌توانی آیکون برنامه و تم را تغییر بدهی."),
+        HelpItem("تنظیمات", "خوانایی نوشته‌ها در حالت روشن و تیره", "در حالت روشن، متن‌ها باید روی پس‌زمینه روشن تیره و در حالت تیره، متن‌ها روشن باشند. اگر موردی ناخواناست، نام صفحه و متن موردنظر را گزارش کن تا همان بخش اصلاح شود."),
+        HelpItem("حساب‌ها", "مجوز پیامک بانکی", "برای ثبت خودکار پیامک، مجوز پیامک برنامه باید در تنظیمات اندروید فعال باشد. سپس قانون بانک و کلیدواژه فرستنده را در تنظیم پیامک بررسی کن. اگر اندروید یا سازنده گوشی دریافت پیامک در پس‌زمینه را محدود کرده باشد، رفتار ممکن است متفاوت باشد؛ نیازی نیست بدون بررسی، سرویس دائمی یا تغییر بهینه‌سازی باتری را فعال کنی."),
+        HelpItem("شروع کار", "قابلیت‌های پشتیبانی آفلاین", "راهنمای آفلاین درباره ثبت درآمد و هزینه، دسته‌بندی‌ها، حساب‌ها، پیامک بانکی، بودجه و هشدار، پس‌انداز، قرض و بدهی، گزارش PDF، پشتیبان‌گیری، قفل بخش‌ها، شخصی‌سازی و ماشین‌حساب راهنمایی می‌کند. اگر پاسخ دقیق نبود، نام صفحه و کاری را که انجام می‌دهی در سؤال بنویس.")
+    )
+
+    fun normalizeSupportText(value: String): String =
+        value.trim()
+            .lowercase()
+            .replace('ي', 'ی')
+            .replace('ك', 'ک')
+            .replace('ۀ', 'ه')
+            .replace('ة', 'ه')
+            .replace("‌", " ")
+            .replace('أ', 'ا')
+            .replace('إ', 'ا')
+            .replace('آ', 'ا')
+            .replace('ؤ', 'و')
+            .replace('ئ', 'ی')
+            .replace(Regex("[ًٌٍَُِّْٰـ؟?!،,؛;:.\\-_/]+"), " ")
+            .replace(Regex("\\s+"), " ")
+
+    fun canonicalSupportWord(rawWord: String): String {
+        val word = rawWord.trim()
+        val aliases = mapOf(
+            "خرج" to "هزینه",
+            "مخارج" to "هزینه",
+            "هزینه‌ای" to "هزینه",
+            "خرجی" to "هزینه",
+            "مخارج" to "هزینه",
+            "هزینهی" to "هزینه",
+            "دریافتی" to "درآمد",
+            "واریز" to "درآمد",
+            "واریزی" to "درآمد",
+            "حقوقم" to "درآمد",
+            "حقوق" to "درآمد",
+            "واریزی" to "درآمد",
+            "پیامکها" to "پیامک",
+            "اسمس" to "پیامک",
+            "اس ام اس" to "پیامک",
+            "پیاما" to "پیامک",
+            "پیامکهای" to "پیامک",
+            "بانکها" to "بانک",
+            "بانکی" to "بانک",
+            "حساب بانکی" to "بانک",
+            "بانکهای" to "بانک",
+            "تراکنشها" to "تراکنش",
+            "تراکنشی" to "تراکنش",
+            "پرداختی" to "هزینه",
+            "تراکنشهای" to "تراکنش",
+            "حسابها" to "حساب",
+            "حسابم" to "حساب",
+            "کارت" to "حساب",
+            "حسابهای" to "حساب",
+            "گزارشها" to "گزارش",
+            "پی دی اف" to "گزارش",
+            "فاکتور" to "گزارش",
+            "هشدارها" to "هشدار",
+            "آلارم" to "هشدار",
+            "اعلان" to "هشدار"
+        )
+        aliases[word]?.let { return it }
+        return when {
+            word.length > 5 && word.endsWith("های") -> word.removeSuffix("های")
+            word.length > 4 && word.endsWith("ها") -> word.removeSuffix("ها")
+            else -> word
+        }
+    }
+
+    fun supportWords(value: String): List<String> {
+        val ignored = setOf(
+            "از", "به", "با", "در", "را", "و", "یا", "برای", "که", "این", "اون",
+            "یه", "رو", "هم", "من", "تو", "شما", "میخوام", "میخوام", "میخواهم",
+            "آن", "می", "کنم", "کنیم", "کنید", "چطور", "چگونه", "چی", "چه",
+            "کجا", "کجاست", "چجوری", "میشه", "میتونم", "باید", "دارم", "دارید",
+            "چرا", "لطفا", "لطفاً", "شود", "است", "هست", "بود", "بشه", "بکنم", "بکنم",
+            "ها", "های", "یک", "هم", "همه", "لطفا", "الان", "قبلا", "قبلی", "جدید"
+        )
+        return normalizeSupportText(value)
+            .split(" ")
+            .map(::canonicalSupportWord)
+            .filter { it.length >= 2 && it !in ignored }
+            .distinct()
+    }
+
+    fun answerFor(question: String): String {
+        val normalized = normalizeSupportText(question)
+        if (normalized in listOf("سلام", "درود", "سلام حاجی", "hi", "hello")) {
+            return "سلام! 👋 درباره بخش‌های برنامه مدیریت مالی می‌توانم راهنمایی‌ات کنم. مثلاً ثبت درآمد و هزینه، پیامک بانکی، بودجه، پس‌انداز، قرض و بدهی یا گزارش PDF را بپرس."
+        }
+        if (listOf("چه کارهایی بلدی", "چه چیزهایی بلدی", "چه کمکی می کنی", "قابلیت های پشتیبانی").any {
+                normalized.contains(normalizeSupportText(it))
+            }) {
+            return helpItems.first { it.title == "قابلیت‌های پشتیبانی آفلاین" }.answer
+        }
+
+        val priorityTitle = when {
+            normalized.contains("پیامک") && (normalized.contains("موجودی") || normalized.contains("مانده")) ->
+                "چرا موجودی حساب به‌جای مبلغ تراکنش ثبت می‌شود؟"
+            normalized.contains("پیامک") && (normalized.contains("دوبار") || normalized.contains("تکراری")) ->
+                "چرا پیامک دوبار ثبت می‌شود؟"
+            normalized.contains("پیامک") && (normalized.contains("ریال") || normalized.contains("تومان")) ->
+                "چرا مبلغ ریال به‌جای تومان ثبت می‌شود؟"
+            normalized.contains("پیامک") && (normalized.contains("بلو") || normalized.contains("خرید اینترنت")) ->
+                "چرا خرید اینترنت بلو هزینه تشخیص داده نمی‌شود؟"
+            (normalized.contains("بکاپ") || normalized.contains("پشتیبان")) && (normalized.contains("بازیابی") || normalized.contains("برگرد")) ->
+                "بازیابی نسخه پشتیبان"
+            normalized.contains("بکاپ") || normalized.contains("پشتیبان") ->
+                "پشتیبان‌گیری"
+            normalized.contains("قفل") || normalized.contains("رمز") ->
+                "قفل بخش‌های خصوصی"
+            normalized.contains("نقدی") && (normalized.contains("حساب") || normalized.contains("افزودن")) ->
+                "افزودن حساب نقدی"
+            else -> null
+        }
+        if (priorityTitle != null) {
+            helpItems.firstOrNull { it.title == priorityTitle }?.let { return it.answer }
+        }
+
+        val words = supportWords(question)
+        val match = helpItems
+            .map { item ->
+                val title = normalizeSupportText(item.title)
+                val titleWords = supportWords(item.title)
+                val answerWords = supportWords(item.answer)
+                val titleMatches = words.count { word ->
+                    titleWords.any { candidate ->
+                        candidate == word ||
+                            (word.length >= 3 && candidate.startsWith(word)) ||
+                            (candidate.length >= 3 && word.startsWith(candidate))
+                    }
+                }
+                val answerMatches = words.count { word ->
+                    answerWords.any { candidate ->
+                        candidate == word ||
+                            (word.length >= 3 && candidate.startsWith(word)) ||
+                            (candidate.length >= 3 && word.startsWith(candidate))
+                    }
+                }
+                val score = when {
+                    title == normalized -> 260
+                    title.isNotBlank() && normalized.contains(title) -> 220
+                    words.isNotEmpty() && titleMatches == words.size -> 150 + titleMatches * 4
+                    titleMatches >= 2 -> 90 + titleMatches * 8
+                    words.size >= 3 && titleMatches == 1 && answerMatches >= 4 -> 28 + answerMatches * 2
+                    else -> 0
+                }
+                item to score
+            }
+            .filter { it.second >= 24 }
+            .maxWithOrNull(compareBy<Pair<HelpItem, Int>> { it.second }.thenBy { it.first.title.length })
+            ?.first
+
+        if (match != null) return match.answer
+        if (normalized.length < 3) return "لطفاً سؤال را کمی کامل‌تر بنویس؛ مثلاً بگو «چطور هزینه ثبت کنم؟» یا «چرا پیامک بانک ثبت نمی‌شود؟»"
+        val destination = smartSupportDestination(question)
+        if (destination != null) return smartSupportAnswer(destination)
+        return "هنوز پاسخ دقیقی برای این عبارت پیدا نکردم و نمی‌خواهم راهنمایی اشتباه بدهم. لطفاً نام بخش و کاری را که می‌خواهی انجام بدهی بنویس؛ مثلاً «در پیامک بانک، مبلغ اشتباه ثبت می‌شود» یا «می‌خواهم تراکنش قبلی را حذف کنم». 💚"
+    }
+
+    fun sendQuestion(question: String) {
+        val cleanQuestion = question.trim()
+        if (cleanQuestion.isNotEmpty()) {
+            messages.add(cleanQuestion to answerFor(cleanQuestion))
+            searchText = ""
+            showFaq = false
+        }
+    }
+
+    val isLightSupport = activeTheme.id == "light"
+    val supportGreen = if (isLightSupport) Color(0xFF2E7D32) else Color(0xFF36D399)
+    val supportDarkGreen = supportGreen
+    val supportPaleGreen = if (isLightSupport) Color(0xFFE8F5E9) else Color(0xFF173329)
+    val supportSurface = if (isLightSupport) Color.White else Color(0xFF141414)
+    val supportText = financeThemeTextPrimary(activeTheme)
+    val supportMutedText = financeThemeTextSecondary(activeTheme)
+    val supportBackground = if (isLightSupport) Color(0xFFF5FAF5) else Color.Black
+    val supportSoftSurface = if (isLightSupport) Color(0xFFE8F5E9) else Color(0xFF10251D)
+    val supportBorder = if (isLightSupport) Color(0xFFC8E6C9) else Color(0xFF28513F)
+    val supportAccentSoft = if (isLightSupport) Color(0xFFDCEFE0) else Color(0xFF1B3B2D)
+    val supportAccentStrong = if (isLightSupport) Color(0xFF1B5E20) else Color(0xFF81C784)
+    val supportFieldBorder = if (isLightSupport) Color(0xFFB7D8BC) else Color(0xFF355B49)
+    val supportDisabled = if (isLightSupport) Color(0xFFE8E8E8) else Color(0xFF292929)
+    val voiceLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val spoken = result.data
+            ?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)
+            ?.firstOrNull()
+        if (!spoken.isNullOrBlank()) searchText = spoken
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
+            .navigationBarsPadding()
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        if (activeTheme.id == "light") supportBackground else supportBackground,
+                        if (activeTheme.id == "light") supportSoftSurface else supportSoftSurface,
+                        if (activeTheme.id == "light") supportBackground else supportBackground
+                    )
+                )
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+        // سربرگ یکپارچه؛ عنوان فقط یک‌بار نمایش داده می‌شود
+        Row(
+            modifier = Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Default.HeadsetMic,
+                contentDescription = "پشتیبانی",
+                tint = supportDarkGreen,
+                modifier = Modifier.size(36.dp)
+            )
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.size(11.dp).background(supportGreen, CircleShape))
+            Spacer(Modifier.width(9.dp))
+            Text(
+                "پشتیبانی هوشمند",
+                color = supportText,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Spacer(Modifier.width(8.dp))
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(42.dp).background(supportAccentSoft, CircleShape)
+            ) {
+                Icon(
+                    Icons.Default.ArrowBack,
+                    contentDescription = "بازگشت",
+                    tint = supportText,
+                    modifier = Modifier.size(23.dp)
+                )
+            }
+        }
+
+        // کارت خوشامدگویی فقط پیش از شروع گفت‌وگو نمایش داده می‌شود
+        if (messages.isEmpty()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(154.dp)
+                .clip(RoundedCornerShape(30.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(supportAccentSoft, supportSurface, supportAccentSoft)
+                    )
+                )
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Box(
+                modifier = Modifier.weight(1f).padding(start = 5.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Card(
+                    shape = RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp, bottomStart = 38.dp, bottomEnd = 8.dp),
+                    colors = CardDefaults.cardColors(containerColor = supportSurface),
+                    border = BorderStroke(1.5.dp, supportBorder),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text("سلام!", color = supportText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(
+                            "هر سوالی درباره برنامه دارید از من بپرسید",
+                            color = supportText,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 24.sp
+                        )
+                        Box(Modifier.width(82.dp).height(4.dp).clip(CircleShape).background(supportGreen))
+                    }
+                }
+            }
+            Image(
+                painter = painterResource(id = R.drawable.ic_support_mascot),
+                contentDescription = "ربات تمام‌قد پشتیبانی با هدست",
+                modifier = Modifier.weight(1.02f).fillMaxHeight().padding(vertical = 2.dp),
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit
+            )
+        }
+
+        }
+
+        // کارت سؤالات پرتکرار و میانبرهای دو ستونه
+        Card(
+            modifier = Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(26.dp)).animateContentSize(),
+            shape = RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
+            border = BorderStroke(1.5.dp, supportBorder),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Brush.horizontalGradient(listOf(supportAccentSoft, supportAccentSoft)))
+                        .clickable { showFaq = !showFaq }
+                        .padding(horizontal = 13.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(40.dp).clip(CircleShape).background(supportAccentSoft),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Lightbulb, contentDescription = null, tint = supportDarkGreen, modifier = Modifier.size(27.dp))
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("سؤالات پرتکرار", color = supportText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("برای راهنمایی سریع، یکی از سؤال‌ها را انتخاب کنید", color = supportMutedText, fontSize = 12.sp)
+                    }
+                    Icon(
+                        if (showFaq) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = "باز و بسته کردن سؤالات",
+                        tint = supportDarkGreen,
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
+                if (showFaq) {
+                    val faqTiles = listOf(
+                        Triple("چطور درآمد جدید ثبت کنم؟", Icons.Default.AccountBalanceWallet, "چطور درآمد جدید ثبت کنم؟"),
+                        Triple("چطور پیامک بانک را تنظیم کنم؟", Icons.Default.Mail, "چطور پیامک بانک را تنظیم کنم؟"),
+                        Triple("چطور برای پس‌انداز هدف بسازم؟", Icons.Default.TrackChanges, "چطور برای پس‌انداز هدف بسازم؟"),
                         Triple("چطور گزارش PDF بگیرم؟", Icons.Default.PictureAsPdf, "چطور گزارش PDF بگیرم؟"),
                         Triple("چطور تراکنش را ویرایش یا حذف کنم؟", Icons.Default.Edit, "چطور تراکنش قبلی را ویرایش یا حذف کنم؟"),
                         Triple("چطور یک تراکنش را پیدا کنم؟", Icons.Default.Search, "چطور تراکنش قبلی را پیدا کنم؟"),
