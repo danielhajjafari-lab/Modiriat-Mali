@@ -303,6 +303,8 @@ class FinanceDbTransactionTest {
         assertEquals(500000L, goal.target)
         assertEquals(0L, goal.saved)
 
+        assertTrue(!db.updateSavingsAmount(goal.id, -1L))
+        assertEquals(0L, db.getSavingsGoals().single().saved)
         assertTrue(db.updateSavingsAmount(goal.id, 200000L))
         assertEquals(200000L, db.getSavingsGoals().single().saved)
         assertEquals("پس‌انداز به‌روزرسانی شد", db.getNotifications().first().title)
