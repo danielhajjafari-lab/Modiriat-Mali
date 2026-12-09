@@ -44,7 +44,7 @@ class BankSmsParserTest {
     }
 
     @Test
-    fun parsesPurchaseAsExpense {
+    fun parsesPurchaseAsExpense() {
         val parsed = BankSmsParser.parse(
             sender = "TESTBANK",
             message = "خرید مبلغ: ۴۵۶۷ تومان",
