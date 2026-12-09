@@ -156,7 +156,7 @@ private fun financeThemeShape(theme: AppThemePreset, base: Int = 18): RoundedCor
 internal fun financeThemeTextPrimary(theme: AppThemePreset): Color =
     if (theme.id == "light") Color.Black else Color.White
 internal fun financeThemeTextSecondary(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color.Black else Color.White
+    if (theme.id == "light") Color(0xFF595959) else Color(0xFFB3B3B3)
 internal fun financeThemeCardText(themeId: String): Color =
     financeThemeTextPrimary(themeId)
 private fun financeThemeOnColor(background: Color): Color {
