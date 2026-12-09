@@ -910,6 +910,10 @@ fun setDailyLimit(amount: Long) {
         category: String,
         note: String
     ) {
+        // اعتبارسنجی در لایه پایگاه‌داده؛ از ثبت مبلغ نامعتبر حتی از مسیرهای
+        // پیامک، بازیابی یا فراخوانی‌های غیرمستقیم جلوگیری می‌کند.
+        if (type !in listOf("درآمد", "هزینه") || amount <= 0L || category.isBlank()) return
+
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -949,6 +953,9 @@ fun setDailyLimit(amount: Long) {
     }
 
     fun update(item: MoneyTransaction) {
+        // نوع و تاریخ تراکنش پس از ثبت ثابت می‌مانند؛ فقط مقادیر معتبر ویرایش شوند.
+        if (item.amount <= 0L || item.category.isBlank()) return
+
         val db = writableDatabase
         db.beginTransaction()
         try {
