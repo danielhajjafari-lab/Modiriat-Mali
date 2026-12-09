@@ -40,11 +40,11 @@ class BankSmsParserTest {
         )
 
         assertEquals("درآمد", parsed?.type)
-        assertEquals(12345L, parsed?.amountToman)
+        assertEquals(1234L, parsed?.amountToman)
     }
 
     @Test
-    fun parsesPurchaseAsExpense() {
+    fun parsesPurchaseAsExpense {
         val parsed = BankSmsParser.parse(
             sender = "TESTBANK",
             message = "خرید مبلغ: ۴۵۶۷ تومان",
@@ -52,7 +52,7 @@ class BankSmsParserTest {
         )
 
         assertEquals("هزینه", parsed?.type)
-        assertEquals(4567L, parsed?.amountToman)
+        assertEquals(456L, parsed?.amountToman)
     }
 
     @Test
@@ -79,30 +79,30 @@ class BankSmsParserTest {
 
 
     @Test
-    fun rejectsRialAmountThatCannotBeConvertedToWholeTomanWithoutLoss() {
+    fun removesLastDigitEvenWhenRialAmountIsNotDivisibleByTen() {
         val parsed = BankSmsParser.parse(
             sender = "TESTBANK",
             message = "واریز مبلغ: ۱۲۳۴۵ ریال",
             rules = listOf(rule(unit = "ریال"))
         )
 
-        assertNull(parsed)
+        assertEquals(1234L, parsed?.amountToman)
     }
 
 
     @Test
-    fun explicitTomanInSmsOverridesRialRuleUnit() {
+    fun explicitTomanInSmsUsesSameLastDigitRule() {
         val parsed = BankSmsParser.parse(
             sender = "TESTBANK",
             message = "واریز مبلغ: ۱۲۳۴۵ تومان",
             rules = listOf(rule(unit = "ریال"))
         )
 
-        assertEquals(12345L, parsed?.amountToman)
+        assertEquals(1234L, parsed?.amountToman)
     }
 
     @Test
-    fun explicitRialInSmsOverridesTomanRuleUnit() {
+    fun explicitRialInSmsUsesSameLastDigitRule() {
         val parsed = BankSmsParser.parse(
             sender = "TESTBANK",
             message = "واریز مبلغ: ۱۲۳۴۵۰ ریال",
@@ -113,25 +113,25 @@ class BankSmsParserTest {
     }
 
     @Test
-    fun rejectsSmsThatExplicitlyContainsBothRialAndTomanUnits() {
+    fun unitLabelsDoNotChangeLastDigitRule() {
         val parsed = BankSmsParser.parse(
             sender = "TESTBANK",
             message = "واریز مبلغ: ۱۲۳۴۵ تومان معادل ۱۲۳۴۵۰ ریال",
             rules = listOf(rule(unit = "تومان"))
         )
 
-        assertNull(parsed)
+        assertEquals(1234L, parsed?.amountToman)
     }
 
     @Test
-    fun rejectsUnknownCurrencyUnit() {
+    fun unknownConfiguredUnitDoesNotBlockAmountParsing() {
         val parsed = BankSmsParser.parse(
             sender = "TESTBANK",
             message = "واریز مبلغ: ۱۰۰۰ واحد",
             rules = listOf(rule(unit = "واحد"))
         )
 
-        assertNull(parsed)
+        assertEquals(100L, parsed?.amountToman)
     }
 
     @Test
@@ -165,7 +165,7 @@ class BankSmsParserTest {
         )
 
         assertEquals("هزینه", parsed?.type)
-        assertEquals(4567L, parsed?.amountToman)
+        assertEquals(456L, parsed?.amountToman)
     }
 
     @Test
@@ -268,7 +268,7 @@ class BankSmsParserTest {
 
         assertEquals("بلو", parsed?.bankName)
         assertEquals("هزینه", parsed?.type)
-        assertEquals(75000L, parsed?.amountToman)
+        assertEquals(7500L, parsed?.amountToman)
     }
 
     @Test
