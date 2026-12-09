@@ -660,15 +660,20 @@ fun addBudgetAlert(
     vibration: Boolean = true,
     soundUri: String = ""
 ): Boolean {
-    if (percentage !in 1..100) return false
+    if (
+        percentage !in 1..100 ||
+        alertType !in setOf("صدا", "لرزش", "بی‌صدا", "تماس‌مانند") ||
+        durationSeconds !in 1..60
+    ) return false
 
+    val effectiveVibration = vibration && alertType != "بی‌صدا"
     val values = ContentValues().apply {
         put("percentage", percentage)
         put("enabled", 1)
         put("alert_type", alertType)
         put("sound_uri", soundUri)
-        put("duration_seconds", durationSeconds.coerceAtLeast(1))
-        put("vibration", if (vibration) 1 else 0)
+        put("duration_seconds", durationSeconds)
+        put("vibration", if (effectiveVibration) 1 else 0)
     }
 
     return writableDatabase.insert(
@@ -680,15 +685,21 @@ fun addBudgetAlert(
     
 
     fun updateBudgetAlert(alert: BudgetAlert): Boolean {
-        if (alert.percentage !in 1..100) return false
+        if (
+            alert.id <= 0L ||
+            alert.percentage !in 1..100 ||
+            alert.alertType !in setOf("صدا", "لرزش", "بی‌صدا", "تماس‌مانند") ||
+            alert.durationSeconds !in 1..60
+        ) return false
 
+        val effectiveVibration = alert.vibration && alert.alertType != "بی‌صدا"
         val values = ContentValues().apply {
             put("percentage", alert.percentage)
             put("enabled", if (alert.enabled) 1 else 0)
             put("alert_type", alert.alertType)
             put("sound_uri", alert.soundUri)
-            put("duration_seconds", alert.durationSeconds.coerceAtLeast(1))
-            put("vibration", if (alert.vibration) 1 else 0)
+            put("duration_seconds", alert.durationSeconds)
+            put("vibration", if (effectiveVibration) 1 else 0)
         }
 
         return writableDatabase.update(
@@ -1715,17 +1726,33 @@ class MainActivity : ComponentActivity() {
         )
     }
 }
+internal data class BudgetAlertPlayback(
+    val playSound: Boolean,
+    val loopSound: Boolean,
+    val vibrate: Boolean
+)
+
+internal fun budgetAlertPlayback(
+    alertType: String,
+    vibration: Boolean
+): BudgetAlertPlayback = BudgetAlertPlayback(
+    playSound = alertType == "صدا" || alertType == "تماس‌مانند",
+    loopSound = alertType == "تماس‌مانند",
+    vibrate = vibration && alertType != "بی‌صدا"
+)
+
 private suspend fun playBudgetAlert(
     context: Context,
     alert: BudgetAlert
 ) {
     val duration = alert.durationSeconds.coerceIn(1, 60)
+    val playback = budgetAlertPlayback(alert.alertType, alert.vibration)
 
     var ringtone: android.media.Ringtone? = null
     var vibrator: Vibrator? = null
 
     try {
-        if (alert.alertType == "صدا") {
+        if (playback.playSound) {
             val soundUri = if (alert.soundUri.isNotBlank()) {
                 Uri.parse(alert.soundUri)
             } else {
@@ -1740,13 +1767,13 @@ private suspend fun playBudgetAlert(
             )
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                ringtone?.isLooping = true
+                ringtone?.isLooping = playback.loopSound
             }
 
             ringtone?.play()
         }
 
-        if (alert.vibration) {
+        if (playback.vibrate) {
             vibrator = if (Build.VERSION.SDK_INT >= 31) {
                 context.getSystemService(
                     VibratorManager::class.java
@@ -1804,15 +1831,14 @@ val today = SimpleDateFormat(
     Locale("fa", "IR")
 ).format(Date())
 
-val notificationDb = FinanceDb(applicationContext)
-
-notificationDb.addNotification(
-    title = "هشدار بودجه",
-    message = "مصرف هزینه روزانه به آستانه ${alert.percentage}٪ رسیده است.",
-    targetPage = "بودجه‌بندی"
-)
-
-notificationDb.markBudgetAlertTriggered(alertId, today)
+FinanceDb(applicationContext).use { notificationDb ->
+    notificationDb.addNotification(
+        title = "هشدار بودجه",
+        message = "مصرف هزینه روزانه به آستانه ${alert.percentage}٪ رسیده است.",
+        targetPage = "بودجه‌بندی"
+    )
+    notificationDb.markBudgetAlertTriggered(alertId, today)
+}
             Result.success()
         } catch (e: Exception) {
             Result.retry()
