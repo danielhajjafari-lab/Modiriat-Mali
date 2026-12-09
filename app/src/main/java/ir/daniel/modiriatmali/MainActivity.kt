@@ -3295,7 +3295,6 @@ ModalNavigationDrawer(
                         }
                     }
                 } else if (page == "ثبت درآمد" || page == "ثبت هزینه") {
-} else if (page == "ثبت درآمد" || page == "ثبت هزینه") {
                     Text(page, color =LocalFinanceTextColor.current, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     TransactionForm(
     page = page,
@@ -3318,7 +3317,9 @@ refresh++
     navigateTo("خانه")
 })
                 } else {
-                   Text(page, color =LocalFinanceTextColor.current, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                   if (page != "پشتیبانی هوشمند") {
+                       Text(page, color =LocalFinanceTextColor.current, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                   }
                     when (page) {
                         "گزارش‌ها و PDF" -> {
     ReportScreen(
@@ -6948,7 +6949,8 @@ private fun FinanceCalculator(
                         textAlign = TextAlign.Center
                     )
                 } else {
-                    calculationHistory.forEachIndexed { index, item ->
+                    val visibleHistory = if (compact) calculationHistory.take(1) else calculationHistory
+                    visibleHistory.forEachIndexed { index, item ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
