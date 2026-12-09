@@ -77,6 +77,18 @@ class BankSmsParserTest {
         assertEquals(12345L, parsed?.amountToman)
     }
 
+
+    @Test
+    fun rejectsRialAmountThatCannotBeConvertedToWholeTomanWithoutLoss() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "واریز مبلغ: ۱۲۳۴۵ ریال",
+            rules = listOf(rule(unit = "ریال"))
+        )
+
+        assertNull(parsed)
+    }
+
     @Test
     fun rejectsUnknownCurrencyUnit() {
         val parsed = BankSmsParser.parse(
