@@ -30,6 +30,36 @@ class FinanceDbTransactionTest {
         context.deleteDatabase("finance.db")
     }
 
+
+    @Test
+    fun invalidTransactionsAreRejectedAtDatabaseBoundary() {
+        db.add("هزینه", 0L, "خوراک", "مبلغ صفر")
+        db.add("درآمد", -500L, "حقوق", "مبلغ منفی")
+        db.add("انتقال", 50000L, "متفرقه", "نوع نامعتبر")
+        db.add("درآمد", 50000L, "   ", "دسته خالی")
+
+        assertTrue(db.all().isEmpty())
+        assertTrue(db.getTransactionAuditLogs().isEmpty())
+        assertTrue(db.getNotifications().isEmpty())
+    }
+
+    @Test
+    fun invalidTransactionUpdateLeavesOriginalDataUnchanged() {
+        db.add("هزینه", 70000L, "خوراک", "ناهار")
+        val original = db.all().single()
+
+        db.update(original.copy(amount = 0L))
+        db.update(original.copy(amount = -1L))
+        db.update(original.copy(category = "   "))
+
+        val unchanged = db.all().single()
+        assertEquals(original.amount, unchanged.amount)
+        assertEquals(original.category, unchanged.category)
+        assertEquals(original.note, unchanged.note)
+        assertTrue(db.getTransactionAuditLogs().size == 1)
+        assertTrue(db.getNotifications().size == 1)
+    }
+
     @Test
     fun addStoresTransactionAuditAndNotificationTogether() {
         db.add("درآمد", 125000L, "حقوق", "حقوق ماهانه")
