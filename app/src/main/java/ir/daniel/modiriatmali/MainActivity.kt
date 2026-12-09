@@ -6859,7 +6859,7 @@ private fun FinanceCalculator(
                                 Text(
                                     item.first,
                                     fontSize = 13.sp,
-                                    color =LocalFinanceTextColor.current,
+                                    color =financeThemeTextPrimary(activeTheme),
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -6867,7 +6867,7 @@ private fun FinanceCalculator(
                                     "= ${item.second}",
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color =LocalFinanceTextColor.current,
+                                    color =financeThemeTextPrimary(activeTheme),
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -6930,7 +6930,7 @@ private fun FinanceCalculator(
                                     if (startNewNumber) "" else display
                             } else "",
                             fontSize = 20.sp,
-                            color =LocalFinanceTextColor.current,
+                            color =financeThemeTextPrimary(activeTheme),
                             textAlign = TextAlign.End,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -6945,7 +6945,7 @@ private fun FinanceCalculator(
                                 else -> 48.sp
                             },
                             fontWeight = FontWeight.Bold,
-                            color =LocalFinanceTextColor.current,
+                            color =financeThemeTextPrimary(activeTheme),
                             textAlign = TextAlign.End,
                             maxLines = 1,
                             softWrap = false,
