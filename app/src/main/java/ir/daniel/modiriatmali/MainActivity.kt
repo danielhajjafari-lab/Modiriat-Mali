@@ -3160,6 +3160,40 @@ ModalNavigationDrawer(
                         }
                     }
 
+                    Card(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 126.dp)
+                            .shadow(2.dp, RoundedCornerShape(24.dp))
+                            .clickable { navigateTo("پشتیبانی هوشمند") },
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isLightHome) Color(0xFFEAFBF4) else Color(0xFF142F25)
+                        ),
+                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFCDEFE0) else Color(0xFF28513F))
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_support_mascot),
+                                contentDescription = "آیکون پشتیبانی هوشمند",
+                                modifier = Modifier.size(104.dp),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                            )
+                            Column(
+                                Modifier.weight(1f),
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Text("پشتیبانی هوشمند", color = homePrimaryText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("دستیار آفلاین مدیریت مالی", color = homeSecondaryText, fontSize = 12.sp)
+                                Text("سؤالت رو بپرس؛ راهنمایی‌ات می‌کنم.", color = Color(0xFF159B70), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Icon(Icons.Default.ChevronLeft, null, tint = Color(0xFF159B70), modifier = Modifier.size(23.dp))
+                        }
+                    }
+
                     Card(Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(23.dp))
                         .clickable { navigateTo("بودجه‌بندی") },
                         shape = RoundedCornerShape(23.dp),
@@ -9773,8 +9807,8 @@ private fun SmartSupportScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                Icons.Default.HeadsetMic,
-                contentDescription = "پشتیبانی",
+                Icons.Default.Info,
+                contentDescription = "اطلاعات پشتیبانی",
                 tint = supportDarkGreen,
                 modifier = Modifier.size(36.dp)
             )
@@ -9801,58 +9835,50 @@ private fun SmartSupportScreen(
             }
         }
 
-        // کارت خوشامدگویی فقط پیش از شروع گفت‌وگو نمایش داده می‌شود
+        // کارت خوشامدگویی با تصویر ربات و متن هم‌راستا با مرجع
         if (messages.isEmpty()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(154.dp)
-                .clip(RoundedCornerShape(30.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(supportAccentSoft, supportSurface, supportAccentSoft)
-                    )
-                )
-                .padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            Box(
-                modifier = Modifier.weight(1f).padding(start = 5.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Card(
-                    shape = RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp, bottomStart = 38.dp, bottomEnd = 8.dp),
-                    colors = CardDefaults.cardColors(containerColor = supportSurface),
-                    border = BorderStroke(1.5.dp, supportBorder),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(7.dp)
-                    ) {
-                        Text("سلام!", color = supportText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(
-                            "هر سوالی درباره برنامه دارید از من بپرسید",
-                            color = supportText,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 24.sp
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 205.dp)
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(supportAccentSoft, supportSurface, supportAccentSoft)
                         )
-                        Box(Modifier.width(82.dp).height(4.dp).clip(CircleShape).background(supportGreen))
-                    }
+                    )
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_support_mascot),
+                    contentDescription = "ربات پشتیبان با هدفون",
+                    modifier = Modifier.weight(1.05f).height(184.dp),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                )
+                Column(
+                    modifier = Modifier.weight(1f).padding(end = 7.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text("سلام! 👋", color = supportText, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        "من دستیار هوشمند شما هستم.",
+                        color = supportText,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.End
+                    )
+                    Text(
+                        "هر سؤالی درباره برنامه دارید، در خدمتم.",
+                        color = supportMutedText,
+                        fontSize = 13.sp,
+                        lineHeight = 23.sp,
+                        textAlign = TextAlign.End
+                    )
                 }
             }
-            Image(
-                painter = painterResource(id = R.drawable.ic_support_mascot),
-                contentDescription = "ربات تمام‌قد پشتیبانی با هدست",
-                modifier = Modifier.weight(1.02f).fillMaxHeight().padding(vertical = 2.dp),
-                contentScale = androidx.compose.ui.layout.ContentScale.Fit
-            )
-        }
-
         }
 
         // کارت سؤالات پرتکرار و میانبرهای دو ستونه
@@ -9946,6 +9972,56 @@ private fun SmartSupportScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+
+        // امکانات پشتیبانی مطابق چیدمان تصویر مرجع
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = supportSurface),
+            border = BorderStroke(1.dp, supportBorder),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Text("امکانات پشتیبانی", color = supportText, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.width(5.dp).height(25.dp).clip(CircleShape).background(supportGreen))
+                }
+                val supportActions = listOf(
+                    Triple("سؤالات متداول", Icons.Default.MenuBook, "faq"),
+                    Triple("آموزش استفاده از برنامه", Icons.Default.PlayCircle, "guide"),
+                    Triple("تماس با پشتیبانی", Icons.Default.Call, "contact"),
+                    Triple("ارسال تیکت پشتیبانی", Icons.Default.Mail, "ticket")
+                )
+                supportActions.forEachIndexed { index, item ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                when (item.third) {
+                                    "faq" -> showFaq = true
+                                    "guide" -> sendQuestion("راهنمای استفاده از برنامه را مرحله‌به‌مرحله توضیح بده")
+                                    "contact" -> Toast.makeText(context, "پشتیبانی تلفنی در این نسخه فعال نیست؛ از پاسخگوی آفلاین استفاده کنید.", Toast.LENGTH_LONG).show()
+                                    "ticket" -> Toast.makeText(context, "ارسال تیکت در این نسخه فعال نیست؛ لطفاً سؤال را در پاسخگوی آفلاین بنویسید.", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                            .padding(horizontal = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = supportMutedText, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.weight(1f))
+                        Text(item.first, color = supportText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.width(12.dp))
+                        Icon(item.second, contentDescription = null, tint = supportGreen, modifier = Modifier.size(23.dp))
+                    }
+                    if (index != supportActions.lastIndex) HorizontalDivider(color = supportBorder.copy(alpha = 0.65f))
                 }
             }
         }
