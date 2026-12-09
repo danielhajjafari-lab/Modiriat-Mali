@@ -37,8 +37,8 @@ class FinanceDbTransactionTest {
         assertTrue(!db.addBudgetAlert(50, "صدا", 0, true))
         assertTrue(!db.addBudgetAlert(50, "صدا", 61, true))
 
-        assertTrue(db.addBudgetAlert(75, "بی‌صدا", 5, true))
-        val alert = db.getBudgetAlerts().single()
+        assertTrue(db.addBudgetAlert(65, "بی‌صدا", 5, true))
+        val alert = db.getBudgetAlerts().first { it.percentage == 65 }
         assertEquals("بی‌صدا", alert.alertType)
         assertTrue(!alert.vibration)
         assertEquals(5, alert.durationSeconds)
@@ -46,13 +46,13 @@ class FinanceDbTransactionTest {
 
     @Test
     fun budgetAlertUpdateRejectsInvalidValuesWithoutChangingSavedAlert() {
-        assertTrue(db.addBudgetAlert(50, "صدا", 5, true))
-        val original = db.getBudgetAlerts().single()
+        assertTrue(db.addBudgetAlert(66, "صدا", 5, true))
+        val original = db.getBudgetAlerts().first { it.percentage == 66 }
 
         assertTrue(!db.updateBudgetAlert(original.copy(alertType = "نامعتبر")))
         assertTrue(!db.updateBudgetAlert(original.copy(durationSeconds = 90)))
 
-        val unchanged = db.getBudgetAlerts().single()
+        val unchanged = db.getBudgetAlerts().first { it.id == original.id }
         assertEquals(original.alertType, unchanged.alertType)
         assertEquals(original.durationSeconds, unchanged.durationSeconds)
         assertEquals(original.vibration, unchanged.vibration)
@@ -368,10 +368,11 @@ class FinanceDbTransactionTest {
     fun budgetAlertsValidateThresholdsAndTrackDailyTrigger() {
         assertTrue(!db.addBudgetAlert(0))
         assertTrue(!db.addBudgetAlert(101))
-        assertTrue(db.addBudgetAlert(60, alertType = "بی‌صدا", durationSeconds = 0))
+        assertTrue(!db.addBudgetAlert(60, alertType = "بی‌صدا", durationSeconds = 0))
+        assertTrue(db.addBudgetAlert(60, alertType = "بی‌صدا", durationSeconds = 5))
 
         val added = db.getBudgetAlerts().first { it.percentage == 60 }
-        assertEquals(1, added.durationSeconds)
+        assertEquals(5, added.durationSeconds)
         assertTrue(added.enabled)
 
         assertTrue(db.getBudgetAlertsForPercentage(60, "1405/09/13").any { it.id == added.id })
