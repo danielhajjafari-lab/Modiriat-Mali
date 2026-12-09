@@ -111,7 +111,12 @@ object BankSmsParser {
         unit: String
     ): Long? {
         val result = when (unit) {
-            "ریال" -> amount / 10L
+            // از بریدن رقم‌های ریالی جلوگیری می‌کنیم؛ تبدیل فقط وقتی دقیق است
+            // که مبلغ ریالی مضرب ۱۰ باشد.
+            "ریال" -> {
+                if (amount % 10L != 0L) return null
+                amount / 10L
+            }
             "تومان" -> amount
             else -> return null
         }
