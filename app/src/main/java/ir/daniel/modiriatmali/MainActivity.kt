@@ -4420,9 +4420,25 @@ colors = FilterChipDefaults.filterChipColors(
                     }
                     if (usage > 0) {
                         Text(
-                            "${NumberFormat.getInstance(Locale("fa", "IR")).format(amount)} تومان",
-                            color =LocalFinanceTextColor.current,
+                            "${NumberFormat.getInstance(Locale("fa", "IR")).format(amount)} تومان گردش مالی",
+                            color = financeThemeTextSecondary(activeTheme),
                             fontSize = 12.sp
+                        )
+                        val usageMaximum = categoryUsage.values.maxOfOrNull { it.first } ?: 0
+                        val usageShare = if (usageMaximum > 0) {
+                            usage.toFloat() / usageMaximum.toFloat()
+                        } else 0f
+                        LinearProgressIndicator(
+                            progress = { usageShare.coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(6.dp),
+                            color = activeTheme.primary,
+                            trackColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.14f)
+                        )
+                    } else {
+                        Text(
+                            "هنوز تراکنشی با این دسته ثبت نشده",
+                            color = financeThemeTextSecondary(activeTheme),
+                            fontSize = 11.sp
                         )
                     }
                 }
@@ -4501,8 +4517,18 @@ private fun AdvancedTransactionSearch(
     var selectedType by remember { mutableStateOf("همه") }
     var selectedPeriod by remember { mutableStateOf("همه زمان‌ها") }
     var selectedSort by remember { mutableStateOf("جدیدترین") }
-    val todayForSearch = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR")).format(Date())
+    val searchDateFormatter = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
+    val todayForSearch = searchDateFormatter.format(Date())
     val currentMonthForSearch = todayForSearch.substringBeforeLast("/")
+    val weekStartCalendar = Calendar.getInstance().apply {
+        firstDayOfWeek = Calendar.SATURDAY
+        set(Calendar.DAY_OF_WEEK, Calendar.SATURDAY)
+    }
+    val weekStartForSearch = searchDateFormatter.format(weekStartCalendar.time)
+    val weekEndCalendar = (weekStartCalendar.clone() as Calendar).apply {
+        add(Calendar.DAY_OF_YEAR, 6)
+    }
+    val weekEndForSearch = searchDateFormatter.format(weekEndCalendar.time)
 
     val filtered = transactions.filter { item ->
         val query = searchText.trim()
@@ -4528,8 +4554,10 @@ private fun AdvancedTransactionSearch(
 
         val matchesDate =
             dateQuery.isBlank() || item.date.contains(dateQuery)
+        val itemDate = item.date.take(10)
         val matchesPeriod = when (selectedPeriod) {
             "امروز" -> item.date.startsWith(todayForSearch)
+            "هفته جاری" -> itemDate >= weekStartForSearch && itemDate <= weekEndForSearch
             "ماه جاری" -> item.date.startsWith(currentMonthForSearch)
             else -> true
         }
@@ -4654,7 +4682,7 @@ private fun AdvancedTransactionSearch(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            listOf("همه زمان‌ها", "امروز", "ماه جاری").forEach { period ->
+            listOf("همه زمان‌ها", "امروز", "هفته جاری", "ماه جاری").forEach { period ->
                 FilterChip(
                     selected = selectedPeriod == period,
                     onClick = { selectedPeriod = period },
@@ -5406,15 +5434,34 @@ private fun BudgetAlertsScreen(
                     colors = fieldColors
                 )
 
-                OutlinedTextField(
-                    value = alertType,
-                    onValueChange = { alertType = it },
-                    label = { Text("نوع هشدار") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 16),
-                    singleLine = true,
-                    colors = fieldColors
+                Text(
+                    "نوع هشدار",
+                    color = financeThemeTextPrimary(activeTheme),
+                    fontWeight = FontWeight.SemiBold
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    listOf("صدا", "لرزش", "بی‌صدا", "تماس‌مانند").forEach { option ->
+                        FilterChip(
+                            selected = alertType == option,
+                            onClick = {
+                                alertType = option
+                                if (option == "بی‌صدا") vibration = false
+                                if (option == "لرزش") vibration = true
+                            },
+                            label = { Text(option) },
+                            shape = RoundedCornerShape(13.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = activeTheme.primary,
+                                selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                                containerColor = activeTheme.surface,
+                                labelColor = financeThemeTextSecondary(activeTheme)
+                            )
+                        )
+                    }
+                }
 
                 OutlinedTextField(
                     value = durationText,
@@ -5453,14 +5500,14 @@ private fun BudgetAlertsScreen(
 
                         if (percentage == null || percentage !in 1..100) {
                             message = "درصد باید بین ۱ تا ۱۰۰ باشد."
-                        } else if (alertType.isBlank()) {
-                            message = "نوع هشدار را وارد کن."
+                        } else if (duration !in 1..60) {
+                            message = "مدت هشدار باید بین ۱ تا ۶۰ ثانیه باشد."
                         } else {
                             val added = db.addBudgetAlert(
                                 percentage = percentage,
-                                alertType = alertType.trim(),
-                                durationSeconds = duration.coerceAtLeast(1),
-                                vibration = vibration
+                                alertType = alertType,
+                                durationSeconds = if (alertType == "بی‌صدا" || alertType == "لرزش") 1 else duration,
+                                vibration = vibration || alertType == "لرزش"
                             )
 
                             message = if (added) {
