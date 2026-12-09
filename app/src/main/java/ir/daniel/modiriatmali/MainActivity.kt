@@ -10008,8 +10008,9 @@ private fun SmartSupportScreen(
                                 when (item.third) {
                                     "faq" -> showFaq = true
                                     "guide" -> sendQuestion("راهنمای استفاده از برنامه را مرحله‌به‌مرحله توضیح بده")
-                                    "contact" -> Toast.makeText(context, "پشتیبانی تلفنی در این نسخه فعال نیست؛ از پاسخگوی آفلاین استفاده کنید.", Toast.LENGTH_LONG).show()
-                                    "ticket" -> Toast.makeText(context, "ارسال تیکت در این نسخه فعال نیست؛ لطفاً سؤال را در پاسخگوی آفلاین بنویسید.", Toast.LENGTH_LONG).show()
+                                    // این دو ردیف صرفاً تزئینی‌اند؛ هیچ شماره، نشانی یا اطلاعات شخصی دریافت یا ذخیره نمی‌شود.
+                                    "contact" -> Toast.makeText(context, "این گزینه صرفاً نمایشی است و اطلاعات تماسی ثبت نمی‌کند.", Toast.LENGTH_SHORT).show()
+                                    "ticket" -> Toast.makeText(context, "این گزینه نمایشی است؛ برای راهنمایی از پاسخگوی آفلاین استفاده کنید.", Toast.LENGTH_SHORT).show()
                                 }
                             }
                             .padding(horizontal = 5.dp),
