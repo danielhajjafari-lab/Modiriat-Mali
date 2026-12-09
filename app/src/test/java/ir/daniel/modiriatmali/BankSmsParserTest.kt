@@ -89,6 +89,40 @@ class BankSmsParserTest {
         assertNull(parsed)
     }
 
+
+    @Test
+    fun explicitTomanInSmsOverridesRialRuleUnit() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "واریز مبلغ: ۱۲۳۴۵ تومان",
+            rules = listOf(rule(unit = "ریال"))
+        )
+
+        assertEquals(12345L, parsed?.amountToman)
+    }
+
+    @Test
+    fun explicitRialInSmsOverridesTomanRuleUnit() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "واریز مبلغ: ۱۲۳۴۵۰ ریال",
+            rules = listOf(rule(unit = "تومان"))
+        )
+
+        assertEquals(12345L, parsed?.amountToman)
+    }
+
+    @Test
+    fun rejectsSmsThatExplicitlyContainsBothRialAndTomanUnits() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "واریز مبلغ: ۱۲۳۴۵ تومان معادل ۱۲۳۴۵۰ ریال",
+            rules = listOf(rule(unit = "تومان"))
+        )
+
+        assertNull(parsed)
+    }
+
     @Test
     fun rejectsUnknownCurrencyUnit() {
         val parsed = BankSmsParser.parse(
