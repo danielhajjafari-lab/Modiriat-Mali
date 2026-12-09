@@ -32,6 +32,33 @@ class FinanceDbTransactionTest {
 
 
     @Test
+    fun budgetAlertsRejectInvalidTypesAndDurationsAndSilentNeverVibrates() {
+        assertTrue(!db.addBudgetAlert(50, "نوع ناشناخته", 5, true))
+        assertTrue(!db.addBudgetAlert(50, "صدا", 0, true))
+        assertTrue(!db.addBudgetAlert(50, "صدا", 61, true))
+
+        assertTrue(db.addBudgetAlert(75, "بی‌صدا", 5, true))
+        val alert = db.getBudgetAlerts().single()
+        assertEquals("بی‌صدا", alert.alertType)
+        assertTrue(!alert.vibration)
+        assertEquals(5, alert.durationSeconds)
+    }
+
+    @Test
+    fun budgetAlertUpdateRejectsInvalidValuesWithoutChangingSavedAlert() {
+        assertTrue(db.addBudgetAlert(50, "صدا", 5, true))
+        val original = db.getBudgetAlerts().single()
+
+        assertTrue(!db.updateBudgetAlert(original.copy(alertType = "نامعتبر")))
+        assertTrue(!db.updateBudgetAlert(original.copy(durationSeconds = 90)))
+
+        val unchanged = db.getBudgetAlerts().single()
+        assertEquals(original.alertType, unchanged.alertType)
+        assertEquals(original.durationSeconds, unchanged.durationSeconds)
+        assertEquals(original.vibration, unchanged.vibration)
+    }
+
+    @Test
     fun invalidTransactionsAreRejectedAtDatabaseBoundary() {
         db.add("هزینه", 0L, "خوراک", "مبلغ صفر")
         db.add("درآمد", -500L, "حقوق", "مبلغ منفی")
