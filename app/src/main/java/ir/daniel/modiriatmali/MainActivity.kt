@@ -3295,7 +3295,6 @@ ModalNavigationDrawer(
                         }
                     }
                 } else if (page == "ثبت درآمد" || page == "ثبت هزینه") {
-                    Text(page, color =LocalFinanceTextColor.current, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     TransactionForm(
     page = page,
     categories = db.getCategories(
@@ -3317,9 +3316,6 @@ refresh++
     navigateTo("خانه")
 })
                 } else {
-                   if (page != "پشتیبانی هوشمند") {
-                       Text(page, color =LocalFinanceTextColor.current, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                   }
                     when (page) {
                         "گزارش‌ها و PDF" -> {
     ReportScreen(
@@ -8988,13 +8984,6 @@ private fun BackupScreen(
              .padding(backupPadding),
         verticalArrangement = Arrangement.spacedBy(backupSpacing)
     ) {
-        Text(
-            "پشتیبان‌گیری اطلاعات",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color =LocalFinanceTextColor.current
-        )
-
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -9147,23 +9136,23 @@ private fun createFinanceBackup(
     preferences: android.content.SharedPreferences,
     uri: Uri
 ) {
-    val databaseFile = context.getDatabasePath("finance.db")
+    val database = db.writableDatabase
+    val databaseFile = File(database.path)
 
-    db.writableDatabase.rawQuery(
-    "PRAGMA wal_checkpoint(FULL)",
-    null
-).use { cursor ->
-    cursor.moveToFirst()
+    // WAL را پیش از کپی به فایل اصلی منتقل می‌کنیم تا نسخه پشتیبان ناقص نباشد.
+    database.rawQuery("PRAGMA wal_checkpoint(FULL)", null).use { cursor ->
+        if (!cursor.moveToFirst() || cursor.getInt(0) != 0) {
+            throw Exception("همگام‌سازی اطلاعات پایگاه داده انجام نشد؛ دوباره تلاش کن.")
+        }
     }
-    db.close()
 
+    db.close()
     try {
-        if (!databaseFile.exists() || databaseFile.length() == 0L) {
-            throw Exception("فایل اطلاعات برنامه پیدا نشد.")
+        if (!databaseFile.exists() || databaseFile.length() < 100L) {
+            throw Exception("فایل اصلی اطلاعات برنامه پیدا نشد یا خالی است.")
         }
 
         val settings = Properties()
-
         preferences.all.forEach { (key, value) ->
             when (value) {
                 is String -> settings.setProperty(key, "S|$value")
@@ -9174,16 +9163,13 @@ private fun createFinanceBackup(
             }
         }
 
-        val output = context.contentResolver.openOutputStream(uri)
-            ?: throw Exception("فایل قابل ذخیره نیست.")
-
-        ZipOutputStream(output).use { zip ->
+        // ابتدا ZIP کامل در حافظه ساخته و اعتبارسنجی می‌شود؛ سپس روی مقصد نوشته می‌شود.
+        val archiveBuffer = java.io.ByteArrayOutputStream()
+        ZipOutputStream(archiveBuffer).use { zip ->
             zip.putNextEntry(ZipEntry("finance.db"))
-
             FileInputStream(databaseFile).use { input ->
                 input.copyTo(zip)
             }
-
             zip.closeEntry()
 
             zip.putNextEntry(ZipEntry("settings.properties"))
@@ -9195,13 +9181,60 @@ private fun createFinanceBackup(
                 setProperty("app", "مدیریت مالی")
                 setProperty("createdAt", System.currentTimeMillis().toString())
                 setProperty("database", "finance.db")
+                setProperty("databaseBytes", databaseFile.length().toString())
+                setProperty("settingsCount", settings.size().toString())
             }
             zip.putNextEntry(ZipEntry("backup-info.properties"))
             backupInfo.store(zip, "Finance App Backup Information")
             zip.closeEntry()
         }
+
+        val archiveBytes = archiveBuffer.toByteArray()
+        if (archiveBytes.isEmpty()) {
+            throw Exception("ساخت فایل فشرده ناموفق بود.")
+        }
+
+        var hasDatabaseEntry = false
+        var hasSettingsEntry = false
+        ZipInputStream(java.io.ByteArrayInputStream(archiveBytes)).use { checkZip ->
+            var entry = checkZip.nextEntry
+            while (entry != null) {
+                when (entry.name) {
+                    "finance.db" -> {
+                        val header = ByteArray(16)
+                        val count = checkZip.read(header)
+                        val sqliteHeader = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
+                        if (count < sqliteHeader.size ||
+                            !header.copyOfRange(0, sqliteHeader.size).contentEquals(sqliteHeader)
+                        ) {
+                            throw Exception("اطلاعات پایگاه داده برای پشتیبان‌گیری معتبر نیست.")
+                        }
+                        hasDatabaseEntry = true
+                    }
+                    "settings.properties" -> hasSettingsEntry = true
+                }
+                checkZip.closeEntry()
+                entry = checkZip.nextEntry
+            }
+        }
+        if (!hasDatabaseEntry || !hasSettingsEntry) {
+            throw Exception("فایل پشتیبان کامل ساخته نشد.")
+        }
+
+        val output = context.contentResolver.openOutputStream(uri, "wt")
+            ?: context.contentResolver.openOutputStream(uri, "w")
+            ?: throw Exception("امکان نوشتن فایل در محل انتخاب‌شده وجود ندارد.")
+        output.use {
+            it.write(archiveBytes)
+            it.flush()
+        }
+
+        if (archiveBytes.size < databaseFile.length()) {
+            throw Exception("حجم فایل ذخیره‌شده کمتر از اطلاعات اصلی است.")
+        }
     } finally {
-        db.writableDatabase
+        // FinanceDb در ادامه اجرای برنامه نیز قابل استفاده باقی می‌ماند.
+        runCatching { db.writableDatabase }
     }
 }
 
@@ -9334,9 +9367,9 @@ if (!hasTransactionsTable) {
     throw Exception("ساختار فایل پشتیبان معتبر نیست.")
 }
 
-if (!settingsFound || settings.isEmpty) {
+if (!settingsFound) {
     tempDatabase.delete()
-    throw Exception("تنظیمات داخل فایل پشتیبان پیدا نشد.")
+    throw Exception("بخش تنظیمات داخل فایل پشتیبان پیدا نشد.")
 }
 
 // تنظیمات را پیش از جایگزینی پایگاه داده اعتبارسنجی می‌کنیم تا فایل
@@ -9888,40 +9921,6 @@ private fun SmartSupportScreen(
                 .padding(horizontal = 14.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-        // سربرگ یکپارچه؛ عنوان فقط یک‌بار نمایش داده می‌شود
-        Row(
-            modifier = Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Default.Info,
-                contentDescription = "اطلاعات پشتیبانی",
-                tint = supportDarkGreen,
-                modifier = Modifier.size(36.dp)
-            )
-            Spacer(Modifier.weight(1f))
-            Box(Modifier.size(11.dp).background(supportGreen, CircleShape))
-            Spacer(Modifier.width(9.dp))
-            Text(
-                "پشتیبانی هوشمند",
-                color = supportText,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-            Spacer(Modifier.width(8.dp))
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(42.dp).background(supportAccentSoft, CircleShape)
-            ) {
-                Icon(
-                    Icons.Default.ArrowBack,
-                    contentDescription = "بازگشت",
-                    tint = supportText,
-                    modifier = Modifier.size(23.dp)
-                )
-            }
-        }
-
         // کارت سؤالات پرتکرار و میانبرهای دو ستونه
         Card(
             modifier = Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(26.dp)).animateContentSize(),
