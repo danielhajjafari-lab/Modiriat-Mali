@@ -7367,9 +7367,8 @@ private fun FinanceCalculator(
                                 dragThreshold
                             )
                             settleHandle(releaseOffset)
-                        } else {
-                            historyStage = CalculatorPanelMotion.nextTapStage(latestHistoryStage)
                         }
+                        // لمس ساده هیچ کاری انجام نمی‌دهد؛ تغییر حالت فقط با کشیدن واقعی دستگیره است.
                     }
                 },
             contentAlignment = Alignment.Center
