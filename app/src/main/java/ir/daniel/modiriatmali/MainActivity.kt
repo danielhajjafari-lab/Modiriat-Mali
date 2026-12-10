@@ -7260,7 +7260,9 @@ private fun FinanceCalculator(
             closedTargetHeightPx,
             maxPanelHeightPx
         )
-        val panelHeight = remember(density) { Animatable(closedPanelHeightPx) }
+        var panelHeightPx by remember(density) {
+            mutableStateOf(closedPanelHeightPx)
+        }
 
         LaunchedEffect(
             historyStage,
@@ -7275,14 +7277,19 @@ private fun FinanceCalculator(
                     CalculatorPanelMotion.PREVIEW -> previewTargetHeightPx
                     else -> maxPanelHeightPx
                 }
-                panelHeight.animateTo(
+                val heightAnimation = Animatable(panelHeightPx)
+                heightAnimation.animateTo(
                     targetHeight,
                     animationSpec = tween(360, easing = FastOutSlowInEasing)
-                )
+                ) {
+                    if (!isHandleDragging) {
+                        panelHeightPx = value
+                    }
+                }
             }
         }
 
-        val panelHeightDp = with(density) { panelHeight.value.toDp() }
+        val panelHeightDp = with(density) { panelHeightPx.toDp() }
 
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -7368,7 +7375,7 @@ private fun FinanceCalculator(
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val startStage = latestHistoryStage
-                        var dragStartHeight = panelHeight.value
+                        var dragStartHeight = panelHeightPx
                         var totalDrag = 0f
                         var lastY = down.position.y
                         var dragging = false
@@ -7390,8 +7397,7 @@ private fun FinanceCalculator(
                                         totalDrag < -viewConfiguration.touchSlop)
                                 ) {
                                     dragging = true
-                                    panelHeight.stop()
-                                    dragStartHeight = panelHeight.value
+                                    dragStartHeight = panelHeightPx
                                     dragStartStage = startStage
                                     isHandleDragging = true
                                     handleDragOffset = 0f
@@ -7404,11 +7410,9 @@ private fun FinanceCalculator(
                                         dragThreshold,
                                         maxStages = 2.15f
                                     )
-                                    panelHeight.snapTo(
-                                        (dragStartHeight + totalDrag).coerceIn(
-                                            closedTargetHeightPx,
-                                            maxDragPanelHeightPx
-                                        )
+                                    panelHeightPx = (dragStartHeight + totalDrag).coerceIn(
+                                        closedTargetHeightPx,
+                                        maxDragPanelHeightPx
                                     )
                                 }
                             } else {
