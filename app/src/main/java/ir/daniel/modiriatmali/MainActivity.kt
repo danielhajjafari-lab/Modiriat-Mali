@@ -6933,7 +6933,7 @@ private fun FinanceCalculator(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(
-                        if (compact) Modifier.heightIn(max = 148.dp)
+                        if (compact) Modifier.heightIn(min = 76.dp, max = 148.dp)
                         else Modifier.weight(1f)
                     )
                     .verticalScroll(rememberScrollState())
@@ -6949,7 +6949,13 @@ private fun FinanceCalculator(
                         textAlign = TextAlign.Center
                     )
                 } else {
-                    val visibleHistory = if (compact) calculationHistory.take(1) else calculationHistory
+                    // PREVIEW must always show the newest calculation only.
+                    // New calculations are inserted at index 0, so firstOrNull is the latest.
+                    val visibleHistory = if (compact) {
+                        calculationHistory.firstOrNull()?.let(::listOf).orEmpty()
+                    } else {
+                        calculationHistory
+                    }
                     visibleHistory.forEachIndexed { index, item ->
                         Row(
                             modifier = Modifier
