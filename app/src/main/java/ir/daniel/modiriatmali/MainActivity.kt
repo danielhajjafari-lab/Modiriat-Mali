@@ -7445,7 +7445,6 @@ private fun FinanceCalculator(
         }
 
             }
-        }
 
         if (
             isHandleDragging ||
