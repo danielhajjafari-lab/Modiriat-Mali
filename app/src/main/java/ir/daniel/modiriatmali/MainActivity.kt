@@ -4487,7 +4487,7 @@ private fun CategoryManager(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Box(Modifier.size(9.dp).clip(CircleShape).background(chartColors[index % chartColors.size]))
                                 Text(entry.key, modifier = Modifier.weight(1f), color = financeThemeTextPrimary(activeTheme), fontSize = 11.sp, maxLines = 1)
-                                Text("\${(entry.value.second.toDouble() / chartTotal * 100).toInt()}٪", color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
+                                Text("${(entry.value.second.toDouble() / chartTotal * 100).toInt()}٪", color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
                             }
                         }
                     }
@@ -5655,15 +5655,16 @@ private fun BudgetScreen(
                             strokeWidth = 10.dp
                         )
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("\${(progress * 100).toInt()}٪", color = financeThemeTextPrimary(activeTheme), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("${(progress * 100).toInt()}٪", color = financeThemeTextPrimary(activeTheme), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                             Text("مصرف‌شده", color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
                         }
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("بودجه روزانه", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
                         Text(if (dailyLimit > 0) displayMoney(dailyLimit) else "تعیین نشده", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
-                        Text("هزینه امروز: \${displayMoney(todayExpenses)}", color = financeThemeTextPrimary(activeTheme), fontSize = 12.sp)
-                        Text("باقی‌مانده: \${if (dailyLimit > 0) displayMoney(remaining) else "—"}", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                        Text("هزینه امروز: ${displayMoney(todayExpenses)}", color = financeThemeTextPrimary(activeTheme), fontSize = 12.sp)
+                        val remainingLabel = if (dailyLimit > 0) displayMoney(remaining) else "—"
+                        Text("باقی‌مانده: $remainingLabel", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
                     }
                 }
 
@@ -8558,15 +8559,15 @@ private fun SavingsScreen(
                             strokeWidth = 10.dp
                         )
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("\${(overallProgress * 100).toInt()}٪", color = financeThemeTextPrimary(activeTheme), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("${(overallProgress * 100).toInt()}٪", color = financeThemeTextPrimary(activeTheme), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                             Text("تکمیل‌شده", color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
                         }
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("بودجه هدف‌ها", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
                         Text(displayMoney(totalGoalTarget), color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
-                        Text("پس‌اندازشده: \${displayMoney(totalGoalSaved)}", color = financeThemeTextPrimary(activeTheme), fontSize = 12.sp)
-                        Text("باقی‌مانده: \${displayMoney(totalGoalRemaining)}", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                        Text("پس‌اندازشده: ${displayMoney(totalGoalSaved)}", color = financeThemeTextPrimary(activeTheme), fontSize = 12.sp)
+                        Text("باقی‌مانده: ${displayMoney(totalGoalRemaining)}", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
                     }
                 }
             }
