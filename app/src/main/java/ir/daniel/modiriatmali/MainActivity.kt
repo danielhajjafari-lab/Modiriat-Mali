@@ -6759,6 +6759,13 @@ private fun FinanceCalculator(
     var pendingOperator by remember { mutableStateOf<String?>(null) }
     var startNewNumber by remember { mutableStateOf(false) }
 
+    // وضعیت نمایشی هم‌زمان با حرکت دستگیره تغییر می‌کند؛ مرحله نهایی هنگام رهاکردن ثبت می‌شود.
+    val visualHistoryStage = if (isHandleDragging) {
+        CalculatorPanelMotion.stageAfterDrag(latestHistoryStage, handleDragOffset, dragThreshold)
+    } else {
+        historyStage
+    }
+
     // حافظه عددی قدیمی دیگر استفاده نمی‌شود؛ فقط تاریخچه محاسبات باقی می‌ماند.
     LaunchedEffect(Unit) {
         calculatorPrefs.edit().remove("memory_value").apply()
@@ -7016,7 +7023,7 @@ private fun FinanceCalculator(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.weight(1f) else Modifier.wrapContentHeight())
+                .then(if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) Modifier.weight(1f) else Modifier.wrapContentHeight())
                 .animateContentSize(
                     animationSpec = tween(460, easing = FastOutSlowInEasing)
                 ),
@@ -7026,21 +7033,21 @@ private fun FinanceCalculator(
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
-                modifier = if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+                modifier = if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
             ) {
-                if (CalculatorPanelMotion.showsHistory(historyStage)) {
+                if (CalculatorPanelMotion.showsHistory(visualHistoryStage)) {
                     // تاریخچه و نمایشگر در یک کارت واحد و بدون خط جداکننده
                     historyPanel(
-                        modifier = if (CalculatorPanelMotion.fillsHistoryPanel(historyStage)) Modifier.weight(1f) else Modifier,
-                        compact = CalculatorPanelMotion.isCompactHistory(historyStage)
+                        modifier = if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) Modifier.weight(1f) else Modifier,
+                        compact = CalculatorPanelMotion.isCompactHistory(visualHistoryStage)
                     )
                 }
 
-                if (CalculatorPanelMotion.showsDisplay(historyStage)) {
+                if (CalculatorPanelMotion.showsDisplay(visualHistoryStage)) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = if (historyStage == CalculatorPanelMotion.CLOSED) 132.dp else 112.dp)
+                            .heightIn(min = if (visualHistoryStage == CalculatorPanelMotion.CLOSED) 132.dp else 112.dp)
                             .background(
                                 if (activeTheme.id == "light") Color(0xFFFCFDFC)
                                 else Color(0xFF171B19),
@@ -7162,8 +7169,8 @@ private fun FinanceCalculator(
         }
 
         AnimatedVisibility(
-            visible = CalculatorPanelMotion.showsKeypad(historyStage),
-            modifier = if (CalculatorPanelMotion.showsKeypad(historyStage)) {
+            visible = CalculatorPanelMotion.showsKeypad(visualHistoryStage),
+            modifier = if (CalculatorPanelMotion.showsKeypad(visualHistoryStage)) {
                 Modifier.weight(1f)
             } else {
                 Modifier
