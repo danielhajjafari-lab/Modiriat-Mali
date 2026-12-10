@@ -10046,7 +10046,6 @@ private fun SmartSupportScreen(
         ) {
         if (supportMode == "landing") {
         // کارت خوشامدگویی با تصویر ربات و متن هم‌راستا با مرجع
-        {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -10089,7 +10088,6 @@ private fun SmartSupportScreen(
                     )
                 }
             }
-        }
 
         // انتخاب شیوه پاسخگویی
         Row(
