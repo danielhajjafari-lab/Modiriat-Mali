@@ -4823,27 +4823,6 @@ private fun AdvancedTransactionSearch(
     Column(
         verticalArrangement = Arrangement.spacedBy(searchSpacing)
     ) {
-        OutlinedTextField(
-                    shape = RoundedCornerShape(16.dp),
-            value = searchText,
-            onValueChange = { searchText = it },
-            label = {
-                Text(
-                    "جست‌وجو در مبلغ، توضیحات و دسته",
-                    color =LocalFinanceTextColor.current
-                )
-            },
-            modifier = Modifier.fillMaxWidth().padding(bottom = searchSpacing - 4.dp),
-            singleLine = true,
-            colors = fieldColors
-        )
-
-        Text(
-            "نوع تراکنش",
-            color =LocalFinanceTextColor.current,
-            fontWeight = FontWeight.Bold
-        )
-
         Row(
             horizontalArrangement = Arrangement.spacedBy((searchSpacing - 4.dp).coerceAtLeast(4.dp))
         ) {
@@ -4867,6 +4846,22 @@ private fun AdvancedTransactionSearch(
                 }
             }
         }
+
+
+        OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
+            value = searchText,
+            onValueChange = { searchText = it },
+            label = {
+                Text(
+                    "جست‌وجو در مبلغ، توضیحات و دسته",
+                    color =LocalFinanceTextColor.current
+                )
+            },
+            modifier = Modifier.fillMaxWidth().padding(bottom = searchSpacing - 4.dp),
+            singleLine = true,
+            colors = fieldColors
+        )
 
         val activeFilterCount = listOf(
             categoryText.isNotBlank(),
