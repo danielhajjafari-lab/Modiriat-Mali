@@ -7447,15 +7447,12 @@ private fun FinanceCalculator(
             }
         }
 
-        AnimatedVisibility(
-            visible = isHandleDragging ||
-                CalculatorPanelMotion.showsKeypad(visualHistoryStage),
-            modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
-            enter = fadeIn(animationSpec = tween(90)),
-                    exit = fadeOut(animationSpec = tween(90))
+        if (
+            isHandleDragging ||
+            CalculatorPanelMotion.showsKeypad(visualHistoryStage)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
             ) {
                 rows.forEach { row ->
