@@ -7363,17 +7363,11 @@ private fun FinanceCalculator(
                         )
                     }
                 }
-            }
-        }
-
-        // دستگیره تنها کنترل سه مرحله است؛ هیچ نوشته یا دکمه حافظه‌ای ندارد.
+        // دستگیره بخشی از کارت نمایشگر/حافظه است و با همان کارت حرکت می‌کند.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
-                .graphicsLayer {
-                    translationY = if (isHandleDragging) handleDragOffset else handleOffset.value
-                }
                 .clip(RoundedCornerShape(24.dp))
                 .background(
                     if (activeTheme.id == "light") Color(0xFFF1F5F3)
@@ -7441,6 +7435,9 @@ private fun FinanceCalculator(
                     .height(7.dp)
                     .background(activeTheme.primary, RoundedCornerShape(50))
             )
+        }
+
+            }
         }
 
         AnimatedVisibility(
