@@ -9189,7 +9189,7 @@ private fun createFinanceBackup(
                 setProperty("createdAt", System.currentTimeMillis().toString())
                 setProperty("database", "finance.db")
                 setProperty("databaseBytes", databaseFile.length().toString())
-                setProperty("settingsCount", settings.size().toString())
+                setProperty("settingsCount", settings.stringPropertyNames().size.toString())
             }
             zip.putNextEntry(ZipEntry("backup-info.properties"))
             backupInfo.store(zip, "Finance App Backup Information")
