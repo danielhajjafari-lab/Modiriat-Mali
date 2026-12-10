@@ -1,7 +1,5 @@
 package ir.daniel.modiriatmali
 
-import kotlin.math.roundToInt
-
 /**
  * Deterministic three-stage motion rules for the calculator history drawer.
  * Positive drag distance means the finger moves down and opens the history.
@@ -23,7 +21,10 @@ internal object CalculatorPanelMotion {
         if (!distancePx.isFinite() || !thresholdPx.isFinite() || thresholdPx <= 0f) {
             return 0
         }
-        return (distancePx / thresholdPx).roundToInt()
+        // Only a complete threshold crossing advances one stage.
+        // toInt() truncates toward zero, so +63px and -63px remain within
+        // the current stage instead of switching at half the threshold.
+        return (distancePx / thresholdPx).toInt()
     }
 
     fun stageAfterDrag(
