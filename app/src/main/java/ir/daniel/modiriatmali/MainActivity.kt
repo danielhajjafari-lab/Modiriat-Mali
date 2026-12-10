@@ -10032,6 +10032,11 @@ private fun SmartSupportScreen(
     }
     val messageScrollState = rememberScrollState()
 
+    BackHandler(enabled = supportMode == "chat") {
+        supportMode = "landing"
+        showFaq = true
+    }
+
     LaunchedEffect(messages.size) {
         val saved = org.json.JSONArray()
         messages.forEach { (question, answer) ->
@@ -10379,7 +10384,7 @@ private fun SmartSupportScreen(
                 },
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = supportSurface),
-                border = BorderStroke(1.dp, supportBorder),
+                border = BorderStroke(1.5.dp, supportGreen),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
