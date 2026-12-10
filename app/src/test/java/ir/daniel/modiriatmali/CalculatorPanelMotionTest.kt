@@ -45,6 +45,16 @@ class CalculatorPanelMotionTest {
     }
 
     @Test
+    fun dragMustCrossTheEntireThresholdBeforeChangingStage() {
+        assertEquals(0, CalculatorPanelMotion.dragSteps(31.9f, 64f))
+        assertEquals(0, CalculatorPanelMotion.dragSteps(-31.9f, 64f))
+        assertEquals(0, CalculatorPanelMotion.dragSteps(63.9f, 64f))
+        assertEquals(0, CalculatorPanelMotion.dragSteps(-63.9f, 64f))
+        assertEquals(1, CalculatorPanelMotion.dragSteps(64f, 64f))
+        assertEquals(-1, CalculatorPanelMotion.dragSteps(-64f, 64f))
+    }
+
+    @Test
     fun stageNeverMovesOutsideItsThreeValidValues() {
         assertEquals(0, CalculatorPanelMotion.stageAfterDrag(0, -400f, 64f))
         assertEquals(2, CalculatorPanelMotion.stageAfterDrag(2, 400f, 64f))
