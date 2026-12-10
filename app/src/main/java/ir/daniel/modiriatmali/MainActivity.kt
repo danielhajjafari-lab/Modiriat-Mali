@@ -7251,9 +7251,9 @@ private fun FinanceCalculator(
             .fillMaxSize()
             .padding(calculatorOuterPadding)
     ) {
-        val maxPanelHeightPx = (
-            with(density) { maxHeight.toPx() } -
-                with(density) { calculatorSpacing.toPx() }
+        val maxPanelHeightPx = with(density) { maxHeight.toPx() }
+        val maxDragPanelHeightPx = (
+            maxPanelHeightPx - with(density) { calculatorSpacing.toPx() }
         ).coerceAtLeast(closedPanelHeightPx)
         val closedTargetHeightPx = closedPanelHeightPx.coerceAtMost(maxPanelHeightPx)
         val previewTargetHeightPx = previewPanelHeightPx.coerceIn(
@@ -7262,7 +7262,13 @@ private fun FinanceCalculator(
         )
         val panelHeight = remember(density) { Animatable(closedPanelHeightPx) }
 
-        LaunchedEffect(historyStage, isHandleDragging, maxPanelHeightPx) {
+        LaunchedEffect(
+            historyStage,
+            isHandleDragging,
+            closedTargetHeightPx,
+            previewTargetHeightPx,
+            maxPanelHeightPx
+        ) {
             if (!isHandleDragging) {
                 val targetHeight = when (historyStage) {
                     CalculatorPanelMotion.CLOSED -> closedTargetHeightPx
@@ -7358,7 +7364,7 @@ private fun FinanceCalculator(
                     if (activeTheme.id == "light") Color(0xFFF1F5F3)
                     else Color(0xFF1B211E)
                 )
-                .pointerInput(dragThreshold, maxPanelHeightPx) {
+                .pointerInput(dragThreshold, maxDragPanelHeightPx) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val startStage = latestHistoryStage
@@ -7401,7 +7407,7 @@ private fun FinanceCalculator(
                                     panelHeight.snapTo(
                                         (dragStartHeight + totalDrag).coerceIn(
                                             closedTargetHeightPx,
-                                            maxPanelHeightPx
+                                            maxDragPanelHeightPx
                                         )
                                     )
                                 }
