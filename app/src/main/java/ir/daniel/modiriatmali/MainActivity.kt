@@ -3090,7 +3090,7 @@ ModalNavigationDrawer(
                     val isLightHome = activeTheme.id == "light"
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
-                    val recentHomeTransactions = transactions.take(5)
+                    val recentHomeTransactions = transactions.take(20)
                     val homeTrendBalances = transactions.take(7).asReversed()
                         .runningFold(0L) { balance, item ->
                             balance + if (item.type == "درآمد") item.amount else -item.amount
@@ -3215,46 +3215,6 @@ ModalNavigationDrawer(
                         }
                     }
 
-                    Card(
-                        modifier = Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(22.dp)),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = homeCard),
-                        border = BorderStroke(1.dp, homeBorder)
-                    ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("نمای کلی تراکنش‌ها", color = homePrimaryText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text("۷ تراکنش اخیر", color = homeSecondaryText, fontSize = 11.sp)
-                            }
-                            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(112.dp)) {
-                                val values = homeTrendPoints
-                                if (values.size > 1) {
-                                    val linePath = androidx.compose.ui.graphics.Path()
-                                    values.forEachIndexed { index, value ->
-                                        val x = size.width * index / (values.size - 1)
-                                        val y = size.height * (1f - value)
-                                        if (index == 0) linePath.moveTo(x, y) else linePath.lineTo(x, y)
-                                    }
-                                    for (row in 1..3) {
-                                        val y = size.height * row / 4f
-                                        drawLine(homeBorder, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx())
-                                    }
-                                    drawPath(linePath, Color(0xFF20B982), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
-                                    values.forEachIndexed { index, value ->
-                                        drawCircle(Color(0xFF20B982), 3.dp.toPx(), androidx.compose.ui.geometry.Offset(size.width * index / (values.size - 1), size.height * (1f - value)))
-                                    }
-                                }
-                            }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("قدیمی‌تر", color = homeSecondaryText, fontSize = 10.sp)
-                                Text("جدیدتر", color = homeSecondaryText, fontSize = 10.sp)
-                            }
-                        }
-                    }
-
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Card(Modifier.weight(1f).height(64.dp).clickable { navigateTo("ثبت درآمد") },
                             shape = RoundedCornerShape(19.dp),
@@ -3284,9 +3244,9 @@ ModalNavigationDrawer(
                         Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = { navigateTo("جستجو و تاریخچه") }, contentPadding = PaddingValues(0.dp)) {
+                                { if (transactions.size > 20) TextButton(onClick = { transactionFilter = "همه"; navigateTo("جستجو و تاریخچه") }, contentPadding = PaddingValues(0.dp)) {
                                     Text("مشاهده همه ←", color = Color(0xFF159B70), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                }
+                                } }
                                 Text("تراکنش‌های اخیر", color = homePrimaryText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             }
                             HorizontalDivider(color = homeBorder)
@@ -7299,6 +7259,7 @@ private fun FinanceCalculator(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) Modifier.weight(1f) else Modifier.wrapContentHeight())
+                .graphicsLayer { translationY = if (isHandleDragging) handleDragOffset else handleOffset.value }
                 .animateContentSize(
                     animationSpec = tween(460, easing = FastOutSlowInEasing)
                 ),
@@ -7368,9 +7329,6 @@ private fun FinanceCalculator(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
-                .graphicsLayer {
-                    translationY = if (isHandleDragging) handleDragOffset else handleOffset.value
-                }
                 .clip(RoundedCornerShape(24.dp))
                 .background(
                     if (activeTheme.id == "light") Color(0xFFF1F5F3)
