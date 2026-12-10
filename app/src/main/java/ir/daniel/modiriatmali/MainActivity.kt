@@ -3018,7 +3018,7 @@ ModalNavigationDrawer(
     .fillMaxSize()
     .background(activeTheme.background)
     .then(
-        if (page == "ماشین‌حساب") Modifier
+        if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند") Modifier
         else Modifier.verticalScroll(rememberScrollState())
     )
     .padding(if (page == "خانه") 16.dp else if (compactHome) 10.dp else 16.dp),
