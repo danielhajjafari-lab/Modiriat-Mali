@@ -3190,9 +3190,9 @@ ModalNavigationDrawer(
                         Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                { if (transactions.size > 20) TextButton(onClick = { transactionFilter = "همه"; navigateTo("جستجو و تاریخچه") }, contentPadding = PaddingValues(0.dp)) {
+                                if (transactions.size > 20) TextButton(onClick = { transactionFilter = "همه"; navigateTo("جستجو و تاریخچه") }, contentPadding = PaddingValues(0.dp)) {
                                     Text("مشاهده همه ←", color = Color(0xFF159B70), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                } }
+                                }
                                 Text("تراکنش‌های اخیر", color = homePrimaryText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             }
                             HorizontalDivider(color = homeBorder)
