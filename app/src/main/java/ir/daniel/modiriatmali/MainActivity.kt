@@ -2934,7 +2934,7 @@ ModalNavigationDrawer(
                 if (page != "پشتیبانی هوشمند") CenterAlignedTopAppBar(
                     title = {
                         Text(
-                            if (page == "خانه") "خانه" else page,
+                            if (page == "خانه") "مدیریت مالی" else page,
                             fontWeight = FontWeight.Bold,
                             color = financeThemeTextPrimary(activeTheme)
                         )
@@ -3090,7 +3090,7 @@ ModalNavigationDrawer(
                     val isLightHome = activeTheme.id == "light"
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
-                    val recentHomeTransactions = transactions.take(3)
+                    val recentHomeTransactions = transactions.take(5)
                     val homeTrendBalances = transactions.take(7).asReversed()
                         .runningFold(0L) { balance, item ->
                             balance + if (item.type == "درآمد") item.amount else -item.amount
@@ -3177,7 +3177,7 @@ ModalNavigationDrawer(
                     }
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Card(Modifier.weight(1f).heightIn(min = 145.dp)
+                        Card(Modifier.weight(1f).heightIn(min = 112.dp)
                             .clickable { transactionFilter = "درآمد"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(23.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFF0FCF8) else Color(0xFF142C24)),
@@ -3195,7 +3195,7 @@ ModalNavigationDrawer(
                                 Text("↑ درآمدها", color = homeIncomeColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
-                        Card(Modifier.weight(1f).heightIn(min = 145.dp)
+                        Card(Modifier.weight(1f).heightIn(min = 112.dp)
                             .clickable { transactionFilter = "هزینه"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(23.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF3F4) else Color(0xFF321D23)),
@@ -3211,6 +3211,46 @@ ModalNavigationDrawer(
                                 Text(if (homeBalanceVisible) homeNumber.format(monthlyExpenses) else "••••••", color = homePrimaryText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(currency, color = homeSecondaryText, fontSize = 12.sp)
                                 Text("↓ هزینه‌ها", color = homeExpenseColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(22.dp)),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = homeCard),
+                        border = BorderStroke(1.dp, homeBorder)
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("نمای کلی تراکنش‌ها", color = homePrimaryText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text("۷ تراکنش اخیر", color = homeSecondaryText, fontSize = 11.sp)
+                            }
+                            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(112.dp)) {
+                                val values = homeTrendPoints
+                                if (values.size > 1) {
+                                    val linePath = androidx.compose.ui.graphics.Path()
+                                    values.forEachIndexed { index, value ->
+                                        val x = size.width * index / (values.size - 1)
+                                        val y = size.height * (1f - value)
+                                        if (index == 0) linePath.moveTo(x, y) else linePath.lineTo(x, y)
+                                    }
+                                    for (row in 1..3) {
+                                        val y = size.height * row / 4f
+                                        drawLine(homeBorder, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx())
+                                    }
+                                    drawPath(linePath, Color(0xFF20B982), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                                    values.forEachIndexed { index, value ->
+                                        drawCircle(Color(0xFF20B982), 3.dp.toPx(), androidx.compose.ui.geometry.Offset(size.width * index / (values.size - 1), size.height * (1f - value)))
+                                    }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("قدیمی‌تر", color = homeSecondaryText, fontSize = 10.sp)
+                                Text("جدیدتر", color = homeSecondaryText, fontSize = 10.sp)
                             }
                         }
                     }
@@ -4399,6 +4439,62 @@ private fun CategoryManager(
             }
         }
 
+        if (categoryUsage.values.any { it.second > 0L }) {
+            val chartSegments = categoryUsage.entries
+                .filter { it.value.second > 0L }
+                .sortedByDescending { it.value.second }
+                .take(6)
+            val chartTotal = chartSegments.sumOf { it.value.second }.coerceAtLeast(1L)
+            val chartColors = listOf(
+                Color(0xFF20B982), Color(0xFFEF5350), Color(0xFF5687E8),
+                Color(0xFFFFB74D), Color(0xFF8E65D6), Color(0xFF26A69A)
+            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Box(Modifier.size(116.dp), contentAlignment = Alignment.Center) {
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                            var startAngle = -90f
+                            chartSegments.forEachIndexed { index, entry ->
+                                val sweep = 360f * entry.value.second.toFloat() / chartTotal.toFloat()
+                                drawArc(
+                                    color = chartColors[index % chartColors.size],
+                                    startAngle = startAngle,
+                                    sweepAngle = sweep,
+                                    useCenter = false,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                                        width = size.minDimension * 0.19f
+                                    )
+                                )
+                                startAngle += sweep
+                            }
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("کل هزینه‌ها", color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
+                            Text(NumberFormat.getInstance(Locale("fa", "IR")).format(chartTotal), color = financeThemeTextPrimary(activeTheme), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        chartSegments.forEachIndexed { index, entry ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Box(Modifier.size(9.dp).clip(CircleShape).background(chartColors[index % chartColors.size]))
+                                Text(entry.key, modifier = Modifier.weight(1f), color = financeThemeTextPrimary(activeTheme), fontSize = 11.sp, maxLines = 1)
+                                Text("\${(entry.value.second.toDouble() / chartTotal * 100).toInt()}٪", color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         OutlinedTextField(
             value = newName,
             onValueChange = { newName = it; message = "" },
@@ -5545,11 +5641,37 @@ private fun BudgetScreen(
                     fontWeight = FontWeight.Bold
                 )
 
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxSize(),
+                            color = if (overBudget) financeThemeExpenseColor(activeTheme) else financeThemeIncomeColor(activeTheme),
+                            trackColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.14f),
+                            strokeWidth = 10.dp
+                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("\${(progress * 100).toInt()}٪", color = financeThemeTextPrimary(activeTheme), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("مصرف‌شده", color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
+                        }
+                    }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("بودجه روزانه", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                        Text(if (dailyLimit > 0) displayMoney(dailyLimit) else "تعیین نشده", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                        Text("هزینه امروز: \${displayMoney(todayExpenses)}", color = financeThemeTextPrimary(activeTheme), fontSize = 12.sp)
+                        Text("باقی‌مانده: \${if (dailyLimit > 0) displayMoney(remaining) else "—"}", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    }
+                }
+
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(10.dp),
+                        .height(7.dp),
                     color = if (overBudget) financeThemeExpenseColor(activeTheme)
                     else financeThemeIncomeColor(activeTheme),
                     trackColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.16f)
@@ -8421,17 +8543,8 @@ private fun SavingsScreen(
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("نمای کلی پس‌انداز", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
-                Text("مجموع هدف‌ها: ${displayMoney(totalGoalTarget)}", color =LocalFinanceTextColor.current)
-                Text("مجموع پس‌اندازشده: ${displayMoney(totalGoalSaved)}", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
-                Text("مبلغ باقی‌مانده تا همه هدف‌ها: ${displayMoney(totalGoalRemaining)}", color =LocalFinanceTextColor.current)
                 val overallProgress = if (totalGoalTarget > 0L) (totalGoalSaved.toFloat() / totalGoalTarget.toFloat()).coerceIn(0f, 1f) else 0f
-                LinearProgressIndicator(
-                    progress = overallProgress,
-                    modifier = Modifier.fillMaxWidth(),
-                    color = activeTheme.primary,
-                    trackColor = activeTheme.secondary.copy(alpha = 0.18f)
-                )
-                Text("پیشرفت کلی: ${(overallProgress * 100).toInt()}٪", color =LocalFinanceTextColor.current, fontSize = 12.sp)
+${savingsRing}
             }
         }
 
