@@ -6987,14 +6987,7 @@ private fun FinanceCalculator(
             handleDragOffset,
             dragThreshold
         )
-        if (
-            dragStartStage == CalculatorPanelMotion.EXPANDED &&
-            candidate < CalculatorPanelMotion.EXPANDED
-        ) {
-            CalculatorPanelMotion.EXPANDED
-        } else {
-            candidate
-        }
+        candidate
     } else {
         historyStage
     }
@@ -7310,14 +7303,8 @@ private fun FinanceCalculator(
             ) {
                 AnimatedVisibility(
                     visible = CalculatorPanelMotion.showsHistory(visualHistoryStage),
-                    enter = expandVertically(
-                        expandFrom = Alignment.Top,
-                        animationSpec = tween(220, easing = FastOutSlowInEasing)
-                    ) + fadeIn(animationSpec = tween(180)),
-                    exit = shrinkVertically(
-                        shrinkTowards = Alignment.Top,
-                        animationSpec = tween(180, easing = FastOutSlowInEasing)
-                    ) + fadeOut(animationSpec = tween(140))
+                    enter = fadeIn(animationSpec = tween(90)),
+                    exit = fadeOut(animationSpec = tween(90))
                 ) {
                     // تاریخچه و نمایشگر در یک کارت واحد؛ ورود و خروج با انیمیشن ارتفاع واقعی
                     historyPanel(
@@ -7328,14 +7315,8 @@ private fun FinanceCalculator(
 
                 AnimatedVisibility(
                     visible = CalculatorPanelMotion.showsDisplay(visualHistoryStage),
-                    enter = expandVertically(
-                        expandFrom = Alignment.Bottom,
-                        animationSpec = tween(220, easing = FastOutSlowInEasing)
-                    ) + fadeIn(animationSpec = tween(180)),
-                    exit = shrinkVertically(
-                        shrinkTowards = Alignment.Bottom,
-                        animationSpec = tween(180, easing = FastOutSlowInEasing)
-                    ) + fadeOut(animationSpec = tween(140))
+                    enter = fadeIn(animationSpec = tween(90)),
+                    exit = fadeOut(animationSpec = tween(90))
                 ) {
                     Column(
                         modifier = Modifier
@@ -7470,14 +7451,8 @@ private fun FinanceCalculator(
             visible = isHandleDragging ||
                 CalculatorPanelMotion.showsKeypad(visualHistoryStage),
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
-            enter = expandVertically(
-                expandFrom = Alignment.Top,
-                animationSpec = tween(220, easing = FastOutSlowInEasing)
-            ) + fadeIn(animationSpec = tween(180)),
-            exit = shrinkVertically(
-                shrinkTowards = Alignment.Top,
-                animationSpec = tween(180, easing = FastOutSlowInEasing)
-            ) + fadeOut(animationSpec = tween(140))
+            enter = fadeIn(animationSpec = tween(90)),
+                    exit = fadeOut(animationSpec = tween(90))
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().fillMaxHeight(),
