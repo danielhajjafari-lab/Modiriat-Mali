@@ -7308,15 +7308,35 @@ private fun FinanceCalculator(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Bottom
             ) {
-                if (CalculatorPanelMotion.showsHistory(visualHistoryStage)) {
-                    // تاریخچه و نمایشگر در یک کارت واحد و بدون خط جداکننده
+                AnimatedVisibility(
+                    visible = CalculatorPanelMotion.showsHistory(visualHistoryStage),
+                    enter = expandVertically(
+                        expandFrom = Alignment.Top,
+                        animationSpec = tween(220, easing = FastOutSlowInEasing)
+                    ) + fadeIn(animationSpec = tween(180)),
+                    exit = shrinkVertically(
+                        shrinkTowards = Alignment.Top,
+                        animationSpec = tween(180, easing = FastOutSlowInEasing)
+                    ) + fadeOut(animationSpec = tween(140))
+                ) {
+                    // تاریخچه و نمایشگر در یک کارت واحد؛ ورود و خروج با انیمیشن ارتفاع واقعی
                     historyPanel(
                         modifier = if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) Modifier.weight(1f) else Modifier,
                         compact = CalculatorPanelMotion.isCompactHistory(visualHistoryStage)
                     )
                 }
 
-                if (CalculatorPanelMotion.showsDisplay(visualHistoryStage)) {
+                AnimatedVisibility(
+                    visible = CalculatorPanelMotion.showsDisplay(visualHistoryStage),
+                    enter = expandVertically(
+                        expandFrom = Alignment.Bottom,
+                        animationSpec = tween(220, easing = FastOutSlowInEasing)
+                    ) + fadeIn(animationSpec = tween(180)),
+                    exit = shrinkVertically(
+                        shrinkTowards = Alignment.Bottom,
+                        animationSpec = tween(180, easing = FastOutSlowInEasing)
+                    ) + fadeOut(animationSpec = tween(140))
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -7360,6 +7380,7 @@ private fun FinanceCalculator(
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
+                }
                 }
         // دستگیره بخشی از کارت نمایشگر/حافظه است و با همان کارت حرکت می‌کند.
         Box(
@@ -7445,12 +7466,21 @@ private fun FinanceCalculator(
             }
         }
 
-        if (
-            isHandleDragging ||
-            CalculatorPanelMotion.showsKeypad(visualHistoryStage)
+        AnimatedVisibility(
+            visible = isHandleDragging ||
+                CalculatorPanelMotion.showsKeypad(visualHistoryStage),
+            modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+            enter = expandVertically(
+                expandFrom = Alignment.Top,
+                animationSpec = tween(220, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(180)),
+            exit = shrinkVertically(
+                shrinkTowards = Alignment.Top,
+                animationSpec = tween(180, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(140))
         ) {
             Column(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
             ) {
                 rows.forEach { row ->
