@@ -7129,26 +7129,28 @@ private fun FinanceCalculator(
             modifier = modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.End
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = calculatorOuterPadding),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Spacer(modifier = Modifier.weight(1f))
-                IconButton(
-                    onClick = {
-                        calculationHistory = emptyList()
-                        saveHistory()
-                    },
-                    enabled = calculationHistory.isNotEmpty(),
-                    modifier = Modifier.size(40.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)
+            if (!compact) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = calculatorOuterPadding),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = "پاک کردن همه محاسبات",
-                        tint = if (calculationHistory.isEmpty()) financeThemeTextSecondary(activeTheme).copy(alpha = 0.45f) else financeThemeExpenseColor(activeTheme)
-                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    IconButton(
+                        onClick = {
+                            calculationHistory = emptyList()
+                            saveHistory()
+                        },
+                        enabled = calculationHistory.isNotEmpty(),
+                        modifier = Modifier.size(40.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)
+                    ) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "پاک کردن همه محاسبات",
+                            tint = if (calculationHistory.isEmpty()) financeThemeTextSecondary(activeTheme).copy(alpha = 0.45f) else financeThemeExpenseColor(activeTheme)
+                        )
+                    }
                 }
             }
             Column(
@@ -7193,20 +7195,22 @@ private fun FinanceCalculator(
                                 .padding(horizontal = 3.dp, vertical = if (compact) 5.dp else 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            IconButton(
-                                onClick = {
-                                    calculationHistory =
-                                        calculationHistory.filterIndexed { rowIndex, _ -> rowIndex != index }
-                                    saveHistory()
-                                },
-                                modifier = Modifier.size(36.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)
-                            ) {
-                                Text(
-                                    "×",
-                                    fontSize = 23.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = financeThemeExpenseColor(activeTheme)
-                                )
+                            if (!compact) {
+                                IconButton(
+                                    onClick = {
+                                        calculationHistory =
+                                            calculationHistory.filterIndexed { rowIndex, _ -> rowIndex != index }
+                                        saveHistory()
+                                    },
+                                    modifier = Modifier.size(36.dp).background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), CircleShape)
+                                ) {
+                                    Text(
+                                        "×",
+                                        fontSize = 23.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = financeThemeExpenseColor(activeTheme)
+                                    )
+                                }
                             }
                             Spacer(modifier = Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.End) {
