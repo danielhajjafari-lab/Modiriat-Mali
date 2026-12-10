@@ -2236,6 +2236,7 @@ var privatePinError by remember { mutableStateOf("") }
 val privateSectionLockKeys = mapOf(
     "ثبت درآمد" to "lock_income",
     "ثبت هزینه" to "lock_expense",
+    "تراکنش‌ها" to "lock_transactions",
     "دسته‌بندی‌ها" to "lock_categories",
     "قرض و بدهی" to "lock_debts",
     "پس‌انداز" to "lock_savings",
@@ -2247,7 +2248,10 @@ val privateSectionLockKeys = mapOf(
     "گزارش‌ها و PDF" to "lock_reports",
     "ماشین‌حساب" to "lock_calculator",
     "جستجو و تاریخچه" to "lock_history",
-    "پشتیبان‌گیری" to "lock_backup"
+    "پشتیبان‌گیری" to "lock_backup",
+    "میانبرها" to "lock_shortcuts",
+    "پشتیبانی هوشمند" to "lock_support",
+    "تنظیمات" to "lock_settings"
 )
 
 val navigateTo: (String) -> Unit = { target ->
@@ -5978,8 +5982,9 @@ private fun PrivateSectionLockScreen(
     val sections = listOf(
         "ثبت درآمد" to "lock_income",
         "ثبت هزینه" to "lock_expense",
-        "دسته‌بندی‌ها" to "lock_categories",
+        "تراکنش‌ها" to "lock_transactions",
         "جستجو و تاریخچه" to "lock_history",
+        "دسته‌بندی‌ها" to "lock_categories",
         "قرض و بدهی" to "lock_debts",
         "پس‌انداز" to "lock_savings",
         "مدیریت بانک‌ها" to "lock_banks",
@@ -5989,7 +5994,10 @@ private fun PrivateSectionLockScreen(
         "تنظیم هشدارها" to "lock_alerts",
         "گزارش‌ها و PDF" to "lock_reports",
         "ماشین‌حساب" to "lock_calculator",
-        "پشتیبان‌گیری" to "lock_backup"
+        "پشتیبان‌گیری" to "lock_backup",
+        "میانبرها" to "lock_shortcuts",
+        "پشتیبانی هوشمند" to "lock_support",
+        "تنظیمات" to "lock_settings"
     )
 
     var pinConfigured by remember {
@@ -6004,6 +6012,13 @@ private fun PrivateSectionLockScreen(
     var confirmPin by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var messageIsSuccess by remember { mutableStateOf(false) }
+    var showAddLockDialog by remember { mutableStateOf(false) }
+    var selectedLockKeys by remember {
+        mutableStateOf(
+            preferences.getStringSet("private_lock_selected", emptySet())?.toSet()
+                ?: sections.filter { (_, key) -> preferences.getBoolean(key, false) }.map { it.second }.toSet()
+        )
+    }
 
     var lockStates by remember {
         mutableStateOf(
@@ -6186,66 +6201,100 @@ private fun PrivateSectionLockScreen(
             color = financeThemeTextSecondary(activeTheme)
         )
 
-        Text(
-            "انتخاب بخش‌های قفل‌شونده",
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color =LocalFinanceTextColor.current
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("بخش‌های قفل‌شده", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalFinanceTextColor.current)
+            Button(
+                onClick = { showAddLockDialog = true },
+                enabled = pinConfigured,
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary)
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null)
+                Spacer(Modifier.width(5.dp))
+                Text("افزودن")
+            }
+        }
 
-        Text(
-            "بخش‌هایی را که می‌خواهی با رمز محافظت شوند فعال کن.",
-            color =LocalFinanceTextColor.current
-        )
+        if (selectedLockKeys.isEmpty()) {
+            Text("هنوز بخشی برای قفل‌کردن اضافه نشده است. گزینه افزودن را بزن.", color = LocalFinanceTextColor.current)
+        }
 
-        sections.forEach { (name, key) ->
+        sections.filter { it.second in selectedLockKeys }.forEach { (name, key) ->
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .shadow(2.dp, financeThemeShape(activeTheme, 18)),
-                colors = CardDefaults.cardColors(
-                    containerColor = activeTheme.surface
-                ),
+                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 18)),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                 shape = financeThemeShape(activeTheme, 18),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    activeTheme.primary.copy(alpha = 0.35f)
-                )
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.35f))
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(lockPadding),
+                    modifier = Modifier.fillMaxWidth().padding(lockPadding),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
-    name,
-    color =LocalFinanceTextColor.current,
-    fontWeight = FontWeight.Medium
-)
-
-                    Switch(
-                        checked = lockStates[key] == true,
-                        enabled = pinConfigured,
-                        onCheckedChange = { enabled ->
-                            preferences.edit()
-                                .putBoolean(key, enabled)
-                                .apply()
-
-                            lockStates = lockStates.toMutableMap().apply {
-                                put(key, enabled)
-                            }
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
-                            checkedTrackColor = activeTheme.primary,
-                            uncheckedThumbColor = activeTheme.secondary,
-                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                    Text(name, color = LocalFinanceTextColor.current, fontWeight = FontWeight.Medium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Switch(
+                            checked = lockStates[key] == true,
+                            enabled = pinConfigured,
+                            onCheckedChange = { enabled ->
+                                preferences.edit().putBoolean(key, enabled).apply()
+                                lockStates = lockStates.toMutableMap().apply { put(key, enabled) }
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = financeThemeOnPrimary(activeTheme),
+                                checkedTrackColor = activeTheme.primary,
+                                uncheckedThumbColor = activeTheme.secondary,
+                                uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
+                            )
                         )
-                    )
+                        IconButton(onClick = {
+                            selectedLockKeys = selectedLockKeys - key
+                            preferences.edit().putStringSet("private_lock_selected", selectedLockKeys).apply()
+                            preferences.edit().putBoolean(key, false).apply()
+                            lockStates = lockStates.toMutableMap().apply { put(key, false) }
+                        }) {
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف مورد قفل", tint = activeTheme.secondary)
+                        }
+                    }
                 }
             }
+        }
+
+        if (showAddLockDialog) {
+            val availableSections = sections.filter { it.second !in selectedLockKeys }
+            AlertDialog(
+                onDismissRequest = { showAddLockDialog = false },
+                title = { Text("افزودن بخش برای قفل") },
+                text = {
+                    Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                        if (availableSections.isEmpty()) {
+                            Text("همه بخش‌های قابل قفل اضافه شده‌اند.")
+                        } else {
+                            availableSections.forEach { (name, key) ->
+                                TextButton(
+                                    onClick = {
+                                        selectedLockKeys = selectedLockKeys + key
+                                        preferences.edit().putStringSet("private_lock_selected", selectedLockKeys).apply()
+                                        showAddLockDialog = false
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(name, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                                    Icon(Icons.Default.Add, contentDescription = null)
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showAddLockDialog = false }) { Text("بستن") }
+                },
+                containerColor = activeTheme.surface
+            )
         }
 
         if (!pinConfigured) {
@@ -9969,8 +10018,27 @@ private fun SmartSupportScreen(
     var showFaq by remember { mutableStateOf(true) }
     var supportMode by remember { mutableStateOf("landing") }
     var showOnlineNotice by remember { mutableStateOf(false) }
-    val messages = remember { mutableStateListOf<Pair<String, String>>() }
+    val supportPrefs = remember { context.getSharedPreferences("smart_support_chat", Context.MODE_PRIVATE) }
+    val messages = remember {
+        mutableStateListOf<Pair<String, String>>().apply {
+            runCatching {
+                val saved = org.json.JSONArray(supportPrefs.getString("messages", "[]") ?: "[]")
+                for (index in 0 until saved.length()) {
+                    val item = saved.getJSONObject(index)
+                    add(item.getString("question") to item.getString("answer"))
+                }
+            }
+        }
+    }
     val messageScrollState = rememberScrollState()
+
+    LaunchedEffect(messages.size) {
+        val saved = org.json.JSONArray()
+        messages.forEach { (question, answer) ->
+            saved.put(org.json.JSONObject().put("question", question).put("answer", answer))
+        }
+        supportPrefs.edit().putString("messages", saved.toString()).apply()
+    }
 
     LaunchedEffect(messages.size) {
         messageScrollState.animateScrollTo(messageScrollState.maxValue)
@@ -10231,17 +10299,20 @@ private fun SmartSupportScreen(
             modifier = Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = {
+                if (supportMode == "chat") {
+                    supportMode = "landing"
+                    showFaq = true
+                } else {
+                    onBack()
+                }
+            }) {
                 Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = supportText)
             }
             Spacer(Modifier.weight(1f))
             Text("پشتیبانی هوشمند", color = supportText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = {
-                Toast.makeText(context, "پاسخگوی آفلاین بدون اتصال به اینترنت، راهنمای بخش‌های برنامه است.", Toast.LENGTH_LONG).show()
-            }) {
-                Icon(Icons.Default.Info, contentDescription = "درباره پشتیبانی", tint = supportMutedText)
-            }
+            Spacer(Modifier.width(48.dp))
         }
         Column(
             modifier = Modifier
@@ -10491,31 +10562,6 @@ private fun SmartSupportScreen(
             }
         }
 
-        // کارت راهنمای کوتاه زیر سؤالات
-        if (supportMode == "landing") {
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-                shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
-                border = BorderStroke(1.dp, supportBorder),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(Modifier.size(38.dp).background(supportGreen, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("هر سؤالی دارید، همین‌جا بپرسید...", color = supportText, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("من اینجا هستم تا کمکتان کنم 💚", color = supportText, fontSize = 12.sp)
-                    }
-                }
-            }
-        }
-
         // گفت‌وگوها
         if (supportMode == "chat") {
             Row(
@@ -10554,7 +10600,7 @@ private fun SmartSupportScreen(
                     .verticalScroll(messageScrollState),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                messages.forEach { (question, answer) ->
+                messages.forEachIndexed { messageIndex, (question, answer) ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
@@ -10623,12 +10669,21 @@ private fun SmartSupportScreen(
                                 modifier = Modifier.padding(11.dp),
                                 verticalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
-                                Text(
-                                    answer,
-                                    color = supportText,
-                                    fontSize = 14.sp,
-                                    lineHeight = 22.sp
-                                )
+                                Row(verticalAlignment = Alignment.Top) {
+                                    Text(
+                                        answer,
+                                        modifier = Modifier.weight(1f),
+                                        color = supportText,
+                                        fontSize = 14.sp,
+                                        lineHeight = 22.sp
+                                    )
+                                    IconButton(
+                                        onClick = { messages.removeAt(messageIndex) },
+                                        modifier = Modifier.size(28.dp)
+                                    ) {
+                                        Icon(Icons.Default.DeleteOutline, contentDescription = "حذف این پیام", tint = supportMutedText, modifier = Modifier.size(17.dp))
+                                    }
+                                }
                                 val destination = smartSupportDestination(question)
                                 if (destination != null) {
                                     TextButton(
