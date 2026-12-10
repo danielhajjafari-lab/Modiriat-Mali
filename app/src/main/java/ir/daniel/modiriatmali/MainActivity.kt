@@ -9936,6 +9936,7 @@ private fun SmartSupportScreen(
             messages.add(cleanQuestion to answerFor(cleanQuestion))
             searchText = ""
             showFaq = false
+            supportMode = "chat"
         }
     }
 
@@ -10071,9 +10072,6 @@ private fun SmartSupportScreen(
                     Icon(Icons.Default.HeadsetMic, contentDescription = null, tint = supportMutedText, modifier = Modifier.size(38.dp))
                     Text("آفلاین", color = supportText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                     Text("پرسش و پاسخ درباره برنامه", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
-                    TextButton(onClick = { showFaq = true }) {
-                        Text("مشاهده سؤالات متداول", color = supportDarkGreen, fontSize = 11.sp)
-                    }
                 }
             }
             Card(
