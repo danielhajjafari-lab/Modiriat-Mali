@@ -2980,23 +2980,19 @@ ModalNavigationDrawer(
                     "تنظیمات"
                 )
                 if (page in mainNavigationPages) {
+                    var showQuickAddMenu by remember { mutableStateOf(false) }
                     NavigationBar(
                         containerColor = activeTheme.surface,
                         tonalElevation = 4.dp
                     ) {
                         val navItems = listOf(
                             Triple("خانه", Icons.Default.Home, "خانه"),
-                            Triple("تراکنش‌ها", Icons.Default.ReceiptLong, "جستجو و تاریخچه"),
-                            Triple("میانبرها", Icons.Default.GridView, "میانبرها"),
-                            Triple("نمودارها", Icons.Default.PieChart, "گزارش‌ها و PDF"),
-                            Triple("تنظیمات", Icons.Default.Settings, "تنظیمات")
+                            Triple("گزارش‌ها", Icons.Default.BarChart, "گزارش‌ها و PDF")
                         )
                         navItems.forEach { item ->
                             NavigationBarItem(
                                 selected = page == item.third,
-                                onClick = {
-                                    if (page != item.third) navigateTo(item.third)
-                                },
+                                onClick = { if (page != item.third) navigateTo(item.third) },
                                 icon = { Icon(item.second, contentDescription = item.first) },
                                 label = { Text(item.first, fontSize = 11.sp) },
                                 colors = NavigationBarItemDefaults.colors(
@@ -3008,6 +3004,71 @@ ModalNavigationDrawer(
                                 )
                             )
                         }
+
+                        Box(contentAlignment = Alignment.Center) {
+                            NavigationBarItem(
+                                selected = false,
+                                onClick = { showQuickAddMenu = true },
+                                icon = {
+                                    Box(
+                                        modifier = Modifier.size(54.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0xFF27C58B)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(Icons.Default.Add, contentDescription = "ثبت تراکنش", tint = Color.White, modifier = Modifier.size(31.dp))
+                                    }
+                                },
+                                label = {},
+                                alwaysShowLabel = false,
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = Color.Transparent,
+                                    unselectedIconColor = Color.White
+                                )
+                            )
+                            DropdownMenu(
+                                expanded = showQuickAddMenu,
+                                onDismissRequest = { showQuickAddMenu = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("ثبت درآمد") },
+                                    leadingIcon = { Icon(Icons.Default.AddCircle, contentDescription = null) },
+                                    onClick = { showQuickAddMenu = false; navigateTo("ثبت درآمد") }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("ثبت هزینه") },
+                                    leadingIcon = { Icon(Icons.Default.RemoveCircle, contentDescription = null) },
+                                    onClick = { showQuickAddMenu = false; navigateTo("ثبت هزینه") }
+                                )
+                            }
+                        }
+
+                        NavigationBarItem(
+                            selected = page == "میانبرها",
+                            onClick = { if (page != "میانبرها") navigateTo("میانبرها") },
+                            icon = { Icon(Icons.Default.GridView, contentDescription = "میانبرها") },
+                            label = { Text("میانبرها", fontSize = 11.sp) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Color(0xFF159B70),
+                                selectedTextColor = Color(0xFF159B70),
+                                indicatorColor = Color(0xFFDDF5E9),
+                                unselectedIconColor = Color(0xFF89909D),
+                                unselectedTextColor = Color(0xFF89909D)
+                            )
+                        )
+                        NavigationBarItem(
+                            selected = page == "تنظیمات",
+                            onClick = { if (page != "تنظیمات") navigateTo("تنظیمات") },
+                            icon = { Icon(Icons.Default.Settings, contentDescription = "تنظیمات") },
+                            label = { Text("تنظیمات", fontSize = 11.sp) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Color(0xFF159B70),
+                                selectedTextColor = Color(0xFF159B70),
+                                indicatorColor = Color(0xFFDDF5E9),
+                                unselectedIconColor = Color(0xFF89909D),
+                                unselectedTextColor = Color(0xFF89909D)
+                            )
+                        )
                     }
                 }
             }
