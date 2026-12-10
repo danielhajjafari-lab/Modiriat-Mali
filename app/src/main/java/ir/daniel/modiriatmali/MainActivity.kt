@@ -2227,8 +2227,36 @@ if (pendingSmsToCategorize != null) {
     )
 }
 
+var pendingPrivatePage by remember {
+    mutableStateOf<String?>(null)
+}
+var privatePinInput by remember { mutableStateOf("") }
+var privatePinError by remember { mutableStateOf("") }
+
+val privateSectionLockKeys = mapOf(
+    "ثبت درآمد" to "lock_income",
+    "ثبت هزینه" to "lock_expense",
+    "دسته‌بندی‌ها" to "lock_categories",
+    "قرض و بدهی" to "lock_debts",
+    "پس‌انداز" to "lock_savings",
+    "مدیریت بانک‌ها" to "lock_banks",
+    "تنظیم پیامک بانک‌ها" to "lock_bank_sms",
+    "مرکز اعلان‌ها" to "lock_notifications",
+    "بودجه‌بندی" to "lock_budget",
+    "تنظیم هشدارها" to "lock_alerts",
+    "گزارش‌ها و PDF" to "lock_reports",
+    "ماشین‌حساب" to "lock_calculator",
+    "جستجو و تاریخچه" to "lock_history",
+    "پشتیبان‌گیری" to "lock_backup"
+)
+
 val navigateTo: (String) -> Unit = { target ->
-    if (target == "خانه") {
+    val lockKey = privateSectionLockKeys[target]
+    if (lockKey != null && themePreferences.getBoolean(lockKey, false)) {
+        pendingPrivatePage = target
+        privatePinInput = ""
+        privatePinError = ""
+    } else if (target == "خانه") {
         pageHistory = emptyList()
         page = "خانه"
     } else if (target != page) {
@@ -2241,32 +2269,13 @@ BackHandler(enabled = pageHistory.isNotEmpty()) {
     page = pageHistory.last()
     pageHistory = pageHistory.dropLast(1)
 }
-var pendingPrivatePage by remember {
-    mutableStateOf<String?>(null)
-}
-
-var privatePinInput by remember {
-    mutableStateOf("")
-}
-
-var privatePinError by remember {
-    mutableStateOf("")
-}
 LaunchedEffect(Unit) {
     val startPage = themePreferences.getString(
         "start_page",
         "خانه"
     ) ?: "خانه"
 
-    val startLockKey = when (startPage) {
-        "گزارش‌ها و PDF" -> "lock_reports"
-        "قرض و بدهی" -> "lock_debts"
-        "پس‌انداز" -> "lock_savings"
-        "مدیریت بانک‌ها" -> "lock_banks"
-        "ماشین‌حساب" -> "lock_calculator"
-        "جستجو و تاریخچه" -> "lock_history"
-        else -> null
-    }
+    val startLockKey = privateSectionLockKeys[startPage]
 
     if (
         startLockKey != null &&
@@ -2284,6 +2293,9 @@ val personalizationPrefs = remember {
     context.getSharedPreferences("finance_personalization", Context.MODE_PRIVATE)
 }
 val homeLayoutPreference = personalizationPrefs.getString("home_layout", "کارت‌های بزرگ") ?: "کارت‌های بزرگ"
+var homeBalanceVisible by remember {
+    mutableStateOf(themePreferences.getBoolean("home_balance_visible", true))
+}
 val textScalePreference = personalizationPrefs.getString("text_scale", "معمولی") ?: "معمولی"
 val cardStylePreference = personalizationPrefs.getString("card_style", "متوسط") ?: "متوسط"
 val appFontScale = when (textScalePreference) {
@@ -2617,7 +2629,13 @@ if (pendingPrivatePage != null) {
                         val targetPage = pendingPrivatePage
 
                         if (targetPage != null) {
-    navigateTo(targetPage)
+                            if (targetPage == "خانه") {
+                                pageHistory = emptyList()
+                                page = "خانه"
+                            } else if (targetPage != page) {
+                                pageHistory = pageHistory + page
+                                page = targetPage
+                            }
                         }
 
                         pendingPrivatePage = null
@@ -2848,28 +2866,9 @@ ModalNavigationDrawer(
                                 },
                                 selected = page == item,
                                 onClick = {
-                                    val lockKey = when (item) {
-                                        "گزارش‌ها و PDF" -> "lock_reports"
-                                        "قرض و بدهی" -> "lock_debts"
-                                        "پس‌انداز" -> "lock_savings"
-                                        "مدیریت بانک‌ها" -> "lock_banks"
-                                        "ماشین‌حساب" -> "lock_calculator"
-                                        "جستجو و تاریخچه" -> "lock_history"
-                                        else -> null
-                                    }
-
-                                    if (
-                                        lockKey != null &&
-                                        themePreferences.getBoolean(lockKey, false)
-                                    ) {
-                                        pendingPrivatePage = item
-                                        privatePinInput = ""
-                                        privatePinError = ""
-                                    } else {
-                                        navigateTo(item)
-                                        scope.launch {
-                                            drawerState.close()
-                                        }
+                                    navigateTo(item)
+                                    scope.launch {
+                                        drawerState.close()
                                     }
                                 },
                                 icon = {
@@ -3068,11 +3067,27 @@ ModalNavigationDrawer(
                                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.Visibility, "موجودی کل", tint = Color(0xFF159B70), modifier = Modifier.size(24.dp))
+                                    Icon(
+                                        if (homeBalanceVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                        contentDescription = if (homeBalanceVisible) "پنهان‌کردن موجودی" else "نمایش موجودی",
+                                        tint = Color(0xFF159B70),
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .clickable {
+                                                homeBalanceVisible = !homeBalanceVisible
+                                                themePreferences.edit()
+                                                    .putBoolean("home_balance_visible", homeBalanceVisible)
+                                                    .apply()
+                                            }
+                                    )
                                     Text("موجودی کل", color = homePrimaryText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                                 }
-                                Text(homeNumber.format(income - expenses), color = homePrimaryText,
-                                    fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(
+                                    if (homeBalanceVisible) homeNumber.format(income - expenses) else "••••••",
+                                    color = homePrimaryText,
+                                    fontSize = 29.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
                                 Text(currency, color = homePrimaryText, fontSize = 13.sp)
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
                                     verticalAlignment = Alignment.CenterVertically) {
@@ -4590,6 +4605,7 @@ private fun AdvancedTransactionSearch(
     var selectedType by remember { mutableStateOf("همه") }
     var selectedPeriod by remember { mutableStateOf("همه زمان‌ها") }
     var selectedSort by remember { mutableStateOf("جدیدترین") }
+    var showAdvancedFilters by remember { mutableStateOf(false) }
     val searchDateFormatter = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
     val todayForSearch = searchDateFormatter.format(Date())
     val currentMonthForSearch = todayForSearch.substringBeforeLast("/")
@@ -4723,130 +4739,158 @@ private fun AdvancedTransactionSearch(
             }
         }
 
-        OutlinedTextField(
-                    shape = RoundedCornerShape(16.dp),
-            value = categoryText,
-            onValueChange = { categoryText = it },
-            label = {
-                Text("فیلتر دسته‌بندی", color =LocalFinanceTextColor.current)
+        val activeFilterCount = listOf(
+            categoryText.isNotBlank(),
+            dateText.isNotBlank(),
+            minAmount.isNotBlank(),
+            maxAmount.isNotBlank(),
+            selectedPeriod != "همه زمان‌ها",
+            selectedSort != "جدیدترین"
+        ).count { it }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().clickable {
+                showAdvancedFilters = !showAdvancedFilters
             },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            colors = fieldColors
-        )
-
-        OutlinedTextField(
-                    shape = RoundedCornerShape(16.dp),
-            value = dateText,
-            onValueChange = { dateText = it },
-            label = {
-                Text(
-                    "تاریخ (مثلاً ۱۴۰۵/۰۸)",
-                    color =LocalFinanceTextColor.current
-                )
-            },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            colors = fieldColors
-        )
-
-        Text("فیلتر سریع تاریخ", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf("همه زمان‌ها", "امروز", "هفته جاری", "ماه جاری").forEach { period ->
-                FilterChip(
-                    selected = selectedPeriod == period,
-                    onClick = { selectedPeriod = period },
-                    label = { Text(period) },
-                    shape = RoundedCornerShape(14.dp),
-colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                        containerColor = activeTheme.surface,
-                        labelColor = financeThemeTextSecondary(activeTheme)
-                    )
-                )
-            }
-        }
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy((searchSpacing - 4.dp).coerceAtLeast(4.dp))
-        ) {
-            OutlinedTextField(
-                    shape = RoundedCornerShape(16.dp),
-                value = minAmount,
-                onValueChange = {
-                    minAmount = toEnglishDigits(it).filter(Char::isDigit)
-                },
-                label = {
-                    Text("حداقل مبلغ", color =LocalFinanceTextColor.current)
-                },
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                colors = fieldColors
-            )
-
-            OutlinedTextField(
-                    shape = RoundedCornerShape(16.dp),
-                value = maxAmount,
-                onValueChange = {
-                    maxAmount = toEnglishDigits(it).filter(Char::isDigit)
-                },
-                label = {
-                    Text("حداکثر مبلغ", color =LocalFinanceTextColor.current)
-                },
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                colors = fieldColors
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "ترتیب نمایش",
-                color =LocalFinanceTextColor.current,
-                fontWeight = FontWeight.Bold
-            )
-            TextButton(
             shape = RoundedCornerShape(16.dp),
-                onClick = {
-                    searchText = ""
-                    categoryText = ""
-                    dateText = ""
-                    minAmount = ""
-                    maxAmount = ""
-                    selectedType = "همه"
-                    selectedPeriod = "همه زمان‌ها"
-                    selectedSort = "جدیدترین"
-                }
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.22f))
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("پاک‌کردن فیلترها", color =LocalFinanceTextColor.current)
+                Text(
+                    if (showAdvancedFilters) "بستن فیلترهای بیشتر" else "فیلترهای بیشتر",
+                    color = financeThemeTextPrimary(activeTheme),
+                    fontWeight = FontWeight.SemiBold
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (activeFilterCount > 0) {
+                        Text(
+                            "$activeFilterCount فعال",
+                            color = activeTheme.primary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Text(
+                        if (showAdvancedFilters) "−" else "+",
+                        color = activeTheme.primary,
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            listOf("جدیدترین", "قدیمی‌ترین", "بیشترین مبلغ", "کمترین مبلغ").forEach { sort ->
-                FilterChip(
-                    selected = selectedSort == sort,
-                    onClick = { selectedSort = sort },
-                    label = { Text(sort) },
-                    shape = RoundedCornerShape(14.dp),
-colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                        containerColor = activeTheme.surface,
-                        labelColor = financeThemeTextSecondary(activeTheme)
-                    )
+        if (showAdvancedFilters) {
+            Column(verticalArrangement = Arrangement.spacedBy(searchSpacing)) {
+                OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
+                    value = categoryText,
+                    onValueChange = { categoryText = it },
+                    label = { Text("دسته‌بندی", color = LocalFinanceTextColor.current) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = fieldColors
                 )
+
+                OutlinedTextField(
+                    shape = RoundedCornerShape(16.dp),
+                    value = dateText,
+                    onValueChange = { dateText = it },
+                    label = { Text("تاریخ (مثلاً ۱۴۰۵/۰۸)", color = LocalFinanceTextColor.current) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = fieldColors
+                )
+
+                Text("بازه زمانی", color = LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("همه زمان‌ها", "امروز", "هفته جاری", "ماه جاری").forEach { period ->
+                        FilterChip(
+                            selected = selectedPeriod == period,
+                            onClick = { selectedPeriod = period },
+                            label = { Text(period) },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = activeTheme.primary,
+                                selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                                containerColor = activeTheme.surface,
+                                labelColor = financeThemeTextSecondary(activeTheme)
+                            )
+                        )
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        shape = RoundedCornerShape(16.dp),
+                        value = minAmount,
+                        onValueChange = { minAmount = toEnglishDigits(it).filter(Char::isDigit) },
+                        label = { Text("حداقل مبلغ", color = LocalFinanceTextColor.current) },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        colors = fieldColors
+                    )
+                    OutlinedTextField(
+                        shape = RoundedCornerShape(16.dp),
+                        value = maxAmount,
+                        onValueChange = { maxAmount = toEnglishDigits(it).filter(Char::isDigit) },
+                        label = { Text("حداکثر مبلغ", color = LocalFinanceTextColor.current) },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        colors = fieldColors
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("مرتب‌سازی", color = LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
+                    TextButton(
+                        onClick = {
+                            searchText = ""
+                            categoryText = ""
+                            dateText = ""
+                            minAmount = ""
+                            maxAmount = ""
+                            selectedType = "همه"
+                            selectedPeriod = "همه زمان‌ها"
+                            selectedSort = "جدیدترین"
+                        }
+                    ) {
+                        Text("حذف همه فیلترها", color = LocalFinanceTextColor.current)
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    listOf("جدیدترین", "قدیمی‌ترین", "بیشترین مبلغ", "کمترین مبلغ").forEach { sort ->
+                        FilterChip(
+                            selected = selectedSort == sort,
+                            onClick = { selectedSort = sort },
+                            label = { Text(sort) },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = activeTheme.primary,
+                                selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                                containerColor = activeTheme.surface,
+                                labelColor = financeThemeTextSecondary(activeTheme)
+                            )
+                        )
+                    }
+                }
             }
         }
 
@@ -5749,12 +5793,20 @@ private fun PrivateSectionLockScreen(
         else -> 14.dp
     }
     val sections = listOf(
-        "گزارش‌ها و PDF" to "lock_reports",
+        "ثبت درآمد" to "lock_income",
+        "ثبت هزینه" to "lock_expense",
+        "دسته‌بندی‌ها" to "lock_categories",
+        "جستجو و تاریخچه" to "lock_history",
         "قرض و بدهی" to "lock_debts",
         "پس‌انداز" to "lock_savings",
         "مدیریت بانک‌ها" to "lock_banks",
+        "تنظیم پیامک بانک‌ها" to "lock_bank_sms",
+        "مرکز اعلان‌ها" to "lock_notifications",
+        "بودجه‌بندی" to "lock_budget",
+        "تنظیم هشدارها" to "lock_alerts",
+        "گزارش‌ها و PDF" to "lock_reports",
         "ماشین‌حساب" to "lock_calculator",
-        "جستجو و تاریخچه" to "lock_history"
+        "پشتیبان‌گیری" to "lock_backup"
     )
 
     var pinConfigured by remember {
