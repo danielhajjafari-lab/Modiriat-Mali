@@ -52,7 +52,7 @@ internal object CalculatorPanelMotion {
 
     fun showsHistory(stage: Int): Boolean = clampStage(stage) > CLOSED
 
-    fun showsDisplay(stage: Int): Boolean = true
+    fun showsDisplay(stage: Int): Boolean = clampStage(stage) < EXPANDED
 
     fun showsKeypad(stage: Int): Boolean = clampStage(stage) < EXPANDED
 
