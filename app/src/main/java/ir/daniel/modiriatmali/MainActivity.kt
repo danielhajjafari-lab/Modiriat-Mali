@@ -6983,7 +6983,11 @@ private fun FinanceCalculator(
     // هنگام کشیدن، ساختار پنل ثابت می‌ماند تا تغییر ناگهانی چیدمان ایجاد نشود؛
     // فقط لایه‌ی یکپارچه‌ی نمایشگر/حافظه با جابه‌جایی انگشت حرکت می‌کند.
     // مرحله‌ی بعدی فقط هنگام رهاکردن دستگیره اعمال می‌شود.
-    val visualHistoryStage = historyStage
+    val visualHistoryStage = if (isHandleDragging) {
+        CalculatorPanelMotion.stageAfterDrag(historyStage, handleDragOffset, dragThreshold)
+    } else {
+        historyStage
+    }
 
     // حافظه عددی قدیمی دیگر استفاده نمی‌شود؛ فقط تاریخچه محاسبات باقی می‌ماند.
     LaunchedEffect(Unit) {
@@ -7249,7 +7253,10 @@ private fun FinanceCalculator(
                 .then(if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) Modifier.weight(1f) else Modifier.wrapContentHeight())
                 .graphicsLayer { translationY = if (isHandleDragging) handleDragOffset else handleOffset.value }
                 .animateContentSize(
-                    animationSpec = tween(460, easing = FastOutSlowInEasing)
+                    animationSpec = tween(
+                        durationMillis = if (isHandleDragging) 140 else 320,
+                        easing = FastOutSlowInEasing
+                    )
                 ),
             shape = financeThemeShape(activeTheme, 24),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
