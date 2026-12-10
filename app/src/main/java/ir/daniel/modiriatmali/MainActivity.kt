@@ -2931,7 +2931,7 @@ ModalNavigationDrawer(
         Scaffold(
             containerColor = activeTheme.background,
             topBar = {
-                CenterAlignedTopAppBar(
+                if (page != "پشتیبانی هوشمند") CenterAlignedTopAppBar(
                     title = {
                         Text(
                             if (page == "خانه") "خانه" else page,
@@ -9718,6 +9718,8 @@ private fun SmartSupportScreen(
     var searchText by remember { mutableStateOf("") }
     val context = LocalContext.current
     var showFaq by remember { mutableStateOf(true) }
+    var supportMode by remember { mutableStateOf("landing") }
+    var showOnlineNotice by remember { mutableStateOf(false) }
     val messages = remember { mutableStateListOf<Pair<String, String>>() }
     val messageScrollState = rememberScrollState()
 
@@ -9975,6 +9977,22 @@ private fun SmartSupportScreen(
                 )
             )
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = supportText)
+            }
+            Spacer(Modifier.weight(1f))
+            Text("پشتیبانی هوشمند", color = supportText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = {
+                Toast.makeText(context, "پاسخگوی آفلاین بدون اتصال به اینترنت، راهنمای بخش‌های برنامه است.", Toast.LENGTH_LONG).show()
+            }) {
+                Icon(Icons.Default.Info, contentDescription = "درباره پشتیبانی", tint = supportMutedText)
+            }
+        }
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -9983,6 +10001,102 @@ private fun SmartSupportScreen(
                 .padding(horizontal = 14.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+        if (supportMode == "landing") {
+        // کارت خوشامدگویی با تصویر ربات و متن هم‌راستا با مرجع
+        {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 205.dp)
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(supportAccentSoft, supportSurface, supportAccentSoft)
+                        )
+                    )
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_support_mascot),
+                    contentDescription = "ربات پشتیبان با هدفون",
+                    modifier = Modifier.weight(1.05f).height(184.dp),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                )
+                Column(
+                    modifier = Modifier.weight(1f).padding(end = 7.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text("سلام! 👋", color = supportText, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        "من دستیار هوشمند شما هستم.",
+                        color = supportText,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.End
+                    )
+                    Text(
+                        "هر سؤالی درباره برنامه دارید، در خدمتم.",
+                        color = supportMutedText,
+                        fontSize = 13.sp,
+                        lineHeight = 23.sp,
+                        textAlign = TextAlign.End
+                    )
+                }
+            }
+        }
+
+        // انتخاب شیوه پاسخگویی
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Card(
+                modifier = Modifier.weight(1f).heightIn(min = 150.dp).clickable {
+                    supportMode = "chat"
+                    showFaq = false
+                },
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = supportSurface),
+                border = BorderStroke(1.dp, supportBorder),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Icon(Icons.Default.HeadsetMic, contentDescription = null, tint = supportMutedText, modifier = Modifier.size(38.dp))
+                    Text("آفلاین", color = supportText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("پرسش و پاسخ درباره برنامه", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    TextButton(onClick = { showFaq = true }) {
+                        Text("مشاهده سؤالات متداول", color = supportDarkGreen, fontSize = 11.sp)
+                    }
+                }
+            }
+            Card(
+                modifier = Modifier.weight(1f).heightIn(min = 150.dp).clickable { showOnlineNotice = true },
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
+                border = BorderStroke(1.5.dp, supportGreen),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Box(Modifier.clip(CircleShape).background(supportAccentSoft).padding(9.dp)) {
+                        Icon(Icons.Default.HeadsetMic, contentDescription = null, tint = supportGreen, modifier = Modifier.size(29.dp))
+                    }
+                    Text("آنلاین", color = supportText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("در نسخه بعدی فعال می‌شود", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
+                }
+            }
+        }
+
         // کارت سؤالات پرتکرار و میانبرهای دو ستونه
         Card(
             modifier = Modifier.fillMaxWidth().shadow(2.dp, RoundedCornerShape(26.dp)).animateContentSize(),
@@ -10078,54 +10192,11 @@ private fun SmartSupportScreen(
             }
         }
 
-        // کارت خوشامدگویی با تصویر ربات و متن هم‌راستا با مرجع
-        if (messages.isEmpty()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 205.dp)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(supportAccentSoft, supportSurface, supportAccentSoft)
-                        )
-                    )
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_support_mascot),
-                    contentDescription = "ربات پشتیبان با هدفون",
-                    modifier = Modifier.weight(1.05f).height(184.dp),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
-                )
-                Column(
-                    modifier = Modifier.weight(1f).padding(end = 7.dp),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    Text("سلام! 👋", color = supportText, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        "من دستیار هوشمند شما هستم.",
-                        color = supportText,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.End
-                    )
-                    Text(
-                        "هر سؤالی درباره برنامه دارید، در خدمتم.",
-                        color = supportMutedText,
-                        fontSize = 13.sp,
-                        lineHeight = 23.sp,
-                        textAlign = TextAlign.End
-                    )
-                }
-            }
+
         }
 
         // امکانات پشتیبانی مطابق چیدمان تصویر مرجع
-        Card(
+        if (supportMode == "landing") Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = supportSurface),
@@ -10176,7 +10247,7 @@ private fun SmartSupportScreen(
         }
 
         // کارت راهنمای کوتاه زیر سؤالات
-        if (messages.isEmpty()) {
+        if (supportMode == "landing") {
             Card(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
                 shape = RoundedCornerShape(26.dp),
@@ -10201,7 +10272,7 @@ private fun SmartSupportScreen(
         }
 
         // گفت‌وگوها
-        if (messages.isNotEmpty()) {
+        if (supportMode == "chat") {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -10218,6 +10289,7 @@ private fun SmartSupportScreen(
                     onClick = {
                         messages.clear()
                         showFaq = true
+                        supportMode = "landing"
                     }
                 ) {
                     Icon(
@@ -10281,7 +10353,7 @@ private fun SmartSupportScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.Start
+                        horizontalArrangement = Arrangement.End
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_support_mascot),
@@ -10291,7 +10363,7 @@ private fun SmartSupportScreen(
                         )
                         Spacer(Modifier.width(7.dp))
                         Card(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.widthIn(max = 310.dp),
                             shape = RoundedCornerShape(
                                 topStart = 22.dp,
                                 topEnd = 22.dp,
@@ -10338,131 +10410,86 @@ private fun SmartSupportScreen(
 
         }
         
-        // پنل پایینی موج‌دار، انتخاب پاسخگو و نوار ارسال
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
-                .background(
-                    Brush.verticalGradient(
-                        listOf(supportAccentSoft, supportSurface, supportAccentSoft)
-                    )
-                )
-                .padding(start = 10.dp, end = 10.dp, top = 7.dp, bottom = 8.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(
-                    Modifier.fillMaxWidth().height(3.dp).padding(horizontal = 28.dp)
-                        .clip(CircleShape).background(supportGreen.copy(alpha = 0.55f))
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+        if (supportMode == "chat") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(supportSoftSurface)
+                    .border(1.dp, supportBorder, RoundedCornerShape(30.dp))
+                    .padding(7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                IconButton(
+                    onClick = {
+                        try {
+                            val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR")
+                                putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "سؤال خود را بگویید")
+                            }
+                            voiceLauncher.launch(intent)
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "ورودی صوتی روی این دستگاه در دسترس نیست.", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    modifier = Modifier.size(46.dp).background(supportGreen, CircleShape)
                 ) {
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = supportSurface),
-                        border = BorderStroke(1.5.dp, supportGreen),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 11.dp),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.CloudOff, contentDescription = "پاسخگوی آفلاین", tint = supportGreen, modifier = Modifier.size(21.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("پاسخگوی آفلاین", color = supportText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                                Text("فعال", color = supportGreen, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            }
-                        }
-                    }
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
-                        border = BorderStroke(1.dp, supportBorder),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 9.dp),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Cloud, contentDescription = "پاسخگوی آنلاین", tint = supportMutedText, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(5.dp))
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("پاسخگوی آنلاین", color = supportText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                                Text("در آپدیت‌های بعدی فعال می‌شود", color = supportMutedText, fontWeight = FontWeight.Medium, fontSize = 10.sp)
-                            }
-                        }
-                    }
+                    Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = Color.White, modifier = Modifier.size(23.dp))
                 }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(38.dp))
-                        .background(supportSurface)
-                        .border(2.dp, supportFieldBorder, RoundedCornerShape(38.dp))
-                        .padding(7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    IconButton(
-                        onClick = {
-                            try {
-                                val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                    putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                    putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR")
-                                    putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "سؤال خود را بگویید")
-                                }
-                                voiceLauncher.launch(intent)
-                            } catch (_: Exception) {
-                                Toast.makeText(context, "ورودی صوتی روی این دستگاه در دسترس نیست.", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.size(46.dp).background(supportGreen, CircleShape)
-                    ) {
-                        Icon(Icons.Default.Mic, contentDescription = "گفتن سؤال", tint = Color.White, modifier = Modifier.size(23.dp))
-                    }
-                    OutlinedTextField(
-                        value = searchText,
-                        onValueChange = { searchText = it },
-                        modifier = Modifier.weight(1f),
-                        placeholder = { Text("از پاسخگوی آفلاین بپرسید...", color = supportMutedText) },
-                        singleLine = true,
-                        maxLines = 1,
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                            imeAction = androidx.compose.ui.text.input.ImeAction.Send
-                        ),
-                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(
-                            onSend = { sendQuestion(searchText) }
-                        ),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = supportText,
-                            unfocusedTextColor = supportText,
-                            focusedContainerColor = supportSurface,
-                            unfocusedContainerColor = supportSurface,
-                            focusedBorderColor = supportFieldBorder,
-                            unfocusedBorderColor = supportFieldBorder,
-                            cursorColor = supportGreen
-                        )
+                OutlinedTextField(
+                    value = searchText,
+                    onValueChange = { searchText = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("از پاسخگوی آفلاین بپرسید...", color = supportMutedText) },
+                    singleLine = true,
+                    maxLines = 1,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Send
+                    ),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                        onSend = { sendQuestion(searchText) }
+                    ),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = supportText,
+                        unfocusedTextColor = supportText,
+                        focusedContainerColor = supportSurface,
+                        unfocusedContainerColor = supportSurface,
+                        focusedBorderColor = supportFieldBorder,
+                        unfocusedBorderColor = supportFieldBorder,
+                        cursorColor = supportGreen
                     )
-                    IconButton(
-                        onClick = { sendQuestion(searchText) },
-                        enabled = searchText.isNotBlank(),
-                        modifier = Modifier.size(46.dp).background(
-                            if (searchText.isNotBlank()) supportAccentSoft else supportDisabled,
-                            CircleShape
-                        )
-                    ) {
-                        Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = if (searchText.isNotBlank()) supportDarkGreen else supportMutedText, modifier = Modifier.size(22.dp))
-                    }
+                )
+                IconButton(
+                    onClick = { sendQuestion(searchText) },
+                    enabled = searchText.isNotBlank(),
+                    modifier = Modifier.size(46.dp).background(
+                        if (searchText.isNotBlank()) supportAccentSoft else supportDisabled,
+                        CircleShape
+                    )
+                ) {
+                    Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = if (searchText.isNotBlank()) supportDarkGreen else supportMutedText, modifier = Modifier.size(22.dp))
                 }
             }
+        }
+
+        if (showOnlineNotice) {
+            AlertDialog(
+                onDismissRequest = { showOnlineNotice = false },
+                title = { Text("پاسخگوی آنلاین") },
+                text = { Text("این قابلیت در آپدیت‌های بعدی فعال می‌شود.") },
+                confirmButton = {
+                    TextButton(onClick = { showOnlineNotice = false }) {
+                        Text("متوجه شدم")
+                    }
+                },
+                containerColor = supportSurface,
+                titleContentColor = supportText,
+                textContentColor = supportMutedText
+            )
         }
     }
 }
