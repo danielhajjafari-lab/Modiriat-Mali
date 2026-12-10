@@ -8544,7 +8544,31 @@ private fun SavingsScreen(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("نمای کلی پس‌انداز", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                 val overallProgress = if (totalGoalTarget > 0L) (totalGoalSaved.toFloat() / totalGoalTarget.toFloat()).coerceIn(0f, 1f) else 0f
-${savingsRing}
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Box(Modifier.size(108.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            progress = { overallProgress },
+                            modifier = Modifier.fillMaxSize(),
+                            color = Color(0xFF20B982),
+                            trackColor = activeTheme.secondary.copy(alpha = 0.16f),
+                            strokeWidth = 10.dp
+                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("\${(overallProgress * 100).toInt()}٪", color = financeThemeTextPrimary(activeTheme), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("تکمیل‌شده", color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
+                        }
+                    }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("بودجه هدف‌ها", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                        Text(displayMoney(totalGoalTarget), color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                        Text("پس‌اندازشده: \${displayMoney(totalGoalSaved)}", color = financeThemeTextPrimary(activeTheme), fontSize = 12.sp)
+                        Text("باقی‌مانده: \${displayMoney(totalGoalRemaining)}", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                    }
+                }
             }
         }
 
@@ -8859,6 +8883,59 @@ private fun ReportScreen(
                         color =LocalFinanceTextColor.current,
                         fontWeight = FontWeight.Bold
                     )
+                }
+            }
+        }
+
+        val dailySeries = transactions.groupBy { it.date.take(10) }
+            .map { (date, items) ->
+                Triple(date, items.filter { it.type == "درآمد" }.sumOf { it.amount }, items.filter { it.type == "هزینه" }.sumOf { it.amount })
+            }
+            .sortedBy { it.first }
+            .takeLast(12)
+        if (dailySeries.isNotEmpty()) {
+            val chartMaximum = dailySeries.maxOf { maxOf(it.second, it.third) }.coerceAtLeast(1L)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("روند درآمد و هزینه", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(financeThemeIncomeColor(activeTheme)))
+                            Text("درآمد", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(financeThemeExpenseColor(activeTheme)))
+                            Text("هزینه", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                        }
+                    }
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(142.dp)) {
+                        val groupWidth = size.width / dailySeries.size.coerceAtLeast(1)
+                        val barWidth = (groupWidth * 0.25f).coerceAtLeast(3.dp.toPx())
+                        dailySeries.forEachIndexed { index, entry ->
+                            val centerX = groupWidth * (index + 0.5f)
+                            val incomeHeight = size.height * (entry.second.toFloat() / chartMaximum.toFloat())
+                            val expenseHeight = size.height * (entry.third.toFloat() / chartMaximum.toFloat())
+                            drawRect(
+                                financeThemeIncomeColor(activeTheme),
+                                androidx.compose.ui.geometry.Offset(centerX - barWidth - 1.dp.toPx(), size.height - incomeHeight),
+                                androidx.compose.ui.geometry.Size(barWidth, incomeHeight)
+                            )
+                            drawRect(
+                                financeThemeExpenseColor(activeTheme),
+                                androidx.compose.ui.geometry.Offset(centerX + 1.dp.toPx(), size.height - expenseHeight),
+                                androidx.compose.ui.geometry.Size(barWidth, expenseHeight)
+                            )
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(dailySeries.first().first.takeLast(2), color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
+                        Text(dailySeries.last().first.takeLast(2), color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
+                    }
                 }
             }
         }
