@@ -9209,9 +9209,12 @@ private fun createFinanceBackup(
                 when (entry.name) {
                     "finance.db" -> {
                         val header = ByteArray(16)
-                        val count = checkZip.read(header)
                         val sqliteHeader = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
-                        if (count < sqliteHeader.size ||
+                        val headerIsComplete = runCatching {
+                            java.io.DataInputStream(checkZip).readFully(header)
+                            true
+                        }.getOrDefault(false)
+                        if (!headerIsComplete ||
                             !header.copyOfRange(0, sqliteHeader.size).contentEquals(sqliteHeader)
                         ) {
                             throw Exception("اطلاعات پایگاه داده برای پشتیبان‌گیری معتبر نیست.")
