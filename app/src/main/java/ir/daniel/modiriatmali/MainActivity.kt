@@ -3005,44 +3005,41 @@ ModalNavigationDrawer(
                             )
                         }
 
-                        Box(contentAlignment = Alignment.Center) {
-                            NavigationBarItem(
-                                selected = false,
-                                onClick = { showQuickAddMenu = true },
-                                icon = {
-                                    Box(
-                                        modifier = Modifier.size(54.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(0xFF27C58B)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(Icons.Default.Add, contentDescription = "ثبت تراکنش", tint = Color.White, modifier = Modifier.size(31.dp))
-                                    }
-                                },
-                                label = {},
-                                alwaysShowLabel = false,
-                                colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = Color.Transparent,
-                                    unselectedIconColor = Color.White
-                                )
+                        NavigationBarItem(
+                            selected = false,
+                            onClick = { showQuickAddMenu = true },
+                            icon = {
+                                Box(
+                                    modifier = Modifier.size(54.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF27C58B)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Default.Add, contentDescription = "ثبت تراکنش", tint = Color.White, modifier = Modifier.size(31.dp))
+                                }
+                            },
+                            label = {},
+                            alwaysShowLabel = false,
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = Color.Transparent,
+                                unselectedIconColor = Color.White
                             )
-                            DropdownMenu(
-                                expanded = showQuickAddMenu,
-                                onDismissRequest = { showQuickAddMenu = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text("ثبت درآمد") },
-                                    leadingIcon = { Icon(Icons.Default.AddCircle, contentDescription = null) },
-                                    onClick = { showQuickAddMenu = false; navigateTo("ثبت درآمد") }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("ثبت هزینه") },
-                                    leadingIcon = { Icon(Icons.Default.RemoveCircle, contentDescription = null) },
-                                    onClick = { showQuickAddMenu = false; navigateTo("ثبت هزینه") }
-                                )
-                            }
+                        )
+                        DropdownMenu(
+                            expanded = showQuickAddMenu,
+                            onDismissRequest = { showQuickAddMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("ثبت درآمد") },
+                                leadingIcon = { Icon(Icons.Default.AddCircle, contentDescription = null) },
+                                onClick = { showQuickAddMenu = false; navigateTo("ثبت درآمد") }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("ثبت هزینه") },
+                                leadingIcon = { Icon(Icons.Default.RemoveCircle, contentDescription = null) },
+                                onClick = { showQuickAddMenu = false; navigateTo("ثبت هزینه") }
+                            )
                         }
-
                         NavigationBarItem(
                             selected = page == "میانبرها",
                             onClick = { if (page != "میانبرها") navigateTo("میانبرها") },
