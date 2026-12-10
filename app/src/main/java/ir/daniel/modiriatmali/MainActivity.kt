@@ -6950,10 +6950,9 @@ private fun FinanceCalculator(
         "calculator_history",
         Context.MODE_PRIVATE
     )
-    val scope = rememberCoroutineScope()
-    val handleOffset = remember { Animatable(0f) }
     var handleDragOffset by remember { mutableStateOf(0f) }
     var isHandleDragging by remember { mutableStateOf(false) }
+    var dragStartStage by remember { mutableStateOf(CalculatorPanelMotion.CLOSED) }
     val dragThreshold = with(LocalDensity.current) { 64.dp.toPx() }
 
     // Keep gesture callbacks synchronized with the latest panel stage.
@@ -6972,7 +6971,7 @@ private fun FinanceCalculator(
         )
     }
 
-    // تنها وضعیت کشویی ماشین‌حساب؛ ۰ بسته، ۱ نیمه‌باز، ۲ کاملاً باز
+    // سه حالت قطعی: نمایشگر، پیش‌نمایش آخرین محاسبه، و تاریخچه کامل
     var historyStage by remember { mutableStateOf(CalculatorPanelMotion.CLOSED) }
     val latestHistoryStage by rememberUpdatedState(historyStage)
     var display by remember { mutableStateOf("0") }
@@ -6980,11 +6979,22 @@ private fun FinanceCalculator(
     var pendingOperator by remember { mutableStateOf<String?>(null) }
     var startNewNumber by remember { mutableStateOf(false) }
 
-    // هنگام کشیدن، ساختار پنل ثابت می‌ماند تا تغییر ناگهانی چیدمان ایجاد نشود؛
-    // فقط لایه‌ی یکپارچه‌ی نمایشگر/حافظه با جابه‌جایی انگشت حرکت می‌کند.
-    // مرحله‌ی بعدی فقط هنگام رهاکردن دستگیره اعمال می‌شود.
+    // مرحله حین کشیدن فقط از مرحله شروع ژست محاسبه می‌شود؛
+    // بنابراین در لحظه رهاکردن، جابه‌جایی دوباره روی مرحله جدید اعمال نمی‌شود.
     val visualHistoryStage = if (isHandleDragging) {
-        CalculatorPanelMotion.stageAfterDrag(historyStage, handleDragOffset, dragThreshold)
+        val candidate = CalculatorPanelMotion.stageAfterDrag(
+            dragStartStage,
+            handleDragOffset,
+            dragThreshold
+        )
+        if (
+            dragStartStage == CalculatorPanelMotion.EXPANDED &&
+            candidate < CalculatorPanelMotion.EXPANDED
+        ) {
+            CalculatorPanelMotion.EXPANDED
+        } else {
+            candidate
+        }
     } else {
         historyStage
     }
@@ -6992,18 +7002,6 @@ private fun FinanceCalculator(
     // حافظه عددی قدیمی دیگر استفاده نمی‌شود؛ فقط تاریخچه محاسبات باقی می‌ماند.
     LaunchedEffect(Unit) {
         calculatorPrefs.edit().remove("memory_value").apply()
-    }
-
-    fun settleHandle(releaseOffset: Float) {
-        scope.launch {
-            handleOffset.snapTo(releaseOffset)
-            isHandleDragging = false
-            handleDragOffset = 0f
-            handleOffset.animateTo(
-                0f,
-                animationSpec = tween(460, easing = FastOutSlowInEasing)
-            )
-        }
     }
 
     fun formatNumber(value: Double): String {
@@ -7161,7 +7159,7 @@ private fun FinanceCalculator(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(
-                        if (compact) Modifier.heightIn(min = 76.dp, max = 148.dp)
+                        if (compact) Modifier.height(64.dp)
                         else Modifier.weight(1f)
                     )
                     .verticalScroll(rememberScrollState())
@@ -7241,30 +7239,61 @@ private fun FinanceCalculator(
         }
     }
 
-    Column(
+    val density = LocalDensity.current
+    val displayPanelHeight = maxOf(132.dp, 100.dp + calculatorDisplayPadding * 2f)
+    val closedPanelHeightPx = with(density) { (displayPanelHeight + 48.dp).toPx() }
+    val previewPanelHeightPx = with(density) {
+        (displayPanelHeight + 64.dp + 48.dp).toPx()
+    }
+
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(calculatorOuterPadding),
-        verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
+            .padding(calculatorOuterPadding)
     ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) Modifier.weight(1f) else Modifier.wrapContentHeight())
-                .graphicsLayer { translationY = if (isHandleDragging) handleDragOffset else handleOffset.value }
-                .animateContentSize(
-                    animationSpec = tween(
-                        durationMillis = if (isHandleDragging) 140 else 320,
-                        easing = FastOutSlowInEasing
-                    )
-                ),
+        val maxPanelHeightPx = (
+            with(density) { maxHeight.toPx() } -
+                with(density) { calculatorSpacing.toPx() }
+        ).coerceAtLeast(closedPanelHeightPx)
+        val closedTargetHeightPx = closedPanelHeightPx.coerceAtMost(maxPanelHeightPx)
+        val previewTargetHeightPx = previewPanelHeightPx.coerceIn(
+            closedTargetHeightPx,
+            maxPanelHeightPx
+        )
+        val panelHeight = remember(density) { Animatable(closedPanelHeightPx) }
+
+        LaunchedEffect(historyStage, isHandleDragging, maxPanelHeightPx) {
+            if (!isHandleDragging) {
+                val targetHeight = when (historyStage) {
+                    CalculatorPanelMotion.CLOSED -> closedTargetHeightPx
+                    CalculatorPanelMotion.PREVIEW -> previewTargetHeightPx
+                    else -> maxPanelHeightPx
+                }
+                panelHeight.animateTo(
+                    targetHeight,
+                    animationSpec = tween(360, easing = FastOutSlowInEasing)
+                )
+            }
+        }
+
+        val panelHeightDp = with(density) { panelHeight.value.toDp() }
+
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(panelHeightDp),
             shape = financeThemeShape(activeTheme, 24),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.36f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
-                modifier = if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Bottom
             ) {
                 if (CalculatorPanelMotion.showsHistory(visualHistoryStage)) {
                     // تاریخچه و نمایشگر در یک کارت واحد و بدون خط جداکننده
@@ -7278,7 +7307,7 @@ private fun FinanceCalculator(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = if (visualHistoryStage == CalculatorPanelMotion.CLOSED) 132.dp else 112.dp)
+                            .height(displayPanelHeight)
                             .background(
                                 if (activeTheme.id == "light") Color(0xFFFCFDFC)
                                 else Color(0xFF171B19),
@@ -7329,9 +7358,11 @@ private fun FinanceCalculator(
                     if (activeTheme.id == "light") Color(0xFFF1F5F3)
                     else Color(0xFF1B211E)
                 )
-                .pointerInput(dragThreshold) {
+                .pointerInput(dragThreshold, maxPanelHeightPx) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        val startStage = latestHistoryStage
+                        var dragStartHeight = panelHeight.value
                         var totalDrag = 0f
                         var lastY = down.position.y
                         var dragging = false
@@ -7353,6 +7384,9 @@ private fun FinanceCalculator(
                                         totalDrag < -viewConfiguration.touchSlop)
                                 ) {
                                     dragging = true
+                                    panelHeight.stop()
+                                    dragStartHeight = panelHeight.value
+                                    dragStartStage = startStage
                                     isHandleDragging = true
                                     handleDragOffset = 0f
                                 }
@@ -7364,6 +7398,12 @@ private fun FinanceCalculator(
                                         dragThreshold,
                                         maxStages = 2.15f
                                     )
+                                    panelHeight.snapTo(
+                                        (dragStartHeight + totalDrag).coerceIn(
+                                            closedTargetHeightPx,
+                                            maxPanelHeightPx
+                                        )
+                                    )
                                 }
                             } else {
                                 released = true
@@ -7371,13 +7411,13 @@ private fun FinanceCalculator(
                         }
 
                         if (dragging) {
-                            val releaseOffset = handleDragOffset
                             historyStage = CalculatorPanelMotion.stageAfterDrag(
-                                latestHistoryStage,
+                                startStage,
                                 totalDrag,
                                 dragThreshold
                             )
-                            settleHandle(releaseOffset)
+                            isHandleDragging = false
+                            handleDragOffset = 0f
                         }
                         // لمس ساده هیچ کاری انجام نمی‌دهد؛ تغییر حالت فقط با کشیدن واقعی دستگیره است.
                     }
@@ -7395,26 +7435,12 @@ private fun FinanceCalculator(
             }
         }
 
-        AnimatedVisibility(
-            visible = CalculatorPanelMotion.showsKeypad(visualHistoryStage),
-            modifier = if (CalculatorPanelMotion.showsKeypad(visualHistoryStage)) {
-                Modifier.weight(1f)
-            } else {
-                Modifier
-            },
-            enter = fadeIn(animationSpec = tween(180)) +
-                expandVertically(
-                    expandFrom = Alignment.Top,
-                    animationSpec = tween(460, easing = FastOutSlowInEasing)
-                ),
-            exit = fadeOut(animationSpec = tween(120)) +
-                shrinkVertically(
-                    shrinkTowards = Alignment.Top,
-                    animationSpec = tween(420, easing = FastOutSlowInEasing)
-                )
+        if (
+            isHandleDragging ||
+            CalculatorPanelMotion.showsKeypad(visualHistoryStage)
         ) {
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(calculatorSpacing)
             ) {
                 rows.forEach { row ->
@@ -7492,6 +7518,7 @@ private fun FinanceCalculator(
                     }
                 }
             }
+        }
         }
     }
 }
