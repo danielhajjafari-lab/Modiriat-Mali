@@ -3036,7 +3036,7 @@ ModalNavigationDrawer(
                     val isLightHome = activeTheme.id == "light"
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
-                    val recentHomeTransactions = transactions.take(20)
+                    val recentHomeTransactions = transactions.take(10)
                     val homeTrendBalances = transactions.take(7).asReversed()
                         .runningFold(0L) { balance, item ->
                             balance + if (item.type == "درآمد") item.amount else -item.amount
@@ -6980,12 +6980,10 @@ private fun FinanceCalculator(
     var pendingOperator by remember { mutableStateOf<String?>(null) }
     var startNewNumber by remember { mutableStateOf(false) }
 
-    // وضعیت نمایشی هم‌زمان با حرکت دستگیره تغییر می‌کند؛ مرحله نهایی هنگام رهاکردن ثبت می‌شود.
-    val visualHistoryStage = if (isHandleDragging) {
-        CalculatorPanelMotion.stageAfterDrag(latestHistoryStage, handleDragOffset, dragThreshold)
-    } else {
-        historyStage
-    }
+    // هنگام کشیدن، ساختار پنل ثابت می‌ماند تا تغییر ناگهانی چیدمان ایجاد نشود؛
+    // فقط لایه‌ی یکپارچه‌ی نمایشگر/حافظه با جابه‌جایی انگشت حرکت می‌کند.
+    // مرحله‌ی بعدی فقط هنگام رهاکردن دستگیره اعمال می‌شود.
+    val visualHistoryStage = historyStage
 
     // حافظه عددی قدیمی دیگر استفاده نمی‌شود؛ فقط تاریخچه محاسبات باقی می‌ماند.
     LaunchedEffect(Unit) {
