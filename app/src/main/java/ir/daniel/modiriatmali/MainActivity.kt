@@ -7360,7 +7360,6 @@ private fun FinanceCalculator(
                             softWrap = false,
                             modifier = Modifier.fillMaxWidth()
                         )
-                    }
                 }
                 }
         // دستگیره بخشی از کارت نمایشگر/حافظه است و با همان کارت حرکت می‌کند.
@@ -7443,6 +7442,7 @@ private fun FinanceCalculator(
                     .background(activeTheme.primary, RoundedCornerShape(50))
             )
         }
+                    }
 
             }
 
