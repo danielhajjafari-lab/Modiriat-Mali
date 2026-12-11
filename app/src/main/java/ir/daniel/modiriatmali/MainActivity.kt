@@ -10136,6 +10136,7 @@ private fun SmartSupportScreen(
     var showOnlineNotice by remember { mutableStateOf(false) }
     var showChatMenu by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
     var showArchived by remember { mutableStateOf(false) }
     val supportPrefs = remember { context.getSharedPreferences("smart_support_chat", Context.MODE_PRIVATE) }
     var conversationTitle by remember { mutableStateOf(supportPrefs.getString("active_title", "گفت‌وگوی جدید") ?: "گفت‌وگوی جدید") }
@@ -10855,7 +10856,7 @@ private fun SmartSupportScreen(
                         DropdownMenuItem(
                             text = { Text("حذف گفتگو") },
                             leadingIcon = { Icon(Icons.Default.DeleteOutline, null) },
-                            onClick = { deleteCurrentConversation() }
+                            onClick = { showChatMenu = false; showDeleteConfirm = true }
                         )
                     }
                 }
@@ -11059,6 +11060,26 @@ private fun SmartSupportScreen(
                     Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = if (searchText.isNotBlank()) supportDarkGreen else supportMutedText, modifier = Modifier.size(22.dp))
                 }
             }
+        }
+
+        if (showDeleteConfirm) {
+            AlertDialog(
+                onDismissRequest = { showDeleteConfirm = false },
+                title = { Text("حذف گفتگو") },
+                text = { Text("این گفتگو و پیام‌های داخل آن حذف شوند؟") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        deleteCurrentConversation()
+                        showDeleteConfirm = false
+                    }) { Text("حذف شود") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteConfirm = false }) { Text("انصراف") }
+                },
+                containerColor = supportSurface,
+                titleContentColor = supportText,
+                textContentColor = supportMutedText
+            )
         }
 
         if (showRenameDialog) {
