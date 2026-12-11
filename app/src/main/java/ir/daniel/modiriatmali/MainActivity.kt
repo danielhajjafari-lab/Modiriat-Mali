@@ -3031,30 +3031,10 @@ ModalNavigationDrawer(
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
                     val recentHomeTransactions = transactions.take(10)
-                    data class HomeBalanceCandle(
-                        val day: String,
-                        val open: Long,
-                        val high: Long,
-                        val low: Long,
-                        val close: Long
-                    )
-                    var runningHomeBalance = 0L
-                    val homeCandles = transactions
-                        .sortedWith(compareBy<MoneyTransaction> { it.date.substringBefore(' ') }.thenBy { it.id })
-                        .groupBy { it.date.substringBefore(' ') }
-                        .toSortedMap()
-                        .map { (day, dayTransactions) ->
-                            val open = runningHomeBalance
-                            var high = open
-                            var low = open
-                            dayTransactions.sortedBy { it.id }.forEach { item ->
-                                runningHomeBalance += if (item.type == "درآمد") item.amount else -item.amount
-                                high = maxOf(high, runningHomeBalance)
-                                low = minOf(low, runningHomeBalance)
-                            }
-                            HomeBalanceCandle(day, open, high, low, runningHomeBalance)
-                        }
-                        .takeLast(8)
+                    val transactionCandles = transactions
+                        .sortedWith(compareBy<MoneyTransaction> { it.date }.thenBy { it.id })
+                        .takeLast(24)
+                    var selectedTransactionCandleId by remember { mutableStateOf<Long?>(null) }
                     val homeCard = if (isLightHome) Color(0xFFFFFFFF) else activeTheme.surface
                     val homeBorder = if (isLightHome) Color(0xFFE9EDF0) else activeTheme.secondary.copy(alpha = 0.20f)
 
@@ -3107,62 +3087,7 @@ ModalNavigationDrawer(
                                     Spacer(Modifier.width(6.dp))
                                     Icon(Icons.Default.TrendingUp, null, tint = Color(0xFF159B70), modifier = Modifier.size(16.dp))
                                 }
-                                Row(
-                                    Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        if (homeCandles.isEmpty()) "پس از ثبت تراکنش‌ها نمایش داده می‌شود" else "هر کندل تغییرات یک روز",
-                                        color = homeSecondaryText,
-                                        fontSize = 10.sp
-                                    )
-                                    Text("نمودار کندلی", color = homeSecondaryText, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                                }
-                                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(76.dp)) {
-                                    if (homeCandles.isNotEmpty()) {
-                                        val values = homeCandles.flatMap { listOf(it.open, it.high, it.low, it.close) }
-                                        val minValue = values.minOrNull() ?: 0L
-                                        val maxValue = values.maxOrNull() ?: 0L
-                                        val valueRange = (maxValue - minValue).toFloat().takeIf { it > 0f } ?: 1f
-                                        val slotWidth = size.width / homeCandles.size
-                                        val candleWidth = minOf(10.dp.toPx(), slotWidth * 0.48f)
-                                        homeCandles.forEachIndexed { index, candle ->
-                                            val x = slotWidth * (index + 0.5f)
-                                            fun yFor(value: Long): Float =
-                                                size.height - ((value - minValue).toFloat() / valueRange * (size.height - 10.dp.toPx())) - 5.dp.toPx()
-                                            val wickTop = yFor(candle.high)
-                                            val wickBottom = yFor(candle.low)
-                                            val openY = yFor(candle.open)
-                                            val closeY = yFor(candle.close)
-                                            val rising = candle.close >= candle.open
-                                            val candleColor = if (rising) Color(0xFF35D69A) else Color(0xFFFF7180)
-                                            drawLine(
-                                                color = candleColor,
-                                                start = androidx.compose.ui.geometry.Offset(x, wickTop),
-                                                end = androidx.compose.ui.geometry.Offset(x, wickBottom),
-                                                strokeWidth = 1.5.dp.toPx()
-                                            )
-                                            val bodyTop = minOf(openY, closeY)
-                                            val bodyHeight = maxOf(3.dp.toPx(), kotlin.math.abs(closeY - openY))
-                                            drawRect(
-                                                color = candleColor,
-                                                topLeft = androidx.compose.ui.geometry.Offset(x - candleWidth / 2f, bodyTop),
-                                                size = androidx.compose.ui.geometry.Size(candleWidth, bodyHeight)
-                                            )
-                                        }
-                                    } else {
-                                        drawLine(
-                                            color = homeSecondaryText.copy(alpha = 0.35f),
-                                            start = androidx.compose.ui.geometry.Offset(0f, size.height / 2f),
-                                            end = androidx.compose.ui.geometry.Offset(size.width, size.height / 2f),
-                                            strokeWidth = 1.dp.toPx()
-                                        )
-                                    }
-                                }
                             }
-                            Icon(Icons.Default.AccountBalanceWallet, null, tint = Color(0xFF16B981),
-                                modifier = Modifier.align(Alignment.CenterStart).padding(start = 4.dp, top = 24.dp).size(54.dp))
                         }
                     }
 
@@ -3240,6 +3165,86 @@ ModalNavigationDrawer(
                                 Text("تراکنش‌های اخیر", color = homePrimaryText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             }
                             HorizontalDivider(color = homeBorder)
+                            if (transactionCandles.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    verticalAlignment = Alignment.Bottom
+                                ) {
+                                    transactionCandles.forEach { candleItem ->
+                                        val isIncomeCandle = candleItem.type == "درآمد"
+                                        val candleColor = if (isIncomeCandle) homeIncomeColor else homeExpenseColor
+                                        val candleHeight = when {
+                                            candleItem.amount <= 1_000_000L -> 8.dp
+                                            candleItem.amount <= 2_000_000L -> 16.dp
+                                            candleItem.amount <= 3_000_000L -> 26.dp
+                                            candleItem.amount <= 4_000_000L -> 36.dp
+                                            else -> 48.dp
+                                        }
+                                        val isSelectedCandle = selectedTransactionCandleId == candleItem.id
+                                        val transactionTime = candleItem.date.substringAfter(' ', "").take(5)
+                                        Column(
+                                            modifier = Modifier
+                                                .width(25.dp)
+                                                .clip(RoundedCornerShape(5.dp))
+                                                .clickable {
+                                                    selectedTransactionCandleId =
+                                                        if (isSelectedCandle) null else candleItem.id
+                                                }
+                                                .padding(horizontal = 1.dp, vertical = 2.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.Bottom
+                                        ) {
+                                            Box(
+                                                modifier = Modifier.fillMaxWidth().height(18.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (isSelectedCandle) {
+                                                    Text(
+                                                        homeNumber.format(candleItem.amount),
+                                                        color = candleColor,
+                                                        fontSize = 8.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        maxLines = 1,
+                                                        softWrap = false
+                                                    )
+                                                }
+                                            }
+                                            Box(
+                                                modifier = Modifier.fillMaxWidth().height(54.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Box(
+                                                    Modifier
+                                                        .width(2.dp)
+                                                        .height((candleHeight + 8.dp).coerceAtMost(54.dp))
+                                                        .background(candleColor.copy(alpha = 0.9f), RoundedCornerShape(2.dp))
+                                                )
+                                                Box(
+                                                    Modifier
+                                                        .width(13.dp)
+                                                        .height(candleHeight)
+                                                        .background(candleColor, RoundedCornerShape(1.dp))
+                                                )
+                                            }
+                                            Box(
+                                                modifier = Modifier.fillMaxWidth().height(16.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (isSelectedCandle) {
+                                                    Text(
+                                                        transactionTime,
+                                                        color = homeSecondaryText,
+                                                        fontSize = 8.sp,
+                                                        maxLines = 1
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                HorizontalDivider(color = homeBorder)
+                            }
                             if (recentHomeTransactions.isEmpty()) {
                                 Text("هنوز تراکنشی ثبت نشده است.", Modifier.fillMaxWidth().padding(vertical = 22.dp),
                                     color = homeSecondaryText, textAlign = TextAlign.Center, fontSize = 14.sp)
@@ -7308,12 +7313,12 @@ private fun FinanceCalculator(
                 val targetHeight = when (historyStage) {
                     CalculatorPanelMotion.CLOSED -> closedTargetHeightPx
                     CalculatorPanelMotion.PREVIEW -> previewTargetHeightPx
-                    else -> maxPanelHeightPx
+                    else -> maxDragPanelHeightPx
                 }
                 val heightAnimation = Animatable(panelHeightPx)
                 heightAnimation.animateTo(
                     targetHeight,
-                    animationSpec = tween(360, easing = FastOutSlowInEasing)
+                    animationSpec = tween(480, easing = FastOutSlowInEasing)
                 ) {
                     if (!isHandleDragging) {
                         panelHeightPx = value
