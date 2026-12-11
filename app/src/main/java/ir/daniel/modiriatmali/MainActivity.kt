@@ -10134,7 +10134,12 @@ private fun SmartSupportScreen(
     var showFaq by remember { mutableStateOf(true) }
     var supportMode by remember { mutableStateOf("landing") }
     var showOnlineNotice by remember { mutableStateOf(false) }
+    var showChatMenu by remember { mutableStateOf(false) }
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var showArchived by remember { mutableStateOf(false) }
     val supportPrefs = remember { context.getSharedPreferences("smart_support_chat", Context.MODE_PRIVATE) }
+    var conversationTitle by remember { mutableStateOf(supportPrefs.getString("active_title", "گفت‌وگوی جدید") ?: "گفت‌وگوی جدید") }
+    var renameText by remember { mutableStateOf("") }
     val messages = remember {
         mutableStateListOf<Pair<String, String>>().apply {
             runCatching {
@@ -10146,6 +10151,14 @@ private fun SmartSupportScreen(
             }
         }
     }
+    val archivedConversations = remember {
+        mutableStateListOf<String>().apply {
+            runCatching {
+                val saved = org.json.JSONArray(supportPrefs.getString("archived_conversations", "[]") ?: "[]")
+                for (index in 0 until saved.length()) add(saved.getString(index))
+            }
+        }
+    }
     val messageScrollState = rememberScrollState()
 
     BackHandler(enabled = supportMode == "chat") {
@@ -10153,12 +10166,21 @@ private fun SmartSupportScreen(
         showFaq = true
     }
 
-    LaunchedEffect(messages.size) {
+    LaunchedEffect(messages.toList()) {
         val saved = org.json.JSONArray()
         messages.forEach { (question, answer) ->
             saved.put(org.json.JSONObject().put("question", question).put("answer", answer))
         }
-        supportPrefs.edit().putString("messages", saved.toString()).apply()
+        supportPrefs.edit()
+            .putString("messages", saved.toString())
+            .putString("active_title", conversationTitle)
+            .apply()
+    }
+
+    LaunchedEffect(archivedConversations.toList()) {
+        val saved = org.json.JSONArray()
+        archivedConversations.forEach { saved.put(it) }
+        supportPrefs.edit().putString("archived_conversations", saved.toString()).apply()
     }
 
     LaunchedEffect(messages.size) {
@@ -10409,11 +10431,38 @@ private fun SmartSupportScreen(
     fun sendQuestion(question: String) {
         val cleanQuestion = question.trim()
         if (cleanQuestion.isNotEmpty()) {
+            if (messages.isEmpty() && conversationTitle == "گفت‌وگوی جدید") {
+                conversationTitle = cleanQuestion.take(32)
+            }
             messages.add(cleanQuestion to answerFor(cleanQuestion))
             searchText = ""
             showFaq = false
             supportMode = "chat"
         }
+    }
+
+    fun archiveCurrentConversation() {
+        if (messages.isNotEmpty()) {
+            val item = org.json.JSONObject()
+                .put("title", conversationTitle)
+                .put("messages", org.json.JSONArray().also { array ->
+                    messages.forEach { (question, answer) ->
+                        array.put(org.json.JSONObject().put("question", question).put("answer", answer))
+                    }
+                })
+            archivedConversations.add(0, item.toString())
+        }
+        messages.clear()
+        conversationTitle = "گفت‌وگوی جدید"
+        showChatMenu = false
+        supportMode = "landing"
+    }
+
+    fun deleteCurrentConversation() {
+        messages.clear()
+        conversationTitle = "گفت‌وگوی جدید"
+        showChatMenu = false
+        supportMode = "landing"
     }
 
     val isLightSupport = activeTheme.id == "light"
@@ -10692,7 +10741,8 @@ private fun SmartSupportScreen(
                     Triple("سؤالات متداول", Icons.Default.MenuBook, "faq"),
                     Triple("آموزش استفاده از برنامه", Icons.Default.PlayCircle, "guide"),
                     Triple("تماس با پشتیبانی", Icons.Default.Call, "contact"),
-                    Triple("ارسال تیکت پشتیبانی", Icons.Default.Mail, "ticket")
+                    Triple("ارسال تیکت پشتیبانی", Icons.Default.Mail, "ticket"),
+                    Triple("بایگانی گفتگوها", Icons.Default.Archive, "archive")
                 )
                 supportActions.forEachIndexed { index, item ->
                     Row(
@@ -10702,6 +10752,7 @@ private fun SmartSupportScreen(
                                 when (item.third) {
                                     "faq" -> showFaq = true
                                     "guide" -> sendQuestion("راهنمای استفاده از برنامه را مرحله‌به‌مرحله توضیح بده")
+                                    "archive" -> { showArchived = true; supportMode = "archive" }
                                     // این دو ردیف صرفاً تزئینی‌اند؛ هیچ شماره، نشانی یا اطلاعات شخصی دریافت یا ذخیره نمی‌شود.
                                     "contact" -> Toast.makeText(context, "این گزینه صرفاً نمایشی است و اطلاعات تماسی ثبت نمی‌کند.", Toast.LENGTH_SHORT).show()
                                     "ticket" -> Toast.makeText(context, "این گزینه نمایشی است؛ برای راهنمایی از پاسخگوی آفلاین استفاده کنید.", Toast.LENGTH_SHORT).show()
@@ -10721,6 +10772,48 @@ private fun SmartSupportScreen(
             }
         }
 
+        if (supportMode == "archive") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { supportMode = "landing"; showArchived = false }) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = supportText)
+                }
+                Text("بایگانی گفتگوها", color = supportText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+            if (archivedConversations.isEmpty()) {
+                Text("هنوز گفت‌وگویی بایگانی نشده است.", color = supportMutedText, modifier = Modifier.padding(16.dp))
+            } else {
+                archivedConversations.forEachIndexed { index, raw ->
+                    val archived = runCatching { org.json.JSONObject(raw) }.getOrNull()
+                    val title = archived?.optString("title").orEmpty().ifBlank { "گفت‌وگوی بایگانی‌شده" }
+                    Card(
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            messages.clear()
+                            val savedMessages = archived?.optJSONArray("messages") ?: org.json.JSONArray()
+                            for (i in 0 until savedMessages.length()) {
+                                val item = savedMessages.optJSONObject(i) ?: continue
+                                messages.add(item.optString("question") to item.optString("answer"))
+                            }
+                            conversationTitle = title
+                            archivedConversations.removeAt(index)
+                            supportMode = "chat"
+                        },
+                        colors = CardDefaults.cardColors(containerColor = supportSurface),
+                        border = BorderStroke(1.dp, supportBorder)
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { archivedConversations.removeAt(index) }) {
+                                Icon(Icons.Default.DeleteOutline, contentDescription = "حذف از بایگانی", tint = supportMutedText)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Text(title, color = supportText, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.width(10.dp))
+                            Icon(Icons.Default.Archive, contentDescription = null, tint = supportGreen)
+                        }
+                    }
+                }
+            }
+        }
+
         // گفت‌وگوها
         if (supportMode == "chat") {
             Row(
@@ -10729,11 +10822,34 @@ private fun SmartSupportScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    "گفت‌وگو",
+                    conversationTitle,
                     color = supportText,
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1
                 )
+                Box {
+                    IconButton(onClick = { showChatMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "منوی گفت‌وگو", tint = supportText)
+                    }
+                    DropdownMenu(expanded = showChatMenu, onDismissRequest = { showChatMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text("ویرایش نام گفتگو") },
+                            leadingIcon = { Icon(Icons.Default.Edit, null) },
+                            onClick = { renameText = conversationTitle; showRenameDialog = true; showChatMenu = false }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("بایگانی گفتگو") },
+                            leadingIcon = { Icon(Icons.Default.Archive, null) },
+                            onClick = { archiveCurrentConversation() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("حذف گفتگو") },
+                            leadingIcon = { Icon(Icons.Default.DeleteOutline, null) },
+                            onClick = { deleteCurrentConversation() }
+                        )
+                    }
+                }
                 TextButton(
             shape = RoundedCornerShape(16.dp),
                     onClick = {
@@ -10933,6 +11049,34 @@ private fun SmartSupportScreen(
                     Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = if (searchText.isNotBlank()) supportDarkGreen else supportMutedText, modifier = Modifier.size(22.dp))
                 }
             }
+        }
+
+        if (showRenameDialog) {
+            AlertDialog(
+                onDismissRequest = { showRenameDialog = false },
+                title = { Text("ویرایش نام گفتگو") },
+                text = {
+                    OutlinedTextField(
+                        value = renameText,
+                        onValueChange = { renameText = it },
+                        singleLine = true,
+                        label = { Text("نام گفتگو") }
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val newTitle = renameText.trim()
+                        if (newTitle.isNotEmpty()) conversationTitle = newTitle.take(48)
+                        showRenameDialog = false
+                    }) { Text("ذخیره") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showRenameDialog = false }) { Text("انصراف") }
+                },
+                containerColor = supportSurface,
+                titleContentColor = supportText,
+                textContentColor = supportMutedText
+            )
         }
 
         if (showOnlineNotice) {
