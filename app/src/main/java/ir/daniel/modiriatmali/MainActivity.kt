@@ -10194,45 +10194,81 @@ private fun SmartSupportScreen(
             helpItems.firstOrNull { it.title == priorityTitle }?.let { return it.answer }
         }
 
-        val words = supportWords(question)
-        val match = helpItems
-            .map { item ->
-                val title = normalizeSupportText(item.title)
-                val titleWords = supportWords(item.title)
-                val answerWords = supportWords(item.answer)
-                val titleMatches = words.count { word ->
-                    titleWords.any { candidate ->
-                        candidate == word ||
-                            (word.length >= 3 && candidate.startsWith(word)) ||
-                            (candidate.length >= 3 && word.startsWith(candidate))
-                    }
-                }
-                val answerMatches = words.count { word ->
-                    answerWords.any { candidate ->
-                        candidate == word ||
-                            (word.length >= 3 && candidate.startsWith(word)) ||
-                            (candidate.length >= 3 && word.startsWith(candidate))
-                    }
-                }
-                val score = when {
-                    title == normalized -> 260
-                    title.isNotBlank() && normalized.contains(title) -> 220
-                    words.isNotEmpty() && titleMatches == words.size -> 150 + titleMatches * 4
-                    titleMatches >= 2 -> 90 + titleMatches * 8
-                    words.size >= 3 && titleMatches == 1 && answerMatches >= 4 -> 28 + answerMatches * 2
-                    else -> 0
-                }
-                item to score
-            }
-            .filter { it.second >= 24 }
-            .maxWithOrNull(compareBy<Pair<HelpItem, Int>> { it.second }.thenBy { it.first.title.length })
-            ?.first
+        // گسترش معنایی واژه‌ها برای فهم عبارت‌های محاوره‌ای و نزدیک.
+        val queryWords = supportWords(question)
+        val synonymGroups = listOf(
+            setOf("پاک", "حذف", "برداشتن", "لغو"),
+            setOf("اضافه", "افزودن", "ساخت", "ایجاد", "جدید"),
+            setOf("درست", "اصلاح", "ویرایش", "تغییر"),
+            setOf("نشان", "نمایش", "دیدن", "مشاهده"),
+            setOf("نمیاد", "نیست", "پیدا", "نمایش"),
+            setOf("ثبت", "ذخیره", "وارد", "اضافه"),
+            setOf("پول", "مبلغ", "وجه", "موجودی"),
+            setOf("قسط", "پرداخت", "تسویه", "بدهی"),
+            setOf("برگرد", "بازیابی", "بازگردانی", "ریکاوری"),
+            setOf("قفل", "رمز", "محافظت", "خصوصی")
+        )
+        val expandedWords = (queryWords + synonymGroups
+            .filter { group -> queryWords.any { it in group } }
+            .flatten()).distinct()
 
+        fun similarWord(a: String, b: String): Boolean {
+            if (a == b) return true
+            if (a.length >= 3 && b.length >= 3 &&
+                (a.startsWith(b) || b.startsWith(a))) return true
+            if (a.length < 4 || b.length < 4 || kotlin.math.abs(a.length - b.length) > 1) return false
+            var previous = IntArray(b.length + 1) { it }
+            for (i in a.indices) {
+                val current = IntArray(b.length + 1)
+                current[0] = i + 1
+                for (j in b.indices) {
+                    current[j + 1] = minOf(
+                        current[j] + 1,
+                        previous[j + 1] + 1,
+                        previous[j] + if (a[i] == b[j]) 0 else 1
+                    )
+                }
+                previous = current
+            }
+            return previous[b.length] <= 1
+        }
+
+        val rankedMatches = helpItems.map { item ->
+            val titleWords = supportWords(item.title)
+            val answerWords = supportWords(item.answer)
+            val titleMatches = expandedWords.count { word -> titleWords.any { similarWord(word, it) } }
+            val answerMatches = expandedWords.count { word -> answerWords.any { similarWord(word, it) } }
+            val score = when {
+                normalizeSupportText(item.title) == normalized -> 300
+                normalized.contains(normalizeSupportText(item.title)) -> 250
+                titleMatches >= 2 -> 120 + titleMatches * 12 + answerMatches
+                titleMatches == 1 && answerMatches >= 2 -> 55 + answerMatches * 5
+                answerMatches >= 4 -> 35 + answerMatches * 3
+                else -> 0
+            }
+            item to score
+        }.sortedByDescending { it.second }
+
+        val match = rankedMatches.firstOrNull()?.takeIf { it.second >= 42 }?.first
         if (match != null) return match.answer
         if (normalized.length < 3) return "لطفاً سؤال را کمی کامل‌تر بنویس؛ مثلاً بگو «چطور هزینه ثبت کنم؟» یا «چرا پیامک بانک ثبت نمی‌شود؟»"
         val destination = smartSupportDestination(question)
         if (destination != null) return smartSupportAnswer(destination)
-        return "هنوز پاسخ دقیقی برای این عبارت پیدا نکردم و نمی‌خواهم راهنمایی اشتباه بدهم. لطفاً نام بخش و کاری را که می‌خواهی انجام بدهی بنویس؛ مثلاً «در پیامک بانک، مبلغ اشتباه ثبت می‌شود» یا «می‌خواهم تراکنش قبلی را حذف کنم». 💚"
+
+        val suggestions = rankedMatches.filter { it.second >= 18 }.take(2)
+        if (suggestions.isNotEmpty()) {
+            return buildString {
+                append("جواب دقیق سؤال را با همین عبارت پیدا نکردم، اما این دو راهنما احتمالاً نزدیک‌اند:\n\n")
+                suggestions.forEachIndexed { index, pair ->
+                    append("${index + 1}. ${pair.first.title}\n")
+                    append(pair.first.answer.take(220))
+                    if (pair.first.answer.length > 220) append("…")
+                    if (index != suggestions.lastIndex) append("\n\n")
+                }
+                append("\n\nاگر منظورت چیز دیگری است، اسم صفحه‌ای را که داخلش هستی و کاری را که می‌خواهی انجام بدهی بنویس تا دقیق‌تر راهنمایی کنم. 💚")
+            }
+        }
+        return "برای اینکه راهنمایی اشتباه ندهم، فقط یک چیز را مشخص کن: سؤال مربوط به کدام بخش برنامه است؟ مثلاً تراکنش‌ها، پیامک بانکی، حساب‌ها، بودجه، پس‌انداز، قرض و بدهی یا تنظیمات. 💚"
     }
 
     fun sendQuestion(question: String) {
