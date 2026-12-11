@@ -10161,12 +10161,13 @@ private fun SmartSupportScreen(
     }
     val messageScrollState = rememberScrollState()
 
-    BackHandler(enabled = supportMode == "chat") {
+    BackHandler(enabled = supportMode == "chat" || supportMode == "archive") {
         supportMode = "landing"
         showFaq = true
+        showArchived = false
     }
 
-    LaunchedEffect(messages.toList()) {
+    LaunchedEffect(messages.toList(), conversationTitle) {
         val saved = org.json.JSONArray()
         messages.forEach { (question, answer) ->
             saved.put(org.json.JSONObject().put("question", question).put("answer", answer))
@@ -10854,6 +10855,7 @@ private fun SmartSupportScreen(
             shape = RoundedCornerShape(16.dp),
                     onClick = {
                         messages.clear()
+                        conversationTitle = "گفت‌وگوی جدید"
                         showFaq = true
                         supportMode = "landing"
                     }
