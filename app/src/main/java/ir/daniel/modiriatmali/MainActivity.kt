@@ -3037,18 +3037,30 @@ ModalNavigationDrawer(
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
                     val recentHomeTransactions = transactions.take(10)
-                    val homeTrendBalances = transactions.take(7).asReversed()
-                        .runningFold(0L) { balance, item ->
-                            balance + if (item.type == "درآمد") item.amount else -item.amount
-                        }.drop(1)
-                    val homeTrendPoints = if (homeTrendBalances.isEmpty()) {
-                        List(7) { 0.5f }
-                    } else {
-                        val minBalance = homeTrendBalances.minOrNull() ?: 0L
-                        val maxBalance = homeTrendBalances.maxOrNull() ?: 0L
-                        val range = (maxBalance - minBalance).toFloat().takeIf { it > 0f } ?: 1f
-                        homeTrendBalances.map { 0.15f + ((it - minBalance).toFloat() / range) * 0.7f }
-                    }
+                    data class HomeBalanceCandle(
+                        val day: String,
+                        val open: Long,
+                        val high: Long,
+                        val low: Long,
+                        val close: Long
+                    )
+                    var runningHomeBalance = 0L
+                    val homeCandles = transactions
+                        .sortedWith(compareBy<MoneyTransaction> { it.date.substringBefore(' ') }.thenBy { it.id })
+                        .groupBy { it.date.substringBefore(' ') }
+                        .toSortedMap()
+                        .map { (day, dayTransactions) ->
+                            val open = runningHomeBalance
+                            var high = open
+                            var low = open
+                            dayTransactions.sortedBy { it.id }.forEach { item ->
+                                runningHomeBalance += if (item.type == "درآمد") item.amount else -item.amount
+                                high = maxOf(high, runningHomeBalance)
+                                low = minOf(low, runningHomeBalance)
+                            }
+                            HomeBalanceCandle(day, open, high, low, runningHomeBalance)
+                        }
+                        .takeLast(8)
                     val homeCard = if (isLightHome) Color(0xFFFFFFFF) else activeTheme.surface
                     val homeBorder = if (isLightHome) Color(0xFFE9EDF0) else activeTheme.secondary.copy(alpha = 0.20f)
 
@@ -3101,19 +3113,57 @@ ModalNavigationDrawer(
                                     Spacer(Modifier.width(6.dp))
                                     Icon(Icons.Default.TrendingUp, null, tint = Color(0xFF159B70), modifier = Modifier.size(16.dp))
                                 }
-                                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(37.dp)) {
-                                    val path = androidx.compose.ui.graphics.Path()
-                                    homeTrendPoints.forEachIndexed { index, value ->
-                                        val x = size.width * index / (homeTrendPoints.size - 1)
-                                        val y = size.height * (1f - value)
-                                        if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                                    }
-                                    drawPath(path, Color(0xFF19B982), style = androidx.compose.ui.graphics.drawscope.Stroke(
-                                        width = 2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                    ))
-                                    homeTrendPoints.forEachIndexed { index, value ->
-                                        drawCircle(Color(0xFF19B982), 2.5.dp.toPx(),
-                                            androidx.compose.ui.geometry.Offset(size.width * index / (homeTrendPoints.size - 1), size.height * (1f - value)))
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        if (homeCandles.isEmpty()) "پس از ثبت تراکنش‌ها نمایش داده می‌شود" else "هر کندل تغییرات یک روز",
+                                        color = homeSecondaryText,
+                                        fontSize = 10.sp
+                                    )
+                                    Text("نمودار کندلی", color = homeSecondaryText, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                }
+                                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(76.dp)) {
+                                    if (homeCandles.isNotEmpty()) {
+                                        val values = homeCandles.flatMap { listOf(it.open, it.high, it.low, it.close) }
+                                        val minValue = values.minOrNull() ?: 0L
+                                        val maxValue = values.maxOrNull() ?: 0L
+                                        val valueRange = (maxValue - minValue).toFloat().takeIf { it > 0f } ?: 1f
+                                        val slotWidth = size.width / homeCandles.size
+                                        val candleWidth = minOf(10.dp.toPx(), slotWidth * 0.48f)
+                                        homeCandles.forEachIndexed { index, candle ->
+                                            val x = slotWidth * (index + 0.5f)
+                                            fun yFor(value: Long): Float =
+                                                size.height - ((value - minValue).toFloat() / valueRange * (size.height - 10.dp.toPx())) - 5.dp.toPx()
+                                            val wickTop = yFor(candle.high)
+                                            val wickBottom = yFor(candle.low)
+                                            val openY = yFor(candle.open)
+                                            val closeY = yFor(candle.close)
+                                            val rising = candle.close >= candle.open
+                                            val candleColor = if (rising) Color(0xFF35D69A) else Color(0xFFFF7180)
+                                            drawLine(
+                                                color = candleColor,
+                                                start = androidx.compose.ui.geometry.Offset(x, wickTop),
+                                                end = androidx.compose.ui.geometry.Offset(x, wickBottom),
+                                                strokeWidth = 1.5.dp.toPx()
+                                            )
+                                            val bodyTop = minOf(openY, closeY)
+                                            val bodyHeight = maxOf(3.dp.toPx(), kotlin.math.abs(closeY - openY))
+                                            drawRect(
+                                                color = candleColor,
+                                                topLeft = androidx.compose.ui.geometry.Offset(x - candleWidth / 2f, bodyTop),
+                                                size = androidx.compose.ui.geometry.Size(candleWidth, bodyHeight)
+                                            )
+                                        }
+                                    } else {
+                                        drawLine(
+                                            color = homeSecondaryText.copy(alpha = 0.35f),
+                                            start = androidx.compose.ui.geometry.Offset(0f, size.height / 2f),
+                                            end = androidx.compose.ui.geometry.Offset(size.width, size.height / 2f),
+                                            strokeWidth = 1.dp.toPx()
+                                        )
                                     }
                                 }
                             }
