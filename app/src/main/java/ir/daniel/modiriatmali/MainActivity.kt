@@ -7427,8 +7427,8 @@ private fun FinanceCalculator(
                     .height(panelHeightDp),
             shape = financeThemeShape(activeTheme, 24),
             colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.36f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            border = null,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
