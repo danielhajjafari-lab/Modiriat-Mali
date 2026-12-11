@@ -3186,7 +3186,6 @@ ModalNavigationDrawer(
                                         Column(
                                             modifier = Modifier
                                                 .width(25.dp)
-                                                .clip(RoundedCornerShape(5.dp))
                                                 .clickable {
                                                     selectedTransactionCandleId =
                                                         if (isSelectedCandle) null else candleItem.id
@@ -3205,6 +3204,8 @@ ModalNavigationDrawer(
                                                         color = candleColor,
                                                         fontSize = 8.sp,
                                                         fontWeight = FontWeight.Bold,
+                                                        modifier = Modifier.width(68.dp),
+                                                        textAlign = TextAlign.Center,
                                                         maxLines = 1,
                                                         softWrap = false
                                                     )
@@ -3236,6 +3237,8 @@ ModalNavigationDrawer(
                                                         transactionTime,
                                                         color = homeSecondaryText,
                                                         fontSize = 8.sp,
+                                                        modifier = Modifier.width(50.dp),
+                                                        textAlign = TextAlign.Center,
                                                         maxLines = 1
                                                     )
                                                 }
