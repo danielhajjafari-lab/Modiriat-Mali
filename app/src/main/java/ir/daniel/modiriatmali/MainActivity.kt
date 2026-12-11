@@ -1906,15 +1906,9 @@ private fun toEnglishDigits(value: String): String {
 }
 private fun applyLauncherIcon(context: Context, iconId: String) {
     val aliases = mapOf(
-    "wallet" to ".WalletIcon",
-    "chart" to ".ChartIcon",
-    "coin" to ".CoinIcon",
-    "bank" to ".BankIcon",
-    "savings" to ".SavingsIcon",
-    "receipt" to ".ReceiptIcon",
-    "calculator" to ".CalculatorIcon",
-    "card" to ".CardIcon"
-)
+        "wallet" to ".WalletIcon",
+        "coin" to ".CoinIcon"
+    )
     
 
     val selectedAlias = aliases[iconId] ?: ".WalletIcon"
@@ -2323,7 +2317,7 @@ val savedIconId = themePreferences.getString("icon_id", null)
 
 var selectedIconId by remember {
     mutableStateOf(
-        savedIconId?.takeIf { it in setOf("coin", "wallet", "bank", "savings", "chart") } ?: "coin"
+        savedIconId?.takeIf { it in setOf("wallet", "coin") } ?: "wallet"
     )
 }
 
@@ -6729,11 +6723,8 @@ private fun AppThemeScreen(
         )
 
         val launcherIcons = listOf(
-            Triple("coin", "سکه", Icons.Default.Paid),
-            Triple("wallet", "کیف پول", Icons.Default.AccountBalanceWallet),
-            Triple("bank", "بانک", Icons.Default.AccountBalance),
-            Triple("savings", "پس‌انداز", Icons.Default.Savings),
-            Triple("chart", "گزارش مالی", Icons.Default.BarChart)
+            Triple("wallet", "کارت و کیف پول", R.drawable.ic_launcher_coin),
+            Triple("coin", "بیت‌کوین", R.drawable.ic_launcher_bitcoin)
         )
 
         launcherIcons.chunked(3).forEach { iconRow ->
@@ -6782,11 +6773,10 @@ private fun AppThemeScreen(
                                         .background(activeTheme.background),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
-                                        item.third,
+                                    Image(
+                                        painter = painterResource(item.third),
                                         contentDescription = item.second,
-                                        tint = activeTheme.primary,
-                                        modifier = Modifier.size(43.dp)
+                                        modifier = Modifier.size(52.dp)
                                     )
                                 }
                                 Text(
