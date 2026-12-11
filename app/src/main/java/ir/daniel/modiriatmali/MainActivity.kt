@@ -10509,9 +10509,10 @@ private fun SmartSupportScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = {
-                if (supportMode == "chat") {
+                if (supportMode == "chat" || supportMode == "archive") {
                     supportMode = "landing"
                     showFaq = true
+                    showArchived = false
                 } else {
                     onBack()
                 }
@@ -10831,7 +10832,14 @@ private fun SmartSupportScreen(
                 )
                 Box {
                     IconButton(onClick = { showChatMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "منوی گفت‌وگو", tint = supportText)
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalAlignment = Alignment.End
+                        ) {
+                            Box(Modifier.width(23.dp).height(2.5.dp).background(supportText, RoundedCornerShape(2.dp)))
+                            Box(Modifier.width(16.dp).height(2.5.dp).background(supportText, RoundedCornerShape(2.dp)))
+                            Box(Modifier.width(10.dp).height(2.5.dp).background(supportText, RoundedCornerShape(2.dp)))
+                        }
                     }
                     DropdownMenu(expanded = showChatMenu, onDismissRequest = { showChatMenu = false }) {
                         DropdownMenuItem(
