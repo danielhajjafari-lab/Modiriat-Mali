@@ -3034,6 +3034,14 @@ ModalNavigationDrawer(
                     val transactionCandles = transactions
                         .sortedWith(compareBy<MoneyTransaction> { it.date }.thenBy { it.id })
                         .takeLast(24)
+                    val defaultCandleThresholds = listOf(1_000_000L, 2_000_000L, 3_000_000L, 4_000_000L, 5_000_000L, 10_000_000L, 20_000_000L)
+                    val defaultCandleHeights = listOf(8f, 13f, 18f, 23f, 28f, 38f, 48f)
+                    val transactionCandleThresholds = (0 until 7).map { index ->
+                        themePreferences.getLong("transaction_candle_threshold_${index + 1}", defaultCandleThresholds[index])
+                    }
+                    val transactionCandleHeights = (0 until 7).map { index ->
+                        themePreferences.getFloat("transaction_candle_height_${index + 1}", defaultCandleHeights[index]).coerceIn(8f, 48f)
+                    }
                     var selectedTransactionCandleId by remember { mutableStateOf<Long?>(null) }
                     val homeCard = if (isLightHome) Color(0xFFFFFFFF) else activeTheme.surface
                     val homeBorder = if (isLightHome) Color(0xFFE9EDF0) else activeTheme.secondary.copy(alpha = 0.20f)
@@ -3174,13 +3182,8 @@ ModalNavigationDrawer(
                                     transactionCandles.forEach { candleItem ->
                                         val isIncomeCandle = candleItem.type == "درآمد"
                                         val candleColor = if (isIncomeCandle) homeIncomeColor else homeExpenseColor
-                                        val candleHeight = when {
-                                            candleItem.amount <= 1_000_000L -> 8.dp
-                                            candleItem.amount <= 2_000_000L -> 16.dp
-                                            candleItem.amount <= 3_000_000L -> 26.dp
-                                            candleItem.amount <= 4_000_000L -> 36.dp
-                                            else -> 48.dp
-                                        }
+                                        val candleTier = transactionCandleThresholds.indexOfFirst { candleItem.amount <= it }.let { if (it < 0) 6 else it }
+                                        val candleHeight = transactionCandleHeights[candleTier].dp
                                         val isSelectedCandle = selectedTransactionCandleId == candleItem.id
                                         val transactionTime = candleItem.date.substringAfter(' ', "").take(5)
                                         Column(
@@ -6377,6 +6380,18 @@ private fun SettingsScreen(
 
     var showResetDialog by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    val defaultCandleThresholds = listOf(1_000_000L, 2_000_000L, 3_000_000L, 4_000_000L, 5_000_000L, 10_000_000L, 20_000_000L)
+    val defaultCandleHeights = listOf(8f, 13f, 18f, 23f, 28f, 38f, 48f)
+    var candleThresholdTexts by remember {
+        mutableStateOf((0 until 7).map { index ->
+            preferences.getLong("transaction_candle_threshold_${index + 1}", defaultCandleThresholds[index]).toString()
+        })
+    }
+    var candleHeights by remember {
+        mutableStateOf((0 until 7).map { index ->
+            preferences.getFloat("transaction_candle_height_${index + 1}", defaultCandleHeights[index]).coerceIn(8f, 48f)
+        })
+    }
 
     val startPages = listOf(
         "خانه",
@@ -6591,6 +6606,76 @@ colors = chipColors
                         color =LocalFinanceTextColor.current
                     )
                 }
+            }
+        }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = settingsOuterPadding).shadow(2.dp, financeThemeShape(activeTheme, 24)),
+        colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+        shape = financeThemeShape(activeTheme, 24),
+        border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.30f))
+    ) {
+        Column(Modifier.fillMaxWidth().padding(settingsInnerPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("تنظیم ارتفاع کندل‌های تراکنش", color = financeThemeTextPrimary(activeTheme), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("برای هر پله، سقف مبلغ و ارتفاع کندل را جداگانه تعیین کن. ارتفاع با گام‌های ۵ واحدی تنظیم می‌شود.", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+            (0 until 7).forEach { index ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("پله ${index + 1} — حداکثر مبلغ", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        OutlinedTextField(
+                            value = candleThresholdTexts[index],
+                            onValueChange = { value ->
+                                if (value.all { it.isDigit() } && value.length <= 15) {
+                                    candleThresholdTexts = candleThresholdTexts.toMutableList().also { it[index] = value }
+                                    value.toLongOrNull()?.let { amount ->
+                                        preferences.edit().putLong("transaction_candle_threshold_${index + 1}", amount).apply()
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("مبلغ به تومان") },
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = financeThemeTextPrimary(activeTheme),
+                                unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                                focusedBorderColor = activeTheme.primary,
+                                unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.4f),
+                                focusedContainerColor = activeTheme.surface,
+                                unfocusedContainerColor = activeTheme.surface
+                            )
+                        )
+                        Text("ارتفاع: ${candleHeights[index].toInt()} از ۴۸", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                        Slider(
+                            value = candleHeights[index],
+                            onValueChange = { value ->
+                                val stepped = (8f + kotlin.math.round((value - 8f) / 5f) * 5f).coerceIn(8f, 48f)
+                                candleHeights = candleHeights.toMutableList().also { it[index] = stepped }
+                                preferences.edit().putFloat("transaction_candle_height_${index + 1}", stepped).apply()
+                            },
+                            valueRange = 8f..48f,
+                            steps = 7,
+                            colors = SliderDefaults.colors(
+                                thumbColor = activeTheme.primary,
+                                activeTrackColor = activeTheme.primary,
+                                inactiveTrackColor = activeTheme.secondary.copy(alpha = 0.25f)
+                            )
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.width(42.dp).height(76.dp).clip(RoundedCornerShape(10.dp)).background(activeTheme.background).padding(5.dp),
+                        verticalArrangement = Arrangement.Bottom,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            Modifier.width(13.dp).height(candleHeights[index].dp.coerceAtMost(58.dp))
+                                .background(if (index % 2 == 0) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme), RoundedCornerShape(2.dp))
+                        )
+                    }
+                }
+                if (index != 6) HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.18f))
             }
         }
     }
@@ -10390,7 +10475,7 @@ private fun SmartSupportScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .then(if (supportMode == "chat") Modifier else Modifier.verticalScroll(rememberScrollState()))
                 .padding(horizontal = 14.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -10667,8 +10752,8 @@ private fun SmartSupportScreen(
             }
             Column(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .heightIn(max = 360.dp)
                     .verticalScroll(messageScrollState),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
