@@ -10162,6 +10162,8 @@ private fun SmartSupportScreen(
     }
 
     LaunchedEffect(messages.size) {
+        // Wait for the new message to be measured before scrolling to the true bottom.
+        androidx.compose.runtime.withFrameNanos { }
         messageScrollState.animateScrollTo(messageScrollState.maxValue)
     }
 
@@ -10564,8 +10566,8 @@ private fun SmartSupportScreen(
                     Box(Modifier.clip(CircleShape).background(supportAccentSoft).padding(9.dp)) {
                         Icon(Icons.Default.HeadsetMic, contentDescription = null, tint = supportGreen, modifier = Modifier.size(29.dp))
                     }
-                    Text("آنلاین", color = supportText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("در نسخه بعدی فعال می‌شود", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    Text("پاسخگوی آنلاین", color = supportText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("در آپدیت‌های بعدی فعال می‌شود", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
             }
         }
