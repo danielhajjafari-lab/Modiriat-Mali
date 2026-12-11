@@ -2928,47 +2928,7 @@ ModalNavigationDrawer(
     
         Scaffold(
             containerColor = activeTheme.background,
-            topBar = {
-                if (page != "پشتیبانی هوشمند") CenterAlignedTopAppBar(
-                    title = {
-                        Text(
-                            if (page == "خانه") "مدیریت مالی" else page,
-                            fontWeight = FontWeight.Bold,
-                            color = financeThemeTextPrimary(activeTheme)
-                        )
-                    },
-                    actions = {
-                        if (page == "خانه") {
-                            Box {
-                                IconButton(onClick = { scope.launch { navigateTo("مرکز اعلان‌ها") } }) {
-                                    Icon(Icons.Default.NotificationsNone, contentDescription = "اعلان‌ها", tint = financeThemeTextPrimary(activeTheme), modifier = Modifier.size(27.dp))
-                                }
-                                if (unreadNotificationCount > 0) {
-                                    Box(Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 5.dp).size(9.dp).background(Color(0xFFE84A60), CircleShape))
-                                }
-                            }
-                        }
-                    },
-                    navigationIcon = {
-                        if (page != "ماشین‌حساب") {
-                            IconButton(
-                                onClick = { scope.launch { drawerState.open() } },
-                                modifier = Modifier.padding(3.dp)
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.Start) {
-                                    Box(Modifier.width(24.dp).height(3.dp).background(activeTheme.primary, RoundedCornerShape(2.dp)))
-                                    Box(Modifier.width(17.dp).height(3.dp).background(activeTheme.primary, RoundedCornerShape(2.dp)))
-                                    Box(Modifier.width(10.dp).height(3.dp).background(activeTheme.primary, RoundedCornerShape(2.dp)))
-                                }
-                            }
-                        }
-                    },
-                    
-                    colors = TopAppBarDefaults.topAppBarColors(
-    containerColor = activeTheme.background
-)
-                )
-            },
+            topBar = {},
             bottomBar = {
                 val mainNavigationPages = setOf(
                     "خانه",
