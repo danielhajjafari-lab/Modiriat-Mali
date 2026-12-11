@@ -3222,7 +3222,7 @@ ModalNavigationDrawer(
                                                     Modifier
                                                         .width(2.dp)
                                                         .height((candleHeight + 8.dp).coerceAtMost(54.dp))
-                                                        .background(candleColor.copy(alpha = 0.9f), RoundedCornerShape(2.dp))
+                                                        .background(candleColor, RoundedCornerShape(2.dp))
                                                 )
                                                 Box(
                                                     Modifier
