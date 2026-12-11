@@ -3142,8 +3142,14 @@ ModalNavigationDrawer(
                                     transactionCandles.forEach { candleItem ->
                                         val isIncomeCandle = candleItem.type == "درآمد"
                                         val candleColor = if (isIncomeCandle) homeIncomeColor else homeExpenseColor
-                                        val candleTier = transactionCandleThresholds.indexOfFirst { candleItem.amount <= it }.let { if (it < 0) 6 else it }
-                                        val candleHeight = transactionCandleHeights[candleTier].dp
+                                        val candleTierHeight = (0 until 7)
+                                            .map { index -> transactionCandleThresholds[index] to transactionCandleHeights[index] }
+                                            .sortedBy { it.first }
+                                            .firstOrNull { candleItem.amount <= it.first }
+                                            ?: (transactionCandleThresholds.indices.maxByOrNull { transactionCandleThresholds[it] } ?: 6).let { index ->
+                                                transactionCandleThresholds[index] to transactionCandleHeights[index]
+                                            }
+                                        val candleHeight = candleTierHeight.second.dp
                                         val isSelectedCandle = selectedTransactionCandleId == candleItem.id
                                         val transactionTime = candleItem.date.substringAfter(' ', "").take(5)
                                         Column(
