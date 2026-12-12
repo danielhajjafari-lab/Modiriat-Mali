@@ -6411,14 +6411,14 @@ private fun SettingsScreen(
                 .padding(horizontal = 15.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (expanded) "بستن بخش" else "باز کردن بخش",
-                tint = accent,
-                modifier = Modifier.size(25.dp)
-            )
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                if (subtitle.isNotBlank()) Text(subtitle, color = subText, fontSize = 11.sp)
+            }
+            Spacer(Modifier.width(11.dp))
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
+            Spacer(Modifier.weight(1f))
             if (leadingLabel != null) {
-                Spacer(Modifier.width(8.dp))
                 Text(
                     leadingLabel,
                     color = if (isLight) Color.White else Color(0xFF00271F),
@@ -6428,14 +6428,14 @@ private fun SettingsScreen(
                         .background(accent)
                         .padding(horizontal = 12.dp, vertical = 7.dp)
                 )
+                Spacer(Modifier.width(8.dp))
             }
-            Spacer(Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                if (subtitle.isNotBlank()) Text(subtitle, color = subText, fontSize = 11.sp)
-            }
-            Spacer(Modifier.width(11.dp))
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
+            Icon(
+                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = if (expanded) "بستن بخش" else "باز کردن بخش",
+                tint = accent,
+                modifier = Modifier.size(25.dp)
+            )
         }
     }
 
@@ -6452,22 +6452,22 @@ private fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
+            Box(
+                Modifier.size(46.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.Settings, contentDescription = null, tint = accent, modifier = Modifier.size(27.dp))
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("تنظیمات", color = mainText, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text("مدیریت و شخصی‌سازی برنامه", color = subText, fontSize = 12.sp)
+            }
             IconButton(
                 onClick = onBack,
                 modifier = Modifier.size(46.dp).clip(CircleShape)
                     .background(accent.copy(alpha = 0.16f))
             ) {
                 Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = accent, modifier = Modifier.size(27.dp))
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("تنظیمات", color = mainText, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text("مدیریت و شخصی‌سازی برنامه", color = subText, fontSize = 12.sp)
-            }
-            Box(
-                Modifier.size(46.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Default.Settings, contentDescription = null, tint = accent, modifier = Modifier.size(27.dp))
             }
         }
 
@@ -6491,6 +6491,11 @@ private fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("واحد پول", color = mainText, fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = accent)
+                        }
+                        Spacer(Modifier.weight(1f))
                         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             listOf("تومان", "ریال").forEach { unit ->
                                 val selected = currency == unit
@@ -6512,10 +6517,6 @@ private fun SettingsScreen(
                                 )
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("واحد پول", color = mainText, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = accent)
-                        }
                     }
 
                     Row(
@@ -6523,6 +6524,11 @@ private fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("صفحه شروع برنامه", color = mainText, fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Default.Home, contentDescription = null, tint = accent)
+                        }
+                        Spacer(Modifier.weight(1f))
                         Box {
                             Row(
                                 Modifier.clip(CircleShape).background(sectionSurface).clickable { showStartPageMenu = true }
@@ -6546,10 +6552,6 @@ private fun SettingsScreen(
                                 }
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("صفحه شروع برنامه", color = mainText, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.Default.Home, contentDescription = null, tint = accent)
-                        }
                     }
 
                     Row(
@@ -6557,6 +6559,11 @@ private fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("تأیید قبل از حذف اطلاعات", color = mainText, fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = accent)
+                        }
+                        Spacer(Modifier.weight(1f))
                         Switch(
                             checked = confirmDelete,
                             onCheckedChange = {
@@ -6570,10 +6577,6 @@ private fun SettingsScreen(
                                 uncheckedTrackColor = subText.copy(alpha = 0.25f)
                             )
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("تأیید قبل از حذف اطلاعات", color = mainText, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = accent)
-                        }
                     }
 
                     Row(
@@ -6581,6 +6584,11 @@ private fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("فرمت تاریخ", color = mainText, fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = accent)
+                        }
+                        Spacer(Modifier.weight(1f))
                         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             listOf("شمسی", "میلادی").forEach { format ->
                                 FilterChip(
@@ -6600,10 +6608,6 @@ private fun SettingsScreen(
                                     border = null
                                 )
                             }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("فرمت تاریخ", color = mainText, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = accent)
                         }
                     }
 
@@ -6654,21 +6658,21 @@ private fun SettingsScreen(
                                 .padding(horizontal = 11.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Box(Modifier.width(4.dp).height(36.dp).clip(CircleShape).background(stripeColor))
+                            Spacer(Modifier.width(7.dp))
+                            Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = stripeColor, modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("پله ${index + 1} — حداکثر مبلغ", color = mainText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("${amountPreview} تومان  |  ارتفاع: ${candleHeights[index].toInt()}", color = subText, fontSize = 10.sp)
+                            }
+                            Spacer(Modifier.weight(1f))
                             Icon(
                                 if (isSelected) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                                 contentDescription = if (isSelected) "بستن پله" else "انتخاب پله",
                                 tint = accent,
                                 modifier = Modifier.size(25.dp)
                             )
-                            Spacer(Modifier.weight(1f))
-                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text("پله ${index + 1} — حداکثر مبلغ", color = mainText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                Text("${amountPreview} تومان  |  ارتفاع: ${candleHeights[index].toInt()}", color = subText, fontSize = 10.sp)
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = stripeColor, modifier = Modifier.size(24.dp))
-                            Spacer(Modifier.width(7.dp))
-                            Box(Modifier.width(4.dp).height(36.dp).clip(CircleShape).background(stripeColor))
                         }
                     }
 
