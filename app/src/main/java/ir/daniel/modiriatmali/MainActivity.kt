@@ -11737,8 +11737,8 @@ private fun ReferenceTransactionScreen(
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            ReferenceMetricCard("جمع درآمد", NumberFormat.getInstance(Locale("fa", "IR")).format(income), Icons.Default.TrendingUp, financeThemeIncomeColor(activeTheme), activeTheme, Modifier.weight(1f))
             ReferenceMetricCard("جمع هزینه", NumberFormat.getInstance(Locale("fa", "IR")).format(expenses), Icons.Default.ShoppingCart, financeThemeExpenseColor(activeTheme), activeTheme, Modifier.weight(1f))
+            ReferenceMetricCard("جمع درآمد", NumberFormat.getInstance(Locale("fa", "IR")).format(income), Icons.Default.TrendingUp, financeThemeIncomeColor(activeTheme), activeTheme, Modifier.weight(1f))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("مشاهده " + filtered.size + " مورد", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
@@ -11914,10 +11914,10 @@ private fun ReferenceChartsScreen(
                             categories.forEachIndexed { index, item ->
                                 val pct = if (expenses > 0) (item.second * 100.0 / expenses).toInt() else 0
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(pct.toString() + "٪", color = secondary, fontSize = 10.sp)
-                                    Spacer(Modifier.weight(1f))
-                                    Text(item.first, color = primary, fontSize = 11.sp, maxLines = 1)
                                     Box(Modifier.size(8.dp).background(palette[index % palette.size], CircleShape))
+                                    Text(item.first, color = primary, fontSize = 11.sp, maxLines = 1)
+                                    Spacer(Modifier.weight(1f))
+                                    Text(pct.toString() + "٪", color = secondary, fontSize = 10.sp)
                                 }
                             }
                         }
@@ -11931,16 +11931,16 @@ private fun ReferenceChartsScreen(
                 Text("خلاصه مالی این بازه", color = primary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(NumberFormat.getInstance(Locale("fa", "IR")).format(remaining), color = primary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("مانده", color = secondary, fontSize = 11.sp)
+                        Text(NumberFormat.getInstance(Locale("fa", "IR")).format(income), color = financeThemeIncomeColor(activeTheme), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("درآمد", color = secondary, fontSize = 11.sp)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(NumberFormat.getInstance(Locale("fa", "IR")).format(expenses), color = financeThemeExpenseColor(activeTheme), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                         Text("هزینه", color = secondary, fontSize = 11.sp)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(NumberFormat.getInstance(Locale("fa", "IR")).format(income), color = financeThemeIncomeColor(activeTheme), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("درآمد", color = secondary, fontSize = 11.sp)
+                        Text(NumberFormat.getInstance(Locale("fa", "IR")).format(remaining), color = primary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("مانده", color = secondary, fontSize = 11.sp)
                     }
                 }
             }
@@ -12029,17 +12029,23 @@ private fun ReferenceBudgetScreen(
                         val percent = if (totalSpent > 0) entry.second.toDouble() / totalSpent else 0.0
                         val tint = listOf(financeThemeExpenseColor(activeTheme), Color(0xFF20B9D2), Color(0xFFFFC04D), activeTheme.primary, Color(0xFF9A7CE5))[index % 5]
                         val icon = when {
-                            entry.first.contains("خوراک") || entry.first.contains("غذا") -> Icons.Default.ShoppingCart
-                            entry.first.contains("مسکن") || entry.first.contains("خانه") -> Icons.Default.Home
-                            entry.first.contains("حمل") || entry.first.contains("نقل") -> Icons.Default.DirectionsCar
+                            entry.first.contains("خوراک") || entry.first.contains("غذا") || entry.first.contains("رستوران") -> Icons.Default.Restaurant
+                            entry.first.contains("خرید") || entry.first.contains("فروشگاه") -> Icons.Default.ShoppingCart
+                            entry.first.contains("مسکن") || entry.first.contains("خانه") || entry.first.contains("اجاره") -> Icons.Default.Home
+                            entry.first.contains("قبض") || entry.first.contains("برق") -> Icons.Default.Bolt
+                            entry.first.contains("حمل") || entry.first.contains("نقل") || entry.first.contains("خودرو") -> Icons.Default.DirectionsCar
+                            entry.first.contains("درمان") || entry.first.contains("سلامت") -> Icons.Default.LocalHospital
+                            entry.first.contains("آموزش") || entry.first.contains("تحصیل") -> Icons.Default.School
+                            entry.first.contains("تفریح") || entry.first.contains("سرگرمی") -> Icons.Default.Movie
+                            entry.first.contains("سفر") -> Icons.Default.Flight
                             else -> Icons.Default.MoreHoriz
                         }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(icon, null, tint = tint, modifier = Modifier.size(25.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(NumberFormat.getInstance(Locale("fa", "IR")).format(entry.second), color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     Text(entry.first, color = text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(NumberFormat.getInstance(Locale("fa", "IR")).format(entry.second), color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                                 LinearProgressIndicator(progress = { percent.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp),
                                     color = tint, trackColor = activeTheme.secondary.copy(alpha = 0.18f))
