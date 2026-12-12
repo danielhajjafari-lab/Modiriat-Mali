@@ -221,6 +221,17 @@ data class MoneyTransaction(
 )
 
 
+private fun collapseExpenseCategoryTotals(
+    orderedTotals: List<Pair<String, Long>>,
+    maxNamedCategories: Int = 4
+): List<Pair<String, Long>> {
+    val namedCategories = orderedTotals.filter { it.first != "سایر" }
+    val existingOtherTotal = orderedTotals.filter { it.first == "سایر" }.sumOf { it.second }
+    val visibleNamed = namedCategories.take(maxNamedCategories)
+    val collapsedTotal = existingOtherTotal + namedCategories.drop(maxNamedCategories).sumOf { it.second }
+    return visibleNamed + if (collapsedTotal > 0L) listOf("سایر" to collapsedTotal) else emptyList()
+}
+
 private fun transactionCategoryIcon(item: MoneyTransaction): ImageVector {
     val category = item.category.trim()
     val context = "$category ${item.note}"
@@ -11952,8 +11963,13 @@ private fun ReferenceChartsScreen(
     val income = rows.filter { it.type == "درآمد" }.sumOf { it.amount }
     val expenses = rows.filter { it.type == "هزینه" }.sumOf { it.amount }
     val remaining = income - expenses
-    val categories = rows.filter { it.type == "هزینه" }.groupBy { it.category.ifBlank { "سایر" } }
-        .mapValues { entry -> entry.value.sumOf { it.amount } }.toList().sortedByDescending { it.second }.take(5)
+    val categories = collapseExpenseCategoryTotals(
+        rows.filter { it.type == "هزینه" }
+            .groupBy { it.category.ifBlank { "سایر" } }
+            .mapValues { entry -> entry.value.sumOf { it.amount } }
+            .toList()
+            .sortedByDescending { it.second }
+    )
     val palette = listOf(Color(0xFFEC4D83), Color(0xFFFFBD4A), Color(0xFF3D9DFF), Color(0xFF00D6A0), Color(0xFFAB79E8))
     val segmentCount = if (selectedRange == "هفته") 7 else 5
     val buckets = (0 until segmentCount).map { index ->
@@ -12124,7 +12140,12 @@ private fun ReferenceBudgetScreen(
     val reachedAlertPercentage = enabledAlertPercentages.lastOrNull { progress * 100f >= it }
     val nextAlertPercentage = enabledAlertPercentages.firstOrNull { progress * 100f < it }
     val remaining = (budgetValue - totalSpent).coerceAtLeast(0L)
-    val categories = expenses.groupBy { it.category.ifBlank { "سایر" } }.mapValues { entry -> entry.value.sumOf { it.amount } }.toList().sortedByDescending { it.second }.take(5)
+    val categories = collapseExpenseCategoryTotals(
+        expenses.groupBy { it.category.ifBlank { "سایر" } }
+            .mapValues { entry -> entry.value.sumOf { it.amount } }
+            .toList()
+            .sortedByDescending { it.second }
+    )
     val text = financeThemeTextPrimary(activeTheme)
     val secondary = financeThemeTextSecondary(activeTheme)
     val fieldColors = OutlinedTextFieldDefaults.colors(
