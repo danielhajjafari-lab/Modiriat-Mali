@@ -11565,7 +11565,6 @@ colors = FilterChipDefaults.filterChipColors(
 
 
 @Composable
-@Composable
 private fun ReferencePageHeader(
     title: String,
     icon: ImageVector,
