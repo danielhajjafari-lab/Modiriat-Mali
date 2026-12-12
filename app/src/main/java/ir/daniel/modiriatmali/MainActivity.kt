@@ -3152,7 +3152,7 @@ ModalNavigationDrawer(
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = activeTheme.primary,
                                     selectedTextColor = activeTheme.primary,
-                                    indicatorColor = activeTheme.primary.copy(alpha = 0.16f),
+                                    indicatorColor = activeTheme.primary.copy(alpha = 0.24f),
                                     unselectedIconColor = financeThemeTextSecondary(activeTheme),
                                     unselectedTextColor = financeThemeTextSecondary(activeTheme)
                                 )
@@ -11717,11 +11717,10 @@ private fun ReferencePageHeader(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Box(
-            Modifier.size(42.dp).clip(CircleShape)
-                .background(activeTheme.primary.copy(alpha = 0.12f)),
+            Modifier.size(42.dp),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = activeTheme.primary, modifier = Modifier.size(24.dp))
+            Icon(icon, contentDescription = null, tint = activeTheme.primary, modifier = Modifier.size(30.dp))
         }
         Text(
             title,
@@ -11735,11 +11734,10 @@ private fun ReferencePageHeader(
         if (onBack != null) {
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.size(42.dp).clip(CircleShape)
-                    .background(activeTheme.primary.copy(alpha = 0.10f))
+                modifier = Modifier.size(42.dp)
             ) {
                 Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت",
-                    tint = activeTheme.primary, modifier = Modifier.size(23.dp))
+                    tint = activeTheme.primary, modifier = Modifier.size(27.dp))
             }
         } else {
             Spacer(Modifier.size(42.dp))
