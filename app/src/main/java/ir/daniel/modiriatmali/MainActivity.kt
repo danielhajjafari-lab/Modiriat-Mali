@@ -3296,15 +3296,28 @@ ModalNavigationDrawer(
                     }
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Card(Modifier.weight(1f).heightIn(min = 112.dp)
-                            .clickable { transactionFilter = "هزینه"; navigateTo("جستجو و تاریخچه") },
+                        Card(
+                            Modifier.weight(1f).heightIn(min = 112.dp)
+                                .clickable { transactionFilter = "هزینه"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(23.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF3F4) else Color(0xFF321D23)),
-                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF9E5E8) else Color(0xFF56303A))) {
-                            Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(46.dp).clip(CircleShape).background(if (isLightHome) Color(0xFFFFDDE2) else Color(0xFF542B34)), contentAlignment = Alignment.Center) {
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF9E5E8) else Color(0xFF56303A))
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(13.dp),
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        Modifier.size(46.dp).clip(CircleShape)
+                                            .background(if (isLightHome) Color(0xFFFFDDE2) else Color(0xFF542B34)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
                                         Icon(Icons.Default.ShoppingCart, null, tint = homeExpenseColor, modifier = Modifier.size(25.dp))
                                     }
                                     Text("هزینه‌های این ماه", color = homePrimaryText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -3314,17 +3327,28 @@ ModalNavigationDrawer(
                                 Text("↓ هزینه‌ها", color = homeExpenseColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
-                    }
-
-                        Card(Modifier.weight(1f).heightIn(min = 112.dp)
-                            .clickable { transactionFilter = "درآمد"; navigateTo("جستجو و تاریخچه") },
+                        Card(
+                            Modifier.weight(1f).heightIn(min = 112.dp)
+                                .clickable { transactionFilter = "درآمد"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(23.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFF0FCF8) else Color(0xFF142C24)),
-                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFDFF5EC) else Color(0xFF28513F))) {
-                            Column(Modifier.fillMaxWidth().padding(13.dp), horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(46.dp).clip(CircleShape).background(if (isLightHome) Color(0xFFD8F8EA) else Color(0xFF214A3B)), contentAlignment = Alignment.Center) {
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFDFF5EC) else Color(0xFF28513F))
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(13.dp),
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        Modifier.size(46.dp).clip(CircleShape)
+                                            .background(if (isLightHome) Color(0xFFD8F8EA) else Color(0xFF214A3B)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
                                         Icon(Icons.Default.AccountBalanceWallet, null, tint = homeIncomeColor, modifier = Modifier.size(25.dp))
                                     }
                                     Text("درآمد این ماه", color = homePrimaryText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -3334,28 +3358,42 @@ ModalNavigationDrawer(
                                 Text("↑ درآمدها", color = homeIncomeColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
+                    }
+
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Card(Modifier.weight(1f).height(64.dp).clickable { navigateTo("ثبت هزینه") },
+                        Card(
+                            Modifier.weight(1f).height(64.dp).clickable { navigateTo("ثبت هزینه") },
                             shape = RoundedCornerShape(19.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF0F1) else Color(0xFF321D23)),
-                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF6DDE1) else Color(0xFF56303A))) {
-                            Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF6DDE1) else Color(0xFF56303A))
+                        ) {
+                            Row(
+                                Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Icon(Icons.Default.ShoppingCart, null, tint = homeExpenseColor, modifier = Modifier.size(21.dp))
                                 Spacer(Modifier.width(7.dp))
                                 Text("ثبت هزینه", color = homePrimaryText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             }
                         }
-                    }
-                        Card(Modifier.weight(1f).height(64.dp).clickable { navigateTo("ثبت درآمد") },
+                        Card(
+                            Modifier.weight(1f).height(64.dp).clickable { navigateTo("ثبت درآمد") },
                             shape = RoundedCornerShape(19.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFE8F9F1) else Color(0xFF173B2E)),
-                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFD1F0E2) else Color(0xFF28513F))) {
-                            Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFD1F0E2) else Color(0xFF28513F))
+                        ) {
+                            Row(
+                                Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Icon(Icons.Default.TrendingUp, null, tint = homeIncomeColor, modifier = Modifier.size(21.dp))
                                 Spacer(Modifier.width(7.dp))
                                 Text("ثبت درآمد", color = homePrimaryText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             }
                         }
+                    }
 
                     Card(Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(22.dp)),
                         shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = homeCard),
