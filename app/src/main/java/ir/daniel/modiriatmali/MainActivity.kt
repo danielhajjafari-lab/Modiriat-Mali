@@ -278,6 +278,12 @@ data class SavingsGoal(
     val target: Long,
     val saved: Long
 )
+
+data class SavingsHistoryPoint(
+    val date: String,
+    val label: String,
+    val totalSaved: Long
+)
 data class DebtItem(
     val id: Long,
     val person: String,
@@ -385,7 +391,7 @@ private fun createTransactionAuditTable(db: SQLiteDatabase) {
     )
 }
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 14) {
+    SQLiteOpenHelper(context, "finance.db", null, 15) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -397,6 +403,7 @@ class FinanceDb(context: Context) :
         createCategoriesTable(db)
         createBudgetTables(db)
         createSavingsTable(db)
+        createSavingsHistoryTable(db)
         createDebtsTable(db)
         createBanksTable(db)
         createPendingBankSmsTable(db)
@@ -498,6 +505,9 @@ if (oldVersion < 13) {
 }
 if (oldVersion < 14) {
     createSmsBankRulesTable(db)
+}
+if (oldVersion < 15) {
+    createSavingsHistoryTable(db)
 }
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
@@ -1107,6 +1117,19 @@ fun createSavingsTable(db: SQLiteDatabase) {
     )
 }
 
+fun createSavingsHistoryTable(db: SQLiteDatabase) {
+    db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS savings_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            total_saved INTEGER NOT NULL,
+            event_date TEXT NOT NULL
+        )
+        """.trimIndent()
+    )
+    db.execSQL("CREATE INDEX IF NOT EXISTS idx_savings_history_date ON savings_history(event_date, id)")
+}
+
 fun getSavingsGoals(): List<SavingsGoal> {
     val result = mutableListOf<SavingsGoal>()
 
@@ -1128,6 +1151,78 @@ fun getSavingsGoals(): List<SavingsGoal> {
 
     return result
 }
+
+
+private fun recordSavingsHistorySnapshot() {
+    val totalSaved = readableDatabase.rawQuery(
+        "SELECT COALESCE(SUM(saved), 0) FROM savings_goals",
+        null
+    ).use { cursor ->
+        if (cursor.moveToFirst()) cursor.getLong(0) else 0L
+    }
+    val eventDate = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR")).format(Date())
+    writableDatabase.insert(
+        "savings_history",
+        null,
+        ContentValues().apply {
+            put("total_saved", totalSaved)
+            put("event_date", eventDate)
+        }
+    )
+}
+
+fun getSavingsHistoryLast7Days(): List<SavingsHistoryPoint> {
+    val historyCount = readableDatabase.rawQuery(
+        "SELECT COUNT(*) FROM savings_history",
+        null
+    ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+    if (historyCount == 0) recordSavingsHistorySnapshot()
+
+    val formatter = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
+    val labelFormatter = SimpleDateFormat("EEE", Locale("fa", "IR"))
+    val todayCalendar = Calendar.getInstance(Locale("fa", "IR"))
+    val today = formatter.format(todayCalendar.time)
+    val startCalendar = (todayCalendar.clone() as Calendar).apply {
+        add(Calendar.DAY_OF_YEAR, -6)
+    }
+    val startDate = formatter.format(startCalendar.time)
+    val history = mutableListOf<Pair<String, Long>>()
+
+    readableDatabase.rawQuery(
+        "SELECT event_date, total_saved FROM savings_history WHERE event_date <= ? ORDER BY event_date ASC, id ASC",
+        arrayOf(today)
+    ).use { cursor ->
+        while (cursor.moveToNext()) {
+            history.add(cursor.getString(0) to cursor.getLong(1))
+        }
+    }
+
+    var lastKnownTotal: Long? = history.lastOrNull { it.first < startDate }?.second
+    val totalsByDay = history
+        .filter { it.first >= startDate && it.first <= today }
+        .groupBy { it.first }
+        .mapValues { (_, entries) -> entries.last().second }
+    val points = mutableListOf<SavingsHistoryPoint>()
+
+    for (offset in 0..6) {
+        val dayCalendar = (startCalendar.clone() as Calendar).apply {
+            add(Calendar.DAY_OF_YEAR, offset)
+        }
+        val dateKey = formatter.format(dayCalendar.time)
+        totalsByDay[dateKey]?.let { lastKnownTotal = it }
+        lastKnownTotal?.let { total ->
+            points.add(
+                SavingsHistoryPoint(
+                    date = dateKey,
+                    label = labelFormatter.format(dayCalendar.time),
+                    totalSaved = total
+                )
+            )
+        }
+    }
+    return points
+}
+
 
 fun addSavingsGoal(title: String, target: Long): Boolean {
     if (title.isBlank() || target <= 0) return false
@@ -1176,6 +1271,7 @@ fun updateSavingsAmount(id: Long, amount: Long): Boolean {
     ) > 0
 
     if (updated && newAmount != oldSaved) {
+        recordSavingsHistorySnapshot()
         val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(kotlin.math.abs(newAmount - oldSaved))
         val action = if (newAmount > oldSaved) "به پس‌انداز اضافه شد" else "از پس‌انداز کم شد"
         val completed = oldSaved < target && newAmount >= target
@@ -1189,11 +1285,13 @@ fun updateSavingsAmount(id: Long, amount: Long): Boolean {
 }
 
 fun deleteSavingsGoal(id: Long): Boolean {
-    return writableDatabase.delete(
+    val deleted = writableDatabase.delete(
         "savings_goals",
         "id = ?",
         arrayOf(id.toString())
     ) > 0
+    if (deleted) recordSavingsHistorySnapshot()
+    return deleted
 }
 fun addDebt(
     person: String,
@@ -12110,6 +12208,7 @@ private fun ReferenceSavingsScreen(
     onChanged: () -> Unit
 ) {
     val goals = remember(refresh) { db.getSavingsGoals() }
+    val savingsHistory = remember(refresh) { db.getSavingsHistoryLast7Days() }
     val totalTarget = goals.sumOf { it.target }
     val totalSaved = goals.sumOf { it.saved }
     val totalRemaining = (totalTarget - totalSaved).coerceAtLeast(0L)
@@ -12196,6 +12295,15 @@ private fun ReferenceSavingsScreen(
                                     if (amount != null && amount >= 0L && db.updateSavingsAmount(goal.id, amount)) { editingId = null; savedAmount = ""; onChanged() } else message = "مبلغ معتبر وارد کن."
                                 }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ذخیره") }
                                 TextButton(onClick = { editingId = null; savedAmount = "" }, modifier = Modifier.weight(1f)) { Text("انصراف", color = secondary) }
+                                IconButton(onClick = {
+                                    if (db.deleteSavingsGoal(goal.id)) {
+                                        editingId = null
+                                        savedAmount = ""
+                                        onChanged()
+                                    }
+                                }) {
+                                    Icon(Icons.Default.DeleteOutline, null, tint = financeThemeExpenseColor(activeTheme))
+                                }
                             }
                         } else {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -12203,6 +12311,48 @@ private fun ReferenceSavingsScreen(
                                 TextButton(onClick = { editingId = goal.id; savedAmount = goal.saved.toString() }) { Text("ویرایش مبلغ", color = activeTheme.primary) }
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(21.dp),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.13f))
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(13.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Text("روند هفتگی پس‌انداز", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                if (savingsHistory.isEmpty()) {
+                    Text("پس از ثبت تغییر در مبلغ پس‌انداز، روند اینجا نمایش داده می‌شود.", color = secondary, fontSize = 11.sp)
+                } else {
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(92.dp)) {
+                        val values = savingsHistory.map { it.totalSaved.toDouble() }
+                        val minimum = values.minOrNull() ?: 0.0
+                        val maximum = values.maxOrNull() ?: minimum
+                        val range = (maximum - minimum).coerceAtLeast(1.0)
+                        var previous: androidx.compose.ui.geometry.Offset? = null
+                        values.forEachIndexed { index, value ->
+                            val x = if (values.size == 1) size.width / 2f
+                                else size.width * index / (values.size - 1).toFloat()
+                            val y = size.height - (((value - minimum) / range).toFloat() * (size.height - 12.dp.toPx())) - 6.dp.toPx()
+                            val point = androidx.compose.ui.geometry.Offset(x, y)
+                            previous?.let { drawLine(activeTheme.primary, it, point, 2.5.dp.toPx()) }
+                            drawCircle(activeTheme.primary, 4.dp.toPx(), point)
+                            previous = point
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        savingsHistory.forEach { point ->
+                            Text(point.label, color = secondary, fontSize = 9.sp)
+                        }
+                    }
+                    if (savingsHistory.size < 2) {
+                        Text("با به‌روزرسانی مبلغ در روزهای بعد، خط روند کامل‌تر می‌شود.", color = secondary, fontSize = 10.sp)
                     }
                 }
             }
