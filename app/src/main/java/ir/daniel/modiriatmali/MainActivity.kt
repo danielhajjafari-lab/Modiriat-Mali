@@ -12245,9 +12245,29 @@ private fun ReferenceSavingsScreen(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            ReferenceMetricCard("جمع‌شده", NumberFormat.getInstance(Locale("fa", "IR")).format(totalSaved), Icons.Default.Savings, activeTheme.primary, activeTheme, Modifier.weight(1f))
-            ReferenceMetricCard("مانده تا هدف", NumberFormat.getInstance(Locale("fa", "IR")).format(totalRemaining), Icons.Default.Flag, financeThemeIncomeColor(activeTheme), activeTheme, Modifier.weight(1f))
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = if (activeTheme.id == "light") Color(0xFFE7F8F0) else Color(0xFF0D3024)),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.18f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("جمع‌شده", color = secondary, fontSize = 11.sp)
+                    Text(NumberFormat.getInstance(Locale("fa", "IR")).format(totalSaved) + " تومان", color = text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                }
+            }
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.13f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("مانده تا هدف", color = secondary, fontSize = 11.sp)
+                    Text(NumberFormat.getInstance(Locale("fa", "IR")).format(totalRemaining) + " تومان", color = text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                }
+            }
         }
         Button(onClick = { showAddForm = !showAddForm }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) {
@@ -12489,6 +12509,20 @@ private fun ReferenceDebtScreen(
                             onChanged()
                         }
                     }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ثبت مورد جدید") }
+                }
+            }
+        }
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = if (activeTheme.id == "light") Color(0xFFFFF4D6) else Color(0xFF302914)),
+            border = BorderStroke(1.dp, Color(0xFFE6B84A).copy(alpha = 0.38f))
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Default.Paid, null, tint = Color(0xFFE6B84A), modifier = Modifier.size(28.dp))
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("جمع قرض و بدهی", color = Color(0xFFE6B84A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(NumberFormat.getInstance(Locale("fa", "IR")).format(debts.sumOf { it.remaining }) + " تومان", color = text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
         }
