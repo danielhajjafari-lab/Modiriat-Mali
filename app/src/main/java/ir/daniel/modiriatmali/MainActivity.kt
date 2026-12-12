@@ -220,6 +220,48 @@ data class MoneyTransaction(
     val date: String
 )
 
+
+private fun transactionCategoryIcon(item: MoneyTransaction): ImageVector {
+    val category = item.category.trim()
+    val context = "$category \${item.note}"
+    val isOther = category.contains("سایر", ignoreCase = true)
+    if (isOther) {
+        return when {
+            context.contains("خوراک") || context.contains("غذا") || context.contains("رستوران") -> Icons.Default.Restaurant
+            context.contains("خرید") || context.contains("فروشگاه") -> Icons.Default.ShoppingCart
+            context.contains("رفت‌وآمد") || context.contains("رفت و آمد") || context.contains("حمل") || context.contains("بنزین") -> Icons.Default.DirectionsCar
+            context.contains("دارو") || context.contains("درمان") || context.contains("سلامت") -> Icons.Default.LocalHospital
+            context.contains("قبض") || context.contains("برق") || context.contains("آب") || context.contains("گاز") -> Icons.Default.Bolt
+            context.contains("آموزش") || context.contains("تحصیل") -> Icons.Default.School
+            context.contains("تفریح") || context.contains("سرگرمی") -> Icons.Default.Movie
+            context.contains("سفر") -> Icons.Default.Flight
+            context.contains("حیوان") || context.contains("دام") || context.contains("پت") -> Icons.Default.Pets
+            context.contains("اینترنت") || context.contains("شارژ") -> Icons.Default.Wifi
+            else -> Icons.Default.MoreHoriz
+        }
+    }
+    return when {
+        category.contains("خوراک") || category.contains("غذا") || category.contains("رستوران") -> Icons.Default.Restaurant
+        category.contains("خرید") || category.contains("فروشگاه") -> Icons.Default.ShoppingCart
+        category.contains("مسکن") || category.contains("خانه") || category.contains("اجاره") -> Icons.Default.Home
+        category.contains("قبوض") || category.contains("برق") || category.contains("آب") || category.contains("گاز") -> Icons.Default.Bolt
+        category.contains("حمل") || category.contains("خودرو") || category.contains("بنزین") || category.contains("نقل") -> Icons.Default.DirectionsCar
+        category.contains("درمان") || category.contains("سلامت") || category.contains("دارو") -> Icons.Default.LocalHospital
+        category.contains("آموزش") || category.contains("تحصیل") || category.contains("شهریه") -> Icons.Default.School
+        category.contains("تفریح") || category.contains("سرگرمی") -> Icons.Default.Movie
+        category.contains("سفر") -> Icons.Default.Flight
+        category.contains("حیوان") || category.contains("دام") || category.contains("پت") -> Icons.Default.Pets
+        category.contains("اینترنت") || category.contains("شارژ") -> Icons.Default.Wifi
+        category.contains("حقوق") || category.contains("درآمد") -> Icons.Default.AccountBalanceWallet
+        category.contains("پاداش") || category.contains("هدیه") -> Icons.Default.CardGiftcard
+        category.contains("فروش") -> Icons.Default.Storefront
+        category.contains("سود") || category.contains("سرمایه‌گذاری") -> Icons.Default.TrendingUp
+        item.type == "درآمد" -> Icons.Default.Work
+        else -> Icons.Default.MoreHoriz
+    }
+}
+
+
 data class BudgetAlert(
     val id: Long,
     val percentage: Int,
@@ -3325,7 +3367,7 @@ ModalNavigationDrawer(
                                     }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                         Box(Modifier.size(43.dp).clip(CircleShape).background(
                                             if (isIncome) Color(0xFFDDF8EC) else Color(0xFFFFE6E9)), contentAlignment = Alignment.Center) {
-                                            Icon(if (isIncome) Icons.Default.Work else Icons.Default.ShoppingBag, null,
+                                            Icon(transactionCategoryIcon(item), null,
                                                 tint = if (isIncome) homeIncomeColor else homeExpenseColor, modifier = Modifier.size(22.dp))
                                         }
                                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -11713,15 +11755,7 @@ private fun ReferenceTransactionScreen(
                 filtered.forEachIndexed { index, item ->
                     val isIncome = item.type == "درآمد"
                     val tint = if (isIncome) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme)
-                    val categoryIcon = when {
-                        item.category.contains("خوراک") || item.category.contains("غذا") -> Icons.Default.Restaurant
-                        item.category.contains("مسکن") || item.category.contains("خانه") -> Icons.Default.Home
-                        item.category.contains("حمل") || item.category.contains("خودرو") || item.category.contains("بنزین") -> Icons.Default.DirectionsCar
-                        item.category.contains("قبض") || item.category.contains("برق") -> Icons.Default.Bolt
-                        item.category.contains("حقوق") || item.category.contains("درآمد") -> Icons.Default.AccountBalanceWallet
-                        item.category.contains("خرید") -> Icons.Default.ShoppingCart
-                        else -> Icons.Default.MoreHoriz
-                    }
+                    val categoryIcon = transactionCategoryIcon(item)
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
