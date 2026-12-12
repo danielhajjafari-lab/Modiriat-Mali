@@ -7583,8 +7583,8 @@ private fun FinanceCalculator(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Icon(tab.second, contentDescription = tab.first, tint = if (selected) Color.White else subText, modifier = Modifier.size(23.dp))
-                    Text(tab.first, color = if (selected) Color.White else subText, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                    Icon(tab.second, contentDescription = tab.first, tint = if (selected) Color.White else financeThemeTextSecondary(activeTheme), modifier = Modifier.size(23.dp))
+                    Text(tab.first, color = if (selected) Color.White else financeThemeTextSecondary(activeTheme), fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                 }
             }
         }
