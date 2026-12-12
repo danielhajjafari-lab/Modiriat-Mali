@@ -137,11 +137,11 @@ private fun displayDate(value: String): String {
 }
 
 private val Night = Color(0xFF000000)
-private val Panel = Color(0xFF141414)
-private val Cyan = Color(0xFF36D399)
-private val Purple = Color(0xFF36D399)
-private val Green = Color(0xFF36D399)
-private val Red = Color(0xFFFF647C)
+private val Panel = Color(0xFF0A1711)
+private val Cyan = Color(0xFF00E6AD)
+private val Purple = Color(0xFF00E6AD)
+private val Green = Color(0xFF00DDA5)
+private val Red = Color(0xFFF15C8B)
 
 data class AppThemePreset(
     val id: String,
@@ -179,15 +179,15 @@ internal fun financeThemeOnPrimary(theme: AppThemePreset): Color =
 internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
     financeThemeOnColor(theme.secondary)
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFF087A54) else Color(0xFF36D399)
+    if (theme.id == "light") Color(0xFF087F5B) else Color(0xFF00DDA5)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFFB3263E) else Color(0xFFFF647C)
+    if (theme.id == "light") Color(0xFFB52D55) else Color(0xFFF15C8B)
 
 internal val appThemePresets = listOf(
     AppThemePreset("light", "روشن", "سفید با سبز زمردی و رنگ‌های ملایم", "☀️",
-        Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFF087A54), Color(0xFF9AA5B1)),
-    AppThemePreset("dark", "تیره", "مشکی با سبز و قرمز", "🌙",
-        Color(0xFF020A07), Color(0xFF0D1D16), Color(0xFF08D6A0), Color(0xFF456B5C))
+        Color(0xFFF5FBF7), Color(0xFFFFFFFF), Color(0xFF087F5B), Color(0xFFB7D2C4)),
+    AppThemePreset("dark", "تیره", "مشکی با سبز زمردی و صورتی", "🌙",
+        Color(0xFF020806), Color(0xFF0D1C15), Color(0xFF00E5A8), Color(0xFF315D4B))
 )
 
 
@@ -3131,7 +3131,8 @@ ModalNavigationDrawer(
                             .background(activeTheme.background)
                             .navigationBarsPadding()
                             .padding(horizontal = 4.dp)
-                            .border(1.dp, activeTheme.primary.copy(alpha = 0.28f), RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)),
+                            .border(1.dp, activeTheme.primary.copy(alpha = 0.38f), RoundedCornerShape(22.dp))
+                            .height(68.dp),
                         containerColor = activeTheme.surface,
                         tonalElevation = 0.dp
                     ) {
@@ -3174,7 +3175,11 @@ ModalNavigationDrawer(
             } else {
                 Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFF001E18)))
             }
-            else -> Brush.verticalGradient(listOf(activeTheme.background, activeTheme.background))
+            else -> if (activeTheme.id == "light") {
+                Brush.verticalGradient(listOf(Color(0xFFF0FAF4), Color(0xFFF8FCFA), Color.White))
+            } else {
+                Brush.verticalGradient(listOf(Color(0xFF03130C), Color(0xFF000604), Color(0xFF010907)))
+            }
         }
     )
     .statusBarsPadding()
@@ -3233,15 +3238,15 @@ ModalNavigationDrawer(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 190.dp)
                             .shadow(if (isLightHome) 1.dp else 3.dp, RoundedCornerShape(26.dp)),
                         shape = RoundedCornerShape(26.dp),
-                        colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFE4F9F0) else Color(0xFF173B2E)),
-                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFD5F2E5) else Color(0xFF28513F))
+                        colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFE4F9F0) else Color(0xFF103A2B)),
+                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFD5F2E5) else Color(0xFF1F7656))
                     ) {
                         Box(
                             Modifier.fillMaxWidth()
                                 .background(
                                     Brush.linearGradient(
                                         if (isLightHome) listOf(Color(0xFFE7FBF3), Color(0xFFD9F8EC))
-                                        else listOf(Color(0xFF173B2E), Color(0xFF102D23))
+                                        else listOf(Color(0xFF0B3B2A), Color(0xFF0B2118))
                                     )
                                 )
                                 .padding(horizontal = 20.dp, vertical = 17.dp)
