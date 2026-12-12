@@ -74,8 +74,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -7251,11 +7249,12 @@ private fun FinanceCalculator(
         }
     }
 
+    // Compose is RTL; each row is written right-to-left to match the physical reference.
     val standardRows = listOf(
-        listOf("AC", "⌫", "%", "÷"),
-        listOf("7", "8", "9", "×"),
-        listOf("4", "5", "6", "−"),
-        listOf("1", "2", "3", "+")
+        listOf("÷", "%", "⌫", "AC"),
+        listOf("×", "9", "8", "7"),
+        listOf("−", "6", "5", "4"),
+        listOf("+", "3", "2", "1")
     )
     val keypadFont = if (cardStylePreference == "باز") 37.sp else 34.sp
     val keyShape = RoundedCornerShape(25.dp)
@@ -7515,7 +7514,6 @@ private fun FinanceCalculator(
                 }
 
                 if (isHandleDragging || CalculatorPanelMotion.showsKeypad(visualHistoryStage)) {
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Column(
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -7555,18 +7553,16 @@ private fun FinanceCalculator(
                             }
                         }
                         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            calculatorKey("0", "0", Modifier.weight(2f))
-                            calculatorKey(".", ".", Modifier.weight(1f))
                             calculatorKey("=", "=", Modifier.weight(1f))
+                            calculatorKey(".", ".", Modifier.weight(1f))
+                            calculatorKey("0", "0", Modifier.weight(2f))
                         }
-                    }
                     }
                 }
             }
         }
 
         // نوار پایینی شبیه مرجع؛ ماشین‌حساب تنها ابزار فعال این صفحه است.
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier = Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(28.dp))
                 .background(if (isLight) Color(0xFFF9FBFA) else Color(0xFF102C23))
@@ -7575,10 +7571,10 @@ private fun FinanceCalculator(
             verticalAlignment = Alignment.CenterVertically
         ) {
             val tabs = listOf(
-                Triple("تبدیل واحد", Icons.Default.SwapHoriz, false),
-                Triple("ماشین حساب", Icons.Default.Calculate, true),
+                Triple("درصد", Icons.Default.Percent, false),
                 Triple("محاسبات مهندسی", Icons.Default.Functions, false),
-                Triple("درصد", Icons.Default.Percent, false)
+                Triple("ماشین حساب", Icons.Default.Calculate, true),
+                Triple("تبدیل واحد", Icons.Default.SwapHoriz, false)
             )
             tabs.forEach { tab ->
                 val selected = tab.third
@@ -7598,7 +7594,6 @@ private fun FinanceCalculator(
                     Text(tab.first, color = if (selected) Color.White else financeThemeTextSecondary(activeTheme), fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                 }
             }
-        }
         }
     }
 }
