@@ -3006,6 +3006,12 @@ ModalNavigationDrawer(
                     val homeCard = if (isLightHome) Color(0xFFFFFFFF) else activeTheme.surface
                     val homeBorder = if (isLightHome) Color(0xFFE9EDF0) else activeTheme.secondary.copy(alpha = 0.20f)
 
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) { Icon(Icons.Default.Menu, contentDescription = "منوی کناری", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(27.dp)) }
+                        Text("مدیریت مالی", color = homePrimaryText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Box { IconButton(onClick = { navigateTo("مرکز اعلان‌ها") }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) { Icon(Icons.Default.Notifications, contentDescription = "اعلان‌ها", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(26.dp)) }; if (unreadNotificationCount > 0) Box(Modifier.align(Alignment.TopEnd).size(9.dp).background(Color(0xFFFF5252), CircleShape)) }
+                    }
+
                     Card(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 190.dp)
                             .shadow(if (isLightHome) 1.dp else 3.dp, RoundedCornerShape(26.dp)),
@@ -7338,11 +7344,12 @@ private fun FinanceCalculator(
         (displayPanelHeight + 64.dp + 48.dp).toPx()
     }
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(calculatorOuterPadding)
-    ) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Icon(Icons.Default.Settings, contentDescription = "تنظیمات ماشین‌حساب", tint = activeTheme.primary, modifier = Modifier.size(27.dp))
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("ماشین حساب", color = financeThemeTextPrimary(activeTheme), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold); Text("سریع، دقیق، همیشه در دسترس", color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp); Box(Modifier.padding(top = 5.dp).width(62.dp).height(4.dp).clip(CircleShape).background(activeTheme.primary)) }
+        IconButton(onClick = { historyStage = CalculatorPanelMotion.PREVIEW }) { Icon(Icons.Default.History, contentDescription = "تاریخچه محاسبات", tint = activeTheme.primary, modifier = Modifier.size(28.dp)) }
+    }
+    BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().padding(calculatorOuterPadding)) {
         val maxPanelHeightPx = with(density) { maxHeight.toPx() }
         val maxDragPanelHeightPx = (
             maxPanelHeightPx - with(density) { calculatorSpacing.toPx() }
@@ -7421,11 +7428,7 @@ private fun FinanceCalculator(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(displayPanelHeight)
-                            .background(
-                                if (activeTheme.id == "light") Color(0xFFFCFDFC)
-                                else Color(0xFF171B19),
-                                RoundedCornerShape(18.dp)
-                            )
+                            .background(Brush.linearGradient(if (activeTheme.id == "light") listOf(Color(0xFF004D3B), Color(0xFF002C23)) else listOf(Color(0xFF064B39), Color(0xFF00271F))), RoundedCornerShape(26.dp))
                             .padding(
                                 horizontal = calculatorDisplayPadding,
                                 vertical = calculatorDisplayPadding
@@ -7590,7 +7593,7 @@ private fun FinanceCalculator(
                                         "+", "−", "×", "÷" -> activeTheme.primary
                                         "AC" -> if (activeTheme.id == "light") Color(0xFFDDF7E9) else Color(0xFF81C784)
                                         "=" -> if (activeTheme.id == "light") Color(0xFFE9EDF0) else Color(0xFF252A28)
-                                        else -> if (activeTheme.id == "light") Color(0xFFF5F7F8) else Color(0xFF141414)
+                                        else -> Color(0xFFE8F5EF)
                                     },
                                     contentColor = when (key) {
                                         "+", "−", "×", "÷" -> financeThemeOnPrimary(activeTheme)
@@ -10128,6 +10131,14 @@ private fun SmartSupportScreen(
     }
     val messageScrollState = rememberScrollState()
 
+    LaunchedEffect(Unit) {
+        if (messages.isNotEmpty()) {
+            val previous = org.json.JSONObject().put("title", conversationTitle).put("messages", org.json.JSONArray().also { array -> messages.forEach { (question, answer) -> array.put(org.json.JSONObject().put("question", question).put("answer", answer)) } })
+            archivedConversations.add(0, previous.toString()); messages.clear()
+        }
+        conversationTitle = "گفت‌وگوی جدید"; supportMode = "landing"
+    }
+
     BackHandler(enabled = supportMode == "chat" || supportMode == "archive") {
         supportMode = "landing"
         showFaq = true
@@ -10471,26 +10482,7 @@ private fun SmartSupportScreen(
                 )
             )
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = {
-                if (supportMode == "chat" || supportMode == "archive") {
-                    supportMode = "landing"
-                    showFaq = true
-                    showArchived = false
-                } else {
-                    onBack()
-                }
-            }) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = supportText)
-            }
-            Spacer(Modifier.weight(1f))
-            Text("پشتیبانی هوشمند", color = supportText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.weight(1f))
-            Spacer(Modifier.width(48.dp))
-        }
+        Spacer(Modifier.height(2.dp))
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -10785,65 +10777,23 @@ private fun SmartSupportScreen(
 
         // گفت‌وگوها
         if (supportMode == "chat") {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    conversationTitle,
-                    color = supportText,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1
-                )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Start) {
                 Box {
-                    IconButton(onClick = { showChatMenu = true }) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            horizontalAlignment = Alignment.End
-                        ) {
-                            Box(Modifier.width(23.dp).height(2.5.dp).background(supportText, RoundedCornerShape(2.dp)))
-                            Box(Modifier.width(16.dp).height(2.5.dp).background(supportText, RoundedCornerShape(2.dp)))
-                            Box(Modifier.width(10.dp).height(2.5.dp).background(supportText, RoundedCornerShape(2.dp)))
-                        }
-                    }
+                    IconButton(onClick = { showChatMenu = true }) { Icon(Icons.Default.Menu, contentDescription = "منوی گفتگو", tint = supportText, modifier = Modifier.size(29.dp)) }
                     DropdownMenu(expanded = showChatMenu, onDismissRequest = { showChatMenu = false }) {
-                        DropdownMenuItem(
-                            text = { Text("ویرایش نام گفتگو") },
-                            leadingIcon = { Icon(Icons.Default.Edit, null) },
-                            onClick = { renameText = conversationTitle; showRenameDialog = true; showChatMenu = false }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("بایگانی گفتگو") },
-                            leadingIcon = { Icon(Icons.Default.Archive, null) },
-                            onClick = { archiveCurrentConversation() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("حذف گفتگو") },
-                            leadingIcon = { Icon(Icons.Default.DeleteOutline, null) },
-                            onClick = { showChatMenu = false; showDeleteConfirm = true }
-                        )
+                        DropdownMenuItem(text = { Text("گفت‌وگوی جدید") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = {
+                            if (messages.isNotEmpty()) { val prev = org.json.JSONObject().put("title", conversationTitle).put("messages", org.json.JSONArray().also { ar -> messages.forEach { (q,a) -> ar.put(org.json.JSONObject().put("question",q).put("answer",a)) } }); archivedConversations.add(0,prev.toString()) }
+                            messages.clear(); conversationTitle="گفت‌وگوی جدید"; showChatMenu=false; showFaq=true; supportMode="landing"
+                        })
+                        DropdownMenuItem(text = { Text("گفتگوهای قبلی") }, leadingIcon = { Icon(Icons.Default.Archive, null) }, onClick = { showChatMenu=false; showArchived=true; supportMode="archive" })
+                        DropdownMenuItem(text = { Text("ویرایش نام گفتگو") }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { renameText=conversationTitle; showRenameDialog=true; showChatMenu=false })
+                        DropdownMenuItem(text = { Text("حذف گفتگو") }, leadingIcon = { Icon(Icons.Default.DeleteOutline, null) }, onClick = { showChatMenu=false; showDeleteConfirm=true })
                     }
                 }
-                TextButton(
-            shape = RoundedCornerShape(16.dp),
-                    onClick = {
-                        messages.clear()
-                        conversationTitle = "گفت‌وگوی جدید"
-                        showFaq = true
-                        supportMode = "landing"
-                    }
-                ) {
-                    Icon(
-                        Icons.Default.DeleteOutline,
-                        contentDescription = null,
-                        tint = supportDarkGreen,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text("گفت‌وگوی جدید", color = supportText, fontWeight = FontWeight.Bold)
-                }
+                IconButton(onClick = {
+                    if (messages.isNotEmpty()) { val prev=org.json.JSONObject().put("title",conversationTitle).put("messages",org.json.JSONArray().also { ar -> messages.forEach { (q,a) -> ar.put(org.json.JSONObject().put("question",q).put("answer",a)) } }); archivedConversations.add(0,prev.toString()) }
+                    messages.clear(); conversationTitle="گفت‌وگوی جدید"; showFaq=true; supportMode="landing"
+                }) { Icon(Icons.Default.Add, contentDescription="گفت‌وگوی جدید", tint=supportGreen, modifier=Modifier.size(30.dp)) }
             }
             Column(
                 modifier = Modifier
