@@ -6497,7 +6497,7 @@ private fun SettingsScreen(
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("واحد پول", color = mainText, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.Default.Money, contentDescription = null, tint = accent)
+                            Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = accent)
                         }
                     }
 
@@ -7335,6 +7335,11 @@ private fun FinanceCalculator(
                         verticalArrangement = Arrangement.Bottom
                     ) {
                         AnimatedVisibility(
+                            modifier = if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) {
+                                Modifier.weight(1f).fillMaxWidth()
+                            } else {
+                                Modifier.fillMaxWidth().height(compactHistoryHeight)
+                            },
                             visible = CalculatorPanelMotion.showsHistory(visualHistoryStage),
                             enter = fadeIn(tween(100)),
                             exit = fadeOut(tween(100))
@@ -7402,8 +7407,7 @@ private fun FinanceCalculator(
                                 }
                             }
                             memoryContent(
-                                modifier = if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) Modifier.weight(1f)
-                                    else Modifier.height(compactHistoryHeight),
+                                modifier = Modifier.fillMaxSize(),
                                 compact = CalculatorPanelMotion.isCompactHistory(visualHistoryStage)
                             )
                         }
@@ -7560,7 +7564,7 @@ private fun FinanceCalculator(
             verticalAlignment = Alignment.CenterVertically
         ) {
             val tabs = listOf(
-                Triple("تبدیل واحد", Icons.Default.CurrencyExchange, false),
+                Triple("تبدیل واحد", Icons.Default.SwapHoriz, false),
                 Triple("ماشین حساب", Icons.Default.Calculate, true),
                 Triple("محاسبات مهندسی", Icons.Default.Functions, false),
                 Triple("درصد", Icons.Default.Percent, false)
