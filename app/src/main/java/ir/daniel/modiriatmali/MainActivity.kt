@@ -11869,18 +11869,22 @@ private fun ReferenceTransactionScreen(
             EmptyCard("هنوز تراکنشی برای این فیلتر ثبت نشده است.", activeTheme)
         } else {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                    .background(activeTheme.surface)
-                    .border(1.dp, activeTheme.primary.copy(alpha = 0.16f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 12.dp, vertical = 3.dp)
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 filtered.forEachIndexed { index, item ->
                     val isIncome = item.type == "درآمد"
                     val tint = if (isIncome) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme)
                     val categoryIcon = transactionCategoryIcon(item)
                     var showActions by remember(item.id) { mutableStateOf(false) }
+                    Card(
+                        Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                        border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f))
+                    ) {
                     Row(
-                        Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
@@ -11910,7 +11914,7 @@ private fun ReferenceTransactionScreen(
                             }
                         }
                     }
-                    if (index != filtered.lastIndex) HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.13f))
+                    }
                 }
             }
         }
