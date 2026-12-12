@@ -74,6 +74,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -2989,13 +2991,18 @@ ModalNavigationDrawer(
             Column(Modifier
     .padding(padding)
     .fillMaxSize()
-    .background(activeTheme.background)
+    .background(
+        if (page == "ماشین‌حساب") Brush.verticalGradient(
+            if (activeTheme.id == "light") listOf(Color(0xFF003E30), Color(0xFF006B4C), Color(0xFFEEF5F2))
+            else listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFF001E18))
+        ) else Brush.verticalGradient(listOf(activeTheme.background, activeTheme.background))
+    )
     .statusBarsPadding()
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند") Modifier
         else Modifier.verticalScroll(rememberScrollState())
     )
-    .padding(if (page == "خانه") 16.dp else if (compactHome) 10.dp else 16.dp),
+    .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") 16.dp else if (compactHome) 10.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") 12.dp else if (compactHome) 9.dp else 14.dp)
             ) {
                 if (page == "خانه") {
@@ -7421,8 +7428,8 @@ private fun FinanceCalculator(
                                 Modifier.fillMaxWidth().height(displayPanelHeight).padding(horizontal = 20.dp, vertical = 9.dp)
                             ) {
                                 Column(
-                                    Modifier.align(Alignment.TopEnd).fillMaxWidth(),
-                                    horizontalAlignment = Alignment.End,
+                                    Modifier.align(Alignment.TopStart).fillMaxWidth(),
+                                    horizontalAlignment = Alignment.Start,
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     val formula = when {
@@ -7431,7 +7438,7 @@ private fun FinanceCalculator(
                                             "${formatNumber(storedValue!!)} $pendingOperator " + if (startNewNumber) "" else display
                                         else -> ""
                                     }
-                                    Text(formula, color = headerMuted, fontSize = 19.sp, maxLines = 1, softWrap = false)
+                                    Text(formula, color = headerMuted, fontSize = 19.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Right)
                                     Text(
                                         display,
                                         color = Color.White,
@@ -7442,13 +7449,14 @@ private fun FinanceCalculator(
                                             else -> 58.sp
                                         },
                                         fontWeight = FontWeight.ExtraBold,
+                                        textAlign = TextAlign.Right,
                                         maxLines = 1,
                                         softWrap = false
                                     )
                                 }
                                 IconButton(
                                     onClick = { calculationHistory = emptyList(); saveHistory() },
-                                    modifier = Modifier.align(Alignment.BottomStart).size(40.dp)
+                                    modifier = Modifier.align(Alignment.BottomEnd).size(40.dp)
                                         .clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.10f))
                                 ) {
                                     Icon(Icons.Default.Delete, contentDescription = "پاک کردن تاریخچه", tint = Color.White, modifier = Modifier.size(23.dp))
@@ -7507,6 +7515,7 @@ private fun FinanceCalculator(
                 }
 
                 if (isHandleDragging || CalculatorPanelMotion.showsKeypad(visualHistoryStage)) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Column(
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -7551,11 +7560,13 @@ private fun FinanceCalculator(
                             calculatorKey("=", "=", Modifier.weight(1f))
                         }
                     }
+                    }
                 }
             }
         }
 
         // نوار پایینی شبیه مرجع؛ ماشین‌حساب تنها ابزار فعال این صفحه است.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier = Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(28.dp))
                 .background(if (isLight) Color(0xFFF9FBFA) else Color(0xFF102C23))
@@ -7587,6 +7598,7 @@ private fun FinanceCalculator(
                     Text(tab.first, color = if (selected) Color.White else financeThemeTextSecondary(activeTheme), fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                 }
             }
+        }
         }
     }
 }
