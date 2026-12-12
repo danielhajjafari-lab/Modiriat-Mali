@@ -11955,19 +11955,36 @@ private fun ReferenceChartsScreen(
                     }
                     Text("روند درآمد و هزینه", color = primary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
-                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(175.dp)) {
-                    val groupWidth = size.width / buckets.size.coerceAtLeast(1)
-                    val barWidth = (groupWidth * 0.27f).coerceAtMost(19.dp.toPx())
-                    for (line in 0..4) {
-                        val y = size.height * line / 4f
-                        drawLine(secondary.copy(alpha = 0.14f), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx())
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Column(
+                        Modifier.width(31.dp).height(175.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        (4 downTo 0).forEach { level ->
+                            val axisValue = maxBar * level / 4L
+                            val axisText = if (maxBar >= 1_000_000L) {
+                                NumberFormat.getInstance(Locale("fa", "IR")).format(axisValue / 1_000_000L) + "M"
+                            } else {
+                                NumberFormat.getInstance(Locale("fa", "IR")).format(axisValue)
+                            }
+                            Text(axisText, color = secondary, fontSize = 8.sp, maxLines = 1)
+                        }
                     }
-                    buckets.forEachIndexed { index, entry ->
-                        val center = groupWidth * (index + 0.5f)
-                        val hIncome = size.height * entry.second.toFloat() / maxBar.toFloat()
-                        val hExpense = size.height * entry.third.toFloat() / maxBar.toFloat()
-                        drawRect(financeThemeIncomeColor(activeTheme), androidx.compose.ui.geometry.Offset(center - barWidth - 1.dp.toPx(), size.height - hIncome), androidx.compose.ui.geometry.Size(barWidth, hIncome))
-                        drawRect(financeThemeExpenseColor(activeTheme), androidx.compose.ui.geometry.Offset(center + 1.dp.toPx(), size.height - hExpense), androidx.compose.ui.geometry.Size(barWidth, hExpense))
+                    androidx.compose.foundation.Canvas(Modifier.weight(1f).height(175.dp)) {
+                        val groupWidth = size.width / buckets.size.coerceAtLeast(1)
+                        val barWidth = (groupWidth * 0.27f).coerceAtMost(19.dp.toPx())
+                        for (line in 0..4) {
+                            val y = size.height * line / 4f
+                            drawLine(secondary.copy(alpha = 0.14f), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx())
+                        }
+                        buckets.forEachIndexed { index, entry ->
+                            val center = groupWidth * (index + 0.5f)
+                            val hIncome = size.height * entry.second.toFloat() / maxBar.toFloat()
+                            val hExpense = size.height * entry.third.toFloat() / maxBar.toFloat()
+                            drawRect(financeThemeIncomeColor(activeTheme), androidx.compose.ui.geometry.Offset(center - barWidth - 1.dp.toPx(), size.height - hIncome), androidx.compose.ui.geometry.Size(barWidth, hIncome))
+                            drawRect(financeThemeExpenseColor(activeTheme), androidx.compose.ui.geometry.Offset(center + 1.dp.toPx(), size.height - hExpense), androidx.compose.ui.geometry.Size(barWidth, hExpense))
+                        }
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
@@ -12055,8 +12072,11 @@ private fun ReferenceBudgetScreen(
     val monthKey = today.substringBeforeLast("/")
     val expenses = transactions.filter { it.type == "هزینه" && it.date.startsWith(monthKey) }
     val totalSpent = expenses.sumOf { it.amount }
+    val enabledAlertPercentages = remember(db) { db.getBudgetAlerts().filter { it.enabled }.map { it.percentage }.distinct().sorted() }
     val budgetValue = monthlyBudget.toLongOrNull() ?: 0L
     val progress = if (budgetValue > 0L) (totalSpent.toDouble() / budgetValue.toDouble()).toFloat().coerceIn(0f, 1f) else 0f
+    val reachedAlertPercentage = enabledAlertPercentages.lastOrNull { progress * 100f >= it }
+    val nextAlertPercentage = enabledAlertPercentages.firstOrNull { progress * 100f < it }
     val remaining = (budgetValue - totalSpent).coerceAtLeast(0L)
     val categories = expenses.groupBy { it.category.ifBlank { "سایر" } }.mapValues { entry -> entry.value.sumOf { it.amount } }.toList().sortedByDescending { it.second }.take(5)
     val text = financeThemeTextPrimary(activeTheme)
@@ -12145,7 +12165,17 @@ private fun ReferenceBudgetScreen(
                 Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFFFFC04D), modifier = Modifier.size(34.dp))
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("هشدار بودجه", color = Color(0xFFFFC04D), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Text(if (budgetValue <= 0L) "برای نمایش هشدار، بودجه ماهانه را تعیین کن." else if (progress >= 1f) "از بودجه ماهانه عبور کرده‌ای." else if (progress >= 0.7f) "بیش از ۷۰٪ بودجه ماهانه مصرف شده است." else "مصرف فعلی کمتر از ۷۰٪ بودجه ماهانه است.", color = text, fontSize = 11.sp)
+                    Text(
+                        when {
+                            budgetValue <= 0L -> "برای نمایش هشدار، بودجه ماهانه را تعیین کن."
+                            enabledAlertPercentages.isEmpty() -> "هیچ آستانه هشدار فعالی تنظیم نشده است."
+                            reachedAlertPercentage != null -> "به آستانه هشدار " + reachedAlertPercentage + "٪ رسیده‌ای."
+                            nextAlertPercentage != null -> "هشدار بعدی در " + nextAlertPercentage + "٪ مصرف بودجه فعال می‌شود."
+                            else -> "مصرف بودجه در محدوده مجاز است."
+                        },
+                        color = text,
+                        fontSize = 11.sp
+                    )
                 }
             }
         }
@@ -12274,6 +12304,47 @@ private fun ReferenceSavingsScreen(
                 }
             }
         }
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(21.dp),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.13f))
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(13.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Text("روند هفتگی پس‌انداز", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                if (savingsHistory.isEmpty()) {
+                    Text("پس از ثبت تغییر در مبلغ پس‌انداز، روند اینجا نمایش داده می‌شود.", color = secondary, fontSize = 11.sp)
+                } else {
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(92.dp)) {
+                        val values = savingsHistory.map { it.totalSaved.toDouble() }
+                        val minimum = values.minOrNull() ?: 0.0
+                        val maximum = values.maxOrNull() ?: minimum
+                        val range = (maximum - minimum).coerceAtLeast(1.0)
+                        var previous: androidx.compose.ui.geometry.Offset? = null
+                        values.forEachIndexed { index, value ->
+                            val x = if (values.size == 1) size.width / 2f
+                                else size.width * index / (values.size - 1).toFloat()
+                            val y = size.height - (((value - minimum) / range).toFloat() * (size.height - 12.dp.toPx())) - 6.dp.toPx()
+                            val point = androidx.compose.ui.geometry.Offset(x, y)
+                            previous?.let { drawLine(activeTheme.primary, it, point, 2.5.dp.toPx()) }
+                            drawCircle(activeTheme.primary, 4.dp.toPx(), point)
+                            previous = point
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        savingsHistory.forEach { point ->
+                            Text(point.label, color = secondary, fontSize = 9.sp)
+                        }
+                    }
+                    if (savingsHistory.size < 2) {
+                        Text("با به‌روزرسانی مبلغ در روزهای بعد، خط روند کامل‌تر می‌شود.", color = secondary, fontSize = 10.sp)
+                    }
+                }
+            }
+        }
         Text("هدف‌های پس‌انداز", color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         if (goals.isEmpty()) {
             EmptyCard("هنوز هدفی ثبت نشده است؛ اولین هدف را اضافه کن.", activeTheme)
@@ -12322,47 +12393,6 @@ private fun ReferenceSavingsScreen(
             }
         }
 
-        Card(
-            Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(21.dp),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.13f))
-        ) {
-            Column(
-                Modifier.fillMaxWidth().padding(13.dp),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                Text("روند هفتگی پس‌انداز", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                if (savingsHistory.isEmpty()) {
-                    Text("پس از ثبت تغییر در مبلغ پس‌انداز، روند اینجا نمایش داده می‌شود.", color = secondary, fontSize = 11.sp)
-                } else {
-                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(92.dp)) {
-                        val values = savingsHistory.map { it.totalSaved.toDouble() }
-                        val minimum = values.minOrNull() ?: 0.0
-                        val maximum = values.maxOrNull() ?: minimum
-                        val range = (maximum - minimum).coerceAtLeast(1.0)
-                        var previous: androidx.compose.ui.geometry.Offset? = null
-                        values.forEachIndexed { index, value ->
-                            val x = if (values.size == 1) size.width / 2f
-                                else size.width * index / (values.size - 1).toFloat()
-                            val y = size.height - (((value - minimum) / range).toFloat() * (size.height - 12.dp.toPx())) - 6.dp.toPx()
-                            val point = androidx.compose.ui.geometry.Offset(x, y)
-                            previous?.let { drawLine(activeTheme.primary, it, point, 2.5.dp.toPx()) }
-                            drawCircle(activeTheme.primary, 4.dp.toPx(), point)
-                            previous = point
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        savingsHistory.forEach { point ->
-                            Text(point.label, color = secondary, fontSize = 9.sp)
-                        }
-                    }
-                    if (savingsHistory.size < 2) {
-                        Text("با به‌روزرسانی مبلغ در روزهای بعد، خط روند کامل‌تر می‌شود.", color = secondary, fontSize = 10.sp)
-                    }
-                }
-            }
-        }
         if (message.isNotBlank()) Text(message, color = activeTheme.primary, fontSize = 11.sp)
     }
 }
