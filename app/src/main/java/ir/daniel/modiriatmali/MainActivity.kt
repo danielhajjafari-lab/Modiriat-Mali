@@ -3123,9 +3123,33 @@ ModalNavigationDrawer(
                                 Text(currency, color = homePrimaryText, fontSize = 13.sp)
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    Text("جمع درآمد منهای هزینه‌ها", color = homeSecondaryText, fontSize = 12.sp)
+                                    Text("روند موجودی بر اساس تراکنش‌ها", color = homeSecondaryText, fontSize = 10.sp)
                                     Spacer(Modifier.width(6.dp))
                                     Icon(Icons.Default.TrendingUp, null, tint = Color(0xFF159B70), modifier = Modifier.size(16.dp))
+                                }
+                                val sparkItems = transactions.sortedWith(compareBy<MoneyTransaction> { it.date }.thenBy { it.id }).takeLast(10)
+                                val sparkValues = mutableListOf((income - expenses).toDouble())
+                                sparkItems.asReversed().forEach { sparkItem ->
+                                    val delta = if (sparkItem.type == "درآمد") sparkItem.amount.toDouble() else -sparkItem.amount.toDouble()
+                                    sparkValues.add(sparkValues.last() - delta)
+                                }
+                                val orderedSparkValues = sparkValues.reversed()
+                                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(29.dp)) {
+                                    if (orderedSparkValues.size > 1) {
+                                        val minimum = orderedSparkValues.minOrNull() ?: 0.0
+                                        val maximum = orderedSparkValues.maxOrNull() ?: 1.0
+                                        val span = (maximum - minimum).coerceAtLeast(1.0)
+                                        var previous: androidx.compose.ui.geometry.Offset? = null
+                                        orderedSparkValues.forEachIndexed { index, value ->
+                                            val point = androidx.compose.ui.geometry.Offset(
+                                                size.width * index / (orderedSparkValues.size - 1).toFloat(),
+                                                size.height - (((value - minimum) / span).toFloat() * (size.height - 4.dp.toPx())) - 2.dp.toPx()
+                                            )
+                                            previous?.let { drawLine(Color(0xFF00D6A0), it, point, 2.dp.toPx()) }
+                                            drawCircle(Color(0xFF00D6A0), 2.dp.toPx(), point)
+                                            previous = point
+                                        }
+                                    }
                                 }
                             }
                         }
