@@ -3732,6 +3732,7 @@ if (appNotifications.isEmpty()) {
         themePreferences.edit().putString("icon_id", iconId).apply()
         applyLauncherIcon(context, iconId)
     },
+    onNavigate = navigateTo,
     onBack = {
         if (pageHistory.isNotEmpty()) {
             page = pageHistory.last()
@@ -6393,17 +6394,22 @@ private fun SettingsScreen(
     onThemeSelected: (String) -> Unit,
     selectedIconId: String,
     onIconSelected: (String) -> Unit,
+    onNavigate: (String) -> Unit,
     onBack: () -> Unit
 ) {
+    var profileName by remember { mutableStateOf(preferences.getString("profile_display_name", "کاربر مهمان") ?: "کاربر مهمان") }
+    var editedProfileName by remember { mutableStateOf(profileName) }
+    var showProfileDialog by remember { mutableStateOf(false) }
+    var showAboutDialog by remember { mutableStateOf(false) }
     var currency by remember { mutableStateOf(preferences.getString("currency", "تومان") ?: "تومان") }
     var startPage by remember { mutableStateOf(preferences.getString("start_page", "خانه") ?: "خانه") }
     var confirmDelete by remember { mutableStateOf(preferences.getBoolean("confirm_delete", true)) }
     var dateFormat by remember { mutableStateOf(preferences.getString("date_format", "شمسی") ?: "شمسی") }
     var showResetDialog by remember { mutableStateOf(false) }
     var showStartPageMenu by remember { mutableStateOf(false) }
-    var generalExpanded by remember { mutableStateOf(true) }
-    var tiersExpanded by remember { mutableStateOf(true) }
-    var appearanceExpanded by remember { mutableStateOf(true) }
+    var generalExpanded by remember { mutableStateOf(false) }
+    var tiersExpanded by remember { mutableStateOf(false) }
+    var appearanceExpanded by remember { mutableStateOf(false) }
     var selectedTier by remember { mutableStateOf<Int?>(null) }
     var message by remember { mutableStateOf("") }
 
@@ -6496,12 +6502,25 @@ private fun SettingsScreen(
                 Text("تنظیمات", color = mainText, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 Text("مدیریت و شخصی‌سازی برنامه", color = subText, fontSize = 12.sp)
             }
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(46.dp).clip(CircleShape)
-                    .background(accent.copy(alpha = 0.16f))
-            ) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = accent, modifier = Modifier.size(27.dp))
+            Spacer(Modifier.size(46.dp))
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                .clickable { editedProfileName = profileName; showProfileDialog = true },
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = if (isLight) Color(0xFFE5F8EF) else Color(0xFF0D3024)),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.24f))
+        ) {
+            Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                Box(Modifier.size(48.dp).clip(CircleShape).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Person, null, tint = accent, modifier = Modifier.size(29.dp))
+                }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(profileName, color = mainText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("مدیریت حساب کاربری", color = subText, fontSize = 11.sp)
+                }
+                Icon(Icons.Default.ChevronLeft, null, tint = accent)
             }
         }
 
@@ -6826,6 +6845,79 @@ private fun SettingsScreen(
                 )
             }
         }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().clip(sectionShape).clickable { onNavigate("پشتیبان‌گیری") },
+            shape = sectionShape,
+            colors = CardDefaults.cardColors(containerColor = sectionSurface)
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.ChevronLeft, null, tint = accent)
+                Spacer(Modifier.weight(1f))
+                Text("پشتیبان‌گیری و بازیابی", color = mainText, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(10.dp))
+                Icon(Icons.Default.Backup, null, tint = accent, modifier = Modifier.size(23.dp))
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth().clip(sectionShape).clickable { showAboutDialog = true },
+            shape = sectionShape,
+            colors = CardDefaults.cardColors(containerColor = sectionSurface)
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.ChevronLeft, null, tint = accent)
+                Spacer(Modifier.weight(1f))
+                Text("درباره برنامه", color = mainText, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(10.dp))
+                Icon(Icons.Default.Info, null, tint = accent, modifier = Modifier.size(23.dp))
+            }
+        }
+    }
+
+    if (showProfileDialog) {
+        AlertDialog(
+            onDismissRequest = { showProfileDialog = false },
+            title = { Text("مدیریت حساب کاربری", color = mainText) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = editedProfileName,
+                        onValueChange = { editedProfileName = it },
+                        label = { Text("نام نمایشی") },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = mainText, unfocusedTextColor = mainText,
+                            focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.35f),
+                            focusedLabelColor = accent, unfocusedLabelColor = subText,
+                            focusedContainerColor = sectionSurface, unfocusedContainerColor = sectionSurface
+                        )
+                    )
+                    Text("این نام فقط روی همین دستگاه ذخیره می‌شود و به حساب آنلاین متصل نیست.", color = subText, fontSize = 11.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val clean = editedProfileName.trim()
+                    if (clean.isNotBlank()) {
+                        profileName = clean
+                        preferences.edit().putString("profile_display_name", clean).apply()
+                    }
+                    showProfileDialog = false
+                }) { Text("ذخیره", color = accent) }
+            },
+            dismissButton = { TextButton(onClick = { showProfileDialog = false }) { Text("انصراف", color = subText) } },
+            containerColor = sectionSurface
+        )
+    }
+
+    if (showAboutDialog) {
+        AlertDialog(
+            onDismissRequest = { showAboutDialog = false },
+            title = { Text("درباره مدیریت مالی", color = mainText) },
+            text = { Text("مدیریت مالی برای ثبت و پیگیری درآمد، هزینه، بودجه، پس‌انداز، قرض و حساب‌های بانکی طراحی شده است. اطلاعات مالی به‌صورت محلی روی دستگاه نگهداری می‌شوند.", color = subText) },
+            confirmButton = { TextButton(onClick = { showAboutDialog = false }) { Text("باشه", color = accent) } },
+            containerColor = sectionSurface
+        )
     }
 
     if (showResetDialog) {
