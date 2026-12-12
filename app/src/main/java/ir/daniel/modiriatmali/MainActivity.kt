@@ -3899,8 +3899,7 @@ if (appNotifications.isEmpty()) {
     ReferenceBudgetScreen(
         db = db,
         transactions = transactions,
-        activeTheme = activeTheme,
-        onBack = navigateBack
+        activeTheme = activeTheme
     )
 }
 
@@ -12123,8 +12122,7 @@ private fun ReferenceChartsScreen(
 private fun ReferenceBudgetScreen(
     db: FinanceDb,
     transactions: List<MoneyTransaction>,
-    activeTheme: AppThemePreset,
-    onBack: () -> Unit
+    activeTheme: AppThemePreset
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
@@ -12158,7 +12156,7 @@ private fun ReferenceBudgetScreen(
         unfocusedLabelColor = secondary, cursorColor = activeTheme.primary
     )
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ReferencePageHeader("مدیریت بودجه", Icons.Default.PieChart, activeTheme, onBack)
+        ReferencePageHeader("مدیریت بودجه", Icons.Default.PieChart, activeTheme)
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.24f))) {
             Column(
