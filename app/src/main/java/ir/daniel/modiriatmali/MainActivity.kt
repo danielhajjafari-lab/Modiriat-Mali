@@ -11380,3 +11380,890 @@ colors = FilterChipDefaults.filterChipColors(
         }
     }
 }
+
+
+@Composable
+private fun ReferencePageHeader(
+    title: String,
+    icon: ImageVector,
+    activeTheme: AppThemePreset,
+    onBack: (() -> Unit)? = null
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        if (onBack != null) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(42.dp).clip(CircleShape)
+                    .background(activeTheme.primary.copy(alpha = 0.10f))
+            ) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت",
+                    tint = activeTheme.primary, modifier = Modifier.size(23.dp))
+            }
+        } else {
+            Spacer(Modifier.size(42.dp))
+        }
+        Text(
+            title,
+            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.Center,
+            color = financeThemeTextPrimary(activeTheme),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1
+        )
+        Box(
+            Modifier.size(42.dp).clip(CircleShape)
+                .background(activeTheme.primary.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = activeTheme.primary, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun ReferenceMetricCard(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    accent: Color,
+    activeTheme: AppThemePreset,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = if (activeTheme.id == "light") accent.copy(alpha = 0.08f) else accent.copy(alpha = 0.13f)),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.24f))
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, tint = accent, modifier = Modifier.size(23.dp))
+                Text(label, color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Text(value, color = financeThemeTextPrimary(activeTheme), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            Text("تومان", color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
+        }
+    }
+}
+
+@Composable
+private fun ReferenceTransactionScreen(
+    transactions: List<MoneyTransaction>,
+    activeTheme: AppThemePreset,
+    initialType: String,
+    onEdit: (MoneyTransaction) -> Unit,
+    onDelete: (MoneyTransaction) -> Unit,
+    onAddIncome: () -> Unit,
+    onAddExpense: () -> Unit
+) {
+    var search by remember { mutableStateOf("") }
+    var selectedType by remember { mutableStateOf(initialType.takeIf { it in listOf("همه", "درآمد", "هزینه") } ?: "همه") }
+    var selectedPeriod by remember { mutableStateOf("همه") }
+    var showPeriodMenu by remember { mutableStateOf(false) }
+    var showAddMenu by remember { mutableStateOf(false) }
+    LaunchedEffect(initialType) {
+        if (initialType in listOf("همه", "درآمد", "هزینه")) selectedType = initialType
+    }
+    val dateFormat = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
+    val today = dateFormat.format(Date())
+    val month = today.substringBeforeLast("/")
+    val filtered = remember(transactions, search, selectedType, selectedPeriod, today) {
+        transactions.filter { item ->
+            val query = search.trim()
+            val typeMatch = selectedType == "همه" || item.type == selectedType
+            val searchMatch = query.isBlank() ||
+                item.category.contains(query, true) ||
+                item.note.contains(query, true) ||
+                item.amount.toString().contains(toEnglishDigits(query))
+            val periodMatch = when (selectedPeriod) {
+                "امروز" -> item.date.startsWith(today)
+                "این ماه" -> item.date.startsWith(month)
+                else -> true
+            }
+            typeMatch && searchMatch && periodMatch
+        }.sortedWith(compareByDescending<MoneyTransaction> { it.date }.thenByDescending { it.id })
+    }
+    val income = filtered.filter { it.type == "درآمد" }.sumOf { it.amount }
+    val expenses = filtered.filter { it.type == "هزینه" }.sumOf { it.amount }
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = financeThemeTextPrimary(activeTheme),
+        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+        focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
+        cursorColor = activeTheme.primary
+    )
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ReferencePageHeader("تراکنش‌ها", Icons.Default.ReceiptLong, activeTheme)
+        OutlinedTextField(
+            value = search,
+            onValueChange = { search = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("جست‌وجو در تراکنش‌ها...", color = financeThemeTextSecondary(activeTheme)) },
+            leadingIcon = { Icon(Icons.Default.Search, null, tint = activeTheme.primary) },
+            singleLine = true,
+            shape = RoundedCornerShape(18.dp),
+            colors = fieldColors
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                FilterChip(
+                    selected = selectedPeriod != "همه",
+                    onClick = { showPeriodMenu = true },
+                    label = { Text(selectedPeriod) },
+                    leadingIcon = { Icon(Icons.Default.CalendarMonth, null, modifier = Modifier.size(17.dp)) },
+                    shape = RoundedCornerShape(15.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = activeTheme.primary,
+                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+                DropdownMenu(expanded = showPeriodMenu, onDismissRequest = { showPeriodMenu = false }) {
+                    listOf("همه", "امروز", "این ماه").forEach { value ->
+                        DropdownMenuItem(text = { Text(value) }, onClick = { selectedPeriod = value; showPeriodMenu = false })
+                    }
+                }
+            }
+            listOf("هزینه", "درآمد", "همه").forEach { type ->
+                FilterChip(
+                    selected = selectedType == type,
+                    onClick = { selectedType = type },
+                    label = { Text(type) },
+                    shape = RoundedCornerShape(15.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = if (type == "هزینه") financeThemeExpenseColor(activeTheme) else activeTheme.primary,
+                        selectedLabelColor = Color.White,
+                        containerColor = activeTheme.surface,
+                        labelColor = financeThemeTextSecondary(activeTheme)
+                    )
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            ReferenceMetricCard("جمع درآمد", NumberFormat.getInstance(Locale("fa", "IR")).format(income), Icons.Default.TrendingUp, financeThemeIncomeColor(activeTheme), activeTheme, Modifier.weight(1f))
+            ReferenceMetricCard("جمع هزینه", NumberFormat.getInstance(Locale("fa", "IR")).format(expenses), Icons.Default.ShoppingCart, financeThemeExpenseColor(activeTheme), activeTheme, Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("مشاهده " + filtered.size + " مورد", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+            Text("تراکنش‌های اخیر", color = financeThemeTextPrimary(activeTheme), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+        if (filtered.isEmpty()) {
+            EmptyCard("هنوز تراکنشی برای این فیلتر ثبت نشده است.", activeTheme)
+        } else {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                    .background(activeTheme.surface)
+                    .border(1.dp, activeTheme.primary.copy(alpha = 0.16f), RoundedCornerShape(20.dp))
+                    .padding(horizontal = 12.dp, vertical = 3.dp)
+            ) {
+                filtered.forEachIndexed { index, item ->
+                    val isIncome = item.type == "درآمد"
+                    val tint = if (isIncome) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme)
+                    val categoryIcon = when {
+                        item.category.contains("خوراک") || item.category.contains("غذا") -> Icons.Default.Restaurant
+                        item.category.contains("مسکن") || item.category.contains("خانه") -> Icons.Default.Home
+                        item.category.contains("حمل") || item.category.contains("خودرو") || item.category.contains("بنزین") -> Icons.Default.DirectionsCar
+                        item.category.contains("قبض") || item.category.contains("برق") -> Icons.Default.Bolt
+                        item.category.contains("حقوق") || item.category.contains("درآمد") -> Icons.Default.AccountBalanceWallet
+                        item.category.contains("خرید") -> Icons.Default.ShoppingCart
+                        else -> Icons.Default.MoreHoriz
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        IconButton(onClick = { onEdit(item) }, modifier = Modifier.size(30.dp).background(activeTheme.background, CircleShape)) {
+                            Icon(Icons.Default.Edit, null, tint = financeThemeTextSecondary(activeTheme), modifier = Modifier.size(15.dp))
+                        }
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(item.category.ifBlank { item.type }, color = financeThemeTextPrimary(activeTheme), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(displayDate(item.date) + if (item.note.isBlank()) "" else " • " + item.note, color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp, maxLines = 1)
+                        }
+                        Text((if (isIncome) "+" else "−") + NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount), color = tint, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                            Icon(categoryIcon, null, tint = tint, modifier = Modifier.size(21.dp))
+                        }
+                        IconButton(onClick = { onDelete(item) }, modifier = Modifier.size(30.dp)) {
+                            Icon(Icons.Default.DeleteOutline, null, tint = financeThemeTextSecondary(activeTheme), modifier = Modifier.size(17.dp))
+                        }
+                    }
+                    if (index != filtered.lastIndex) HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.13f))
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            Box {
+                FloatingActionButton(
+                    onClick = { showAddMenu = true },
+                    containerColor = activeTheme.primary,
+                    contentColor = financeThemeOnPrimary(activeTheme),
+                    shape = CircleShape
+                ) { Icon(Icons.Default.Add, "افزودن تراکنش", modifier = Modifier.size(29.dp)) }
+                DropdownMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }) {
+                    DropdownMenuItem(text = { Text("ثبت درآمد") }, leadingIcon = { Icon(Icons.Default.TrendingUp, null) }, onClick = { showAddMenu = false; onAddIncome() })
+                    DropdownMenuItem(text = { Text("ثبت هزینه") }, leadingIcon = { Icon(Icons.Default.ShoppingCart, null) }, onClick = { showAddMenu = false; onAddExpense() })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReferenceChartsScreen(
+    transactions: List<MoneyTransaction>,
+    activeTheme: AppThemePreset,
+    onExport: () -> Unit
+) {
+    var selectedRange by remember { mutableStateOf("ماه") }
+    val ranges = listOf("هفته", "ماه", "سه ماه", "شش ماه", "سال")
+    val formatter = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
+    val today = formatter.format(Date())
+    val dayCount = when (selectedRange) { "هفته" -> 7; "سه ماه" -> 90; "شش ماه" -> 180; "سال" -> 365; else -> 30 }
+    val startCalendar = (Calendar.getInstance(Locale("fa", "IR")).clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -(dayCount - 1)) }
+    val startDate = formatter.format(startCalendar.time)
+    val rows = transactions.filter { it.date.take(10) in startDate..today }
+    val income = rows.filter { it.type == "درآمد" }.sumOf { it.amount }
+    val expenses = rows.filter { it.type == "هزینه" }.sumOf { it.amount }
+    val remaining = income - expenses
+    val categories = rows.filter { it.type == "هزینه" }.groupBy { it.category.ifBlank { "سایر" } }
+        .mapValues { entry -> entry.value.sumOf { it.amount } }.toList().sortedByDescending { it.second }.take(5)
+    val palette = listOf(Color(0xFFEC4D83), Color(0xFFFFBD4A), Color(0xFF3D9DFF), Color(0xFF00D6A0), Color(0xFFAB79E8))
+    val segmentCount = if (selectedRange == "هفته") 7 else 5
+    val buckets = (0 until segmentCount).map { index ->
+        val fromOffset = index * dayCount / segmentCount
+        val toOffset = ((index + 1) * dayCount / segmentCount - 1).coerceAtLeast(fromOffset)
+        val from = (startCalendar.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, fromOffset) }
+        val to = (startCalendar.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, toOffset) }
+        val fromKey = formatter.format(from.time)
+        val toKey = formatter.format(to.time)
+        val selected = rows.filter { it.date.take(10) in fromKey..toKey }
+        val label = formatter.format(from.time).substringAfterLast("/")
+        Triple(label, selected.filter { it.type == "درآمد" }.sumOf { it.amount }, selected.filter { it.type == "هزینه" }.sumOf { it.amount })
+    }
+    val maxBar = buckets.maxOfOrNull { maxOf(it.second, it.third) }?.coerceAtLeast(1L) ?: 1L
+    val primary = financeThemeTextPrimary(activeTheme)
+    val secondary = financeThemeTextSecondary(activeTheme)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ReferencePageHeader("نمودارها", Icons.Default.InsertChart, activeTheme)
+        Row(Modifier.fillMaxWidth().clip(CircleShape).background(activeTheme.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            ranges.forEach { range ->
+                val selected = selectedRange == range
+                Box(Modifier.weight(1f).clip(CircleShape).background(if (selected) activeTheme.primary else Color.Transparent)
+                    .clickable { selectedRange = range }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                    Text(range, color = if (selected) financeThemeOnPrimary(activeTheme) else secondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.15f))) {
+            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.size(8.dp).background(financeThemeIncomeColor(activeTheme), CircleShape))
+                            Text("درآمد", color = secondary, fontSize = 11.sp)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.size(8.dp).background(financeThemeExpenseColor(activeTheme), CircleShape))
+                            Text("هزینه", color = secondary, fontSize = 11.sp)
+                        }
+                    }
+                    Text("روند درآمد و هزینه", color = primary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(175.dp)) {
+                    val groupWidth = size.width / buckets.size.coerceAtLeast(1)
+                    val barWidth = (groupWidth * 0.27f).coerceAtMost(19.dp.toPx())
+                    for (line in 0..4) {
+                        val y = size.height * line / 4f
+                        drawLine(secondary.copy(alpha = 0.14f), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx())
+                    }
+                    buckets.forEachIndexed { index, entry ->
+                        val center = groupWidth * (index + 0.5f)
+                        val hIncome = size.height * entry.second.toFloat() / maxBar.toFloat()
+                        val hExpense = size.height * entry.third.toFloat() / maxBar.toFloat()
+                        drawRect(financeThemeIncomeColor(activeTheme), androidx.compose.ui.geometry.Offset(center - barWidth - 1.dp.toPx(), size.height - hIncome), androidx.compose.ui.geometry.Size(barWidth, hIncome))
+                        drawRect(financeThemeExpenseColor(activeTheme), androidx.compose.ui.geometry.Offset(center + 1.dp.toPx(), size.height - hExpense), androidx.compose.ui.geometry.Size(barWidth, hExpense))
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                    buckets.forEach { Text(it.first, color = secondary, fontSize = 9.sp) }
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.15f))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Text("دسته‌بندی هزینه‌ها", color = primary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                if (categories.isEmpty()) {
+                    Text("در این بازه هزینه‌ای ثبت نشده است.", color = secondary, fontSize = 12.sp)
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                        androidx.compose.foundation.Canvas(Modifier.size(122.dp)) {
+                            val total = expenses.coerceAtLeast(1L).toFloat()
+                            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(22.dp.toPx())
+                            var angle = -90f
+                            categories.forEachIndexed { index, item ->
+                                val sweep = 360f * item.second.toFloat() / total
+                                drawArc(palette[index % palette.size], angle, sweep, false, style = stroke)
+                                angle += sweep
+                            }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            categories.forEachIndexed { index, item ->
+                                val pct = if (expenses > 0) (item.second * 100.0 / expenses).toInt() else 0
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(pct.toString() + "٪", color = secondary, fontSize = 10.sp)
+                                    Spacer(Modifier.weight(1f))
+                                    Text(item.first, color = primary, fontSize = 11.sp, maxLines = 1)
+                                    Box(Modifier.size(8.dp).background(palette[index % palette.size], CircleShape))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.13f))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("خلاصه مالی این بازه", color = primary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(NumberFormat.getInstance(Locale("fa", "IR")).format(remaining), color = primary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("مانده", color = secondary, fontSize = 11.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(NumberFormat.getInstance(Locale("fa", "IR")).format(expenses), color = financeThemeExpenseColor(activeTheme), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("هزینه", color = secondary, fontSize = 11.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(NumberFormat.getInstance(Locale("fa", "IR")).format(income), color = financeThemeIncomeColor(activeTheme), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("درآمد", color = secondary, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+        Button(onClick = onExport, modifier = Modifier.fillMaxWidth().height(49.dp), shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) {
+            Icon(Icons.Default.PictureAsPdf, null)
+            Spacer(Modifier.width(8.dp))
+            Text("ذخیره گزارش PDF", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun ReferenceBudgetScreen(
+    db: FinanceDb,
+    transactions: List<MoneyTransaction>,
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
+    var monthlyBudget by remember { mutableStateOf(prefs.getLong("monthly_budget_limit", 0L).toString().takeUnless { it == "0" } ?: "") }
+    var showBudgetEditor by remember { mutableStateOf(false) }
+    var dailyExpanded by remember { mutableStateOf(false) }
+    var dailyLimit by remember { mutableStateOf(db.getDailyLimit().takeIf { it > 0L }?.toString() ?: "") }
+    var message by remember { mutableStateOf("") }
+    val today = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR")).format(Date())
+    val monthKey = today.substringBeforeLast("/")
+    val expenses = transactions.filter { it.type == "هزینه" && it.date.startsWith(monthKey) }
+    val totalSpent = expenses.sumOf { it.amount }
+    val budgetValue = monthlyBudget.toLongOrNull() ?: 0L
+    val progress = if (budgetValue > 0L) (totalSpent.toDouble() / budgetValue.toDouble()).toFloat().coerceIn(0f, 1f) else 0f
+    val remaining = (budgetValue - totalSpent).coerceAtLeast(0L)
+    val categories = expenses.groupBy { it.category.ifBlank { "سایر" } }.mapValues { entry -> entry.value.sumOf { it.amount } }.toList().sortedByDescending { it.second }.take(5)
+    val text = financeThemeTextPrimary(activeTheme)
+    val secondary = financeThemeTextSecondary(activeTheme)
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = text, unfocusedTextColor = text, focusedContainerColor = activeTheme.surface,
+        unfocusedContainerColor = activeTheme.surface, focusedBorderColor = activeTheme.primary,
+        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.40f), focusedLabelColor = activeTheme.primary,
+        unfocusedLabelColor = secondary, cursorColor = activeTheme.primary
+    )
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ReferencePageHeader("مدیریت بودجه", Icons.Default.PieChart, activeTheme, onBack)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.24f))) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(17.dp)) {
+                Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = if (progress >= 0.9f) financeThemeExpenseColor(activeTheme) else activeTheme.primary,
+                        trackColor = activeTheme.secondary.copy(alpha = 0.20f), strokeWidth = 12.dp)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text((progress * 100).toInt().toString() + "٪", color = text, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("مصرف‌شده", color = secondary, fontSize = 10.sp)
+                    }
+                }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("بودجه ماهانه", color = secondary, fontSize = 12.sp)
+                    Text(if (budgetValue > 0) NumberFormat.getInstance(Locale("fa", "IR")).format(budgetValue) else "تعیین نشده", color = text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("مصرف: " + NumberFormat.getInstance(Locale("fa", "IR")).format(totalSpent) + " تومان", color = financeThemeExpenseColor(activeTheme), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("مانده: " + NumberFormat.getInstance(Locale("fa", "IR")).format(remaining) + " تومان", color = activeTheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { showBudgetEditor = true },
+            shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.15f))) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Edit, null, tint = activeTheme.primary, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.weight(1f))
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("بودجه ماهانه", color = secondary, fontSize = 12.sp)
+                    Text(if (budgetValue > 0) NumberFormat.getInstance(Locale("fa", "IR")).format(budgetValue) + " تومان" else "برای تعیین بودجه لمس کن", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(categories.size.toString() + " دسته", color = secondary, fontSize = 11.sp)
+            Text("جزئیات مصرف", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+        if (categories.isEmpty()) {
+            EmptyCard("در این ماه هزینه‌ای ثبت نشده است.", activeTheme)
+        } else {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.13f))) {
+                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    categories.forEachIndexed { index, entry ->
+                        val percent = if (totalSpent > 0) entry.second.toDouble() / totalSpent else 0.0
+                        val tint = listOf(financeThemeExpenseColor(activeTheme), Color(0xFF20B9D2), Color(0xFFFFC04D), activeTheme.primary, Color(0xFF9A7CE5))[index % 5]
+                        val icon = when {
+                            entry.first.contains("خوراک") || entry.first.contains("غذا") -> Icons.Default.ShoppingCart
+                            entry.first.contains("مسکن") || entry.first.contains("خانه") -> Icons.Default.Home
+                            entry.first.contains("حمل") || entry.first.contains("نقل") -> Icons.Default.DirectionsCar
+                            else -> Icons.Default.MoreHoriz
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text((percent * 100).toInt().toString() + "٪", color = secondary, fontSize = 11.sp, modifier = Modifier.width(34.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(NumberFormat.getInstance(Locale("fa", "IR")).format(entry.second), color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(entry.first, color = text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                                LinearProgressIndicator(progress = { percent.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp),
+                                    color = tint, trackColor = activeTheme.secondary.copy(alpha = 0.18f))
+                            }
+                            Icon(icon, null, tint = tint, modifier = Modifier.size(25.dp))
+                        }
+                    }
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = if (activeTheme.id == "light") Color(0xFFFFF6E2) else Color(0xFF2D2615)),
+            border = BorderStroke(1.dp, Color(0xFFE6B84A).copy(alpha = 0.50f))) {
+            Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFFFFC04D), modifier = Modifier.size(34.dp))
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("هشدار بودجه", color = Color(0xFFFFC04D), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(if (budgetValue <= 0L) "برای نمایش هشدار، بودجه ماهانه را تعیین کن." else if (progress >= 1f) "از بودجه ماهانه عبور کرده‌ای." else if (progress >= 0.7f) "بیش از ۷۰٪ بودجه ماهانه مصرف شده است." else "مصرف فعلی کمتر از ۷۰٪ بودجه ماهانه است.", color = text, fontSize = 11.sp)
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+            Column(Modifier.fillMaxWidth().clickable { dailyExpanded = !dailyExpanded }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Icon(if (dailyExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = activeTheme.primary)
+                    Text("سقف هزینه روزانه", color = text, fontWeight = FontWeight.Bold)
+                }
+                AnimatedVisibility(dailyExpanded) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(value = dailyLimit, onValueChange = { dailyLimit = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ روزانه به تومان") },
+                            modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors)
+                        Button(onClick = {
+                            val amount = dailyLimit.toLongOrNull()
+                            if (amount == null || amount <= 0L) message = "مبلغ معتبر وارد کن." else { db.setDailyLimit(amount); message = "سقف روزانه ذخیره شد." }
+                        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ذخیره سقف روزانه") }
+                        if (message.isNotBlank()) Text(message, color = activeTheme.primary, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+    }
+    if (showBudgetEditor) {
+        AlertDialog(onDismissRequest = { showBudgetEditor = false },
+            title = { Text("تنظیم بودجه ماهانه", color = text) },
+            text = { OutlinedTextField(value = monthlyBudget, onValueChange = { monthlyBudget = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, singleLine = true, colors = fieldColors) },
+            confirmButton = { TextButton(onClick = {
+                val value = monthlyBudget.toLongOrNull()
+                if (value != null && value > 0L) {
+                    prefs.edit().putLong("monthly_budget_limit", value).apply()
+                    showBudgetEditor = false
+                }
+            }) { Text("ذخیره", color = activeTheme.primary) } },
+            dismissButton = { TextButton(onClick = { showBudgetEditor = false }) { Text("انصراف", color = secondary) } },
+            containerColor = activeTheme.surface)
+    }
+}
+
+@Composable
+private fun ReferenceSavingsScreen(
+    db: FinanceDb,
+    refresh: Int,
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit,
+    onChanged: () -> Unit
+) {
+    val goals = remember(refresh) { db.getSavingsGoals() }
+    val totalTarget = goals.sumOf { it.target }
+    val totalSaved = goals.sumOf { it.saved }
+    val totalRemaining = (totalTarget - totalSaved).coerceAtLeast(0L)
+    val progress = if (totalTarget > 0L) (totalSaved.toDouble() / totalTarget.toDouble()).toFloat().coerceIn(0f, 1f) else 0f
+    var showAddForm by remember { mutableStateOf(false) }
+    var title by remember { mutableStateOf("") }
+    var target by remember { mutableStateOf("") }
+    var editingId by remember { mutableStateOf<Long?>(null) }
+    var savedAmount by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    val text = financeThemeTextPrimary(activeTheme)
+    val secondary = financeThemeTextSecondary(activeTheme)
+    val fieldColors = OutlinedTextFieldDefaults.colors(focusedTextColor = text, unfocusedTextColor = text,
+        focusedContainerColor = activeTheme.surface, unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary, unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.4f),
+        focusedLabelColor = activeTheme.primary, unfocusedLabelColor = secondary, cursorColor = activeTheme.primary)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ReferencePageHeader("پس‌انداز", Icons.Default.Savings, activeTheme, onBack)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.17f))) {
+            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(15.dp)) {
+                Box(Modifier.size(116.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = activeTheme.primary, trackColor = activeTheme.secondary.copy(alpha = 0.18f), strokeWidth = 11.dp)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text((progress * 100).toInt().toString() + "٪", color = text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("پس‌انداز", color = secondary, fontSize = 10.sp)
+                    }
+                }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("هدف پس‌انداز", color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("هدف کل: " + NumberFormat.getInstance(Locale("fa", "IR")).format(totalTarget) + " تومان", color = secondary, fontSize = 11.sp)
+                    Text("پس‌اندازشده: " + NumberFormat.getInstance(Locale("fa", "IR")).format(totalSaved) + " تومان", color = activeTheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("مانده تا هدف: " + NumberFormat.getInstance(Locale("fa", "IR")).format(totalRemaining) + " تومان", color = text, fontSize = 11.sp)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            ReferenceMetricCard("جمع‌شده", NumberFormat.getInstance(Locale("fa", "IR")).format(totalSaved), Icons.Default.Savings, activeTheme.primary, activeTheme, Modifier.weight(1f))
+            ReferenceMetricCard("مانده تا هدف", NumberFormat.getInstance(Locale("fa", "IR")).format(totalRemaining), Icons.Default.Flag, financeThemeIncomeColor(activeTheme), activeTheme, Modifier.weight(1f))
+        }
+        Button(onClick = { showAddForm = !showAddForm }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) {
+            Icon(Icons.Default.Add, null)
+            Spacer(Modifier.width(7.dp))
+            Text(if (showAddForm) "بستن فرم هدف" else "افزودن پس‌انداز", fontWeight = FontWeight.Bold)
+        }
+        AnimatedVisibility(showAddForm) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("نام هدف") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(14.dp))
+                    OutlinedTextField(value = target, onValueChange = { target = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ هدف به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(14.dp))
+                    Button(onClick = {
+                        val amount = target.toLongOrNull()
+                        if (title.isBlank() || amount == null || amount <= 0L) message = "نام و مبلغ معتبر وارد کن."
+                        else if (db.addSavingsGoal(title.trim(), amount)) { title = ""; target = ""; message = "هدف اضافه شد."; showAddForm = false; onChanged() }
+                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ثبت هدف جدید") }
+                }
+            }
+        }
+        Text("هدف‌های پس‌انداز", color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        if (goals.isEmpty()) {
+            EmptyCard("هنوز هدفی ثبت نشده است؛ اولین هدف را اضافه کن.", activeTheme)
+        } else {
+            goals.forEach { goal ->
+                val goalProgress = (goal.saved.toDouble() / goal.target.toDouble()).toFloat().coerceIn(0f, 1f)
+                val isEditing = editingId == goal.id
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                    border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.13f))) {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(goal.title, color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text((goalProgress * 100).toInt().toString() + "٪", color = activeTheme.primary, fontWeight = FontWeight.ExtraBold)
+                        }
+                        LinearProgressIndicator(progress = { goalProgress }, modifier = Modifier.fillMaxWidth().height(7.dp), color = activeTheme.primary, trackColor = activeTheme.secondary.copy(alpha = 0.17f))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("هدف: " + NumberFormat.getInstance(Locale("fa", "IR")).format(goal.target), color = secondary, fontSize = 10.sp)
+                            Text("جمع‌شده: " + NumberFormat.getInstance(Locale("fa", "IR")).format(goal.saved), color = activeTheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                        if (isEditing) {
+                            OutlinedTextField(value = savedAmount, onValueChange = { savedAmount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ پس‌انداز فعلی") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = {
+                                    val amount = savedAmount.toLongOrNull()
+                                    if (amount != null && amount >= 0L && db.updateSavingsAmount(goal.id, amount)) { editingId = null; savedAmount = ""; onChanged() } else message = "مبلغ معتبر وارد کن."
+                                }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ذخیره") }
+                                TextButton(onClick = { editingId = null; savedAmount = "" }, modifier = Modifier.weight(1f)) { Text("انصراف", color = secondary) }
+                            }
+                        } else {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("مانده: " + NumberFormat.getInstance(Locale("fa", "IR")).format((goal.target - goal.saved).coerceAtLeast(0L)), color = secondary, fontSize = 11.sp)
+                                TextButton(onClick = { editingId = goal.id; savedAmount = goal.saved.toString() }) { Text("ویرایش مبلغ", color = activeTheme.primary) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (message.isNotBlank()) Text(message, color = activeTheme.primary, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun ReferenceDebtScreen(
+    db: FinanceDb,
+    refresh: Int,
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit,
+    onChanged: () -> Unit
+) {
+    val debts = remember(refresh) { db.getDebts() }
+    var selectedFilter by remember { mutableStateOf("بدهی‌ها") }
+    var showAddForm by remember { mutableStateOf(false) }
+    var person by remember { mutableStateOf("") }
+    var amount by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf("بدهی به دیگران") }
+    var expandedId by remember { mutableStateOf<Long?>(null) }
+    var paidInputs by remember(refresh) { mutableStateOf(debts.associate { it.id to it.paid.toString() }) }
+    var message by remember { mutableStateOf("") }
+    val text = financeThemeTextPrimary(activeTheme)
+    val secondary = financeThemeTextSecondary(activeTheme)
+    val fieldColors = OutlinedTextFieldDefaults.colors(focusedTextColor = text, unfocusedTextColor = text,
+        focusedContainerColor = activeTheme.surface, unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary, unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.4f),
+        focusedLabelColor = activeTheme.primary, unfocusedLabelColor = secondary, cursorColor = activeTheme.primary)
+    val visible = debts.filter { if (selectedFilter == "بدهی‌ها") it.type == "بدهی به دیگران" else it.type == "طلب از دیگران" }
+    val total = visible.sumOf { it.remaining }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ReferencePageHeader("قرض و بدهی", Icons.Default.Handshake, activeTheme, onBack)
+        Row(Modifier.fillMaxWidth().clip(CircleShape).background(activeTheme.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            listOf("طلب‌ها", "بدهی‌ها").forEach { option ->
+                val selected = selectedFilter == option
+                Box(Modifier.weight(1f).clip(CircleShape).background(if (selected) activeTheme.primary else Color.Transparent)
+                    .clickable { selectedFilter = option }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                    Text(option, color = if (selected) financeThemeOnPrimary(activeTheme) else secondary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("جمع مانده " + (if (selectedFilter == "بدهی‌ها") "بدهی‌ها" else "طلب‌ها"), color = secondary, fontSize = 12.sp)
+                Text(NumberFormat.getInstance(Locale("fa", "IR")).format(total) + " تومان", color = text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text(visible.size.toString() + " مورد", color = secondary, fontSize = 10.sp)
+            }
+        }
+        if (visible.isEmpty()) {
+            EmptyCard("برای این بخش موردی ثبت نشده است.", activeTheme)
+        } else {
+            visible.forEach { debt ->
+                val expanded = expandedId == debt.id
+                val pct = if (debt.amount > 0L) debt.paid.toFloat() / debt.amount.toFloat() else 0f
+                Card(Modifier.fillMaxWidth().clickable { expandedId = if (expanded) null else debt.id },
+                    shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                    border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.12f))) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box(Modifier.size(42.dp).clip(CircleShape).background((if (selectedFilter == "بدهی‌ها") financeThemeExpenseColor(activeTheme) else activeTheme.primary).copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+                                Icon(if (selectedFilter == "بدهی‌ها") Icons.Default.Person else Icons.Default.AccountBalance, null,
+                                    tint = if (selectedFilter == "بدهی‌ها") financeThemeExpenseColor(activeTheme) else activeTheme.primary, modifier = Modifier.size(23.dp))
+                            }
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(if (selectedFilter == "بدهی‌ها") "بدهی به " + debt.person else "طلب از " + debt.person, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text("ثبت‌شده: " + displayDate(debt.date), color = secondary, fontSize = 10.sp)
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(NumberFormat.getInstance(Locale("fa", "IR")).format(debt.remaining), color = text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("تومان مانده", color = secondary, fontSize = 9.sp)
+                            }
+                        }
+                        LinearProgressIndicator(progress = { pct.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp),
+                            color = activeTheme.primary, trackColor = activeTheme.secondary.copy(alpha = 0.16f))
+                        AnimatedVisibility(expanded) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("مبلغ اولیه: " + NumberFormat.getInstance(Locale("fa", "IR")).format(debt.amount) + " تومان", color = secondary, fontSize = 11.sp)
+                                Text("پرداخت/دریافت‌شده: " + NumberFormat.getInstance(Locale("fa", "IR")).format(debt.paid) + " تومان", color = secondary, fontSize = 11.sp)
+                                if (debt.note.isNotBlank()) Text(debt.note, color = secondary, fontSize = 11.sp)
+                                OutlinedTextField(value = paidInputs[debt.id] ?: debt.paid.toString(), onValueChange = { paidInputs = paidInputs.toMutableMap().apply { put(debt.id, toEnglishDigits(it).filter(Char::isDigit)) } },
+                                    label = { Text("مجموع پرداخت یا دریافت‌شده") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = {
+                                        val paid = paidInputs[debt.id]?.toLongOrNull()
+                                        if (paid == null || paid < 0L || paid > debt.amount) message = "مبلغ باید بین صفر و مبلغ اولیه باشد."
+                                        else if (db.updateDebtPaid(debt.id, paid)) { message = "به‌روزرسانی شد."; onChanged() }
+                                    }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ثبت پرداخت") }
+                                    TextButton(onClick = { db.deleteDebt(debt.id); expandedId = null; onChanged() }, modifier = Modifier.weight(1f)) { Text("حذف", color = financeThemeExpenseColor(activeTheme)) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Button(onClick = { showAddForm = !showAddForm }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) {
+            Icon(Icons.Default.Add, null)
+            Spacer(Modifier.width(6.dp))
+            Text(if (showAddForm) "بستن فرم" else "افزودن بدهی جدید", fontWeight = FontWeight.Bold)
+        }
+        AnimatedVisibility(showAddForm) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        listOf("بدهی به دیگران", "طلب از دیگران").forEach { choice ->
+                            FilterChip(selected = type == choice, onClick = { type = choice },
+                                label = { Text(if (choice == "بدهی به دیگران") "بدهی‌ها" else "طلب‌ها") },
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary, selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                                    containerColor = activeTheme.background, labelColor = secondary))
+                        }
+                    }
+                    OutlinedTextField(value = person, onValueChange = { person = it }, label = { Text("نام شخص") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = amount, onValueChange = { amount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("توضیحات (اختیاری)") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors)
+                    Button(onClick = {
+                        val value = amount.toLongOrNull()
+                        if (person.isBlank() || value == null || value <= 0L) message = "نام و مبلغ معتبر وارد کن."
+                        else if (db.addDebt(person.trim(), type, value, note.trim())) { person = ""; amount = ""; note = ""; showAddForm = false; message = "ثبت شد."; onChanged() }
+                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ثبت مورد جدید") }
+                }
+            }
+        }
+        if (message.isNotBlank()) Text(message, color = activeTheme.primary, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun ReferenceBankManagementScreen(
+    db: FinanceDb,
+    refresh: Int,
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit,
+    onChanged: () -> Unit
+) {
+    val banks = remember(refresh) { db.getBanks() }
+    val total = banks.sumOf { it.balance }
+    var showAddForm by remember { mutableStateOf(false) }
+    var expandedId by remember { mutableStateOf<Long?>(null) }
+    var name by remember { mutableStateOf("") }
+    var account by remember { mutableStateOf("") }
+    var initialBalance by remember { mutableStateOf("") }
+    var editedBalances by remember(refresh) { mutableStateOf(banks.associate { it.id to it.balance.toString() }) }
+    var actualBalances by remember { mutableStateOf(emptyMap<Long, String>()) }
+    var search by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    val text = financeThemeTextPrimary(activeTheme)
+    val secondary = financeThemeTextSecondary(activeTheme)
+    val fieldColors = OutlinedTextFieldDefaults.colors(focusedTextColor = text, unfocusedTextColor = text,
+        focusedContainerColor = activeTheme.surface, unfocusedContainerColor = activeTheme.surface,
+        focusedBorderColor = activeTheme.primary, unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.4f),
+        focusedLabelColor = activeTheme.primary, unfocusedLabelColor = secondary, cursorColor = activeTheme.primary)
+    val filtered = banks.filter { it.name.contains(search.trim(), true) || it.accountNumber.contains(search.trim(), true) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ReferencePageHeader("مدیریت بانک‌ها", Icons.Default.AccountBalance, activeTheme, onBack)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.15f))) {
+            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(47.dp).clip(RoundedCornerShape(15.dp)).background(activeTheme.primary.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.AccountBalanceWallet, null, tint = activeTheme.primary, modifier = Modifier.size(27.dp))
+                }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("جمع موجودی حساب‌ها", color = secondary, fontSize = 11.sp)
+                    Text(NumberFormat.getInstance(Locale("fa", "IR")).format(total), color = text, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("تومان  •  " + banks.size + " حساب", color = secondary, fontSize = 10.sp)
+                }
+            }
+        }
+        Button(onClick = { showAddForm = !showAddForm }, modifier = Modifier.fillMaxWidth().height(47.dp), shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) {
+            Icon(Icons.Default.Add, null)
+            Spacer(Modifier.width(7.dp))
+            Text(if (showAddForm) "بستن فرم حساب" else "افزودن حساب جدید", fontWeight = FontWeight.Bold)
+        }
+        AnimatedVisibility(showAddForm) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("نام بانک یا حساب") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("شماره حساب یا کارت (اختیاری)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = initialBalance, onValueChange = { initialBalance = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("موجودی اولیه به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                    Button(onClick = {
+                        val value = initialBalance.toLongOrNull() ?: 0L
+                        if (name.isBlank()) message = "نام حساب را وارد کن."
+                        else if (db.addBank(name.trim(), account.trim(), value)) { name = ""; account = ""; initialBalance = ""; showAddForm = false; message = "حساب اضافه شد."; onChanged() }
+                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ثبت حساب") }
+                }
+            }
+        }
+        OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("جست‌وجوی بانک یا شماره حساب", color = secondary) },
+            leadingIcon = { Icon(Icons.Default.Search, null, tint = activeTheme.primary) }, singleLine = true,
+            colors = fieldColors, shape = RoundedCornerShape(16.dp))
+        Text("حساب‌های بانکی", color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        if (filtered.isEmpty()) EmptyCard("حساب بانکی ثبت نشده است.", activeTheme)
+        filtered.forEach { bank ->
+            val expanded = expandedId == bank.id
+            val bankColor = when {
+                bank.name.contains("ملی") -> Color(0xFFFFC928)
+                bank.name.contains("ملت") -> Color(0xFFE74E72)
+                bank.name.contains("سامان") -> Color(0xFF249AE8)
+                bank.name.contains("بلو", true) -> Color(0xFF278AD9)
+                else -> activeTheme.primary
+            }
+            Card(Modifier.fillMaxWidth().clickable { expandedId = if (expanded) null else bank.id },
+                shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.12f))) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(bankColor.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.AccountBalance, null, tint = bankColor, modifier = Modifier.size(25.dp))
+                        }
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(bank.name, color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(if (bank.accountNumber.isBlank()) "حساب ثبت‌شده" else bank.accountNumber, color = secondary, fontSize = 10.sp, maxLines = 1)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(NumberFormat.getInstance(Locale("fa", "IR")).format(bank.balance), color = text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("تومان", color = secondary, fontSize = 9.sp)
+                        }
+                        Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = activeTheme.primary)
+                    }
+                    AnimatedVisibility(expanded) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = editedBalances[bank.id] ?: bank.balance.toString(), onValueChange = { editedBalances = editedBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
+                                label = { Text("موجودی ثبت‌شده") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                            OutlinedTextField(value = actualBalances[bank.id] ?: "", onValueChange = { actualBalances = actualBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
+                                label = { Text("موجودی واقعی (اختیاری)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                            val actual = actualBalances[bank.id]?.toLongOrNull()
+                            if (actual != null) {
+                                val difference = actual - bank.balance
+                                Text(if (difference == 0L) "موجودی‌ها برابرند." else "اختلاف: " + NumberFormat.getInstance(Locale("fa", "IR")).format(kotlin.math.abs(difference)) + " تومان",
+                                    color = if (difference == 0L) activeTheme.primary else financeThemeExpenseColor(activeTheme), fontSize = 11.sp)
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Button(onClick = {
+                                    val value = (actualBalances[bank.id]?.toLongOrNull() ?: editedBalances[bank.id]?.toLongOrNull())
+                                    if (value == null || value < 0L) message = "موجودی معتبر وارد کن."
+                                    else if (db.updateBankBalance(bank.id, value)) { message = "موجودی ذخیره شد."; onChanged() }
+                                }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ذخیره موجودی") }
+                                TextButton(onClick = { db.deleteBank(bank.id); expandedId = null; onChanged() }, modifier = Modifier.weight(1f)) { Text("حذف حساب", color = financeThemeExpenseColor(activeTheme)) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (message.isNotBlank()) Text(message, color = activeTheme.primary, fontSize = 11.sp)
+    }
+}
