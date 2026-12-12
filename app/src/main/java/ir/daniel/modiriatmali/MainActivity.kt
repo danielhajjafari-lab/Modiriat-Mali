@@ -5341,12 +5341,24 @@ private fun TransactionRow(
             modifier = Modifier.size(38.dp).clip(CircleShape).background(iconBackground),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                if (isIncome) Icons.Default.ArrowDownward else Icons.Default.ShoppingCart,
-                contentDescription = if (isIncome) "درآمد" else "هزینه",
-                tint = accent,
-                modifier = Modifier.size(20.dp)
-            )
+            val categoryIcon = when {
+                isIncome -> Icons.Default.ArrowDownward
+                item.category.contains("خوراک") || item.category.contains("غذا") || item.category.contains("رستوران") -> Icons.Default.Restaurant
+                item.category.contains("خرید") || item.category.contains("فروشگاه") -> Icons.Default.ShoppingCart
+                item.category.contains("مسکن") || item.category.contains("خانه") || item.category.contains("قبوض") -> Icons.Default.Home
+                item.category.contains("حمل") || item.category.contains("خودرو") || item.category.contains("بنزین") -> Icons.Default.DirectionsCar
+                item.category.contains("درمان") || item.category.contains("سلامت") || item.category.contains("دارو") -> Icons.Default.LocalHospital
+                item.category.contains("آموزش") || item.category.contains("تحصیل") -> Icons.Default.School
+                item.category.contains("تفریح") || item.category.contains("سرگرمی") -> Icons.Default.Movie
+                item.category.contains("سفر") -> Icons.Default.Flight
+                item.category.contains("حیوان") || item.category.contains("دام") -> Icons.Default.Pets
+                item.category.contains("سایر") && item.note.contains("غذا") -> Icons.Default.Restaurant
+                item.category.contains("سایر") && item.note.contains("خرید") -> Icons.Default.ShoppingCart
+                item.category.contains("سایر") && item.note.contains("رفت") -> Icons.Default.DirectionsCar
+                item.category.contains("سایر") && item.note.contains("دارو") -> Icons.Default.LocalHospital
+                else -> Icons.Default.MoreHoriz
+            }
+            Icon(categoryIcon, contentDescription = item.category.ifBlank { item.type }, tint = accent, modifier = Modifier.size(20.dp))
         }
         Column(
             modifier = Modifier.weight(1f),
@@ -7286,31 +7298,6 @@ private fun FinanceCalculator(
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            // In RTL order, history is placed at the right and settings at the left.
-            IconButton(
-                onClick = { historyStage = CalculatorPanelMotion.nextTapStage(historyStage) },
-                modifier = Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f))
-            ) {
-                Icon(Icons.Default.History, contentDescription = "حافظه محاسبات", tint = Color.White, modifier = Modifier.size(29.dp))
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("ماشین حساب", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text("سریع، دقیق، همیشه در دسترس", color = headerMuted, fontSize = 11.sp)
-                Box(Modifier.padding(top = 4.dp).width(55.dp).height(4.dp).clip(CircleShape).background(Color(0xFF20C997)))
-            }
-            IconButton(
-                onClick = onOpenSettings,
-                modifier = Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f))
-            ) {
-                Icon(Icons.Default.Settings, contentDescription = "تنظیمات", tint = Color.White, modifier = Modifier.size(28.dp))
-            }
-        }
-
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
             val maxPanelHeightPx = with(density) { maxHeight.toPx() }
             val displayPanelHeight = 150.dp
@@ -7463,13 +7450,6 @@ private fun FinanceCalculator(
                                         softWrap = false
                                     )
                                 }
-                                IconButton(
-                                    onClick = { calculationHistory = emptyList(); saveHistory() },
-                                    modifier = Modifier.align(Alignment.BottomEnd).size(40.dp)
-                                        .clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.10f))
-                                ) {
-                                    Icon(Icons.Default.Delete, contentDescription = "پاک کردن تاریخچه", tint = Color.White, modifier = Modifier.size(23.dp))
-                                }
                             }
                         }
 
@@ -7515,10 +7495,6 @@ private fun FinanceCalculator(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                Modifier.width(58.dp).height(5.dp).clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.80f))
-                            )
                         }
                     }
                 }
