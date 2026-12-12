@@ -11993,40 +11993,44 @@ private fun ReferenceChartsScreen(
                     }
                     Text("روند درآمد و هزینه", color = primary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Column(
-                        Modifier.width(31.dp).height(175.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                        horizontalAlignment = Alignment.Start
-                    ) {
-                        (4 downTo 0).forEach { level ->
-                            val axisValue = maxBar * level / 4L
-                            val axisText = if (maxBar >= 1_000_000L) {
-                                NumberFormat.getInstance(Locale("fa", "IR")).format(axisValue / 1_000_000L) + "M"
-                            } else {
-                                NumberFormat.getInstance(Locale("fa", "IR")).format(axisValue)
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Column(
+                            Modifier.width(31.dp).height(175.dp),
+                            verticalArrangement = Arrangement.SpaceBetween,
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            (4 downTo 0).forEach { level ->
+                                val axisValue = maxBar * level / 4L
+                                val axisText = if (maxBar >= 1_000_000L) {
+                                    NumberFormat.getInstance(Locale("fa", "IR")).format(axisValue / 1_000_000L) + "M"
+                                } else {
+                                    NumberFormat.getInstance(Locale("fa", "IR")).format(axisValue)
+                                }
+                                Text(axisText, color = secondary, fontSize = 8.sp, maxLines = 1)
                             }
-                            Text(axisText, color = secondary, fontSize = 8.sp, maxLines = 1)
+                        }
+                        androidx.compose.foundation.Canvas(Modifier.weight(1f).height(175.dp)) {
+                            val groupWidth = size.width / buckets.size.coerceAtLeast(1)
+                            val barWidth = (groupWidth * 0.27f).coerceAtMost(19.dp.toPx())
+                            for (line in 0..4) {
+                                val y = size.height * line / 4f
+                                drawLine(secondary.copy(alpha = 0.14f), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx())
+                            }
+                            buckets.forEachIndexed { index, entry ->
+                                val center = groupWidth * (index + 0.5f)
+                                val hIncome = size.height * entry.second.toFloat() / maxBar.toFloat()
+                                val hExpense = size.height * entry.third.toFloat() / maxBar.toFloat()
+                                drawRect(financeThemeIncomeColor(activeTheme), androidx.compose.ui.geometry.Offset(center - barWidth - 1.dp.toPx(), size.height - hIncome), androidx.compose.ui.geometry.Size(barWidth, hIncome))
+                                drawRect(financeThemeExpenseColor(activeTheme), androidx.compose.ui.geometry.Offset(center + 1.dp.toPx(), size.height - hExpense), androidx.compose.ui.geometry.Size(barWidth, hExpense))
+                            }
                         }
                     }
-                    androidx.compose.foundation.Canvas(Modifier.weight(1f).height(175.dp)) {
-                        val groupWidth = size.width / buckets.size.coerceAtLeast(1)
-                        val barWidth = (groupWidth * 0.27f).coerceAtMost(19.dp.toPx())
-                        for (line in 0..4) {
-                            val y = size.height * line / 4f
-                            drawLine(secondary.copy(alpha = 0.14f), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx())
-                        }
-                        buckets.forEachIndexed { index, entry ->
-                            val center = groupWidth * (index + 0.5f)
-                            val hIncome = size.height * entry.second.toFloat() / maxBar.toFloat()
-                            val hExpense = size.height * entry.third.toFloat() / maxBar.toFloat()
-                            drawRect(financeThemeIncomeColor(activeTheme), androidx.compose.ui.geometry.Offset(center - barWidth - 1.dp.toPx(), size.height - hIncome), androidx.compose.ui.geometry.Size(barWidth, hIncome))
-                            drawRect(financeThemeExpenseColor(activeTheme), androidx.compose.ui.geometry.Offset(center + 1.dp.toPx(), size.height - hExpense), androidx.compose.ui.geometry.Size(barWidth, hExpense))
-                        }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                        buckets.forEach { Text(it.first, color = secondary, fontSize = 9.sp) }
                     }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                    buckets.forEach { Text(it.first, color = secondary, fontSize = 9.sp) }
                 }
             }
         }
@@ -12372,9 +12376,13 @@ private fun ReferenceSavingsScreen(
                             previous = point
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        savingsHistory.forEach { point ->
-                            Text(point.label, color = secondary, fontSize = 9.sp)
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+                    ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            savingsHistory.forEach { point ->
+                                Text(point.label, color = secondary, fontSize = 9.sp)
+                            }
                         }
                     }
                     if (savingsHistory.size < 2) {
