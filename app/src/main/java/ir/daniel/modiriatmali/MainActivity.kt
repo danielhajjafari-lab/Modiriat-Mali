@@ -38,6 +38,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.view.View
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -2009,6 +2010,15 @@ val effectiveThemeId = when (selectedThemeId) {
     else -> if (systemDarkTheme) "dark" else "light"
 }
 val activeTheme = appThemePresets.first { it.id == effectiveThemeId }
+val hostWindow = (context as? ComponentActivity)?.window
+SideEffect {
+    hostWindow?.let { window ->
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = activeTheme.id == "light"
+            isAppearanceLightNavigationBars = activeTheme.id == "light"
+        }
+    }
+}
 
 if (showSmsPermissionDialog) {
     AlertDialog(
@@ -2942,6 +2952,7 @@ ModalNavigationDrawer(
     
         Scaffold(
             containerColor = activeTheme.background,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {},
             bottomBar = {
                 val mainNavigationPages = setOf(
@@ -2954,6 +2965,7 @@ ModalNavigationDrawer(
                 if (page in mainNavigationPages) {
                     var showQuickAddMenu by remember { mutableStateOf(false) }
                     NavigationBar(
+                        modifier = Modifier.background(activeTheme.surface).navigationBarsPadding(),
                         containerColor = activeTheme.surface,
                         tonalElevation = 4.dp
                     ) {
@@ -2987,15 +2999,15 @@ ModalNavigationDrawer(
             
 
             Column(Modifier
-    .padding(padding)
     .fillMaxSize()
     .background(
-        if (page == "ماشین‌حساب") Brush.verticalGradient(
+        if (page == "ماشین‌حساب" || page == "تنظیمات") Brush.verticalGradient(
             if (activeTheme.id == "light") listOf(Color(0xFF003E30), Color(0xFF006B4C), Color(0xFFEEF5F2))
             else listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFF001E18))
         ) else Brush.verticalGradient(listOf(activeTheme.background, activeTheme.background))
     )
     .statusBarsPadding()
+    .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند") Modifier
         else Modifier.verticalScroll(rememberScrollState())
