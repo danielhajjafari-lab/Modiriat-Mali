@@ -6524,7 +6524,6 @@ private fun SettingsScreen(
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("تنظیمات", color = mainText, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text("مدیریت و شخصی‌سازی برنامه", color = subText, fontSize = 12.sp)
             }
             Spacer(Modifier.size(46.dp))
         }
@@ -6545,6 +6544,29 @@ private fun SettingsScreen(
                     Text("مدیریت حساب کاربری", color = subText, fontSize = 11.sp)
                 }
                 Icon(Icons.Default.ChevronLeft, null, tint = accent)
+            }
+        }
+
+        // شخصی‌سازی نیز یک بخش جمع‌شونده است.
+        Column(
+            modifier = Modifier.fillMaxWidth().clip(sectionShape).background(sectionSurface),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            SectionHeader(
+                "ظاهر برنامه",
+                "",
+                Icons.Default.Palette,
+                appearanceExpanded,
+                { appearanceExpanded = !appearanceExpanded }
+            )
+            AnimatedVisibility(visible = appearanceExpanded, enter = expandVertically(), exit = shrinkVertically()) {
+                AppThemeScreen(
+                    selectedThemeId = selectedThemeId,
+                    onThemeSelected = onThemeSelected,
+                    selectedIconId = selectedIconId,
+                    onIconSelected = onIconSelected,
+                    activeTheme = activeTheme
+                )
             }
         }
 
@@ -6688,15 +6710,6 @@ private fun SettingsScreen(
                         }
                     }
 
-                    TextButton(
-                        onClick = { showResetDialog = true },
-                        modifier = Modifier.align(Alignment.Start)
-                    ) {
-                        Icon(Icons.Default.RestartAlt, contentDescription = null, tint = accent)
-                        Spacer(Modifier.width(7.dp))
-                        Text("بازنشانی تنظیمات عمومی", color = accent, fontWeight = FontWeight.Bold)
-                    }
-                    if (message.isNotBlank()) Text(message, color = accent, fontSize = 12.sp)
                 }
             }
         }
@@ -6847,29 +6860,6 @@ private fun SettingsScreen(
             }
         }
 
-        // شخصی‌سازی نیز یک بخش جمع‌شونده است.
-        Column(
-            modifier = Modifier.fillMaxWidth().clip(sectionShape).background(sectionSurface),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            SectionHeader(
-                "شخصی‌سازی ظاهر برنامه",
-                "",
-                Icons.Default.Palette,
-                appearanceExpanded,
-                { appearanceExpanded = !appearanceExpanded }
-            )
-            AnimatedVisibility(visible = appearanceExpanded, enter = expandVertically(), exit = shrinkVertically()) {
-                AppThemeScreen(
-                    selectedThemeId = selectedThemeId,
-                    onThemeSelected = onThemeSelected,
-                    selectedIconId = selectedIconId,
-                    onIconSelected = onIconSelected,
-                    activeTheme = activeTheme
-                )
-            }
-        }
-
         Card(
             modifier = Modifier.fillMaxWidth().clip(sectionShape).clickable { onNavigate("پشتیبان‌گیری") },
             shape = sectionShape,
@@ -6895,6 +6885,24 @@ private fun SettingsScreen(
                 Spacer(Modifier.width(10.dp))
                 Icon(Icons.Default.Info, null, tint = accent, modifier = Modifier.size(23.dp))
             }
+        }
+
+        Button(
+            onClick = { showResetDialog = true },
+            modifier = Modifier.fillMaxWidth().height(47.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isLight) Color(0xFFFFE7EC) else Color(0xFF351922),
+                contentColor = Color(0xFFE95A78)
+            ),
+            border = BorderStroke(1.dp, Color(0xFFE95A78).copy(alpha = 0.45f))
+        ) {
+            Icon(Icons.Default.RestartAlt, null)
+            Spacer(Modifier.width(7.dp))
+            Text("بازگردانی تنظیمات پیش‌فرض", fontWeight = FontWeight.Bold)
+        }
+        if (message.isNotBlank()) {
+            Text(message, color = accent, fontSize = 11.sp)
         }
     }
 
