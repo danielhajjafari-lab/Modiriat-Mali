@@ -12317,7 +12317,14 @@ private fun ReferenceSavingsScreen(
             border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.17f))) {
             Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(15.dp)) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("هدف پس‌انداز", color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.TrackChanges, null, tint = activeTheme.primary, modifier = Modifier.size(21.dp))
+                        Text("هدف پس‌انداز", color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
                     Text("هدف کل: " + NumberFormat.getInstance(Locale("fa", "IR")).format(totalTarget) + " تومان", color = secondary, fontSize = 11.sp)
                     Text("پس‌اندازشده: " + NumberFormat.getInstance(Locale("fa", "IR")).format(totalSaved) + " تومان", color = activeTheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text("مانده تا هدف: " + NumberFormat.getInstance(Locale("fa", "IR")).format(totalRemaining) + " تومان", color = text, fontSize = 11.sp)
@@ -12500,7 +12507,7 @@ private fun ReferenceDebtScreen(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ReferencePageHeader("قرض و بدهی", Icons.Default.Handshake, activeTheme, onBack)
         Row(Modifier.fillMaxWidth().clip(CircleShape).background(activeTheme.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            listOf("طلب‌ها", "بدهی‌ها").forEach { option ->
+            listOf("بدهی‌ها", "طلب‌ها").forEach { option ->
                 val selected = selectedFilter == option
                 Box(Modifier.weight(1f).clip(CircleShape).background(if (selected) activeTheme.primary else Color.Transparent)
                     .clickable { selectedFilter = option }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
