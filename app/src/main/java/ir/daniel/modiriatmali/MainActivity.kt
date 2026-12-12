@@ -223,7 +223,7 @@ data class MoneyTransaction(
 
 private fun transactionCategoryIcon(item: MoneyTransaction): ImageVector {
     val category = item.category.trim()
-    val context = "$category \${item.note}"
+    val context = "$category ${item.note}"
     val isOther = category.contains("سایر", ignoreCase = true)
     if (isOther) {
         return when {
