@@ -2010,16 +2010,6 @@ val effectiveThemeId = when (selectedThemeId) {
     else -> if (systemDarkTheme) "dark" else "light"
 }
 val activeTheme = appThemePresets.first { it.id == effectiveThemeId }
-val hostWindow = (context as? ComponentActivity)?.window
-SideEffect {
-    hostWindow?.let { window ->
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب"
-            isAppearanceLightNavigationBars = activeTheme.id == "light"
-        }
-    }
-}
-
 if (showSmsPermissionDialog) {
     AlertDialog(
         onDismissRequest = {
@@ -2078,6 +2068,16 @@ if (showSmsPermissionDialog) {
 
 var page by remember {
     mutableStateOf("خانه")
+}
+
+val hostWindow = (context as? ComponentActivity)?.window
+SideEffect {
+    hostWindow?.let { window ->
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب"
+            isAppearanceLightNavigationBars = activeTheme.id == "light"
+        }
+    }
 }
 val bellRotation = remember {
     Animatable(0f)
