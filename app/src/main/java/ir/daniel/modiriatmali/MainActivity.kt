@@ -3367,7 +3367,7 @@ refresh++
                         }
                         "گزارش‌ها و PDF" -> {
     ReportScreen(
-    transactions = monthlyTransactions,
+    transactions = transactions,
     month = currentMonth,
     activeTheme = activeTheme,
     cardStylePreference = cardStylePreference,
