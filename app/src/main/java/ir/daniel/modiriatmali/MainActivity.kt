@@ -2014,7 +2014,7 @@ val hostWindow = (context as? ComponentActivity)?.window
 SideEffect {
     hostWindow?.let { window ->
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = activeTheme.id == "light"
+            isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب" && page != "تنظیمات"
             isAppearanceLightNavigationBars = activeTheme.id == "light"
         }
     }
@@ -6411,12 +6411,12 @@ private fun SettingsScreen(
                 .padding(horizontal = 15.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
+            Spacer(Modifier.width(11.dp))
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 if (subtitle.isNotBlank()) Text(subtitle, color = subText, fontSize = 11.sp)
             }
-            Spacer(Modifier.width(11.dp))
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
             Spacer(Modifier.weight(1f))
             if (leadingLabel != null) {
                 Text(
@@ -6851,17 +6851,6 @@ private fun AppThemeScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(
-            "شخصی‌سازی ظاهر برنامه",
-            color =LocalFinanceTextColor.current,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Text(
-            "تنظیمات ظاهری و آیکون برنامه",
-            color =LocalFinanceTextColor.current
-        )
         Card(
             modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
             shape = financeThemeShape(activeTheme, 16),
