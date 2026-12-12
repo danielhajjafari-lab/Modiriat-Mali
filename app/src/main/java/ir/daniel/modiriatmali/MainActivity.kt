@@ -12637,7 +12637,6 @@ private fun ReferenceBankManagementScreen(
     var initialBalance by remember { mutableStateOf("") }
     var editedBalances by remember(refresh) { mutableStateOf(banks.associate { it.id to it.balance.toString() }) }
     var actualBalances by remember { mutableStateOf(emptyMap<Long, String>()) }
-    var search by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     val text = financeThemeTextPrimary(activeTheme)
     val secondary = financeThemeTextSecondary(activeTheme)
@@ -12645,7 +12644,7 @@ private fun ReferenceBankManagementScreen(
         focusedContainerColor = activeTheme.surface, unfocusedContainerColor = activeTheme.surface,
         focusedBorderColor = activeTheme.primary, unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.4f),
         focusedLabelColor = activeTheme.primary, unfocusedLabelColor = secondary, cursorColor = activeTheme.primary)
-    val filtered = banks.filter { it.name.contains(search.trim(), true) || it.accountNumber.contains(search.trim(), true) }
+    val filtered = banks
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ReferencePageHeader("مدیریت بانک‌ها", Icons.Default.AccountBalance, activeTheme, onBack)
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
@@ -12657,15 +12656,10 @@ private fun ReferenceBankManagementScreen(
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("جمع موجودی حساب‌ها", color = secondary, fontSize = 11.sp)
                     Text(NumberFormat.getInstance(Locale("fa", "IR")).format(total), color = text, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("تومان  •  " + banks.size + " حساب", color = secondary, fontSize = 10.sp)
+                    Text("تومان", color = secondary, fontSize = 10.sp)
                 }
             }
         }
-        OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("جست‌وجوی بانک یا شماره حساب", color = secondary) },
-            leadingIcon = { Icon(Icons.Default.Search, null, tint = activeTheme.primary) }, singleLine = true,
-            colors = fieldColors, shape = RoundedCornerShape(16.dp))
-        Text("حساب‌های بانکی", color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         if (filtered.isEmpty()) EmptyCard("حساب بانکی ثبت نشده است.", activeTheme)
         filtered.forEach { bank ->
             val expanded = expandedId == bank.id
