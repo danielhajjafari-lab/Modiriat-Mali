@@ -8839,352 +8839,163 @@ private fun ReportScreen(
     cardStylePreference: String = "متوسط",
     onExport: () -> Unit
 ) {
-    val reportPadding = when (cardStylePreference) {
-        "جمع‌وجور" -> 10.dp
-        "باز" -> 22.dp
-        else -> 16.dp
-    }
-    val reportSpacing = when (cardStylePreference) {
-        "جمع‌وجور" -> 8.dp
-        "باز" -> 20.dp
-        else -> 14.dp
-    }
-    val income = transactions
-        .filter { it.type == "درآمد" }
-        .sumOf { it.amount }
-
-    val expenses = transactions
-        .filter { it.type == "هزینه" }
-        .sumOf { it.amount }
-
+    var selectedRange by remember { mutableStateOf("هفته") }
+    val ranges = listOf("سال", "شش ماه", "سه ماه", "ماه", "هفته")
+    val calendar = Calendar.getInstance(Locale("fa", "IR"))
+    val formatter = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
+    val today = formatter.format(calendar.time)
+    val days = when (selectedRange) { "هفته" -> 7; "ماه" -> 30; "سه ماه" -> 90; "شش ماه" -> 180; else -> 365 }
+    val startCalendar = (calendar.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -(days - 1)) }
+    val start = formatter.format(startCalendar.time)
+    val rows = transactions.filter { it.date.take(10) in start..today }
+    val income = rows.filter { it.type == "درآمد" }.sumOf { it.amount }
+    val expenses = rows.filter { it.type == "هزینه" }.sumOf { it.amount }
     val balance = income - expenses
-    val expenseTransactions = transactions.filter { it.type == "هزینه" }
-    val incomeTransactions = transactions.filter { it.type == "درآمد" }
-    val averageExpense = if (expenseTransactions.isNotEmpty()) expenses / expenseTransactions.size else 0L
-    val highestExpense = expenseTransactions.maxByOrNull { it.amount }
-    val categoryTotals = expenseTransactions
-        .groupBy { it.category.ifBlank { "بدون دسته" } }
-        .mapValues { entry -> entry.value.sumOf { it.amount } }
-        .toList()
-        .sortedByDescending { it.second }
-        .take(5)
-    var detailFilter by remember { mutableStateOf("همه") }
-    var detailSort by remember { mutableStateOf("جدیدترین") }
-    val visibleTransactions = transactions
-        .filter { detailFilter == "همه" || it.type == detailFilter }
-        .let { list ->
-            when (detailSort) {
-                "بیشترین مبلغ" -> list.sortedByDescending { it.amount }
-                "کمترین مبلغ" -> list.sortedBy { it.amount }
-                else -> list.sortedByDescending { it.date }
-            }
-        }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(reportPadding),
-        verticalArrangement = Arrangement.spacedBy(reportSpacing)
-    ) {
-        Text(
-            "گزارش مالی ماه $month",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.End,
-            color =LocalFinanceTextColor.current
-        )
-
-        Card(
-            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
-            shape = financeThemeShape(activeTheme, 24),
-            border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
-            colors = CardDefaults.cardColors(
-                containerColor = activeTheme.surface
-            )
-        ) {
-            Column(
-                modifier = Modifier.padding(reportPadding),
-                verticalArrangement = Arrangement.spacedBy(reportSpacing - 2.dp)
-            ) {
-                Text(
-                    "خلاصه عملکرد ماه",
-                    fontWeight = FontWeight.Bold,
-                    color =LocalFinanceTextColor.current
-                )
-
-                Text(
-                    "مجموع درآمد: ${displayMoney(income)}",
-                    color =LocalFinanceTextColor.current
-                )
-                Text(
-                    "مجموع هزینه: ${displayMoney(expenses)}",
-                    color =LocalFinanceTextColor.current
-                )
-
-                HorizontalDivider(color = financeThemeTextSecondary(activeTheme))
-
-                Text(
-                    "مانده نهایی: ${displayMoney(balance)}",
-                    fontWeight = FontWeight.Bold,
-                    color =LocalFinanceTextColor.current
-                )
-
-                Text(
-                    "تعداد تراکنش‌ها: ${transactions.size}",
-                    color =LocalFinanceTextColor.current
-                )
-                Text(
-                    "میانگین هر هزینه: ${displayMoney(averageExpense)}",
-                    color =LocalFinanceTextColor.current
-                )
-                Text(
-                    "تعداد درآمدها: ${incomeTransactions.size}  |  تعداد هزینه‌ها: ${expenseTransactions.size}",
-                    color =LocalFinanceTextColor.current
-                )
-                if (highestExpense != null) {
-                    HorizontalDivider(color = financeThemeTextSecondary(activeTheme).copy(alpha = 0.25f))
-                    Text(
-                        "بیشترین هزینه: ${highestExpense.category} — ${displayMoney(highestExpense.amount)}",
-                        color =LocalFinanceTextColor.current,
-                        fontWeight = FontWeight.Bold
-                    )
+    val previousEnd = (startCalendar.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }
+    val previousStart = (previousEnd.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -(days - 1)) }
+    val previousStartKey = formatter.format(previousStart.time)
+    val previousEndKey = formatter.format(previousEnd.time)
+    val previousIncome = transactions.filter { it.date.take(10) in previousStartKey..previousEndKey && it.type == "درآمد" }.sumOf { it.amount }
+    val growth = if (previousIncome > 0L) ((income - previousIncome).toDouble() * 100.0 / previousIncome).toInt() else 0
+    val averageIncome = income / days.coerceAtLeast(1)
+    val averageExpense = expenses / days.coerceAtLeast(1)
+    val number = NumberFormat.getInstance(Locale("fa", "IR"))
+    val primary = financeThemeTextPrimary(activeTheme)
+    val secondary = financeThemeTextSecondary(activeTheme)
+    val incomeColor = financeThemeIncomeColor(activeTheme)
+    val expenseColor = financeThemeExpenseColor(activeTheme)
+    val categories = rows.filter { it.type == "هزینه" }.groupBy { it.category.ifBlank { "سایر" } }
+        .mapValues { it.value.sumOf { row -> row.amount } }.toList().sortedByDescending { it.second }.take(5)
+    val palette = listOf(Color(0xFFEC376B), Color(0xFFF4B34D), Color(0xFF5598F0), Color(0xFF16C995), Color(0xFFAA50D8))
+    val weekStart = (calendar.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -6) }
+    val week = (0..6).map { offset ->
+        val key = formatter.format((weekStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }.time)
+        val dayRows = rows.filter { it.date.startsWith(key) }
+        val date = runCatching { formatter.parse(key) }.getOrNull()
+        val label = date?.let { SimpleDateFormat("EEEE", Locale("fa", "IR")).format(it).take(3) } ?: key.takeLast(2)
+        Triple(label, dayRows.filter { it.type == "درآمد" }.sumOf { it.amount }, dayRows.filter { it.type == "هزینه" }.sumOf { it.amount })
+    }
+    val maxBar = week.maxOfOrNull { maxOf(it.second, it.third) }?.coerceAtLeast(1L) ?: 1L
+    val shape = RoundedCornerShape(24.dp)
+    Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            ranges.forEach { range ->
+                val selected = selectedRange == range
+                Box(Modifier.weight(1f).clip(CircleShape).background(if (selected) activeTheme.primary else activeTheme.surface)
+                    .clickable { selectedRange = range }.padding(vertical = 11.dp), contentAlignment = Alignment.Center) {
+                    Text(range, color = if (selected) financeThemeOnPrimary(activeTheme) else secondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
-
-        val dailySeries = transactions.groupBy { it.date.take(10) }
-            .map { (date, items) ->
-                Triple(date, items.filter { it.type == "درآمد" }.sumOf { it.amount }, items.filter { it.type == "هزینه" }.sumOf { it.amount })
-            }
-            .sortedBy { it.first }
-            .takeLast(12)
-        if (dailySeries.isNotEmpty()) {
-            val chartMaximum = dailySeries.maxOf { maxOf(it.second, it.third) }.coerceAtLeast(1L)
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f))
-            ) {
-                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("روند درآمد و هزینه", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Box(Modifier.size(8.dp).clip(CircleShape).background(financeThemeIncomeColor(activeTheme)))
-                            Text("درآمد", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Box(Modifier.size(8.dp).clip(CircleShape).background(financeThemeExpenseColor(activeTheme)))
-                            Text("هزینه", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
-                        }
+        Card(Modifier.fillMaxWidth(), shape = shape, colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f))) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Box(Modifier.weight(1f).height(174.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(4.dp)) {
+                        val total = (income + expenses).coerceAtLeast(1L).toFloat()
+                        val incomeSweep = 360f * income.toFloat() / total
+                        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(23.dp.toPx())
+                        drawArc(incomeColor, -90f, incomeSweep, false, style = stroke)
+                        drawArc(expenseColor, -90f + incomeSweep, 360f - incomeSweep, false, style = stroke)
                     }
-                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(142.dp)) {
-                        val groupWidth = size.width / dailySeries.size.coerceAtLeast(1)
-                        val barWidth = (groupWidth * 0.25f).coerceAtLeast(3.dp.toPx())
-                        dailySeries.forEachIndexed { index, entry ->
-                            val centerX = groupWidth * (index + 0.5f)
-                            val incomeHeight = size.height * (entry.second.toFloat() / chartMaximum.toFloat())
-                            val expenseHeight = size.height * (entry.third.toFloat() / chartMaximum.toFloat())
-                            drawRect(
-                                financeThemeIncomeColor(activeTheme),
-                                androidx.compose.ui.geometry.Offset(centerX - barWidth - 1.dp.toPx(), size.height - incomeHeight),
-                                androidx.compose.ui.geometry.Size(barWidth, incomeHeight)
-                            )
-                            drawRect(
-                                financeThemeExpenseColor(activeTheme),
-                                androidx.compose.ui.geometry.Offset(centerX + 1.dp.toPx(), size.height - expenseHeight),
-                                androidx.compose.ui.geometry.Size(barWidth, expenseHeight)
-                            )
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(dailySeries.first().first.takeLast(2), color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
-                        Text(dailySeries.last().first.takeLast(2), color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.AccountBalanceWallet, null, tint = activeTheme.primary, modifier = Modifier.size(24.dp))
+                        Text("تراز حساب", color = activeTheme.primary, fontSize = 11.sp)
+                        Text(number.format(balance), color = primary, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("تومان", color = secondary, fontSize = 10.sp)
                     }
                 }
-            }
-        }
-
-        if (categoryTotals.isNotEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
-                shape = financeThemeShape(activeTheme, 24),
-                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
-                colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(reportPadding),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        "پنج دسته پرهزینه ماه",
-                        color =LocalFinanceTextColor.current,
-                        fontWeight = FontWeight.Bold
-                    )
-                    categoryTotals.forEachIndexed { index, pair ->
-                        val share = if (expenses > 0L) (pair.second.toFloat() / expenses).coerceIn(0f, 1f) else 0f
-                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    "${index + 1}. ${pair.first}",
-                                    color =LocalFinanceTextColor.current,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    displayMoney(pair.second),
-                                    color =LocalFinanceTextColor.current,
-                                    fontWeight = FontWeight.Bold
-                                )
+                Column(Modifier.weight(0.9f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(9.dp).background(incomeColor, CircleShape)); Spacer(Modifier.width(6.dp)); Text("درآمدها", color = primary, fontSize = 12.sp) }
+                        Text(number.format(income), color = primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("تومان", color = secondary, fontSize = 10.sp)
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(9.dp).background(expenseColor, CircleShape)); Spacer(Modifier.width(6.dp)); Text("هزینه‌ها", color = primary, fontSize = 12.sp) }
+                        Text(number.format(expenses), color = primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("تومان", color = secondary, fontSize = 10.sp)
+                    }
+                }
+                Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    @Composable fun metric(icon: ImageVector, label: String, value: String) {
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(activeTheme.background.copy(alpha = 0.42f)).padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(icon, null, tint = activeTheme.primary, modifier = Modifier.size(22.dp))
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                                Text(label, color = secondary, fontSize = 9.sp, maxLines = 1)
+                                Text(value, color = activeTheme.primary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             }
-                            LinearProgressIndicator(
-                                progress = { share },
-                                modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
-                                color = financeThemeExpenseColor(activeTheme),
-                                trackColor = financeThemeExpenseColor(activeTheme).copy(alpha = 0.14f)
-                            )
-                            Text(
-                                "${(share * 100).toInt()}٪ از کل هزینه‌های ماه",
-                                color =LocalFinanceTextColor.current,
-                                fontSize = 11.sp
-                            )
                         }
                     }
+                    metric(Icons.Default.TrendingUp, "رشد نسبت به قبل", (if (growth >= 0) "+" else "") + growth + "٪")
+                    metric(Icons.Default.AccountBalanceWallet, "میانگین روزانه درآمد", number.format(averageIncome))
+                    metric(Icons.Default.ShoppingCart, "میانگین روزانه هزینه", number.format(averageExpense))
                 }
             }
         }
-
-        Button(
-                    shape = financeThemeShape(activeTheme, 16),
-            onClick = onExport,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = activeTheme.primary
-            )
-        ) {
-            Text("ذخیره گزارش به صورت PDF")
-        }
-
-        Text(
-            "جزئیات تراکنش‌های این ماه",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            color =LocalFinanceTextColor.current
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            listOf("همه", "درآمد", "هزینه").forEach { type ->
-                FilterChip(
-                    selected = detailFilter == type,
-                    onClick = { detailFilter = type },
-                    label = { Text(type) },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(14.dp),
-colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                        containerColor = activeTheme.surface,
-                        labelColor = financeThemeTextSecondary(activeTheme)
-                    )
-                )
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            listOf("جدیدترین", "بیشترین مبلغ", "کمترین مبلغ").forEach { sort ->
-                FilterChip(
-                    selected = detailSort == sort,
-                    onClick = { detailSort = sort },
-                    label = { Text(sort, fontSize = 11.sp) },
-                    shape = RoundedCornerShape(14.dp),
-colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeTheme.secondary,
-                        selectedLabelColor = financeThemeOnSecondary(activeTheme),
-                        containerColor = activeTheme.surface,
-                        labelColor = financeThemeTextSecondary(activeTheme)
-                    )
-                )
-            }
-        }
-
-        Text(
-            "نمایش ${visibleTransactions.size} از ${transactions.size} تراکنش",
-            color =LocalFinanceTextColor.current,
-            fontSize = 12.sp
-        )
-
-        if (transactions.isEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
-                shape = financeThemeShape(activeTheme, 24),
-                border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
-            colors = CardDefaults.cardColors(
-                    containerColor = activeTheme.surface
-                )
-            ) {
-                Text(
-                    "هنوز تراکنشی در این ماه ثبت نشده است.",
-                    modifier = Modifier.padding(reportPadding),
-                    color =LocalFinanceTextColor.current
-                )
-            }
-        } else {
-            if (visibleTransactions.isEmpty()) {
-                EmptyCard(
-                    message = "برای این نوع تراکنش موردی در این ماه ثبت نشده است.",
-                    activeTheme = activeTheme
-                )
-            }
-            visibleTransactions.forEach { item ->
-                Card(
-                    modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
-                    shape = financeThemeShape(activeTheme, 24),
-                    border = BorderStroke(1.dp, activeTheme.secondary.copy(alpha = 0.24f)),
-            colors = CardDefaults.cardColors(
-                        containerColor = activeTheme.surface
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier.padding(reportPadding - 2.dp),
-                        verticalArrangement = Arrangement.spacedBy((reportSpacing / 2).coerceAtLeast(4.dp))
-                    ) {
-                        Text(
-                            item.type,
-                            fontWeight = FontWeight.Bold,
-                            color =LocalFinanceTextColor.current
-                        )
-
-                        Text(
-                            "مبلغ: ${displayMoney(item.amount)}",
-                            color =LocalFinanceTextColor.current
-                        )
-                        Text(
-                            "دسته‌بندی: ${item.category}",
-                            color =LocalFinanceTextColor.current
-                        )
-
-                        if (item.note.isNotBlank()) {
-                            Text(
-                                "توضیحات: ${item.note}",
-                                color =LocalFinanceTextColor.current
-                            )
-                        }
-
-                        Text(
-                            "تاریخ: ${displayDate(item.date)}",
-                            color =LocalFinanceTextColor.current
-                        )
+        Card(Modifier.fillMaxWidth(), shape = shape, colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("روند درآمد و هزینه", color = primary, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Default.TrendingUp, null, tint = activeTheme.primary)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(8.dp).background(incomeColor, CircleShape)); Spacer(Modifier.width(5.dp)); Text("درآمدها", color = secondary, fontSize = 10.sp) }
+                    Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(8.dp).background(expenseColor, CircleShape)); Spacer(Modifier.width(5.dp)); Text("هزینه‌ها", color = secondary, fontSize = 10.sp) }
+                }
+                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(138.dp)) {
+                    val groupWidth = size.width / week.size.coerceAtLeast(1)
+                    val barWidth = (groupWidth * 0.25f).coerceAtMost(18.dp.toPx())
+                    for (line in 0..4) {
+                        val y = size.height * line / 4f
+                        drawLine(secondary.copy(alpha = 0.16f), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx())
+                    }
+                    week.forEachIndexed { index, entry ->
+                        val center = groupWidth * (index + 0.5f)
+                        val hIncome = size.height * entry.second.toFloat() / maxBar.toFloat()
+                        val hExpense = size.height * entry.third.toFloat() / maxBar.toFloat()
+                        drawRect(incomeColor, androidx.compose.ui.geometry.Offset(center - barWidth - 1.dp.toPx(), size.height - hIncome), androidx.compose.ui.geometry.Size(barWidth, hIncome))
+                        drawRect(expenseColor, androidx.compose.ui.geometry.Offset(center + 1.dp.toPx(), size.height - hExpense), androidx.compose.ui.geometry.Size(barWidth, hExpense))
                     }
                 }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { week.forEach { Text(it.first, color = secondary, fontSize = 9.sp) } }
             }
+        }
+        Card(Modifier.fillMaxWidth(), shape = shape, colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("جزئیات دسته‌بندی هزینه‌ها", color = primary, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Default.PieChart, null, tint = activeTheme.primary)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    categories.forEachIndexed { index, entry ->
+                        val share = if (expenses > 0L) entry.second.toFloat() / expenses.toFloat() else 0f
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            val icon = when {
+                                entry.first.contains("خرید") -> Icons.Default.ShoppingCart
+                                entry.first.contains("خوراک") || entry.first.contains("غذا") -> Icons.Default.Restaurant
+                                entry.first.contains("مسکن") || entry.first.contains("خانه") || entry.first.contains("قبوض") -> Icons.Default.Home
+                                entry.first.contains("حمل") || entry.first.contains("خودرو") -> Icons.Default.DirectionsCar
+                                else -> Icons.Default.MoreHoriz
+                            }
+                            Icon(icon, null, tint = palette[index % palette.size], modifier = Modifier.size(22.dp))
+                            Text(entry.first, color = primary, fontSize = 9.sp, maxLines = 1)
+                            Text((share * 100).toInt().toString() + "٪", color = primary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(secondary.copy(alpha = 0.14f))) {
+                                Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(palette[index % palette.size]))
+                            }
+                        }
+                    }
+                }
+                if (categories.isEmpty()) Text("برای این بازه هزینه‌ای ثبت نشده است.", color = secondary, fontSize = 12.sp)
+            }
+        }
+        Button(onClick = onExport, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary)) {
+            Text("ذخیره گزارش به صورت PDF", color = financeThemeOnPrimary(activeTheme))
         }
     }
 }
