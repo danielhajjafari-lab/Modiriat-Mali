@@ -11565,6 +11565,7 @@ colors = FilterChipDefaults.filterChipColors(
 
 
 @Composable
+@Composable
 private fun ReferencePageHeader(
     title: String,
     icon: ImageVector,
@@ -11576,6 +11577,22 @@ private fun ReferencePageHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
+        Box(
+            Modifier.size(42.dp).clip(CircleShape)
+                .background(activeTheme.primary.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = activeTheme.primary, modifier = Modifier.size(24.dp))
+        }
+        Text(
+            title,
+            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.Center,
+            color = financeThemeTextPrimary(activeTheme),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1
+        )
         if (onBack != null) {
             IconButton(
                 onClick = onBack,
@@ -11587,22 +11604,6 @@ private fun ReferencePageHeader(
             }
         } else {
             Spacer(Modifier.size(42.dp))
-        }
-        Text(
-            title,
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-            color = financeThemeTextPrimary(activeTheme),
-            fontSize = 20.sp,
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1
-        )
-        Box(
-            Modifier.size(42.dp).clip(CircleShape)
-                .background(activeTheme.primary.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = activeTheme.primary, modifier = Modifier.size(24.dp))
         }
     }
 }
