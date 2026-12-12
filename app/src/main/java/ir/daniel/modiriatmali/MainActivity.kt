@@ -187,7 +187,7 @@ internal val appThemePresets = listOf(
     AppThemePreset("light", "روشن", "سفید با سبز زمردی و رنگ‌های ملایم", "☀️",
         Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFF087A54), Color(0xFF9AA5B1)),
     AppThemePreset("dark", "تیره", "مشکی با سبز و قرمز", "🌙",
-        Color(0xFF000000), Color(0xFF141414), Color(0xFF36D399), Color(0xFF81C784))
+        Color(0xFF020A07), Color(0xFF0D1D16), Color(0xFF08D6A0), Color(0xFF456B5C))
 )
 
 
@@ -2287,6 +2287,15 @@ val navigateTo: (String) -> Unit = { target ->
         page = target
     }
 }
+val navigateBack: () -> Unit = {
+    if (pageHistory.isNotEmpty()) {
+        page = pageHistory.last()
+        pageHistory = pageHistory.dropLast(1)
+    } else {
+        pageHistory = emptyList()
+        page = "خانه"
+    }
+}
 
 BackHandler(enabled = pageHistory.isNotEmpty()) {
     page = pageHistory.last()
@@ -2957,18 +2966,23 @@ ModalNavigationDrawer(
             topBar = {},
             bottomBar = {
                 val mainNavigationPages = setOf(
-                    "خانه",
-                    "جستجو و تاریخچه",
-                    "میانبرها",
-                    "گزارش‌ها و PDF",
-                    "تنظیمات"
+                    "خانه", "جستجو و تاریخچه", "میانبرها", "گزارش‌ها و PDF", "تنظیمات",
+                    "بودجه‌بندی", "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها"
                 )
                 if (page in mainNavigationPages) {
-                    var showQuickAddMenu by remember { mutableStateOf(false) }
+                    val selectedMainPage = when (page) {
+                        "بودجه‌بندی" -> "خانه"
+                        "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها" -> "میانبرها"
+                        else -> page
+                    }
                     NavigationBar(
-                        modifier = Modifier.background(activeTheme.surface).navigationBarsPadding(),
+                        modifier = Modifier
+                            .background(activeTheme.background)
+                            .navigationBarsPadding()
+                            .padding(horizontal = 4.dp)
+                            .border(1.dp, activeTheme.primary.copy(alpha = 0.28f), RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)),
                         containerColor = activeTheme.surface,
-                        tonalElevation = 4.dp
+                        tonalElevation = 0.dp
                     ) {
                         val navItems = listOf(
                             Triple("خانه", Icons.Default.Home, "خانه"),
@@ -2979,16 +2993,16 @@ ModalNavigationDrawer(
                         )
                         navItems.forEach { item ->
                             NavigationBarItem(
-                                selected = page == item.third,
+                                selected = selectedMainPage == item.third,
                                 onClick = { if (page != item.third) navigateTo(item.third) },
                                 icon = { Icon(item.second, contentDescription = item.first) },
                                 label = { Text(item.first, fontSize = 11.sp) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Color(0xFF159B70),
-                                    selectedTextColor = Color(0xFF159B70),
-                                    indicatorColor = Color(0xFFDDF5E9),
-                                    unselectedIconColor = Color(0xFF89909D),
-                                    unselectedTextColor = Color(0xFF89909D)
+                                    selectedIconColor = activeTheme.primary,
+                                    selectedTextColor = activeTheme.primary,
+                                    indicatorColor = activeTheme.primary.copy(alpha = 0.16f),
+                                    unselectedIconColor = financeThemeTextSecondary(activeTheme),
+                                    unselectedTextColor = financeThemeTextSecondary(activeTheme)
                                 )
                             )
                         }
@@ -3028,7 +3042,7 @@ ModalNavigationDrawer(
                     val isLightHome = activeTheme.id == "light"
                     val homePrimaryText = financeThemeTextPrimary(activeTheme)
                     val homeSecondaryText = financeThemeTextSecondary(activeTheme)
-                    val recentHomeTransactions = transactions.take(10)
+                    val recentHomeTransactions = transactions.take(4)
                     val transactionCandles = transactions
                         .sortedWith(compareBy<MoneyTransaction> { it.date }.thenBy { it.id })
                         .takeLast(24)
@@ -3045,9 +3059,23 @@ ModalNavigationDrawer(
                     val homeBorder = if (isLightHome) Color(0xFFE9EDF0) else activeTheme.secondary.copy(alpha = 0.20f)
 
                     Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) { Icon(Icons.Default.Menu, contentDescription = "منوی کناری", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(27.dp)) }
-                        Text("مدیریت مالی", color = homePrimaryText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                        Box { IconButton(onClick = { navigateTo("مرکز اعلان‌ها") }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) { Icon(Icons.Default.Notifications, contentDescription = "اعلان‌ها", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(26.dp)) }; if (unreadNotificationCount > 0) Box(Modifier.align(Alignment.TopEnd).size(9.dp).background(Color(0xFFFF5252), CircleShape)) }
+                        IconButton(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) {
+                            Icon(Icons.Default.Menu, contentDescription = "منوی کناری", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(27.dp))
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("مدیریت مالی", color = homePrimaryText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("همیشه یک قدم جلوتر", color = homeSecondaryText, fontSize = 9.sp)
+                        }
+                        Box {
+                            IconButton(onClick = { navigateTo("مرکز اعلان‌ها") }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) {
+                                Icon(Icons.Default.Notifications, contentDescription = "اعلان‌ها", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(26.dp))
+                            }
+                            if (unreadNotificationCount > 0) {
+                                Box(Modifier.align(Alignment.TopEnd).size(19.dp).clip(CircleShape).background(Color(0xFFFF4774)), contentAlignment = Alignment.Center) {
+                                    Text(unreadNotificationCount.coerceAtMost(9).toString(), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                     }
 
                     Card(
@@ -3367,30 +3395,20 @@ refresh++
                             QuickShortcutsScreen(activeTheme = activeTheme, onNavigate = navigateTo)
                         }
                         "گزارش‌ها و PDF" -> {
-    ReportScreen(
-    transactions = transactions,
-    month = currentMonth,
-    activeTheme = activeTheme,
-    cardStylePreference = cardStylePreference,
-    onExport = {
-        pdfLauncher.launch("گزارش مالی $currentMonth.pdf")
-    }
-)
+                            ReferenceChartsScreen(
+                                transactions = transactions,
+                                activeTheme = activeTheme,
+                                onExport = { pdfLauncher.launch("گزارش مالی $currentMonth.pdf") }
+                            )
                         }
-                                                "پس‌انداز" -> {
-                            SavingsScreen(db, refresh, activeTheme, cardStylePreference) {
-                                refresh++
-                            }
+                        "پس‌انداز" -> {
+                            ReferenceSavingsScreen(db, refresh, activeTheme, navigateBack) { refresh++ }
                         }
                         "قرض و بدهی" -> {
-                            DebtScreen(db, refresh, activeTheme, cardStylePreference) {
-                                refresh++
-                            }
+                            ReferenceDebtScreen(db, refresh, activeTheme, navigateBack) { refresh++ }
                         }
                         "مدیریت بانک‌ها" -> {
-    BankManagementScreen(db, refresh, activeTheme, cardStylePreference) {
-    refresh++
-    }
+                            ReferenceBankManagementScreen(db, refresh, activeTheme, navigateBack) { refresh++ }
                         }
                         "تنظیم پیامک بانک‌ها" -> {
     SmsBankRulesScreen(db, refresh, activeTheme) {
@@ -3403,28 +3421,25 @@ refresh++
             onOpenSettings = { navigateTo("تنظیمات") }
         )
                         }
-                                                "جستجو و تاریخچه" -> {
-                            AdvancedTransactionSearch(
-    transactions = transactions,
-    activeTheme = activeTheme,
-    cardStylePreference = cardStylePreference,
-    onEdit = { item ->
+                        "جستجو و تاریخچه" -> {
+                            ReferenceTransactionScreen(
+                                transactions = transactions,
+                                activeTheme = activeTheme,
+                                initialType = transactionFilter,
+                                onEdit = { item ->
                                     editing = item
                                     editAmount = item.amount.toString()
-                                    editCategory = item.category.toString()
+                                    editCategory = item.category
                                     editNote = item.note
                                     editError = ""
                                 },
                                 onDelete = { item ->
-                                    if (confirmDelete) {
-                                        deleting = item
-                                    } else {
-                                        db.delete(item)
-                                        refresh++
-                                    }
-                                }
+                                    if (confirmDelete) deleting = item else { db.delete(item); refresh++ }
+                                },
+                                onAddIncome = { navigateTo("ثبت درآمد") },
+                                onAddExpense = { navigateTo("ثبت هزینه") }
                             )
-                                                }
+                        }
                         "دسته‌بندی‌ها" -> {
     CategoryManager(
     db = db,
@@ -3679,10 +3694,11 @@ if (appNotifications.isEmpty()) {
                         }
 
 "بودجه‌بندی" -> {
-    BudgetScreen(
+    ReferenceBudgetScreen(
         db = db,
         transactions = transactions,
-        activeTheme = activeTheme
+        activeTheme = activeTheme,
+        onBack = navigateBack
     )
 }
 
