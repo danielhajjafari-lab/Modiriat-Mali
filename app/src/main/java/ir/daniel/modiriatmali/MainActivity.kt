@@ -2014,7 +2014,7 @@ val hostWindow = (context as? ComponentActivity)?.window
 SideEffect {
     hostWindow?.let { window ->
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب" && page != "تنظیمات"
+            isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب"
             isAppearanceLightNavigationBars = activeTheme.id == "light"
         }
     }
@@ -3001,10 +3001,15 @@ ModalNavigationDrawer(
             Column(Modifier
     .fillMaxSize()
     .background(
-        if (page == "ماشین‌حساب" || page == "تنظیمات") Brush.verticalGradient(
-            if (activeTheme.id == "light") listOf(Color(0xFF003E30), Color(0xFF006B4C), Color(0xFFEEF5F2))
-            else listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFF001E18))
-        ) else Brush.verticalGradient(listOf(activeTheme.background, activeTheme.background))
+        when (page) {
+            "ماشین‌حساب" -> Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFFEEF5F2)))
+            "تنظیمات" -> if (activeTheme.id == "light") {
+                Brush.verticalGradient(listOf(Color(0xFFE8F6EF), Color.White))
+            } else {
+                Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFF001E18)))
+            }
+            else -> Brush.verticalGradient(listOf(activeTheme.background, activeTheme.background))
+        }
     )
     .statusBarsPadding()
     .padding(padding)
