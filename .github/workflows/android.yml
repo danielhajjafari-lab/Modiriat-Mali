@@ -47,6 +47,8 @@ jobs:
 
       - name: Build signed release APK
         env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_NAME: "0.1.${{ github.run_number }}"
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/modiriat-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}

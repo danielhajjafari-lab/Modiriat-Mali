@@ -12,8 +12,8 @@ android {
         applicationId = "ir.daniel.modiriatmali"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 2
+        versionName = System.getenv("ANDROID_VERSION_NAME") ?: "0.1.1"
     }
 
     signingConfigs {
