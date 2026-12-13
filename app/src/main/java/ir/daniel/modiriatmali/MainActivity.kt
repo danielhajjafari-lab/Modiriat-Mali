@@ -12601,7 +12601,6 @@ private fun ReferenceChartsScreen(
 }
 
 @Composable
-@Composable
 private fun ReferenceBudgetScreen(
     db: FinanceDb,
     transactions: List<MoneyTransaction>,
