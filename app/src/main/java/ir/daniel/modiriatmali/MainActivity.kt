@@ -2959,17 +2959,34 @@ ModalNavigationDrawer(
                         horizontalAlignment = Alignment.End,
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            "مدیریت مالی",
-                            color =LocalFinanceTextColor.current,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Text(
-                            "همه ابزارهای مالی شما",
-                            color =LocalFinanceTextColor.current,
-                            fontSize = 12.sp
-                        )
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Box(
+                                Modifier.size(48.dp).background(
+                                    activeTheme.primary.copy(alpha = 0.18f),
+                                    RoundedCornerShape(15.dp)
+                                ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.AccountBalanceWallet, null, tint = activeTheme.primary, modifier = Modifier.size(27.dp))
+                            }
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    "مدیریت مالی",
+                                    color = LocalFinanceTextColor.current,
+                                    fontSize = 19.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    "همه ابزارهای مالی شما",
+                                    color = LocalFinanceTextColor.current.copy(alpha = 0.72f),
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -2980,19 +2997,25 @@ ModalNavigationDrawer(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 7.dp)
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
                             .background(
-                                if (isExpanded) {
-                                    activeTheme.primary.copy(alpha = 0.12f)
-                                } else {
-                                    activeTheme.secondary.copy(alpha = 0.08f)
-                                },
+                                Brush.horizontalGradient(
+                                    if (isExpanded) listOf(
+                                        activeTheme.primary.copy(alpha = 0.28f),
+                                        activeTheme.primary.copy(alpha = 0.10f),
+                                        activeTheme.surface
+                                    ) else listOf(
+                                        activeTheme.primary.copy(alpha = 0.12f),
+                                        activeTheme.surface,
+                                        activeTheme.secondary.copy(alpha = 0.07f)
+                                    )
+                                ),
                                 RoundedCornerShape(16.dp)
                             )
                             .then(
                                 Modifier.border(
                                     1.dp,
-                                    activeTheme.primary.copy(alpha = if (isExpanded) 0.55f else 0.18f),
+                                    activeTheme.primary.copy(alpha = if (isExpanded) 0.62f else 0.24f),
                                     RoundedCornerShape(16.dp)
                                 )
                             )
@@ -3069,11 +3092,7 @@ ModalNavigationDrawer(
                         }
                     }
 
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 18.dp),
-                        thickness = 0.7.dp,
-                        color = financeThemeTextSecondary(activeTheme)
-                    )
+                    Spacer(modifier = Modifier.height(3.dp))
 
                     if (isExpanded) {
                         groupPages.forEach { item ->
@@ -3158,12 +3177,12 @@ ModalNavigationDrawer(
                                 },
                                 modifier = Modifier
                                     .padding(
-                                        start = 24.dp,
+                                        start = 22.dp,
                                         end = 10.dp,
-                                        top = 3.dp,
-                                        bottom = 3.dp
+                                        top = 2.dp,
+                                        bottom = 2.dp
                                     )
-                                    .heightIn(min = 52.dp),
+                                    .heightIn(min = 46.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = NavigationDrawerItemDefaults.colors(
                                     selectedContainerColor = activeTheme.primary.copy(alpha = 0.15f),
