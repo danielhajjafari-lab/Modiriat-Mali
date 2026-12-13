@@ -8490,6 +8490,7 @@ colors = FilterChipDefaults.filterChipColors(
                         singleLine = true,
                         colors = fieldColors
                     )
+                    AmountWordsHint(paidInputs[debt.id] ?: debt.paid.toString())
 
                     Button(
                     shape = financeThemeShape(activeTheme, 16),
