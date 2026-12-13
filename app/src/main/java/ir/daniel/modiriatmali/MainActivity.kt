@@ -12666,51 +12666,35 @@ private fun ReferenceBudgetScreen(
             }
         }
 
-        // سقف روزانه در انتهای صفحه و قابل باز شدن
-        Card(
-            Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.20f))
-        ) {
-            Column(Modifier.fillMaxWidth().clickable { dailyExpanded = !dailyExpanded }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (dailyExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = activeTheme.primary)
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("سقف بودجه روزانه", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(if (dailyValue > 0L) "مصرف امروز: ${moneyFormat.format(todayExpenses)} از ${moneyFormat.format(dailyValue)} تومان" else "برای تعیین سقف روزانه لمس کن", color = secondary, fontSize = 10.sp)
+        // کارت انتهایی بودجه روزانه حذف شد؛ ویرایش سقف از کارت بالای صفحه انجام می‌شود.
+
+    if (dailyExpanded) {
+        AlertDialog(
+            onDismissRequest = { dailyExpanded = false },
+            title = { Text("تنظیم بودجه روزانه", color = text) },
+            text = {
+                OutlinedTextField(
+                    value = dailyLimit,
+                    onValueChange = { dailyLimit = toEnglishDigits(it).filter(Char::isDigit) },
+                    label = { Text("مبلغ روزانه به تومان") },
+                    singleLine = true,
+                    colors = fieldColors
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val amount = dailyLimit.toLongOrNull()
+                    if (amount != null && amount > 0L) {
+                        db.setDailyLimit(amount)
+                        dailyExpanded = false
                     }
-                    Icon(Icons.Default.CalendarMonth, null, tint = activeTheme.primary, modifier = Modifier.size(23.dp))
-                }
-                if (dailyValue > 0L) {
-                    LinearProgressIndicator(progress = { dailyProgress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (dailyProgress >= 0.9f) financeThemeExpenseColor(activeTheme) else activeTheme.primary, trackColor = activeTheme.secondary.copy(alpha = 0.18f))
-                    Text("باقی‌مانده امروز: ${moneyFormat.format(dailyRemaining)} تومان", color = activeTheme.primary, fontSize = 11.sp)
-                }
-                AnimatedVisibility(dailyExpanded) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = dailyLimit,
-                            onValueChange = { dailyLimit = toEnglishDigits(it).filter(Char::isDigit) },
-                            label = { Text("مبلغ روزانه به تومان") },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            colors = fieldColors
-                        )
-                        Button(
-                            onClick = {
-                                val amount = dailyLimit.toLongOrNull()
-                                if (amount == null || amount <= 0L) message = "مبلغ معتبر وارد کن."
-                                else { db.setDailyLimit(amount); message = "سقف روزانه ذخیره شد." }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))
-                        ) { Text("ذخیره سقف روزانه") }
-                        if (message.isNotBlank()) Text(message, color = activeTheme.primary, fontSize = 11.sp)
-                    }
-                }
-            }
-        }
+                }) { Text("ذخیره", color = activeTheme.primary) }
+            },
+            dismissButton = {
+                TextButton(onClick = { dailyExpanded = false }) { Text("انصراف", color = secondary) }
+            },
+            containerColor = activeTheme.surface
+        )
     }
     if (showBudgetEditor) {
         AlertDialog(
