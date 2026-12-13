@@ -12788,6 +12788,7 @@ private fun ReferenceBudgetScreen(
         }
 
         // کارت انتهایی بودجه روزانه حذف شد؛ ویرایش سقف از کارت بالای صفحه انجام می‌شود.
+    }
 
     if (dailyExpanded) {
         AlertDialog(
