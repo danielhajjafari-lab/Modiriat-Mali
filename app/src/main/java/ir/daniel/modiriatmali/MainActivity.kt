@@ -5427,24 +5427,30 @@ private fun AdvancedTransactionSearch(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        shape = RoundedCornerShape(16.dp),
-                        value = minAmount,
-                        onValueChange = { minAmount = toEnglishDigits(it).filter(Char::isDigit) },
-                        label = { Text("حداقل مبلغ", color = LocalFinanceTextColor.current) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        colors = fieldColors
-                    )
-                    OutlinedTextField(
-                        shape = RoundedCornerShape(16.dp),
-                        value = maxAmount,
-                        onValueChange = { maxAmount = toEnglishDigits(it).filter(Char::isDigit) },
-                        label = { Text("حداکثر مبلغ", color = LocalFinanceTextColor.current) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        colors = fieldColors
-                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        OutlinedTextField(
+                            shape = RoundedCornerShape(16.dp),
+                            value = minAmount,
+                            onValueChange = { minAmount = toEnglishDigits(it).filter(Char::isDigit) },
+                            label = { Text("حداقل مبلغ", color = LocalFinanceTextColor.current) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            colors = fieldColors
+                        )
+                        AmountWordsHint(minAmount)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        OutlinedTextField(
+                            shape = RoundedCornerShape(16.dp),
+                            value = maxAmount,
+                            onValueChange = { maxAmount = toEnglishDigits(it).filter(Char::isDigit) },
+                            label = { Text("حداکثر مبلغ", color = LocalFinanceTextColor.current) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            colors = fieldColors
+                        )
+                        AmountWordsHint(maxAmount)
+                    }
                 }
 
                 Row(
@@ -5962,6 +5968,7 @@ private fun BudgetScreen(
                         cursorColor = activeTheme.primary
                     )
                 )
+                AmountWordsHint(limitText)
 
                 Button(
                     shape = RoundedCornerShape(16.dp),
