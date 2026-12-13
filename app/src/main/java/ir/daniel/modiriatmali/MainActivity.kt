@@ -3916,7 +3916,49 @@ if (appNotifications.isEmpty()) {
                                 db.markNotificationAsRead(notification.id)
                                 refresh++
                             }
-                            navigateTo(notification.targetPage.ifBlank { "خانه" })
+                            val target = notification.targetPage.trim()
+                            if (target.startsWith("پیامک:")) {
+                                val smsId = target.substringAfter("پیامک:").toLongOrNull()
+                                val pendingSms = smsId?.let { id ->
+                                    db.getPendingSms().firstOrNull { it.id == id }
+                                }
+                                if (pendingSms != null) {
+                                    pendingSmsToCategorize = pendingSms
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "این تراکنش دیگر در فهرست انتظار نیست.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    navigateTo("پیامک‌های دریافتی")
+                                }
+                            } else {
+                                val destination = when (target) {
+                                    "مدیریت حساب‌ها" -> "مدیریت بانک‌ها"
+                                    "خانه",
+                                    "جستجو و تاریخچه",
+                                    "میانبرها",
+                                    "گزارش‌ها و PDF",
+                                    "تنظیمات",
+                                    "بودجه‌بندی",
+                                    "قرض و بدهی",
+                                    "پس‌انداز",
+                                    "مدیریت بانک‌ها",
+                                    "تنظیم پیامک بانک‌ها",
+                                    "پیامک‌های دریافتی",
+                                    "تنظیم هشدارها",
+                                    "قفل بخش‌های خصوصی",
+                                    "ثبت درآمد",
+                                    "ثبت هزینه",
+                                    "دسته‌بندی‌ها",
+                                    "مرکز اعلان‌ها",
+                                    "ماشین‌حساب",
+                                    "پشتیبانی هوشمند",
+                                    "پشتیبان‌گیری" -> target
+                                    else -> "خانه"
+                                }
+                                navigateTo(destination)
+                            }
                         }
                     ) {
                         Text(
@@ -4060,15 +4102,16 @@ else -> EmptyCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(92.dp)
+                        .height(108.dp)
                         .align(Alignment.TopCenter)
                         .background(
                             Brush.verticalGradient(
                                 colorStops = arrayOf(
-                                    0.0f to activeTheme.background.copy(alpha = 0.88f),
-                                    0.28f to activeTheme.background.copy(alpha = 0.62f),
-                                    0.68f to activeTheme.background.copy(alpha = 0.22f),
-                                    1.0f to Color.Transparent
+                                    0.0f to Color.Transparent,
+                                    0.20f to activeTheme.background.copy(alpha = 0.12f),
+                                    0.46f to activeTheme.background.copy(alpha = 0.38f),
+                                    0.74f to activeTheme.background.copy(alpha = 0.72f),
+                                    1.0f to activeTheme.background.copy(alpha = 0.96f)
                                 )
                             )
                         )
