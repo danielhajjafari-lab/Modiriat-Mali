@@ -2052,6 +2052,59 @@ FinanceDb(applicationContext).use { notificationDb ->
 private fun money(value: Long, currency: String = "تومان"): String =
     NumberFormat.getInstance(Locale("fa", "IR")).format(value) + " " + currency
 
+private fun persianAmountWords(value: Long): String {
+    if (value == 0L) return "صفر"
+    if (value < 0L) return "منفی " + persianAmountWords(kotlin.math.abs(value))
+    val ones = listOf("", "یک", "دو", "سه", "چهار", "پنج", "شش", "هفت", "هشت", "نه")
+    val teens = listOf("ده", "یازده", "دوازده", "سیزده", "چهارده", "پانزده", "شانزده", "هفده", "هجده", "نوزده")
+    val tens = listOf("", "", "بیست", "سی", "چهل", "پنجاه", "شصت", "هفتاد", "هشتاد", "نود")
+    val hundreds = listOf("", "یکصد", "دویست", "سیصد", "چهارصد", "پانصد", "ششصد", "هفتصد", "هشتصد", "نهصد")
+    val scales = listOf("", "هزار", "میلیون", "میلیارد", "تریلیون", "کوادریلیون")
+    fun underThousand(n: Int): String {
+        if (n == 0) return ""
+        val parts = mutableListOf<String>()
+        val h = n / 100
+        val r = n % 100
+        if (h > 0) parts += hundreds[h]
+        when {
+            r in 10..19 -> parts += teens[r - 10]
+            r >= 20 -> {
+                parts += tens[r / 10]
+                if (r % 10 > 0) parts += ones[r % 10]
+            }
+            r in 1..9 -> parts += ones[r]
+        }
+        return parts.joinToString(" و ")
+    }
+    var rest = value
+    var index = 0
+    val groups = mutableListOf<String>()
+    while (rest > 0L && index < scales.size) {
+        val group = (rest % 1000L).toInt()
+        if (group > 0) {
+            val words = underThousand(group)
+            groups.add(if (scales[index].isBlank()) words else "$words ${scales[index]}")
+        }
+        rest /= 1000L
+        index++
+    }
+    return groups.asReversed().joinToString(" و ")
+}
+
+@Composable
+private fun AmountWordsHint(value: String, modifier: Modifier = Modifier) {
+    val amount = value.toLongOrNull()
+    if (amount != null && amount > 0L) {
+        Text(
+            persianAmountWords(amount) + " " + LocalCurrency.current,
+            modifier = modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = 11.sp,
+            textAlign = TextAlign.End
+        )
+    }
+}
+
 @Composable
 private fun displayMoney(value: Long): String {
     return money(value, LocalCurrency.current)
@@ -9451,153 +9504,178 @@ private fun createMonthlyPdf(
     dateFormat: String
 ) {
     val document = PdfDocument()
-
+    val pageWidth = 595
+    val pageHeight = 842
+    val margin = 40f
+    val contentWidth = pageWidth - margin * 2
+    val green = android.graphics.Color.rgb(0, 105, 78)
+    val darkGreen = android.graphics.Color.rgb(0, 76, 57)
+    val paleGreen = android.graphics.Color.rgb(232, 243, 239)
+    val grid = android.graphics.Color.rgb(175, 188, 183)
+    val ink = android.graphics.Color.rgb(25, 38, 34)
+    val income = transactions.filter { it.type == "درآمد" }.sumOf { it.amount }
+    val expenses = transactions.filter { it.type == "هزینه" }.sumOf { it.amount }
+    val net = income - expenses
+    val sorted = transactions.sortedByDescending { it.date }
+    val generatedAt = SimpleDateFormat("yyyy/MM/dd  HH:mm", Locale("fa", "IR")).format(Date())
+    val columnWidths = listOf(30f, 66f, 46f, 139f, 78f, 78f, 78f)
     var pageNumber = 0
-    var currentPage: PdfDocument.Page? = null
+    var page: PdfDocument.Page? = null
     var canvas: Canvas? = null
     var y = 0f
 
-    val income = transactions
-        .filter { it.type == "درآمد" }
-        .sumOf { it.amount }
-
-    val expenses = transactions
-        .filter { it.type == "هزینه" }
-        .sumOf { it.amount }
-
-    val balance = income - expenses
-    val incomeTransactions = transactions.filter { it.type == "درآمد" }
-    val expenseTransactions = transactions.filter { it.type == "هزینه" }
-    val averageExpense = if (expenseTransactions.isNotEmpty()) {
-        expenses / expenseTransactions.size
-    } else 0L
-    val largestExpense = expenseTransactions.maxByOrNull { it.amount }
-    val categoryTotals = expenseTransactions
-        .groupBy { it.category }
-        .mapValues { (_, items) -> items.sumOf { it.amount } }
-        .toList()
-        .sortedByDescending { it.second }
-
-    fun startPage() {
-        currentPage?.let { document.finishPage(it) }
-
-        pageNumber++
-
-        val info = PdfDocument.PageInfo.Builder(
-            595,
-            842,
-            pageNumber
-        ).create()
-
-        currentPage = document.startPage(info)
-        canvas = currentPage!!.canvas
-        y = 45f
-
-        val titleLayout = buildPdfLayout(
-            "گزارش مالی ماه $month",
-            515,
-            21f,
-            true
-        )
-
-        canvas!!.save()
-        canvas!!.translate(40f, y)
-        titleLayout.draw(canvas!!)
-        canvas!!.restore()
-
-        y += titleLayout.height + 25f
-    }
-
-    fun writeLine(
-        text: String,
-        size: Float = 14f,
-        bold: Boolean = false
-    ) {
-        val layout = buildPdfLayout(text, 515, size, bold)
-
-        if (y + layout.height > 790f) {
-            startPage()
+    fun paint(color: Int, size: Float = 10f, bold: Boolean = false): Paint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            textSize = size
+            typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
         }
 
-        canvas!!.save()
-        canvas!!.translate(40f, y)
+    fun text(value: String, x: Float, top: Float, width: Int, size: Float = 10f, bold: Boolean = false, color: Int = ink, align: Layout.Alignment = Layout.Alignment.ALIGN_OPPOSITE) {
+        val p = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            textSize = size
+            typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+        }
+        val layout = StaticLayout.Builder.obtain(value, 0, value.length, p, width)
+            .setAlignment(align)
+            .setTextDirection(TextDirectionHeuristics.RTL)
+            .setIncludePad(false)
+            .build()
+        canvas?.save()
+        canvas?.translate(x, top)
         layout.draw(canvas!!)
-        canvas!!.restore()
+        canvas?.restore()
+    }
 
-        y += layout.height + 12f
+    fun drawCell(left: Float, top: Float, width: Float, height: Float, value: String, header: Boolean = false, bold: Boolean = false) {
+        val c = canvas ?: return
+        val bg = paint(if (header) green else android.graphics.Color.WHITE)
+        bg.style = Paint.Style.FILL
+        c.drawRect(left, top, left + width, top + height, bg)
+        val border = paint(grid, 0.8f)
+        border.style = Paint.Style.STROKE
+        c.drawRect(left, top, left + width, top + height, border)
+        c.save()
+        c.clipRect(left + 2f, top + 2f, left + width - 2f, top + height - 2f)
+        val p = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (header) android.graphics.Color.WHITE else ink
+            textSize = if (header) 8.2f else 8.5f
+            typeface = Typeface.create("sans-serif", if (header || bold) Typeface.BOLD else Typeface.NORMAL)
+        }
+        val layout = StaticLayout.Builder.obtain(value, 0, value.length, p, (width - 7f).toInt().coerceAtLeast(10))
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .setTextDirection(TextDirectionHeuristics.RTL)
+            .setIncludePad(false)
+            .build()
+        c.translate(left + 3.5f, top + ((height - layout.height) / 2f).coerceAtLeast(2f))
+        layout.draw(c)
+        c.restore()
+    }
+
+    fun drawTableHeader() {
+        var x = pageWidth - margin
+        val labels = listOf("ردیف", "تاریخ", "ساعت", "شرح تراکنش", "دسته‌بندی", "واریز", "برداشت")
+        labels.forEachIndexed { i, label ->
+            val w = columnWidths[i]
+            x -= w
+            drawCell(x, y, w, 29f, label, header = true)
+        }
+        y += 29f
+    }
+
+    fun footer() {
+        val c = canvas ?: return
+        c.drawLine(margin, 805f, pageWidth - margin, 805f, paint(green, 1.4f))
+        text("تهیه‌شده با برنامه مدیریت مالی", margin, 814f, 230, 8f, true, darkGreen)
+        text("صفحه $pageNumber", 240f, 814f, 115, 8f, true, darkGreen, Layout.Alignment.ALIGN_CENTER)
+        text("تاریخ تهیه: $generatedAt", 365f, 814f, 190, 8f, false, darkGreen)
+    }
+
+    fun startPage() {
+        page?.let { footer(); document.finishPage(it) }
+        pageNumber++
+        page = document.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+        canvas = page!!.canvas
+        canvas!!.drawColor(android.graphics.Color.WHITE)
+        y = 32f
+        val c = canvas!!
+        val logo = context.getDrawable(R.drawable.ic_launcher_coin)
+        logo?.setBounds(274, 24, 321, 71)
+        logo?.draw(c)
+        text("مدیریت مالی", 170f, 76f, 255, 19f, true, darkGreen, Layout.Alignment.ALIGN_CENTER)
+        text("گزارش تراکنش‌های حساب شما", 150f, 101f, 295, 10f, false, ink, Layout.Alignment.ALIGN_CENTER)
+        text("تاریخ گزارش: $generatedAt", margin, 44f, 175, 9f, true)
+        text("دوره گزارش: $month", margin, 62f, 175, 9f, false)
+        text("واحد مبالغ: $currency", pageWidth - margin - 175f, 44f, 175, 9f, true)
+        text("تعداد تراکنش‌ها: ${transactions.size}", pageWidth - margin - 175f, 62f, 175, 9f, false)
+        val summaryTop = 132f
+        val summaryHeight = 43f
+        val summary = listOf(
+            "مانده خالص" to money(net, currency),
+            "کل برداشت‌ها" to money(expenses, currency),
+            "کل واریزها" to money(income, currency)
+        )
+        val boxWidth = contentWidth / 3f
+        summary.forEachIndexed { index, item ->
+            val left = margin + index * boxWidth
+            val p = paint(paleGreen); p.style = Paint.Style.FILL
+            c.drawRect(left, summaryTop, left + boxWidth, summaryTop + summaryHeight, p)
+            val b = paint(grid, 0.8f); b.style = Paint.Style.STROKE
+            c.drawRect(left, summaryTop, left + boxWidth, summaryTop + summaryHeight, b)
+            text(item.first, left + 4f, summaryTop + 5f, boxWidth.toInt() - 8, 8f, true, darkGreen, Layout.Alignment.ALIGN_CENTER)
+            text(item.second, left + 4f, summaryTop + 22f, boxWidth.toInt() - 8, 9f, true, ink, Layout.Alignment.ALIGN_CENTER)
+        }
+        y = 190f
+        drawTableHeader()
     }
 
     try {
         startPage()
-
-        writeLine("خلاصه عملکرد ماه", 17f, true)
-        writeLine("مجموع درآمد: ${money(income, currency)}")
-        writeLine("مجموع هزینه: ${money(expenses, currency)}")
-        writeLine("مانده نهایی: ${money(balance, currency)}", 15f, true)
-        writeLine("تعداد تراکنش‌ها: ${transactions.size}")
-        writeLine("تعداد درآمدها: ${incomeTransactions.size}")
-        writeLine("تعداد هزینه‌ها: ${expenseTransactions.size}")
-        writeLine("میانگین هر هزینه: ${money(averageExpense, currency)}")
-        largestExpense?.let {
-            writeLine("بیشترین هزینه: ${money(it.amount, currency)} - ${it.category}")
-        }
-        writeLine("----------------------------------------")
-
-        writeLine("هزینه‌ها به تفکیک دسته‌بندی", 17f, true)
-        if (categoryTotals.isEmpty()) {
-            writeLine("هزینه‌ای برای دسته‌بندی وجود ندارد.")
+        if (sorted.isEmpty()) {
+            text("برای این دوره تراکنشی ثبت نشده است.", margin, y + 22f, contentWidth.toInt(), 12f, true, ink, Layout.Alignment.ALIGN_CENTER)
         } else {
-            categoryTotals.forEachIndexed { index, entry ->
-                val (category, amount) = entry
-                val share = if (expenses > 0L) amount * 100.0 / expenses else 0.0
-                writeLine("${index + 1}. $category: ${money(amount, currency)} (${"%.1f".format(Locale.US, share)}٪)")
-            }
-        }
-        writeLine("----------------------------------------")
-
-        writeLine("جزئیات تراکنش‌ها", 17f, true)
-
-        if (transactions.isEmpty()) {
-            writeLine("در این ماه هیچ تراکنشی ثبت نشده است.")
-        } else {
-            transactions.sortedByDescending { it.date }.forEach { item ->
-                writeLine(
-                    "${item.type} - ${money(item.amount, currency)}",
-                    14f,
-                    true
-                )
-                writeLine("دسته‌بندی: ${item.category}")
-
-                if (item.note.isNotBlank()) {
-                    writeLine("توضیحات: ${item.note}")
+            sorted.forEachIndexed { index, item ->
+                if (y + 35f > 790f) {
+                    footer()
+                    document.finishPage(page!!)
+                    page = null
+                    pageNumber--
+                    startPage()
                 }
-
-                writeLine("تاریخ: ${formatDisplayDate(item.date, dateFormat)}")
-                writeLine("----------------------------------------")
+                val datePart = item.date.substringBefore(" ")
+                val timePart = item.date.substringAfter(" ", "")
+                val dateLabel = formatDisplayDate("$datePart 00:00", dateFormat).substringBefore(" ")
+                val values = listOf(
+                    (index + 1).toString(),
+                    dateLabel,
+                    timePart,
+                    item.note.ifBlank { item.category },
+                    item.category,
+                    if (item.type == "درآمد") money(item.amount, currency) else "—",
+                    if (item.type == "هزینه") money(item.amount, currency) else "—"
+                )
+                var x = pageWidth - margin
+                values.forEachIndexed { i, value ->
+                    val w = columnWidths[i]
+                    x -= w
+                    drawCell(x, y, w, 35f, value, bold = i == 0)
+                }
+                y += 35f
             }
         }
-
-        currentPage?.let {
-            document.finishPage(it)
-            currentPage = null
-        }
-
-        val output = context.contentResolver.openOutputStream(uri)
+        footer()
+        page?.let { document.finishPage(it); page = null }
+        context.contentResolver.openOutputStream(uri)?.use { document.writeTo(it) }
             ?: throw Exception("امکان باز کردن فایل وجود ندارد.")
-
-        output.use {
-            document.writeTo(it)
-        }
-
     } catch (e: Exception) {
         e.printStackTrace()
     } finally {
-        currentPage?.let {
-            document.finishPage(it)
-        }
+        page?.let { document.finishPage(it) }
         document.close()
     }
 }
+
 @Composable
 private fun BackupScreen(
     message: String,
