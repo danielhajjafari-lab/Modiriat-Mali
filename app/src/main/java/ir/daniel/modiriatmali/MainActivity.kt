@@ -3199,11 +3199,10 @@ ModalNavigationDrawer(
                     }
                     NavigationBar(
                         modifier = Modifier
-                            .background(activeTheme.background)
                             .navigationBarsPadding()
                             .padding(horizontal = 4.dp)
                             .height(68.dp),
-                        containerColor = activeTheme.background,
+                        containerColor = Color.Transparent,
                         tonalElevation = 0.dp
                     ) {
                         val navItems = listOf(
@@ -3679,6 +3678,7 @@ refresh++
                             ReferenceChartsScreen(
                                 transactions = transactions,
                                 activeTheme = activeTheme,
+                                onBack = navigateBack,
                                 onExport = { pdfLauncher.launch("گزارش مالی $currentMonth.pdf") }
                             )
                         }
@@ -3696,12 +3696,13 @@ refresh++
                                 db = db,
                                 refresh = refresh,
                                 activeTheme = activeTheme,
+                                onBack = navigateBack,
                                 onChanged = { refresh++ },
                                 onOpenReceived = { navigateTo("پیامک‌های دریافتی") }
                             )
                         }
                         "پیامک‌های دریافتی" -> {
-                            ReceivedBankSmsReferenceScreen(db, refresh, activeTheme) { refresh++ }
+                            ReceivedBankSmsReferenceScreen(db, refresh, activeTheme, navigateBack) { refresh++ }
                         }"ماشین‌حساب" -> {
     FinanceCalculator(
             activeTheme = activeTheme,
@@ -3714,6 +3715,7 @@ refresh++
                                 transactions = transactions,
                                 activeTheme = activeTheme,
                                 initialType = transactionFilter,
+                                onBack = navigateBack,
                                 onEdit = { item ->
                                     editing = item
                                     editAmount = item.amount.toString()
@@ -3985,7 +3987,8 @@ if (appNotifications.isEmpty()) {
     ReferenceBudgetScreen(
         db = db,
         transactions = transactions,
-        activeTheme = activeTheme
+        activeTheme = activeTheme,
+        onBack = navigateBack
     )
 }
 
@@ -11663,11 +11666,11 @@ colors = FilterChipDefaults.filterChipColors(
 
 
 @Composable
-@Composable
 private fun SmsBankSettingsReferenceScreen(
     db: FinanceDb,
     refresh: Int,
     activeTheme: AppThemePreset,
+    onBack: () -> Unit,
     onChanged: () -> Unit,
     onOpenReceived: () -> Unit
 ) {
@@ -11727,9 +11730,9 @@ private fun SmsBankSettingsReferenceScreen(
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onOpenReceived, modifier = Modifier.size(46.dp)) { Icon(Icons.Default.Mail, "پیامک‌های دریافتی", tint = accent, modifier = Modifier.size(29.dp)) }
+            IconButton(onClick = onBack, modifier = Modifier.size(46.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت", tint = accent, modifier = Modifier.size(27.dp)) }
             Text("تنظیم پیامک‌ها", color = primaryText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.size(46.dp))
+            IconButton(onClick = onOpenReceived, modifier = Modifier.size(46.dp)) { Icon(Icons.Default.Mail, "پیامک‌های دریافتی", tint = accent, modifier = Modifier.size(29.dp)) }
         }
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -11861,6 +11864,7 @@ private fun ReceivedBankSmsReferenceScreen(
     db: FinanceDb,
     refresh: Int,
     activeTheme: AppThemePreset,
+    onBack: () -> Unit,
     onChanged: () -> Unit
 ) {
     val messages = remember(refresh) { db.getPendingSms() }
@@ -11872,11 +11876,13 @@ private fun ReceivedBankSmsReferenceScreen(
     val number = NumberFormat.getInstance(Locale("fa", "IR"))
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { messages.forEach { db.deletePendingSms(it.id) }; onChanged() }, enabled = messages.isNotEmpty(), modifier = Modifier.size(46.dp)) {
-                Icon(Icons.Default.Delete, null, tint = accent, modifier = Modifier.size(27.dp))
+            IconButton(onClick = onBack, modifier = Modifier.size(46.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت", tint = accent, modifier = Modifier.size(27.dp))
             }
             Text("پیامک‌های دریافتی", color = primaryText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.size(46.dp))
+            IconButton(onClick = { messages.forEach { db.deletePendingSms(it.id) }; onChanged() }, enabled = messages.isNotEmpty(), modifier = Modifier.size(46.dp)) {
+                Icon(Icons.Default.Delete, "حذف همه پیامک‌ها", tint = accent, modifier = Modifier.size(27.dp))
+            }
         }
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -12008,6 +12014,7 @@ private fun ReferenceTransactionScreen(
     transactions: List<MoneyTransaction>,
     activeTheme: AppThemePreset,
     initialType: String,
+    onBack: () -> Unit,
     onEdit: (MoneyTransaction) -> Unit,
     onDelete: (MoneyTransaction) -> Unit,
     onAddIncome: () -> Unit,
@@ -12017,7 +12024,6 @@ private fun ReferenceTransactionScreen(
     var selectedType by remember { mutableStateOf(initialType.takeIf { it in listOf("همه", "درآمد", "هزینه") } ?: "همه") }
     var selectedPeriod by remember { mutableStateOf("همه") }
     var showPeriodMenu by remember { mutableStateOf(false) }
-    var showAddMenu by remember { mutableStateOf(false) }
     LaunchedEffect(initialType) {
         if (initialType in listOf("همه", "درآمد", "هزینه")) selectedType = initialType
     }
@@ -12054,7 +12060,7 @@ private fun ReferenceTransactionScreen(
         cursorColor = activeTheme.primary
     )
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ReferencePageHeader("تراکنش‌ها", Icons.Default.ReceiptLong, activeTheme)
+        ReferencePageHeader("تراکنش‌ها", Icons.Default.ReceiptLong, activeTheme, onBack)
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
@@ -12162,20 +12168,6 @@ private fun ReferenceTransactionScreen(
                 }
             }
         }
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-            Box {
-                FloatingActionButton(
-                    onClick = { showAddMenu = true },
-                    containerColor = activeTheme.primary,
-                    contentColor = financeThemeOnPrimary(activeTheme),
-                    shape = CircleShape
-                ) { Icon(Icons.Default.Add, "افزودن تراکنش", modifier = Modifier.size(29.dp)) }
-                DropdownMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }) {
-                    DropdownMenuItem(text = { Text("ثبت درآمد") }, leadingIcon = { Icon(Icons.Default.TrendingUp, null) }, onClick = { showAddMenu = false; onAddIncome() })
-                    DropdownMenuItem(text = { Text("ثبت هزینه") }, leadingIcon = { Icon(Icons.Default.ShoppingCart, null) }, onClick = { showAddMenu = false; onAddExpense() })
-                }
-            }
-        }
     }
 }
 
@@ -12183,6 +12175,7 @@ private fun ReferenceTransactionScreen(
 private fun ReferenceChartsScreen(
     transactions: List<MoneyTransaction>,
     activeTheme: AppThemePreset,
+    onBack: () -> Unit,
     onExport: () -> Unit
 ) {
     var selectedRange by remember { mutableStateOf("ماه") }
@@ -12220,7 +12213,7 @@ private fun ReferenceChartsScreen(
     val primary = financeThemeTextPrimary(activeTheme)
     val secondary = financeThemeTextSecondary(activeTheme)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ReferencePageHeader("نمودارها", Icons.Default.InsertChart, activeTheme)
+        ReferencePageHeader("نمودارها", Icons.Default.InsertChart, activeTheme, onBack)
         Row(Modifier.fillMaxWidth().clip(CircleShape).background(activeTheme.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             ranges.forEach { range ->
                 val selected = selectedRange == range
@@ -12353,7 +12346,8 @@ private fun ReferenceChartsScreen(
 private fun ReferenceBudgetScreen(
     db: FinanceDb,
     transactions: List<MoneyTransaction>,
-    activeTheme: AppThemePreset
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
@@ -12387,7 +12381,7 @@ private fun ReferenceBudgetScreen(
         unfocusedLabelColor = secondary, cursorColor = activeTheme.primary
     )
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ReferencePageHeader("مدیریت بودجه", Icons.Default.PieChart, activeTheme)
+        ReferencePageHeader("مدیریت بودجه", Icons.Default.PieChart, activeTheme, onBack)
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
             border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.24f))) {
             Column(
@@ -12533,6 +12527,8 @@ private fun ReferenceSavingsScreen(
     var target by remember { mutableStateOf("") }
     var editingId by remember { mutableStateOf<Long?>(null) }
     var savedAmount by remember { mutableStateOf("") }
+    var depositGoalId by remember { mutableStateOf<Long?>(null) }
+    var depositAmount by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     val text = financeThemeTextPrimary(activeTheme)
     val secondary = financeThemeTextSecondary(activeTheme)
@@ -12695,7 +12691,34 @@ private fun ReferenceSavingsScreen(
                         } else {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text("مانده: " + NumberFormat.getInstance(Locale("fa", "IR")).format((goal.target - goal.saved).coerceAtLeast(0L)), color = secondary, fontSize = 11.sp)
-                                TextButton(onClick = { editingId = goal.id; savedAmount = goal.saved.toString() }) { Text("ویرایش مبلغ", color = activeTheme.primary) }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(onClick = { depositGoalId = if (depositGoalId == goal.id) null else goal.id; depositAmount = "" }) {
+                                        Text(if (depositGoalId == goal.id) "بستن ثبت مبلغ" else "ثبت مبلغ", color = activeTheme.primary)
+                                    }
+                                    TextButton(onClick = { editingId = goal.id; savedAmount = goal.saved.toString(); depositGoalId = null }) { Text("ویرایش مبلغ", color = activeTheme.primary) }
+                                }
+                            }
+                            if (depositGoalId == goal.id) {
+                                OutlinedTextField(
+                                    value = depositAmount,
+                                    onValueChange = { depositAmount = toEnglishDigits(it).filter(Char::isDigit) },
+                                    label = { Text("مبلغی که به پس‌انداز اضافه می‌کنی (تومان)") },
+                                    modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors
+                                )
+                                Button(
+                                    onClick = {
+                                        val amount = depositAmount.toLongOrNull()
+                                        if (amount == null || amount <= 0L || amount > Long.MAX_VALUE - goal.saved) {
+                                            message = "مبلغ معتبر وارد کن."
+                                        } else if (db.updateSavingsAmount(goal.id, goal.saved + amount)) {
+                                            depositGoalId = null; depositAmount = ""
+                                            message = "مبلغ با موفقیت به پس‌انداز اضافه شد."
+                                            onChanged()
+                                        } else message = "ثبت مبلغ انجام نشد."
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))
+                                ) { Text("ثبت و افزودن به پس‌انداز") }
                             }
                         }
                     }
