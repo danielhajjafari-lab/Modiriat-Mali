@@ -5893,242 +5893,162 @@ private fun BudgetAlertsScreen(
     var durationText by remember { mutableStateOf("5") }
     var vibration by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf("") }
-
-    val alerts = remember(refresh) {
-        db.getBudgetAlerts()
-    }
-
+    val dark = activeTheme.id != "light"
+    val accent = Color(0xFF00DDA5)
+    val panel = if (dark) Color(0xFF07140F) else Color(0xFFF5FCF8)
+    val field = if (dark) Color(0xFF14251F) else Color.White
+    val primaryText = financeThemeTextPrimary(activeTheme)
+    val secondaryText = financeThemeTextSecondary(activeTheme)
+    val alerts = remember(refresh) { db.getBudgetAlerts() }
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = financeThemeTextPrimary(activeTheme),
-        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
-        focusedContainerColor = activeTheme.surface,
-        unfocusedContainerColor = activeTheme.surface,
-        focusedBorderColor = activeTheme.primary,
-        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-        focusedLabelColor = financeThemeTextPrimary(activeTheme),
-        unfocusedLabelColor = financeThemeTextPrimary(activeTheme),
-        cursorColor = activeTheme.primary
+        focusedTextColor = primaryText, unfocusedTextColor = primaryText,
+        focusedContainerColor = field, unfocusedContainerColor = field,
+        focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.28f),
+        focusedLabelColor = accent, unfocusedLabelColor = secondaryText, cursorColor = accent
     )
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .shadow(2.dp, financeThemeShape(activeTheme, 20)),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            shape = financeThemeShape(activeTheme, 20),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f))
+            Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
+            shape = RoundedCornerShape(25.dp),
+            colors = CardDefaults.cardColors(containerColor = panel),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.12f), panel, panel))).padding(15.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    "افزودن هشدار بودجه",
-                    color =LocalFinanceTextColor.current,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                OutlinedTextField(
-                    value = percentageText,
-                    onValueChange = {
-                        percentageText = toEnglishDigits(it).filter(Char::isDigit)
-                        message = ""
-                    },
-                    label = { Text("درصد هشدار (۱ تا ۱۰۰)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 16),
-                    singleLine = true,
-                    colors = fieldColors
-                )
-
-                Text(
-                    "نوع هشدار",
-                    color = financeThemeTextPrimary(activeTheme),
-                    fontWeight = FontWeight.SemiBold
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    listOf("صدا", "لرزش", "بی‌صدا", "تماس‌مانند").forEach { option ->
-                        FilterChip(
-                            selected = alertType == option,
-                            onClick = {
-                                alertType = option
-                                if (option == "بی‌صدا") vibration = false
-                                if (option == "لرزش") vibration = true
-                            },
-                            label = { Text(option) },
-                            shape = RoundedCornerShape(13.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = activeTheme.primary,
-                                selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                                containerColor = activeTheme.surface,
-                                labelColor = financeThemeTextSecondary(activeTheme)
-                            )
-                        )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.NotificationsActive, null, tint = accent, modifier = Modifier.size(29.dp))
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("با هشدارها همیشه در جریان باش!", color = primaryText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("قبل از عبور از سقف هزینه باخبر شو", color = secondaryText, fontSize = 11.sp)
                     }
                 }
-
-                OutlinedTextField(
-                    value = durationText,
-                    onValueChange = {
-                        durationText = toEnglishDigits(it).filter(Char::isDigit)
-                    },
-                    label = { Text("مدت هشدار صوتی به ثانیه") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 16),
-                    singleLine = true,
-                    colors = fieldColors
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("لرزش گوشی", color =LocalFinanceTextColor.current)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("هشدارهای بودجه", color = primaryText, fontWeight = FontWeight.Bold)
                     Switch(
-                        checked = vibration,
-                        onCheckedChange = { vibration = it },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = financeThemeOnPrimary(activeTheme),
-                            checkedTrackColor = activeTheme.primary,
-                            uncheckedThumbColor = activeTheme.secondary,
-                            uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
-                        )
+                        checked = alerts.any { it.enabled },
+                        onCheckedChange = { enabled -> alerts.forEach { db.setBudgetAlertEnabled(it.id, enabled) }; refresh++ },
+                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent)
                     )
                 }
-
-                Button(
-                    onClick = {
-                        val percentage = percentageText.toIntOrNull()
-                        val duration = durationText.toIntOrNull() ?: 5
-
-                        if (percentage == null || percentage !in 1..100) {
-                            message = "درصد باید بین ۱ تا ۱۰۰ باشد."
-                        } else if (duration !in 1..60) {
-                            message = "مدت هشدار باید بین ۱ تا ۶۰ ثانیه باشد."
-                        } else {
-                            val added = db.addBudgetAlert(
-                                percentage = percentage,
-                                alertType = alertType,
-                                durationSeconds = if (alertType == "بی‌صدا" || alertType == "لرزش") 1 else duration,
-                                vibration = vibration || alertType == "لرزش"
-                            )
-
-                            message = if (added) {
-                                percentageText = ""
-                                "هشدار اضافه شد."
-                            } else {
-                                "ثبت هشدار انجام نشد."
+                OutlinedTextField(
+                    value = percentageText,
+                    onValueChange = { percentageText = toEnglishDigits(it).filter(Char::isDigit); message = "" },
+                    label = { Text("درصد هشدار مصرف بودجه (۱ تا ۱۰۰)") },
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp),
+                    singleLine = true, colors = fieldColors
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(50, 80, 100).forEach { percent ->
+                        Surface(
+                            Modifier.weight(1f).height(38.dp).clickable { percentageText = percent.toString(); message = "" },
+                            shape = RoundedCornerShape(12.dp), color = accent.copy(alpha = 0.10f),
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("$percent٪", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
-
-                            if (added) refresh++
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = financeThemeShape(activeTheme, 16),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = activeTheme.primary,
-                        contentColor = financeThemeOnPrimary(activeTheme)
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
-                ) {
-                    Text("ثبت هشدار", fontWeight = FontWeight.Bold)
-                }
-
-                if (message.isNotBlank()) {
-                    Text(message, color =LocalFinanceTextColor.current)
+                    }
                 }
             }
         }
 
-        Text(
-            "هشدارهای ثبت‌شده",
-            color =LocalFinanceTextColor.current,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        if (alerts.isEmpty()) {
-            Text(
-                "هنوز هشداری ثبت نشده است.",
-                color =LocalFinanceTextColor.current
-            )
+        Card(
+            Modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp),
+            colors = CardDefaults.cardColors(containerColor = panel),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.40f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Tune, null, tint = accent, modifier = Modifier.size(25.dp))
+                    Text("نوع اعلان", color = primaryText, fontWeight = FontWeight.Bold)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    listOf("صدا", "لرزش", "بی‌صدا", "تماس‌مانند").forEach { option ->
+                        val selected = alertType == option
+                        Surface(
+                            Modifier.weight(1f).height(43.dp).clickable {
+                                alertType = option
+                                if (option == "بی‌صدا") vibration = false
+                                if (option == "لرزش") vibration = true
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (selected) accent.copy(alpha = 0.22f) else field,
+                            border = BorderStroke(1.dp, if (selected) accent else accent.copy(alpha = 0.20f))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(option, color = primaryText, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+                            }
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = durationText,
+                    onValueChange = { durationText = toEnglishDigits(it).filter(Char::isDigit) },
+                    label = { Text("زمان هشدار صوتی (ثانیه)") },
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                    singleLine = true, colors = fieldColors
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Switch(
+                        checked = vibration, onCheckedChange = { vibration = it },
+                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent)
+                    )
+                    Text("فعال‌سازی لرزش گوشی", color = primaryText, fontSize = 13.sp)
+                }
+                Button(
+                    onClick = {
+                        val percentage = percentageText.toIntOrNull()
+                        val duration = durationText.toIntOrNull() ?: 5
+                        when {
+                            percentage == null || percentage !in 1..100 -> message = "درصد باید بین ۱ تا ۱۰۰ باشد."
+                            duration !in 1..60 -> message = "زمان هشدار باید بین ۱ تا ۶۰ ثانیه باشد."
+                            else -> {
+                                val added = db.addBudgetAlert(
+                                    percentage = percentage, alertType = alertType,
+                                    durationSeconds = if (alertType == "بی‌صدا" || alertType == "لرزش") 1 else duration,
+                                    vibration = vibration || alertType == "لرزش"
+                                )
+                                message = if (added) "هشدار با موفقیت ذخیره شد." else "ذخیره هشدار انجام نشد."
+                                if (added) { percentageText = ""; refresh++ }
+                            }
+                        }
+                    },
+                    Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(17.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF03130D))
+                ) {
+                    Text("ذخیره تنظیمات  ✓", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                }
+                if (message.isNotBlank()) Text(message, color = if (message.contains("موفق")) accent else Color(0xFFFF647C), fontSize = 12.sp)
+            }
         }
 
+        Text("هشدارهای فعال", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        if (alerts.isEmpty()) {
+            Text("هنوز هشداری ثبت نشده است.", color = secondaryText, modifier = Modifier.fillMaxWidth().padding(18.dp), textAlign = TextAlign.Center)
+        }
         alerts.forEach { alert ->
             Card(
-                modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 16)),
-                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-                shape = financeThemeShape(activeTheme, 16),
-                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.20f))
+                Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = field),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "${alert.percentage}٪ مصرف بودجه",
-                            color =LocalFinanceTextColor.current,
-                            fontWeight = FontWeight.Bold
-                        )
-
+                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Switch(
-                            checked = alert.enabled,
-                            onCheckedChange = {
-                                db.setBudgetAlertEnabled(alert.id, it)
-                                refresh++
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = financeThemeOnPrimary(activeTheme),
-                                checkedTrackColor = activeTheme.primary,
-                                uncheckedThumbColor = activeTheme.secondary,
-                                uncheckedTrackColor = activeTheme.secondary.copy(alpha = 0.22f)
-                            )
+                            checked = alert.enabled, onCheckedChange = { db.setBudgetAlertEnabled(alert.id, it); refresh++ },
+                            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent)
                         )
-                    }
-
-                    Text(
-                        "نوع هشدار: ${alert.alertType}",
-                        color =LocalFinanceTextColor.current
-                    )
-
-                    Text(
-                        "مدت: ${alert.durationSeconds} ثانیه",
-                        color =LocalFinanceTextColor.current
-                    )
-
-                    Text(
-                        if (alert.vibration) "لرزش فعال" else "لرزش غیرفعال",
-                        color =LocalFinanceTextColor.current
-                    )
-
-                    TextButton(
-                    shape = financeThemeShape(activeTheme, 16),
-                        onClick = {
-                            db.deleteBudgetAlert(alert.id)
-                            refresh++
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("${alert.percentage}٪ مصرف بودجه", color = primaryText, fontWeight = FontWeight.Bold)
+                            Text("${alert.alertType}  •  ${alert.durationSeconds} ثانیه  •  ${if (alert.vibration) "لرزش روشن" else "لرزش خاموش"}", color = secondaryText, fontSize = 11.sp)
                         }
-                    ) {
-                        Text(
-                            "حذف هشدار",
-                            color =LocalFinanceTextColor.current,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                    }
+                    TextButton(onClick = { db.deleteBudgetAlert(alert.id); refresh++ }, modifier = Modifier.align(Alignment.End)) {
+                        Text("حذف هشدار", color = Color(0xFFFF647C))
                     }
                 }
             }
