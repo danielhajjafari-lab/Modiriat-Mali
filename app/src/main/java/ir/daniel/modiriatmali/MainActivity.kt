@@ -7714,7 +7714,7 @@ private fun FinanceCalculator(
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
             val maxPanelHeightPx = with(density) { maxHeight.toPx() }
             val displayPanelHeight = 150.dp
-            val handleHeight = 18.dp
+            val handleHeight = 36.dp
             val compactHistoryHeight = 67.dp
             val closedHeightPx = with(density) { (displayPanelHeight + handleHeight).toPx() }
             val previewHeightPx = with(density) { (displayPanelHeight + handleHeight + compactHistoryHeight).toPx() }
