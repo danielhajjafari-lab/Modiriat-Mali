@@ -234,45 +234,42 @@ private fun collapseExpenseCategoryTotals(
     return visibleNamed + if (collapsedTotal > 0L) listOf("سایر" to collapsedTotal) else emptyList()
 }
 
-private fun transactionCategoryIcon(item: MoneyTransaction): ImageVector {
-    val category = item.category.trim()
-    val context = "$category ${item.note}"
-    val isOther = category.contains("سایر", ignoreCase = true)
-    if (isOther) {
-        return when {
-            context.contains("خوراک") || context.contains("غذا") || context.contains("رستوران") -> Icons.Default.Restaurant
-            context.contains("خرید") || context.contains("فروشگاه") -> Icons.Default.ShoppingCart
-            context.contains("رفت‌وآمد") || context.contains("رفت و آمد") || context.contains("حمل") || context.contains("بنزین") -> Icons.Default.DirectionsCar
-            context.contains("دارو") || context.contains("درمان") || context.contains("سلامت") -> Icons.Default.LocalHospital
-            context.contains("قبض") || context.contains("برق") || context.contains("آب") || context.contains("گاز") -> Icons.Default.Bolt
-            context.contains("آموزش") || context.contains("تحصیل") -> Icons.Default.School
-            context.contains("تفریح") || context.contains("سرگرمی") -> Icons.Default.Movie
-            context.contains("سفر") -> Icons.Default.Flight
-            context.contains("حیوان") || context.contains("دام") || context.contains("پت") -> Icons.Default.Pets
-            context.contains("اینترنت") || context.contains("شارژ") -> Icons.Default.Wifi
-            else -> Icons.Default.MoreHoriz
-        }
-    }
+private fun categoryDisplayIcon(name: String, note: String = "", type: String = ""): ImageVector {
+    val category = name.trim()
+    val context = "$category $note"
     return when {
-        category.contains("خوراک") || category.contains("غذا") || category.contains("رستوران") -> Icons.Default.Restaurant
-        category.contains("خرید") || category.contains("فروشگاه") -> Icons.Default.ShoppingCart
-        category.contains("مسکن") || category.contains("خانه") || category.contains("اجاره") -> Icons.Default.Home
-        category.contains("قبوض") || category.contains("برق") || category.contains("آب") || category.contains("گاز") -> Icons.Default.Bolt
-        category.contains("حمل") || category.contains("خودرو") || category.contains("بنزین") || category.contains("نقل") -> Icons.Default.DirectionsCar
-        category.contains("درمان") || category.contains("سلامت") || category.contains("دارو") -> Icons.Default.LocalHospital
-        category.contains("آموزش") || category.contains("تحصیل") || category.contains("شهریه") -> Icons.Default.School
-        category.contains("تفریح") || category.contains("سرگرمی") -> Icons.Default.Movie
-        category.contains("سفر") -> Icons.Default.Flight
-        category.contains("حیوان") || category.contains("دام") || category.contains("پت") -> Icons.Default.Pets
-        category.contains("اینترنت") || category.contains("شارژ") -> Icons.Default.Wifi
-        category.contains("حقوق") || category.contains("درآمد") -> Icons.Default.AccountBalanceWallet
-        category.contains("پاداش") || category.contains("هدیه") -> Icons.Default.CardGiftcard
-        category.contains("فروش") -> Icons.Default.Storefront
-        category.contains("سود") || category.contains("سرمایه‌گذاری") -> Icons.Default.TrendingUp
-        item.type == "درآمد" -> Icons.Default.Work
-        else -> Icons.Default.MoreHoriz
+        context.contains("خوراک") || context.contains("غذا") || context.contains("رستوران") -> Icons.Default.Restaurant
+        context.contains("خرید") || context.contains("فروشگاه") -> Icons.Default.ShoppingCart
+        context.contains("مسکن") || context.contains("خانه") || context.contains("اجاره") -> Icons.Default.Home
+        context.contains("قبض") || context.contains("برق") || context.contains("آب") || context.contains("گاز") -> Icons.Default.Bolt
+        context.contains("حمل") || context.contains("خودرو") || context.contains("بنزین") || context.contains("نقل") -> Icons.Default.DirectionsCar
+        context.contains("درمان") || context.contains("سلامت") || context.contains("دارو") -> Icons.Default.LocalHospital
+        context.contains("آموزش") || context.contains("تحصیل") || context.contains("شهریه") -> Icons.Default.School
+        context.contains("تفریح") || context.contains("سرگرمی") -> Icons.Default.Movie
+        context.contains("سفر") -> Icons.Default.Flight
+        context.contains("حیوان") || context.contains("دام") || context.contains("پت") -> Icons.Default.Pets
+        context.contains("اینترنت") || context.contains("شارژ") -> Icons.Default.Wifi
+        context.contains("حقوق") || context.contains("درآمد") || context.contains("دستمزد") -> Icons.Default.AccountBalanceWallet
+        context.contains("پاداش") || context.contains("هدیه") -> Icons.Default.CardGiftcard
+        context.contains("پوشاک") || context.contains("لباس") -> Icons.Default.Checkroom
+        context.contains("ورزش") || context.contains("باشگاه") -> Icons.Default.FitnessCenter
+        context.contains("بیمه") -> Icons.Default.Security
+        context.contains("مالیات") -> Icons.Default.ReceiptLong
+        context.contains("سود") || context.contains("سرمایه‌گذاری") -> Icons.Default.TrendingUp
+        category.contains("سایر") -> Icons.Default.MoreHoriz
+        type == "درآمد" -> Icons.Default.Work
+        else -> Icons.Default.Category
     }
 }
+private fun categoryIconOptions(name: String): List<ImageVector> =
+    if (name.contains("سایر")) listOf(
+        Icons.Default.MoreHoriz, Icons.Default.Restaurant, Icons.Default.ShoppingCart,
+        Icons.Default.DirectionsCar, Icons.Default.LocalHospital, Icons.Default.School,
+        Icons.Default.Flight, Icons.Default.Pets, Icons.Default.Wifi, Icons.Default.Bolt
+    ) else listOf(categoryDisplayIcon(name))
+
+private fun transactionCategoryIcon(item: MoneyTransaction): ImageVector =
+    categoryDisplayIcon(item.category, item.note, item.type)
 
 
 data class BudgetAlert(
@@ -3191,12 +3188,13 @@ ModalNavigationDrawer(
             bottomBar = {
                 val mainNavigationPages = setOf(
                     "خانه", "جستجو و تاریخچه", "میانبرها", "گزارش‌ها و PDF", "تنظیمات",
-                    "بودجه‌بندی", "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها"
+                    "بودجه‌بندی", "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها", "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی"
                 )
                 if (page in mainNavigationPages) {
                     val selectedMainPage = when (page) {
                         "بودجه‌بندی" -> "خانه"
                         "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها" -> "میانبرها"
+                        "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی" -> "خانه"
                         else -> page
                     }
                     NavigationBar(
@@ -3204,9 +3202,8 @@ ModalNavigationDrawer(
                             .background(activeTheme.background)
                             .navigationBarsPadding()
                             .padding(horizontal = 4.dp)
-                            .border(1.dp, activeTheme.primary.copy(alpha = 0.38f), RoundedCornerShape(22.dp))
                             .height(68.dp),
-                        containerColor = activeTheme.surface,
+                        containerColor = activeTheme.background,
                         tonalElevation = 0.dp
                     ) {
                         val navItems = listOf(
@@ -3288,7 +3285,7 @@ ModalNavigationDrawer(
                     val homeBorder = if (isLightHome) Color(0xFFE9EDF0) else activeTheme.secondary.copy(alpha = 0.20f)
 
                     Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.size(46.dp)) {
                             Icon(Icons.Default.Menu, contentDescription = "منوی کناری", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(27.dp))
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -3296,51 +3293,12 @@ ModalNavigationDrawer(
                             Text("همیشه یک قدم جلوتر", color = homeSecondaryText, fontSize = 9.sp)
                         }
                         Box {
-                            IconButton(onClick = { navigateTo("تنظیمات") }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) {
-                                Icon(Icons.Default.Settings, contentDescription = "تنظیمات", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(26.dp))
+                            IconButton(onClick = { navigateTo("مرکز اعلان‌ها") }, modifier = Modifier.size(46.dp)) {
+                                Icon(Icons.Default.Notifications, contentDescription = "اعلان‌ها", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(28.dp))
                             }
                             if (unreadNotificationCount > 0) {
                                 Box(Modifier.align(Alignment.TopEnd).size(19.dp).clip(CircleShape).background(Color(0xFFFF4774)), contentAlignment = Alignment.Center) {
                                     Text(unreadNotificationCount.coerceAtMost(9).toString(), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
-
-                    Card(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp)
-                            .shadow(if (isLightHome) 2.dp else 5.dp, RoundedCornerShape(24.dp)),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFE7FBF3) else Color(0xFF08291D)),
-                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFBDEED8) else Color(0xFF087A54))
-                    ) {
-                        Box(
-                            Modifier.fillMaxWidth().background(
-                                Brush.linearGradient(
-                                    if (isLightHome) listOf(Color(0xFFE5FFF3), Color(0xFFD4F7E8))
-                                    else listOf(Color(0xFF0B3928), Color(0xFF03150E))
-                                )
-                            ).padding(horizontal = 10.dp, vertical = 7.dp)
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(7.dp)
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_support_mascot),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(104.dp),
-                                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
-                                )
-                                Column(
-                                    Modifier.weight(1f),
-                                    horizontalAlignment = Alignment.End,
-                                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    Text("مدیریت مالی هوشمند", color = homePrimaryText, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("همیشه در کنار نظم مالی تو", color = homeSecondaryText, fontSize = 11.sp)
-                                    Text("❤️ کنترل بهتر، آینده روشن‌تر", color = Color(0xFF00DDA5), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -3539,11 +3497,14 @@ ModalNavigationDrawer(
                             }
                             HorizontalDivider(color = homeBorder)
                             if (transactionCandles.isNotEmpty()) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                    verticalAlignment = Alignment.Bottom
+                                androidx.compose.runtime.CompositionLocalProvider(
+                                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
                                 ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                        verticalAlignment = Alignment.Bottom
+                                    ) {
                                     transactionCandles.forEach { candleItem ->
                                         val isIncomeCandle = candleItem.type == "درآمد"
                                         val candleColor = if (isIncomeCandle) homeIncomeColor else homeExpenseColor
@@ -3618,6 +3579,7 @@ ModalNavigationDrawer(
                                                 }
                                             }
                                         }
+                                    }
                                     }
                                 }
                                 HorizontalDivider(color = homeBorder)
@@ -3730,9 +3692,16 @@ refresh++
                             ReferenceBankManagementScreen(db, refresh, activeTheme, navigateBack) { refresh++ }
                         }
                         "تنظیم پیامک بانک‌ها" -> {
-    SmsBankRulesScreen(db, refresh, activeTheme) {
-    refresh++
-    }
+                            SmsBankSettingsReferenceScreen(
+                                db = db,
+                                refresh = refresh,
+                                activeTheme = activeTheme,
+                                onChanged = { refresh++ },
+                                onOpenReceived = { navigateTo("پیامک‌های دریافتی") }
+                            )
+                        }
+                        "پیامک‌های دریافتی" -> {
+                            ReceivedBankSmsReferenceScreen(db, refresh, activeTheme) { refresh++ }
                         }"ماشین‌حساب" -> {
     FinanceCalculator(
             activeTheme = activeTheme,
@@ -4299,22 +4268,7 @@ private fun TransactionForm(
     val quickAmounts = if (isIncome) listOf(500_000L, 1_000_000L, 5_000_000L, 10_000_000L)
         else listOf(100_000L, 500_000L, 1_000_000L, 5_000_000L)
     val categoryIcon: (String) -> androidx.compose.ui.graphics.vector.ImageVector = { name ->
-        when (name) {
-            "خوراک", "غذا", "رستوران" -> Icons.Default.Restaurant
-            "حمل و نقل", "حمل‌ونقل", "خودرو" -> Icons.Default.DirectionsCar
-            "خرید", "فروش" -> Icons.Default.ShoppingCart
-            "مسکن", "خانه" -> Icons.Default.Home
-            "درمان", "سلامت" -> Icons.Default.Favorite
-            "تفریح", "سرگرمی" -> Icons.Default.SportsEsports
-            "پوشاک" -> Icons.Default.Checkroom
-            "هدیه" -> Icons.Default.CardGiftcard
-            "حقوق", "دستمزد" -> Icons.Default.Work
-            "پس‌انداز" -> Icons.Default.Savings
-            "سرمایه‌گذاری" -> Icons.Default.TrendingUp
-            "قبض", "خدمات" -> Icons.Default.ReceiptLong
-            "سایر" -> Icons.Default.MoreHoriz
-            else -> if (isIncome) Icons.Default.AccountBalanceWallet else Icons.Default.Category
-        }
+        categoryDisplayIcon(name, type = if (isIncome) "درآمد" else "هزینه")
     }
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = primaryText, unfocusedTextColor = primaryText,
@@ -4866,6 +4820,15 @@ colors = FilterChipDefaults.filterChipColors(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (name == "سایر") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                categoryIconOptions(name).take(5).forEach { sampleIcon ->
+                                    Icon(sampleIcon, null, tint = activeTheme.primary, modifier = Modifier.size(17.dp))
+                                }
+                            }
+                        } else {
+                            Icon(categoryDisplayIcon(name, type = type), null, tint = activeTheme.primary, modifier = Modifier.size(24.dp))
+                        }
                         Column(Modifier.weight(1f)) {
                             Text(name, color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
                             Text(
@@ -11697,6 +11660,179 @@ colors = FilterChipDefaults.filterChipColors(
     }
 }
 
+
+
+@Composable
+private fun SmsBankSettingsReferenceScreen(
+    db: FinanceDb,
+    refresh: Int,
+    activeTheme: AppThemePreset,
+    onChanged: () -> Unit,
+    onOpenReceived: () -> Unit
+) {
+    val context = LocalContext.current
+    val rules = remember(refresh) { runCatching { db.getSmsBankRules() }.getOrDefault(emptyList()) }
+    val bankNames = rules.map { it.bankName }.distinct()
+    var selectedBank by remember(rules) { mutableStateOf(rules.firstOrNull { it.enabled }?.bankName ?: bankNames.firstOrNull().orEmpty()) }
+    var senderKeyword by remember { mutableStateOf("") }
+    var enabled by remember(rules) { mutableStateOf(rules.any { it.enabled }) }
+    val prefs = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
+    var template by remember { mutableStateOf(prefs.getString("sms_template", "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") ?: "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") }
+    var showAdvanced by remember { mutableStateOf(false) }
+    var showPreview by remember { mutableStateOf(false) }
+    val rule = rules.firstOrNull { it.bankName == selectedBank }
+    LaunchedEffect(selectedBank, refresh) { senderKeyword = rules.firstOrNull { it.bankName == selectedBank }?.senderKeyword.orEmpty() }
+    val dark = activeTheme.id != "light"
+    val accent = Color(0xFF00DDA5)
+    val panel = if (dark) Color(0xFF071A12) else Color(0xFFF3FCF7)
+    val field = if (dark) Color(0xFF10281E) else Color.White
+    val primaryText = financeThemeTextPrimary(activeTheme)
+    val secondaryText = financeThemeTextSecondary(activeTheme)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onOpenReceived, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Default.Mail, null, tint = accent, modifier = Modifier.size(29.dp))
+            }
+            Text("تنظیم پیامک‌ها", color = primaryText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.size(48.dp))
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Image(painterResource(R.drawable.ic_support_mascot), null, Modifier.size(112.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("دریافت پیامک‌های اطلاع‌رسانی", color = primaryText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("دریافت پیامک تراکنش‌ها و هشدارها", color = secondaryText, fontSize = 11.sp)
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
+            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Icon(Icons.Default.Notifications, null, tint = accent, modifier = Modifier.size(30.dp))
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                    Text("فعال‌سازی پیامک‌ها", color = primaryText, fontWeight = FontWeight.Bold)
+                    Text("دریافت پیامک‌های اطلاع‌رسانی", color = secondaryText, fontSize = 11.sp)
+                }
+                Switch(checked = enabled, onCheckedChange = { value ->
+                    enabled = value
+                    rules.forEach { db.setSmsBankRuleEnabled(it.id, value) }
+                    onChanged()
+                }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.42f))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("بانک مورد نظر", color = primaryText, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    bankNames.forEach { bank ->
+                        FilterChip(selected = selectedBank == bank, onClick = { selectedBank = bank }, label = { Text(bank) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText))
+                    }
+                }
+                OutlinedTextField(value = senderKeyword, onValueChange = { senderKeyword = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("شماره یا شناسه فرستنده") }, shape = RoundedCornerShape(15.dp), colors = OutlinedTextFieldDefaults.colors(focusedTextColor = primaryText, unfocusedTextColor = primaryText, focusedContainerColor = field, unfocusedContainerColor = field, focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.35f), cursorColor = accent))
+                Button(onClick = { rule?.let { db.saveSmsBankRule(it.copy(senderKeyword = senderKeyword)); onChanged() } }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black), shape = RoundedCornerShape(15.dp)) {
+                    Text("ذخیره تنظیمات", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.42f))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Article, null, tint = accent, modifier = Modifier.size(27.dp))
+                    Text("قالب پیامک‌ها", color = primaryText, fontWeight = FontWeight.Bold)
+                }
+                OutlinedTextField(value = template, onValueChange = { template = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, shape = RoundedCornerShape(15.dp), colors = OutlinedTextFieldDefaults.colors(focusedTextColor = primaryText, unfocusedTextColor = primaryText, focusedContainerColor = field, unfocusedContainerColor = field, focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.35f), cursorColor = accent))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { showPreview = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) { Text("پیش‌نمایش پیام") }
+                    Button(onClick = { prefs.edit().putString("sms_template", template).apply() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black), shape = RoundedCornerShape(14.dp)) { Text("ذخیره قالب") }
+                }
+            }
+        }
+        OutlinedButton(onClick = { showAdvanced = !showAdvanced }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+            Text(if (showAdvanced) "بستن مدیریت قوانین بانک‌ها" else "مدیریت قوانین و الگوهای بانک‌ها")
+            Spacer(Modifier.width(6.dp))
+            Icon(if (showAdvanced) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+        }
+        if (showAdvanced) SmsBankRulesScreen(db, refresh, activeTheme, onChanged)
+    }
+    if (showPreview) {
+        AlertDialog(onDismissRequest = { showPreview = false }, title = { Text("پیش‌نمایش پیام") }, text = { Text(template) }, confirmButton = { TextButton(onClick = { showPreview = false }) { Text("بستن") } })
+    }
+}
+
+@Composable
+private fun ReceivedBankSmsReferenceScreen(
+    db: FinanceDb,
+    refresh: Int,
+    activeTheme: AppThemePreset,
+    onChanged: () -> Unit
+) {
+    val messages = remember(refresh) { db.getPendingSms() }
+    var selected by remember { mutableStateOf<PendingBankSms?>(null) }
+    val accent = Color(0xFF00DDA5)
+    val panel = if (activeTheme.id == "light") Color(0xFFF4FCF8) else Color(0xFF071A12)
+    val primaryText = financeThemeTextPrimary(activeTheme)
+    val secondaryText = financeThemeTextSecondary(activeTheme)
+    val number = NumberFormat.getInstance(Locale("fa", "IR"))
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { messages.forEach { db.deletePendingSms(it.id) }; onChanged() }, enabled = messages.isNotEmpty(), modifier = Modifier.size(46.dp)) {
+                Icon(Icons.Default.Delete, null, tint = accent, modifier = Modifier.size(27.dp))
+            }
+            Text("پیامک‌های دریافتی", color = primaryText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.size(46.dp))
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Image(painterResource(R.drawable.ic_support_mascot), null, Modifier.size(112.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("مشاهده و مدیریت", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("پیامک‌های دریافتی شما", color = secondaryText, fontSize = 12.sp)
+                }
+            }
+        }
+        if (messages.isEmpty()) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = panel)) {
+                Text("هنوز پیامک بانکی ثبت‌شده‌ای وجود ندارد.", Modifier.fillMaxWidth().padding(22.dp), color = secondaryText, textAlign = TextAlign.Center)
+            }
+        }
+        messages.forEach { item ->
+            val isIncome = item.type.contains("درآمد") || item.type.contains("واریز")
+            val title = if (isIncome) "واریز به حساب" else "پرداخت موفق"
+            val dateRaw = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US).format(Date(item.receivedAt))
+            val dateText = displayDate(dateRaw)
+            val timeText = dateText.substringAfterLast(' ')
+            val dayText = dateText.substringBeforeLast(' ')
+            Card(Modifier.fillMaxWidth().clickable { selected = item }, shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.42f))) {
+                Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Default.ChevronLeft, null, tint = primaryText, modifier = Modifier.size(25.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(timeText, color = primaryText, fontSize = 12.sp)
+                        Text(dayText, color = secondaryText, fontSize = 11.sp)
+                    }
+                    Column(Modifier.weight(2f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(title, color = primaryText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(item.bankName + " • مبلغ: " + number.format(item.amount) + " تومان", color = secondaryText, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(30.dp))
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))) {
+            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Default.Info, null, tint = accent, modifier = Modifier.size(30.dp))
+                Text("تمام پیامک‌های پردازش‌شده به‌صورت خودکار در این بخش نگهداری می‌شوند.", color = secondaryText, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+            }
+        }
+    }
+    selected?.let { item ->
+        AlertDialog(
+            onDismissRequest = { selected = null },
+            title = { Text(item.bankName) },
+            text = { Text((if (item.type.contains("درآمد") || item.type.contains("واریز")) "واریز" else "برداشت") + " • " + number.format(item.amount) + " تومان") },
+            confirmButton = { TextButton(onClick = { selected = null }) { Text("بستن") } },
+            dismissButton = { TextButton(onClick = { db.deletePendingSms(item.id); selected = null; onChanged() }) { Text("حذف پیام") } }
+        )
+    }
+}
 
 @Composable
 private fun ReferencePageHeader(
