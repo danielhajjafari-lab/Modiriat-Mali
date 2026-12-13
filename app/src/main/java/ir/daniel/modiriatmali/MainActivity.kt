@@ -73,6 +73,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.pointerInput
@@ -2146,6 +2148,16 @@ val themePreferences = remember {
         Context.MODE_PRIVATE
     )
 }
+var showLaunchWelcome by remember {
+    mutableStateOf(!themePreferences.getBoolean("launch_welcome_seen", false))
+}
+LaunchedEffect(showLaunchWelcome) {
+    if (showLaunchWelcome) {
+        delay(1900)
+        themePreferences.edit().putBoolean("launch_welcome_seen", true).apply()
+        showLaunchWelcome = false
+    }
+}
 val currency = themePreferences.getString("currency", "تومان") ?: "تومان"
     val dateFormat = themePreferences.getString("date_format", "شمسی") ?: "شمسی"
 
@@ -2162,6 +2174,67 @@ val effectiveThemeId = when (selectedThemeId) {
     else -> if (systemDarkTheme) "dark" else "light"
 }
 val activeTheme = appThemePresets.first { it.id == effectiveThemeId }
+
+if (showLaunchWelcome) {
+    Dialog(
+        onDismissRequest = { },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.radialGradient(
+                    colors = listOf(Color(0xFF064D37), Color(0xFF001B12), Color.Black),
+                    radius = 1150f
+                )
+            ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_support_mascot),
+                    contentDescription = null,
+                    modifier = Modifier.size(230.dp),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                )
+                Card(
+                    Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(28.dp)),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xDD031B12)),
+                    border = BorderStroke(1.5.dp, Color(0xFF00DDA5))
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("مدیریت مالی هوشمند", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("❤️ کنترل بهتر، آینده روشن‌تر", color = Color(0xFF8FFFD4), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Surface(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    shape = RoundedCornerShape(50.dp),
+                    color = Color(0xFF063D2B),
+                    border = BorderStroke(1.dp, Color(0xFF00DDA5))
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.TrendingUp, null, tint = Color(0xFF00DDA5), modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("همیشه همراه شما...", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+        }
+    }
+}
 if (showSmsPermissionDialog) {
     AlertDialog(
         onDismissRequest = {
