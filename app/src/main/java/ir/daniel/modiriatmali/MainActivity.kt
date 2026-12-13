@@ -3214,11 +3214,11 @@ ModalNavigationDrawer(
     )
     .statusBarsPadding()
     .padding(padding)
-    .padding(bottom = if (page in mainNavigationPages) 116.dp else 0.dp)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند") Modifier
         else Modifier.verticalScroll(rememberScrollState())
     )
+    .padding(bottom = if (page in mainNavigationPages) 116.dp else 0.dp)
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") 16.dp else if (compactHome) 10.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") 12.dp else if (compactHome) 9.dp else 14.dp)
             ) {
