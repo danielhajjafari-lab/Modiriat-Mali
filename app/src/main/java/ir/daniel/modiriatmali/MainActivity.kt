@@ -444,11 +444,7 @@ class FinanceDb(context: Context) :
             "(SELECT 1 FROM budget_alerts WHERE percentage = 50)"
         )
 
-        db.execSQL(
-            "INSERT INTO budget_alerts (percentage) " +
-            "SELECT 75 WHERE NOT EXISTS " +
-            "(SELECT 1 FROM budget_alerts WHERE percentage = 75)"
-        )
+        db.execSQL("DELETE FROM budget_alerts WHERE percentage = 75")
     }
 
     if (oldVersion < 5) {
@@ -614,9 +610,7 @@ db.execSQL(
     "INSERT OR IGNORE INTO budget_alerts (percentage) VALUES (50)"
 )
 
-db.execSQL(
-    "INSERT OR IGNORE INTO budget_alerts (percentage) VALUES (75)"
-)
+db.execSQL("DELETE FROM budget_alerts WHERE percentage = 75")
     db.execSQL(
         "INSERT OR IGNORE INTO budget_alerts (percentage) VALUES (85)"
     )
@@ -986,7 +980,8 @@ fun setDailyLimit(amount: Long) {
         type: String,
         amount: Long,
         category: String,
-        note: String
+        note: String,
+        date: String? = null
     ) {
         // اعتبارسنجی در لایه پایگاه‌داده؛ از ثبت مبلغ نامعتبر حتی از مسیرهای
         // پیامک، بازیابی یا فراخوانی‌های غیرمستقیم جلوگیری می‌کند.
@@ -995,7 +990,7 @@ fun setDailyLimit(amount: Long) {
         val db = writableDatabase
         db.beginTransaction()
         try {
-            val transactionDate = SimpleDateFormat(
+            val transactionDate = date?.takeIf { it.isNotBlank() } ?: SimpleDateFormat(
                 "yyyy/MM/dd HH:mm",
                 Locale("fa", "IR")
             ).format(Date())
@@ -3652,11 +3647,11 @@ ModalNavigationDrawer(
     ),
     activeTheme = activeTheme,
     cardStylePreference = cardStylePreference,
-    onSave = { amount, category, note ->
+    onSave = { amount, category, note, transactionDate ->
     val transactionType =
         if (page == "ثبت درآمد") "درآمد" else "هزینه"
 
-    db.add(transactionType, amount, category, note)
+    db.add(transactionType, amount, category, note, transactionDate)
 refresh++
     if (transactionType == "هزینه") {
         enqueueBudgetAlertsForCurrentDay(context, db)
@@ -4374,7 +4369,7 @@ private fun TransactionForm(
     categories: List<String>,
     activeTheme: AppThemePreset,
     cardStylePreference: String = "متوسط",
-    onSave: (Long, String, String) -> Unit
+    onSave: (Long, String, String, String) -> Unit
 ) {
     val isIncome = page == "ثبت درآمد"
     val accent = if (isIncome) Color(0xFF00DDA5) else Color(0xFFFF4965)
@@ -4388,6 +4383,7 @@ private fun TransactionForm(
     var category by remember { mutableStateOf("") }
     var customCategory by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
+    var selectedDateTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var error by remember { mutableStateOf("") }
     val quickAmounts = if (isIncome) listOf(500_000L, 1_000_000L, 5_000_000L, 10_000_000L)
         else listOf(100_000L, 500_000L, 1_000_000L, 5_000_000L)
@@ -4480,21 +4476,41 @@ private fun TransactionForm(
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp),
                     colors = fieldColors, minLines = 2, maxLines = 3
                 )
-                val nowText = remember { SimpleDateFormat("HH:mm    yyyy/MM/dd", Locale("fa", "IR")).format(Date()) }
+                val selectedDate = Date(selectedDateTime)
+                val timeText = SimpleDateFormat("HH:mm", Locale("fa", "IR")).format(selectedDate)
+                val dateText = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR")).format(selectedDate)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp), color = field, border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))) {
+                    Surface(Modifier.weight(1f).clickable {
+                        val cal = java.util.Calendar.getInstance().apply { timeInMillis = selectedDateTime }
+                        android.app.TimePickerDialog(context, { _, h, m ->
+                            cal.set(java.util.Calendar.HOUR_OF_DAY, h)
+                            cal.set(java.util.Calendar.MINUTE, m)
+                            selectedDateTime = cal.timeInMillis
+                        }, cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE), true).show()
+                    }, shape = RoundedCornerShape(13.dp), color = field, border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Schedule, null, tint = accent, modifier = Modifier.size(19.dp))
-                            Spacer(Modifier.width(6.dp)); Text(nowText.substringBefore(" "), color = primaryText, fontSize = 11.sp)
+                            Spacer(Modifier.width(6.dp)); Text(timeText, color = primaryText, fontSize = 11.sp)
+                            Spacer(Modifier.weight(1f)); Icon(Icons.Default.Edit, null, tint = accent, modifier = Modifier.size(14.dp))
                         }
                     }
-                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp), color = field, border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))) {
+                    Surface(Modifier.weight(1f).clickable {
+                        val cal = java.util.Calendar.getInstance().apply { timeInMillis = selectedDateTime }
+                        android.app.DatePickerDialog(context, { _, y, m, d ->
+                            cal.set(java.util.Calendar.YEAR, y)
+                            cal.set(java.util.Calendar.MONTH, m)
+                            cal.set(java.util.Calendar.DAY_OF_MONTH, d)
+                            selectedDateTime = cal.timeInMillis
+                        }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show()
+                    }, shape = RoundedCornerShape(13.dp), color = field, border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.CalendarMonth, null, tint = accent, modifier = Modifier.size(19.dp))
-                            Spacer(Modifier.width(6.dp)); Text(nowText.substringAfter(" "), color = primaryText, fontSize = 11.sp)
+                            Spacer(Modifier.width(6.dp)); Text(dateText, color = primaryText, fontSize = 11.sp)
+                            Spacer(Modifier.weight(1f)); Icon(Icons.Default.Edit, null, tint = accent, modifier = Modifier.size(14.dp))
                         }
                     }
                 }
+                Text("برای تغییر ساعت یا تاریخ، روی کادر مربوطه بزن.", color = secondaryText, fontSize = 10.sp)
                 if (error.isNotBlank()) {
                     Text(error, color = Color(0xFFFF647C), fontSize = 12.sp,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFFFF4965).copy(alpha = 0.10f)).padding(10.dp))
@@ -4507,7 +4523,7 @@ private fun TransactionForm(
                             amount == null || amount <= 0L -> error = "مبلغ معتبر وارد کن."
                             category.isBlank() -> error = "یک دسته‌بندی انتخاب کن."
                             finalCategory.isBlank() -> error = "نام دسته دلخواه را وارد کن."
-                            else -> onSave(amount, finalCategory, note.trim())
+                            else -> onSave(amount, finalCategory, note.trim(), SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR")).format(Date(selectedDateTime)))
                         }
                     },
                     modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp),
