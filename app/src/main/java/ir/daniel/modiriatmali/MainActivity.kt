@@ -3249,6 +3249,7 @@ ModalNavigationDrawer(
         ) { padding ->
             
 
+            Box(Modifier.fillMaxSize()) {
             Column(Modifier
     .fillMaxSize()
     .background(
@@ -4105,6 +4106,42 @@ else -> EmptyCard(
     
                     }
                 }
+            }
+
+                // Shared top and bottom glass-fade edges for every app page.
+                // The overlays are visual only and do not intercept touch events.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(92.dp)
+                        .align(Alignment.TopCenter)
+                        .background(
+                            Brush.verticalGradient(
+                                colorStops = arrayOf(
+                                    0.0f to activeTheme.background.copy(alpha = 0.88f),
+                                    0.28f to activeTheme.background.copy(alpha = 0.62f),
+                                    0.68f to activeTheme.background.copy(alpha = 0.22f),
+                                    1.0f to Color.Transparent
+                                )
+                            )
+                        )
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(96.dp)
+                        .align(Alignment.BottomCenter)
+                        .background(
+                            Brush.verticalGradient(
+                                colorStops = arrayOf(
+                                    0.0f to Color.Transparent,
+                                    0.30f to activeTheme.background.copy(alpha = 0.20f),
+                                    0.70f to activeTheme.background.copy(alpha = 0.60f),
+                                    1.0f to activeTheme.background.copy(alpha = 0.92f)
+                                )
+                            )
+                        )
+                )
             }
 
             
