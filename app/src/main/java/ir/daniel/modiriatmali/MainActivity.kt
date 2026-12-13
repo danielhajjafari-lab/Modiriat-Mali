@@ -3996,14 +3996,16 @@ if (appNotifications.isEmpty()) {
 "تنظیم هشدارها" -> {
     BudgetAlertsScreen(
     db = db,
-    activeTheme = activeTheme
+    activeTheme = activeTheme,
+    onBack = navigateBack
 )
 }
 "قفل بخش‌های خصوصی" -> {
     PrivateSectionLockScreen(
     preferences = themePreferences,
     activeTheme = activeTheme,
-    cardStylePreference = cardStylePreference
+    cardStylePreference = cardStylePreference,
+    onBack = navigateBack
 )
 }
 
@@ -5964,7 +5966,8 @@ private fun BudgetScreen(
 @Composable
 private fun BudgetAlertsScreen(
     db: FinanceDb,
-    activeTheme: AppThemePreset
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit
 ) {
     var refresh by remember { mutableIntStateOf(0) }
     var percentageText by remember { mutableStateOf("") }
@@ -5987,6 +5990,7 @@ private fun BudgetAlertsScreen(
     )
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        ReferencePageHeader("تنظیم هشدارها", Icons.Default.Notifications, activeTheme, onBack)
         Card(
             Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
             shape = RoundedCornerShape(25.dp),
@@ -6174,7 +6178,8 @@ private fun hashPrivatePin(pin: String, salt: String): String {
 private fun PrivateSectionLockScreen(
     preferences: android.content.SharedPreferences,
     activeTheme: AppThemePreset,
-    cardStylePreference: String = "متوسط"
+    cardStylePreference: String = "متوسط",
+    onBack: () -> Unit
 ) {
     val lockPadding = when (cardStylePreference) {
         "جمع‌وجور" -> 10.dp
@@ -6253,6 +6258,7 @@ private fun PrivateSectionLockScreen(
              .padding(lockPadding),
         verticalArrangement = Arrangement.spacedBy(lockSpacing)
     ) {
+        ReferencePageHeader("قفل بخش‌های خصوصی", Icons.Default.Lock, activeTheme, onBack)
         Text(
             "قفل بخش‌های خصوصی",
             fontSize = 22.sp,
