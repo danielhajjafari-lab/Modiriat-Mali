@@ -3182,70 +3182,15 @@ ModalNavigationDrawer(
     }
 ) {
     
+        val mainNavigationPages = setOf(
+            "خانه", "جستجو و تاریخچه", "میانبرها", "گزارش‌ها و PDF", "تنظیمات",
+            "بودجه‌بندی", "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها", "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی"
+        )
         Scaffold(
             containerColor = activeTheme.background,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {},
-            bottomBar = {
-                val mainNavigationPages = setOf(
-                    "خانه", "جستجو و تاریخچه", "میانبرها", "گزارش‌ها و PDF", "تنظیمات",
-                    "بودجه‌بندی", "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها", "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی"
-                )
-                if (page in mainNavigationPages) {
-                    val selectedMainPage = when (page) {
-                        "بودجه‌بندی" -> "خانه"
-                        "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها" -> "میانبرها"
-                        "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی" -> "خانه"
-                        else -> page
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                Brush.verticalGradient(
-                                    colorStops = arrayOf(
-                                        0.0f to Color.Transparent,
-                                        0.28f to activeTheme.background.copy(alpha = 0.42f),
-                                        1.0f to activeTheme.background
-                                    )
-                                )
-                            ),
-                        contentAlignment = Alignment.BottomCenter
-                    ) {
-                        NavigationBar(
-                            modifier = Modifier
-                                .navigationBarsPadding()
-                                .padding(horizontal = 4.dp)
-                                .height(68.dp),
-                            containerColor = Color.Transparent,
-                            tonalElevation = 0.dp
-                        ) {
-                            val navItems = listOf(
-                                Triple("خانه", Icons.Default.Home, "خانه"),
-                                Triple("تراکنش‌ها", Icons.Default.ReceiptLong, "جستجو و تاریخچه"),
-                                Triple("میانبرها", Icons.Default.GridView, "میانبرها"),
-                                Triple("نمودارها", Icons.Default.PieChart, "گزارش‌ها و PDF"),
-                                Triple("تنظیمات", Icons.Default.Settings, "تنظیمات")
-                            )
-                            navItems.forEach { item ->
-                                NavigationBarItem(
-                                    selected = selectedMainPage == item.third,
-                                    onClick = { if (page != item.third) navigateTo(item.third) },
-                                    icon = { Icon(item.second, contentDescription = item.first) },
-                                    label = { Text(item.first, fontSize = 11.sp) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = activeTheme.primary,
-                                        selectedTextColor = activeTheme.primary,
-                                        indicatorColor = activeTheme.primary.copy(alpha = 0.24f),
-                                        unselectedIconColor = financeThemeTextSecondary(activeTheme),
-                                        unselectedTextColor = financeThemeTextSecondary(activeTheme)
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            bottomBar = {}
         ) { padding ->
             
 
@@ -3269,6 +3214,7 @@ ModalNavigationDrawer(
     )
     .statusBarsPadding()
     .padding(padding)
+    .padding(bottom = if (page in mainNavigationPages) 116.dp else 0.dp)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند") Modifier
         else Modifier.verticalScroll(rememberScrollState())
@@ -3738,7 +3684,8 @@ refresh++
     FinanceCalculator(
             activeTheme = activeTheme,
             cardStylePreference = cardStylePreference,
-            onOpenSettings = { navigateTo("تنظیمات") }
+            onOpenSettings = { navigateTo("تنظیمات") },
+            onBack = navigateBack
         )
                         }
                         "جستجو و تاریخچه" -> {
@@ -4126,22 +4073,65 @@ else -> EmptyCard(
                             )
                         )
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(96.dp)
-                        .align(Alignment.BottomCenter)
-                        .background(
-                            Brush.verticalGradient(
-                                colorStops = arrayOf(
-                                    0.0f to Color.Transparent,
-                                    0.30f to activeTheme.background.copy(alpha = 0.20f),
-                                    0.70f to activeTheme.background.copy(alpha = 0.60f),
-                                    1.0f to activeTheme.background.copy(alpha = 0.92f)
+                if (page in mainNavigationPages) {
+                    val selectedMainPage = when (page) {
+                        "بودجه‌بندی" -> "خانه"
+                        "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها" -> "میانبرها"
+                        "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی" -> "خانه"
+                        else -> page
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(116.dp)
+                            .align(Alignment.BottomCenter)
+                            .background(
+                                Brush.verticalGradient(
+                                    colorStops = arrayOf(
+                                        0.0f to Color.Transparent,
+                                        0.22f to activeTheme.background.copy(alpha = 0.14f),
+                                        0.48f to activeTheme.background.copy(alpha = 0.42f),
+                                        0.76f to activeTheme.background.copy(alpha = 0.78f),
+                                        1.0f to activeTheme.background.copy(alpha = 0.96f)
+                                    )
                                 )
                             )
-                        )
-                )
+                            .navigationBarsPadding(),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        NavigationBar(
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .height(68.dp),
+                            containerColor = Color.Transparent,
+                            tonalElevation = 0.dp,
+                            windowInsets = WindowInsets(0, 0, 0, 0)
+                        ) {
+                            val navItems = listOf(
+                                Triple("خانه", Icons.Default.Home, "خانه"),
+                                Triple("تراکنش‌ها", Icons.Default.ReceiptLong, "جستجو و تاریخچه"),
+                                Triple("میانبرها", Icons.Default.GridView, "میانبرها"),
+                                Triple("نمودارها", Icons.Default.PieChart, "گزارش‌ها و PDF"),
+                                Triple("تنظیمات", Icons.Default.Settings, "تنظیمات")
+                            )
+                            navItems.forEach { item ->
+                                NavigationBarItem(
+                                    selected = selectedMainPage == item.third,
+                                    onClick = { if (page != item.third) navigateTo(item.third) },
+                                    icon = { Icon(item.second, contentDescription = item.first) },
+                                    label = { Text(item.first, fontSize = 11.sp) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = activeTheme.primary,
+                                        selectedTextColor = activeTheme.primary,
+                                        indicatorColor = activeTheme.primary.copy(alpha = 0.24f),
+                                        unselectedIconColor = financeThemeTextSecondary(activeTheme),
+                                        unselectedTextColor = financeThemeTextSecondary(activeTheme)
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             
@@ -6726,22 +6716,7 @@ private fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // صفحه بالایی با پس‌زمینه مشترک و بدون خط جداکننده
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Box(
-                Modifier.size(46.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Default.Settings, contentDescription = null, tint = accent, modifier = Modifier.size(27.dp))
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("تنظیمات", color = mainText, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-            }
-            Spacer(Modifier.size(46.dp))
-        }
+        ReferencePageHeader("تنظیمات", Icons.Default.Settings, activeTheme, onBack)
 
         Card(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
@@ -7483,7 +7458,8 @@ colors = FilterChipDefaults.filterChipColors(
 private fun FinanceCalculator(
     activeTheme: AppThemePreset,
     cardStylePreference: String = "متوسط",
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val isLight = activeTheme.id == "light"
@@ -7654,6 +7630,7 @@ private fun FinanceCalculator(
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        ReferencePageHeader("ماشین‌حساب", Icons.Default.Calculate, activeTheme, onBack)
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
             val maxPanelHeightPx = with(density) { maxHeight.toPx() }
             val displayPanelHeight = 150.dp
@@ -10606,7 +10583,7 @@ private fun SmartSupportScreen(
                 )
             )
     ) {
-        Spacer(Modifier.height(2.dp))
+        ReferencePageHeader("پشتیبانی هوشمند", Icons.Default.HeadsetMic, activeTheme, onBack)
         Column(
             modifier = Modifier
                 .weight(1f)
