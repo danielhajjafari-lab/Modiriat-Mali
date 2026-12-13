@@ -7910,7 +7910,7 @@ private fun FinanceCalculator(
                                 Modifier.fillMaxSize().clickable {
                                     historyStage = when (historyStage) {
                                         CalculatorPanelMotion.CLOSED -> CalculatorPanelMotion.PREVIEW
-                                        CalculatorPanelMotion.PREVIEW -> CalculatorPanelMotion.FULL
+                                        CalculatorPanelMotion.PREVIEW -> CalculatorPanelMotion.EXPANDED
                                         else -> CalculatorPanelMotion.CLOSED
                                     }
                                 },
