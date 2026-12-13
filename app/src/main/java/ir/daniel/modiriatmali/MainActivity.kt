@@ -4171,203 +4171,165 @@ private fun TransactionForm(
     cardStylePreference: String = "متوسط",
     onSave: (Long, String, String) -> Unit
 ) {
-    val formSpacing = when (cardStylePreference) {
-        "جمع‌وجور" -> 8.dp
-        "باز" -> 18.dp
-        else -> 12.dp
-    }
-    val formInnerPadding = when (cardStylePreference) {
-        "جمع‌وجور" -> 6.dp
-        "باز" -> 14.dp
-        else -> 10.dp
-    }
+    val isIncome = page == "ثبت درآمد"
+    val accent = if (isIncome) Color(0xFF00DDA5) else Color(0xFFFF4965)
+    val dark = activeTheme.id != "light"
+    val panel = if (dark) Color(0xFF07130F) else Color(0xFFF4FBF7)
+    val field = if (dark) Color(0xFF14251F) else Color.White
+    val primaryText = financeThemeTextPrimary(activeTheme)
+    val secondaryText = financeThemeTextSecondary(activeTheme)
+    val numberFormat = remember { NumberFormat.getInstance(Locale("fa", "IR")) }
     var amountText by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("") }
     var customCategory by remember { mutableStateOf("") }
-    var expanded by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
-
+    val quickAmounts = if (isIncome) listOf(500_000L, 1_000_000L, 5_000_000L, 10_000_000L)
+        else listOf(100_000L, 500_000L, 1_000_000L, 5_000_000L)
+    val categoryIcon: (String) -> androidx.compose.ui.graphics.vector.ImageVector = { name ->
+        when (name) {
+            "خوراک", "غذا", "رستوران" -> Icons.Default.Restaurant
+            "حمل و نقل", "حمل‌ونقل", "خودرو" -> Icons.Default.DirectionsCar
+            "خرید", "فروش" -> Icons.Default.ShoppingCart
+            "مسکن", "خانه" -> Icons.Default.Home
+            "درمان", "سلامت" -> Icons.Default.Favorite
+            "تفریح", "سرگرمی" -> Icons.Default.SportsEsports
+            "پوشاک" -> Icons.Default.Checkroom
+            "هدیه" -> Icons.Default.CardGiftcard
+            "حقوق", "دستمزد" -> Icons.Default.Work
+            "پس‌انداز" -> Icons.Default.Savings
+            "سرمایه‌گذاری" -> Icons.Default.TrendingUp
+            "قبض", "خدمات" -> Icons.Default.ReceiptLong
+            "سایر" -> Icons.Default.MoreHoriz
+            else -> if (isIncome) Icons.Default.AccountBalanceWallet else Icons.Default.Category
+        }
+    }
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = financeThemeTextPrimary(activeTheme),
-        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
-        focusedContainerColor = activeTheme.surface,
-        unfocusedContainerColor = activeTheme.surface,
-        focusedBorderColor = activeTheme.primary,
-        unfocusedBorderColor = financeThemeTextSecondary(activeTheme).copy(alpha = 0.42f),
-        focusedLabelColor = financeThemeTextPrimary(activeTheme),
-        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
-        cursorColor = activeTheme.primary
+        focusedTextColor = primaryText, unfocusedTextColor = primaryText,
+        focusedContainerColor = field, unfocusedContainerColor = field,
+        focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.30f),
+        focusedLabelColor = accent, unfocusedLabelColor = secondaryText, cursorColor = accent
     )
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-        shape = financeThemeShape(activeTheme, 22),
-        border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(formSpacing)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Card(
+            Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(26.dp)),
+            shape = RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = panel),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))
         ) {
-    OutlinedTextField(
-        value = amountText,
-        onValueChange = {
-            amountText = toEnglishDigits(it).filter(Char::isDigit)
-            error = ""
-        },
-        label = {
-            Text("مبلغ به تومان", color =LocalFinanceTextColor.current)
-        },
-        modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
-        shape = financeThemeShape(activeTheme, 16),
-        colors = fieldColors,
-        singleLine = true
-    )
-
-    Box(Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp)) {
-        OutlinedTextField(
-            value = category,
-            onValueChange = {},
-            readOnly = true,
-            label = {
-                Text(
-                    if (page == "ثبت درآمد") "دسته درآمد" else "دسته هزینه",
-                    color =LocalFinanceTextColor.current
-                )
-            },
-            trailingIcon = {
-                IconButton(
-                    onClick = { expanded = true },
-                    modifier = Modifier.size(36.dp).background(activeTheme.primary.copy(alpha = 0.10f), CircleShape)
-                ) {
-                    Icon(
-                        Icons.Default.ArrowDropDown,
-                        contentDescription = "انتخاب دسته",
-                        tint = activeTheme.primary
+            Column(
+                Modifier.fillMaxWidth().background(
+                    Brush.verticalGradient(listOf(accent.copy(alpha = if (dark) 0.12f else 0.08f), panel, panel))
+                ).padding(15.dp),
+                verticalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                        Icon(if (isIncome) Icons.Default.TrendingUp else Icons.Default.ShoppingCart, null, tint = accent, modifier = Modifier.size(25.dp))
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(if (isIncome) "عالیه! درآمد جدید ثبت کن" else "مراقب هزینه‌هات باش", color = primaryText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(if (isIncome) "هر ثبت، یک قدم به هدف نزدیک‌ترت می‌کنه" else "مدیریت بهتر، آرامش بیشتر", color = secondaryText, fontSize = 11.sp)
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(if (isIncome) "مبلغ درآمد (تومان)" else "مبلغ هزینه (تومان)", color = primaryText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    OutlinedTextField(
+                        value = amountText,
+                        onValueChange = { amountText = toEnglishDigits(it).filter(Char::isDigit); error = "" },
+                        placeholder = { Text("مبلغ را وارد کن", color = secondaryText) },
+                        trailingIcon = { Icon(Icons.Default.Calculate, null, tint = accent) },
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                        colors = fieldColors, singleLine = true,
+                        textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                     )
                 }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = true },
-            shape = financeThemeShape(activeTheme, 16),
-            colors = fieldColors,
-            singleLine = true
-        )
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = activeTheme.surface
-        ) {
-            categories.forEach { item ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            item,
-                            color =LocalFinanceTextColor.current
-                        )
-                    },
-                    onClick = {
-                        category = item
-                        customCategory = ""
-                        expanded = false
-                        error = ""
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    quickAmounts.forEach { value ->
+                        val label = if (value >= 1_000_000L) numberFormat.format(value / 1_000_000L) + " میلیون" else numberFormat.format(value / 1_000L) + " هزار"
+                        Surface(
+                            Modifier.weight(1f).height(39.dp).clickable { amountText = value.toString(); error = "" },
+                            shape = RoundedCornerShape(12.dp), color = accent.copy(alpha = 0.10f),
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) { Text(label, color = primaryText, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+                        }
                     }
-                ,
-                    colors = MenuDefaults.itemColors(textColor = financeThemeTextPrimary(activeTheme))
+                }
+                Text(if (isIncome) "دسته‌بندی درآمد" else "دسته‌بندی هزینه", color = primaryText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                categories.chunked(4).forEach { rowCategories ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        rowCategories.forEach { item ->
+                            val selected = category == item
+                            Surface(
+                                Modifier.weight(1f).height(69.dp).clickable { category = item; customCategory = ""; error = "" },
+                                shape = RoundedCornerShape(15.dp),
+                                color = if (selected) accent.copy(alpha = 0.20f) else field,
+                                border = BorderStroke(if (selected) 1.8.dp else 1.dp, if (selected) accent else accent.copy(alpha = 0.24f))
+                            ) {
+                                Column(Modifier.fillMaxSize().padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                    Icon(categoryIcon(item), null, tint = accent, modifier = Modifier.size(23.dp))
+                                    Spacer(Modifier.height(3.dp))
+                                    Text(item, color = primaryText, fontSize = 10.sp, maxLines = 1)
+                                }
+                            }
+                        }
+                        repeat((4 - rowCategories.size).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                if (category == "سایر") {
+                    OutlinedTextField(value = customCategory, onValueChange = { customCategory = it; error = "" },
+                        label = { Text("نام دسته دلخواه") }, modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(15.dp), colors = fieldColors, singleLine = true)
+                }
+                OutlinedTextField(
+                    value = note, onValueChange = { note = it },
+                    label = { Text("توضیحات (اختیاری)") },
+                    leadingIcon = { Icon(Icons.Default.EditNote, null, tint = accent) },
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp),
+                    colors = fieldColors, minLines = 2, maxLines = 3
                 )
+                val nowText = remember { SimpleDateFormat("HH:mm    yyyy/MM/dd", Locale("fa", "IR")).format(Date()) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp), color = field, border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))) {
+                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Schedule, null, tint = accent, modifier = Modifier.size(19.dp))
+                            Spacer(Modifier.width(6.dp)); Text(nowText.substringBefore(" "), color = primaryText, fontSize = 11.sp)
+                        }
+                    }
+                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp), color = field, border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))) {
+                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.CalendarMonth, null, tint = accent, modifier = Modifier.size(19.dp))
+                            Spacer(Modifier.width(6.dp)); Text(nowText.substringAfter(" "), color = primaryText, fontSize = 11.sp)
+                        }
+                    }
+                }
+                if (error.isNotBlank()) {
+                    Text(error, color = Color(0xFFFF647C), fontSize = 12.sp,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFFFF4965).copy(alpha = 0.10f)).padding(10.dp))
+                }
+                Button(
+                    onClick = {
+                        val amount = amountText.toLongOrNull()
+                        val finalCategory = if (category == "سایر") customCategory.trim() else category
+                        when {
+                            amount == null || amount <= 0L -> error = "مبلغ معتبر وارد کن."
+                            category.isBlank() -> error = "یک دسته‌بندی انتخاب کن."
+                            finalCategory.isBlank() -> error = "نام دسته دلخواه را وارد کن."
+                            else -> onSave(amount, finalCategory, note.trim())
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF03130D)),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp)
+                ) {
+                    Text(if (isIncome) "ثبت درآمد  ✓" else "ثبت هزینه  ✓", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                }
             }
         }
-    }
-
-    if (category == "سایر") {
-        OutlinedTextField(
-            value = customCategory,
-            onValueChange = {
-                customCategory = it
-                error = ""
-            },
-            label = {
-                Text("نام دسته دلخواه", color =LocalFinanceTextColor.current)
-            },
-            modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
-            shape = financeThemeShape(activeTheme, 16),
-            colors = fieldColors,
-            singleLine = true
-        )
-    }
-
-    OutlinedTextField(
-        value = note,
-        onValueChange = { note = it },
-        label = {
-            Text("توضیحات (اختیاری)", color =LocalFinanceTextColor.current)
-        },
-        modifier = Modifier.fillMaxWidth().padding(bottom = formSpacing - 4.dp),
-        shape = financeThemeShape(activeTheme, 16),
-        colors = fieldColors
-    )
-
-    if (error.isNotBlank()) {
-        Text(
-            error,
-            modifier = Modifier.fillMaxWidth()
-                .background(financeThemeExpenseColor(activeTheme).copy(alpha = 0.10f), RoundedCornerShape(10.dp))
-                .padding(10.dp),
-            color =LocalFinanceTextColor.current,
-            fontWeight = FontWeight.Medium
-        )
-    }
-
-    Button(
-        onClick = {
-            val amount = amountText.toLongOrNull()
-            val finalCategory =
-                if (category == "سایر") customCategory.trim() else category
-
-            when {
-                amount == null || amount <= 0 ->
-                    error = "مبلغ معتبر وارد کن."
-
-                category.isBlank() ->
-                    error = "لطفاً یک دسته انتخاب کن."
-
-                finalCategory.isBlank() ->
-                    error = "نام دسته دلخواه را وارد کن."
-
-                else -> onSave(amount, finalCategory, note.trim())
-            }
-        },
-        modifier = Modifier.fillMaxWidth(),
-        shape = financeThemeShape(activeTheme, 18),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (page == "ثبت درآمد") financeThemeIncomeColor(activeTheme)
-            else financeThemeExpenseColor(activeTheme),
-            contentColor = financeThemeOnColor(
-                if (page == "ثبت درآمد") financeThemeIncomeColor(activeTheme)
-                else financeThemeExpenseColor(activeTheme)
-            )
-        ),
-        elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 2.dp,
-            pressedElevation = 1.dp
-        )
-    ) {
-        Text(
-            "ذخیره تراکنش",
-            fontWeight = FontWeight.Bold
-        )
-    }
-
-    Text(
-        "مبلغ‌ها به تومان ثبت می‌شوند و روی همین گوشی ذخیره می‌مانند.",
-        color =LocalFinanceTextColor.current,
-        fontSize = 12.sp
-    )
-        }
+        Text("اطلاعات تراکنش به‌صورت محلی روی همین گوشی ذخیره می‌شود.", color = secondaryText, fontSize = 11.sp,
+            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     }
 }
 
