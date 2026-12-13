@@ -11663,6 +11663,7 @@ colors = FilterChipDefaults.filterChipColors(
 
 
 @Composable
+@Composable
 private fun SmsBankSettingsReferenceScreen(
     db: FinanceDb,
     refresh: Int,
@@ -11672,89 +11673,186 @@ private fun SmsBankSettingsReferenceScreen(
 ) {
     val context = LocalContext.current
     val rules = remember(refresh) { runCatching { db.getSmsBankRules() }.getOrDefault(emptyList()) }
-    val bankNames = rules.map { it.bankName }.distinct()
-    var selectedBank by remember(rules) { mutableStateOf(rules.firstOrNull { it.enabled }?.bankName ?: bankNames.firstOrNull().orEmpty()) }
-    var senderKeyword by remember { mutableStateOf("") }
-    var enabled by remember(rules) { mutableStateOf(rules.any { it.enabled }) }
     val prefs = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
-    var template by remember { mutableStateOf(prefs.getString("sms_template", "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") ?: "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") }
-    var showAdvanced by remember { mutableStateOf(false) }
-    var showPreview by remember { mutableStateOf(false) }
-    val rule = rules.firstOrNull { it.bankName == selectedBank }
-    LaunchedEffect(selectedBank, refresh) { senderKeyword = rules.firstOrNull { it.bankName == selectedBank }?.senderKeyword.orEmpty() }
-    val dark = activeTheme.id != "light"
     val accent = Color(0xFF00DDA5)
-    val panel = if (dark) Color(0xFF071A12) else Color(0xFFF3FCF7)
-    val field = if (dark) Color(0xFF10281E) else Color.White
+    val dark = activeTheme.id != "light"
+    val panel = if (dark) Color(0xFF061A12) else Color(0xFFF2FCF7)
+    val field = if (dark) Color(0xFF10271E) else Color.White
     val primaryText = financeThemeTextPrimary(activeTheme)
     val secondaryText = financeThemeTextSecondary(activeTheme)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = primaryText, unfocusedTextColor = primaryText,
+        focusedContainerColor = field, unfocusedContainerColor = field,
+        focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.32f),
+        focusedLabelColor = accent, unfocusedLabelColor = secondaryText, cursorColor = accent
+    )
+    var generalEnabled by remember { mutableStateOf(prefs.getBoolean("sms_detection_enabled", true)) }
+    var editingId by remember { mutableLongStateOf(-1L) }
+    var bankName by remember { mutableStateOf("") }
+    var senderKeyword by remember { mutableStateOf("") }
+    var incomeKeywords by remember { mutableStateOf("") }
+    var expenseKeywords by remember { mutableStateOf("") }
+    var amountStart by remember { mutableStateOf("") }
+    var amountEnd by remember { mutableStateOf("") }
+    var unit by remember { mutableStateOf("تومان") }
+    var balanceKeyword by remember { mutableStateOf("موجودی") }
+    var bankEnabled by remember { mutableStateOf(true) }
+    var sampleSender by remember { mutableStateOf("") }
+    var sampleSms by remember { mutableStateOf("") }
+    var testResult by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var template by remember { mutableStateOf(prefs.getString("sms_template", "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") ?: "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") }
+    var expandedForm by remember { mutableStateOf(true) }
+
+    fun clearForm() {
+        editingId = -1L; bankName = ""; senderKeyword = ""; incomeKeywords = ""; expenseKeywords = ""
+        amountStart = ""; amountEnd = ""; unit = "تومان"; balanceKeyword = "موجودی"
+        bankEnabled = true; sampleSender = ""; sampleSms = ""; testResult = ""; message = ""
+    }
+    fun loadRule(rule: SmsBankRule) {
+        editingId = rule.id; bankName = rule.bankName; senderKeyword = rule.senderKeyword
+        incomeKeywords = rule.incomeKeywords; expenseKeywords = rule.expenseKeywords
+        amountStart = rule.amountStart; amountEnd = rule.amountEnd; unit = rule.unit
+        balanceKeyword = rule.balanceKeyword; bankEnabled = rule.enabled
+        sampleSender = rule.senderKeyword; sampleSms = ""; testResult = ""; message = ""
+        expandedForm = true
+    }
+    fun currentRule() = SmsBankRule(
+        id = editingId, bankName = bankName.trim(), senderKeyword = senderKeyword,
+        incomeKeywords = incomeKeywords, expenseKeywords = expenseKeywords,
+        amountStart = amountStart, amountEnd = amountEnd, unit = unit,
+        balanceKeyword = balanceKeyword, enabled = bankEnabled,
+        isDefault = rules.firstOrNull { it.id == editingId }?.isDefault ?: false
+    )
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onOpenReceived, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Default.Mail, null, tint = accent, modifier = Modifier.size(29.dp))
-            }
+            IconButton(onClick = onOpenReceived, modifier = Modifier.size(46.dp)) { Icon(Icons.Default.Mail, "پیامک‌های دریافتی", tint = accent, modifier = Modifier.size(29.dp)) }
             Text("تنظیم پیامک‌ها", color = primaryText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.size(48.dp))
+            Spacer(Modifier.size(46.dp))
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))) {
-            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Image(painterResource(R.drawable.ic_support_mascot), null, Modifier.size(112.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Image(painterResource(R.drawable.ic_support_mascot), null, Modifier.size(108.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("دریافت پیامک‌های اطلاع‌رسانی", color = primaryText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("دریافت پیامک‌های اطلاع‌رسانی", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Text("دریافت پیامک تراکنش‌ها و هشدارها", color = secondaryText, fontSize = 11.sp)
                 }
+                Icon(Icons.Default.Notifications, null, tint = accent, modifier = Modifier.size(31.dp))
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
-            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Icon(Icons.Default.Notifications, null, tint = accent, modifier = Modifier.size(30.dp))
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Switch(checked = generalEnabled, onCheckedChange = { generalEnabled = it; prefs.edit().putBoolean("sms_detection_enabled", it).apply() }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                     Text("فعال‌سازی پیامک‌ها", color = primaryText, fontWeight = FontWeight.Bold)
                     Text("دریافت پیامک‌های اطلاع‌رسانی", color = secondaryText, fontSize = 11.sp)
                 }
-                Switch(checked = enabled, onCheckedChange = { value ->
-                    enabled = value
-                    rules.forEach { db.setSmsBankRuleEnabled(it.id, value) }
-                    onChanged()
-                }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
+                Icon(Icons.Default.Notifications, null, tint = accent, modifier = Modifier.size(29.dp))
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.42f))) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("بانک مورد نظر", color = primaryText, fontWeight = FontWeight.Bold)
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    bankNames.forEach { bank ->
-                        FilterChip(selected = selectedBank == bank, onClick = { selectedBank = bank }, label = { Text(bank) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText))
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.58f))) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(29.dp))
+                    Text(if (editingId > 0) "ویرایش بانک" else "افزودن بانک جدید", color = primaryText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    IconButton(onClick = { expandedForm = !expandedForm }) { Icon(if (expandedForm) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = accent) }
+                }
+                if (expandedForm) {
+                    @Composable
+                    fun SmsField(label: String, value: String, change: (String) -> Unit, hint: String = "", lines: Int = 1) {
+                        OutlinedTextField(
+                            value = value, onValueChange = { change(it); testResult = "" },
+                            modifier = Modifier.fillMaxWidth(), label = { Text(label) },
+                            placeholder = { if (hint.isNotBlank()) Text(hint, color = secondaryText) },
+                            singleLine = lines == 1, minLines = lines, shape = RoundedCornerShape(14.dp), colors = fieldColors
+                        )
+                    }
+                    SmsField("نام بانک", bankName, { bankName = it }, "نام بانک را وارد کنید...")
+                    SmsField("شماره فرستنده", senderKeyword, { senderKeyword = it }, "شماره یا شناسه فرستنده...")
+                    SmsField("کلمات واریز", incomeKeywords, { incomeKeywords = it }, "مثلاً: واریز، حقوق، یارانه")
+                    SmsField("کلمات برداشت", expenseKeywords, { expenseKeywords = it }, "مثلاً: برداشت، انتقال، خرید")
+                    SmsField("متن قبل از مبلغ", amountStart, { amountStart = it }, "مثلاً: مبلغ")
+                    SmsField("متن بعد از مبلغ", amountEnd, { amountEnd = it }, "مثلاً: تومان")
+                    SmsField("کلمه تشخیص موجودی", balanceKeyword, { balanceKeyword = it }, "مثلاً: موجودی")
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                        Text("واحد مبلغ", color = primaryText, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.width(10.dp))
+                        FilterChip(selected = unit == "تومان", onClick = { unit = "تومان" }, label = { Text("تومان") }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText))
+                        Spacer(Modifier.width(6.dp))
+                        FilterChip(selected = unit == "ریال", onClick = { unit = "ریال" }, label = { Text("ریال") }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Switch(checked = bankEnabled, onCheckedChange = { bankEnabled = it }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
+                        Text("فعال بودن تشخیص این بانک", color = primaryText, fontWeight = FontWeight.SemiBold)
+                    }
+                    Divider(color = accent.copy(alpha = 0.24f))
+                    Text("قالب پیامک و آزمایش", color = primaryText, fontWeight = FontWeight.Bold)
+                    SmsField("شماره یا نام فرستنده نمونه", sampleSender, { sampleSender = it }, "شماره فرستنده پیامک آزمایشی")
+                    SmsField("متن کامل پیامک نمونه", sampleSms, { sampleSms = it }, "متن پیامک را وارد کنید...", 3)
+                    OutlinedButton(
+                        onClick = {
+                            testResult = when {
+                                bankName.isBlank() -> "ابتدا نام بانک را وارد کنید."
+                                sampleSms.isBlank() -> "متن پیامک نمونه را وارد کنید."
+                                else -> {
+                                    val parsed = BankSmsParser.parse(sampleSender, sampleSms, listOf(currentRule()))
+                                    if (parsed != null) "تشخیص موفق بود • " + parsed.bankName + " • " + parsed.type + " • " +
+                                        NumberFormat.getInstance(Locale("fa", "IR")).format(parsed.amountToman) + " تومان"
+                                    else "پیامک تشخیص داده نشد؛ کلمات و محدوده مبلغ را بررسی کنید."
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)
+                    ) {
+                        Icon(Icons.Default.Send, null, tint = accent); Spacer(Modifier.width(7.dp)); Text("ارسال پیام آزمایشی و بررسی الگو")
+                    }
+                    if (testResult.isNotBlank()) Text(testResult, color = if (testResult.startsWith("تشخیص موفق")) accent else secondaryText, fontSize = 12.sp)
+                    OutlinedTextField(value = template, onValueChange = { template = it }, modifier = Modifier.fillMaxWidth(), label = { Text("قالب متن پیام") }, minLines = 2, shape = RoundedCornerShape(14.dp), colors = fieldColors)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { prefs.edit().putString("sms_template", template).apply(); message = "قالب پیام ذخیره شد." }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)) { Text("ذخیره قالب") }
+                        Button(
+                            onClick = {
+                                if (bankName.isBlank()) message = "نام بانک را وارد کنید."
+                                else {
+                                    val saved = runCatching { db.saveSmsBankRule(currentRule()) }.getOrDefault(false)
+                                    message = if (saved) { clearForm(); onChanged(); "بانک با موفقیت ثبت شد." }
+                                    else "ثبت بانک انجام نشد؛ نام تکراری یا اطلاعات نامعتبر است."
+                                }
+                            },
+                            modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black)
+                        ) { Text(if (editingId > 0) "ذخیره تغییرات" else "ثبت بانک", fontWeight = FontWeight.Bold) }
+                    }
+                    if (editingId > 0) TextButton(onClick = { clearForm() }, modifier = Modifier.align(Alignment.End)) { Text("لغو ویرایش", color = secondaryText) }
+                    if (message.isNotBlank()) Text(message, color = accent, fontSize = 12.sp)
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.FormatListBulleted, null, tint = accent, modifier = Modifier.size(27.dp))
+                    Text("بانک‌های ثبت‌شده / مدیریت بانک‌ها", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
+                rules.forEach { rule ->
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = field), border = BorderStroke(1.dp, accent.copy(alpha = 0.38f))) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Switch(checked = rule.enabled, onCheckedChange = { value -> db.setSmsBankRuleEnabled(rule.id, value); onChanged() }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(rule.bankName, color = primaryText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                Text("› مدیریت تنظیمات", color = accent, fontSize = 12.sp, modifier = Modifier.clickable { loadRule(rule) })
+                            }
+                            Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(29.dp))
+                        }
                     }
                 }
-                OutlinedTextField(value = senderKeyword, onValueChange = { senderKeyword = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("شماره یا شناسه فرستنده") }, shape = RoundedCornerShape(15.dp), colors = OutlinedTextFieldDefaults.colors(focusedTextColor = primaryText, unfocusedTextColor = primaryText, focusedContainerColor = field, unfocusedContainerColor = field, focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.35f), cursorColor = accent))
-                Button(onClick = { rule?.let { db.saveSmsBankRule(it.copy(senderKeyword = senderKeyword)); onChanged() } }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black), shape = RoundedCornerShape(15.dp)) {
-                    Text("ذخیره تنظیمات", fontWeight = FontWeight.Bold)
+                OutlinedButton(onClick = { clearForm(); expandedForm = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.5.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)) {
+                    Icon(Icons.Default.Add, null, tint = accent); Spacer(Modifier.width(8.dp)); Text("افزودن بانک جدید", fontWeight = FontWeight.Bold)
                 }
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.42f))) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Article, null, tint = accent, modifier = Modifier.size(27.dp))
-                    Text("قالب پیامک‌ها", color = primaryText, fontWeight = FontWeight.Bold)
-                }
-                OutlinedTextField(value = template, onValueChange = { template = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, shape = RoundedCornerShape(15.dp), colors = OutlinedTextFieldDefaults.colors(focusedTextColor = primaryText, unfocusedTextColor = primaryText, focusedContainerColor = field, unfocusedContainerColor = field, focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.35f), cursorColor = accent))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { showPreview = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) { Text("پیش‌نمایش پیام") }
-                    Button(onClick = { prefs.edit().putString("sms_template", template).apply() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black), shape = RoundedCornerShape(14.dp)) { Text("ذخیره قالب") }
-                }
-            }
-        }
-        OutlinedButton(onClick = { showAdvanced = !showAdvanced }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-            Text(if (showAdvanced) "بستن مدیریت قوانین بانک‌ها" else "مدیریت قوانین و الگوهای بانک‌ها")
-            Spacer(Modifier.width(6.dp))
-            Icon(if (showAdvanced) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-        }
-        if (showAdvanced) SmsBankRulesScreen(db, refresh, activeTheme, onChanged)
-    }
-    if (showPreview) {
-        AlertDialog(onDismissRequest = { showPreview = false }, title = { Text("پیش‌نمایش پیام") }, text = { Text(template) }, confirmButton = { TextButton(onClick = { showPreview = false }) { Text("بستن") } })
     }
 }
 
