@@ -12460,13 +12460,17 @@ private fun ReferenceBudgetScreen(
     val today = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR")).format(Date())
     val monthKey = today.substringBeforeLast("/")
     val expenses = transactions.filter { it.type == "هزینه" && it.date.startsWith(monthKey) }
+    val todayExpenses = transactions.filter { it.type == "هزینه" && it.date == today }.sumOf { it.amount }
     val totalSpent = expenses.sumOf { it.amount }
     val enabledAlertPercentages = remember(db) { db.getBudgetAlerts().filter { it.enabled }.map { it.percentage }.distinct().sorted() }
     val budgetValue = monthlyBudget.toLongOrNull() ?: 0L
-    val progress = if (budgetValue > 0L) (totalSpent.toDouble() / budgetValue.toDouble()).toFloat().coerceIn(0f, 1f) else 0f
-    val reachedAlertPercentage = enabledAlertPercentages.lastOrNull { progress * 100f >= it }
-    val nextAlertPercentage = enabledAlertPercentages.firstOrNull { progress * 100f < it }
-    val remaining = (budgetValue - totalSpent).coerceAtLeast(0L)
+    val dailyValue = dailyLimit.toLongOrNull() ?: db.getDailyLimit()
+    val monthlyProgress = if (budgetValue > 0L) (totalSpent.toDouble() / budgetValue.toDouble()).toFloat().coerceAtLeast(0f) else 0f
+    val dailyProgress = if (dailyValue > 0L) (todayExpenses.toDouble() / dailyValue.toDouble()).toFloat().coerceAtLeast(0f) else 0f
+    val monthlyRemaining = (budgetValue - totalSpent).coerceAtLeast(0L)
+    val dailyRemaining = (dailyValue - todayExpenses).coerceAtLeast(0L)
+    val reachedAlertPercentage = enabledAlertPercentages.lastOrNull { monthlyProgress * 100f >= it }
+    val nextAlertPercentage = enabledAlertPercentages.firstOrNull { monthlyProgress * 100f < it }
     val categories = collapseExpenseCategoryTotals(
         expenses.groupBy { it.category.ifBlank { "سایر" } }
             .mapValues { entry -> entry.value.sumOf { it.amount } }
@@ -12475,43 +12479,113 @@ private fun ReferenceBudgetScreen(
     )
     val text = financeThemeTextPrimary(activeTheme)
     val secondary = financeThemeTextSecondary(activeTheme)
+    val moneyFormat = remember { NumberFormat.getInstance(Locale("fa", "IR")) }
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = text, unfocusedTextColor = text, focusedContainerColor = activeTheme.surface,
         unfocusedContainerColor = activeTheme.surface, focusedBorderColor = activeTheme.primary,
         unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.40f), focusedLabelColor = activeTheme.primary,
         unfocusedLabelColor = secondary, cursorColor = activeTheme.primary
     )
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val warningText = when {
+        budgetValue <= 0L -> "برای نمایش هشدار، بودجه ماهانه را تعیین کن."
+        enabledAlertPercentages.isEmpty() -> "هیچ آستانه هشدار فعالی تنظیم نشده است."
+        reachedAlertPercentage != null -> "به آستانه هشدار ${reachedAlertPercentage}٪ رسیده‌ای."
+        nextAlertPercentage != null -> "هشدار بعدی در ${nextAlertPercentage}٪ مصرف بودجه فعال می‌شود."
+        else -> "مصرف بودجه در محدوده مجاز است."
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         ReferencePageHeader("مدیریت بودجه", Icons.Default.PieChart, activeTheme, onBack)
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.24f))) {
-            Column(
-                Modifier.fillMaxWidth().padding(vertical = 17.dp, horizontal = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+
+        // هشدار در ابتدای صفحه، مطابق طرح مرجع
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = if (activeTheme.id == "light") Color(0xFFFFF3D2) else Color(0xFF302611)),
+            border = BorderStroke(1.dp, Color(0xFFE6B84A).copy(alpha = 0.65f))
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(Modifier.size(158.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = if (progress >= 0.9f) financeThemeExpenseColor(activeTheme) else activeTheme.primary,
-                        trackColor = activeTheme.secondary.copy(alpha = 0.20f), strokeWidth = 13.dp)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text((progress * 100).toInt().toString() + "٪", color = text, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("مصرف‌شده", color = secondary, fontSize = 10.sp)
+                Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFFFFC04D), modifier = Modifier.size(34.dp))
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("هشدار بودجه", color = Color(0xFFFFC04D), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text(warningText, color = text, fontSize = 11.sp)
+                }
+            }
+        }
+
+        // دو کارت سقف روزانه و ماهانه؛ مبالغ از تنظیمات واقعی خوانده می‌شوند
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Card(
+                Modifier.weight(1f).clip(RoundedCornerShape(19.dp)).clickable { dailyExpanded = true },
+                shape = RoundedCornerShape(19.dp),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.32f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Edit, null, tint = activeTheme.primary, modifier = Modifier.size(18.dp))
+                        Text("بودجه روزانه", color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text(if (dailyValue > 0L) moneyFormat.format(dailyValue) else "تعیین نشده", color = text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("تومان", color = secondary, fontSize = 10.sp)
+                }
+            }
+            Card(
+                Modifier.weight(1f).clip(RoundedCornerShape(19.dp)).clickable { showBudgetEditor = true },
+                shape = RoundedCornerShape(19.dp),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.32f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Edit, null, tint = activeTheme.primary, modifier = Modifier.size(18.dp))
+                        Text("بودجه ماهانه", color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text(if (budgetValue > 0L) moneyFormat.format(budgetValue) else "تعیین نشده", color = text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("تومان", color = secondary, fontSize = 10.sp)
+                }
+            }
+        }
+
+        // حلقه مصرف ماهانه با اطلاعات واقعی تراکنش‌ها
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(23.dp),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.22f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(166.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        progress = { monthlyProgress.coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxSize(),
+                        color = if (monthlyProgress >= 0.9f) financeThemeExpenseColor(activeTheme) else activeTheme.primary,
+                        trackColor = activeTheme.secondary.copy(alpha = 0.18f),
+                        strokeWidth = 13.dp
+                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(if (budgetValue > 0L) (monthlyProgress * 100).toInt().toString() + "٪" else "—", color = text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("مصرف‌شده", color = secondary, fontSize = 11.sp)
+                    }
+                }
+                Text("بودجه ماهانه", color = secondary, fontSize = 12.sp)
+                Text(if (budgetValue > 0L) moneyFormat.format(budgetValue) + " تومان" else "هنوز بودجه‌ای تعیین نشده", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(horizontalAlignment = Alignment.Start) {
+                        Text("خرج‌شده", color = secondary, fontSize = 10.sp)
+                        Text(moneyFormat.format(totalSpent), color = financeThemeExpenseColor(activeTheme), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("باقی‌مانده", color = secondary, fontSize = 10.sp)
+                        Text(if (budgetValue > 0L) moneyFormat.format(monthlyRemaining) else "—", color = activeTheme.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
-        Card(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { showBudgetEditor = true },
-            shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.15f))) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Edit, null, tint = activeTheme.primary, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.weight(1f))
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("بودجه ماهانه", color = secondary, fontSize = 12.sp)
-                    Text(if (budgetValue > 0) NumberFormat.getInstance(Locale("fa", "IR")).format(budgetValue) + " تومان" else "برای تعیین بودجه لمس کن", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
+
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(categories.size.toString() + " دسته", color = secondary, fontSize = 11.sp)
             Text("جزئیات مصرف", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -12519,11 +12593,15 @@ private fun ReferenceBudgetScreen(
         if (categories.isEmpty()) {
             EmptyCard("در این ماه هزینه‌ای ثبت نشده است.", activeTheme)
         } else {
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.13f))) {
-                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(21.dp),
+                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     categories.forEachIndexed { index, entry ->
-                        val percent = if (totalSpent > 0) entry.second.toDouble() / totalSpent else 0.0
+                        val percent = if (totalSpent > 0L) entry.second.toDouble() / totalSpent else 0.0
                         val tint = listOf(financeThemeExpenseColor(activeTheme), Color(0xFF20B9D2), Color(0xFFFFC04D), activeTheme.primary, Color(0xFF9A7CE5))[index % 5]
                         val icon = when {
                             entry.first.contains("خوراک") || entry.first.contains("غذا") || entry.first.contains("رستوران") -> Icons.Default.Restaurant
@@ -12538,55 +12616,61 @@ private fun ReferenceBudgetScreen(
                             else -> Icons.Default.MoreHoriz
                         }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Icon(icon, null, tint = tint, modifier = Modifier.size(25.dp))
+                            Text((percent * 100).toInt().toString() + "٪", color = secondary, fontSize = 11.sp, modifier = Modifier.width(32.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(moneyFormat.format(entry.second), color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     Text(entry.first, color = text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(NumberFormat.getInstance(Locale("fa", "IR")).format(entry.second), color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
-                                LinearProgressIndicator(progress = { percent.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp),
-                                    color = tint, trackColor = activeTheme.secondary.copy(alpha = 0.18f))
+                                LinearProgressIndicator(progress = { percent.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = tint, trackColor = activeTheme.secondary.copy(alpha = 0.18f))
                             }
-                            Text((percent * 100).toInt().toString() + "٪", color = secondary, fontSize = 11.sp, modifier = Modifier.width(34.dp))
+                            Icon(icon, null, tint = tint, modifier = Modifier.size(25.dp))
                         }
                     }
                 }
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = if (activeTheme.id == "light") Color(0xFFFFF6E2) else Color(0xFF2D2615)),
-            border = BorderStroke(1.dp, Color(0xFFE6B84A).copy(alpha = 0.50f))) {
-            Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFFFFC04D), modifier = Modifier.size(34.dp))
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("هشدار بودجه", color = Color(0xFFFFC04D), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Text(
-                        when {
-                            budgetValue <= 0L -> "برای نمایش هشدار، بودجه ماهانه را تعیین کن."
-                            enabledAlertPercentages.isEmpty() -> "هیچ آستانه هشدار فعالی تنظیم نشده است."
-                            reachedAlertPercentage != null -> "به آستانه هشدار " + reachedAlertPercentage + "٪ رسیده‌ای."
-                            nextAlertPercentage != null -> "هشدار بعدی در " + nextAlertPercentage + "٪ مصرف بودجه فعال می‌شود."
-                            else -> "مصرف بودجه در محدوده مجاز است."
-                        },
-                        color = text,
-                        fontSize = 11.sp
-                    )
-                }
-            }
-        }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
-            Column(Modifier.fillMaxWidth().clickable { dailyExpanded = !dailyExpanded }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+
+        // سقف روزانه در انتهای صفحه و قابل باز شدن
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.20f))
+        ) {
+            Column(Modifier.fillMaxWidth().clickable { dailyExpanded = !dailyExpanded }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (dailyExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = activeTheme.primary)
-                    Text("سقف هزینه روزانه", color = text, fontWeight = FontWeight.Bold)
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("سقف بودجه روزانه", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(if (dailyValue > 0L) "مصرف امروز: ${moneyFormat.format(todayExpenses)} از ${moneyFormat.format(dailyValue)} تومان" else "برای تعیین سقف روزانه لمس کن", color = secondary, fontSize = 10.sp)
+                    }
+                    Icon(Icons.Default.CalendarMonth, null, tint = activeTheme.primary, modifier = Modifier.size(23.dp))
+                }
+                if (dailyValue > 0L) {
+                    LinearProgressIndicator(progress = { dailyProgress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (dailyProgress >= 0.9f) financeThemeExpenseColor(activeTheme) else activeTheme.primary, trackColor = activeTheme.secondary.copy(alpha = 0.18f))
+                    Text("باقی‌مانده امروز: ${moneyFormat.format(dailyRemaining)} تومان", color = activeTheme.primary, fontSize = 11.sp)
                 }
                 AnimatedVisibility(dailyExpanded) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = dailyLimit, onValueChange = { dailyLimit = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ روزانه به تومان") },
-                            modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors)
-                        Button(onClick = {
-                            val amount = dailyLimit.toLongOrNull()
-                            if (amount == null || amount <= 0L) message = "مبلغ معتبر وارد کن." else { db.setDailyLimit(amount); message = "سقف روزانه ذخیره شد." }
-                        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ذخیره سقف روزانه") }
+                        OutlinedTextField(
+                            value = dailyLimit,
+                            onValueChange = { dailyLimit = toEnglishDigits(it).filter(Char::isDigit) },
+                            label = { Text("مبلغ روزانه به تومان") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = fieldColors
+                        )
+                        Button(
+                            onClick = {
+                                val amount = dailyLimit.toLongOrNull()
+                                if (amount == null || amount <= 0L) message = "مبلغ معتبر وارد کن."
+                                else { db.setDailyLimit(amount); message = "سقف روزانه ذخیره شد." }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))
+                        ) { Text("ذخیره سقف روزانه") }
                         if (message.isNotBlank()) Text(message, color = activeTheme.primary, fontSize = 11.sp)
                     }
                 }
@@ -12594,18 +12678,22 @@ private fun ReferenceBudgetScreen(
         }
     }
     if (showBudgetEditor) {
-        AlertDialog(onDismissRequest = { showBudgetEditor = false },
+        AlertDialog(
+            onDismissRequest = { showBudgetEditor = false },
             title = { Text("تنظیم بودجه ماهانه", color = text) },
             text = { OutlinedTextField(value = monthlyBudget, onValueChange = { monthlyBudget = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, singleLine = true, colors = fieldColors) },
-            confirmButton = { TextButton(onClick = {
-                val value = monthlyBudget.toLongOrNull()
-                if (value != null && value > 0L) {
-                    prefs.edit().putLong("monthly_budget_limit", value).apply()
-                    showBudgetEditor = false
-                }
-            }) { Text("ذخیره", color = activeTheme.primary) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    val value = monthlyBudget.toLongOrNull()
+                    if (value != null && value > 0L) {
+                        prefs.edit().putLong("monthly_budget_limit", value).apply()
+                        showBudgetEditor = false
+                    }
+                }) { Text("ذخیره", color = activeTheme.primary) }
+            },
             dismissButton = { TextButton(onClick = { showBudgetEditor = false }) { Text("انصراف", color = secondary) } },
-            containerColor = activeTheme.surface)
+            containerColor = activeTheme.surface
+        )
     }
 }
 
