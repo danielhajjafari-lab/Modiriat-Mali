@@ -40,9 +40,11 @@ class BankSmsReceiver : BroadcastReceiver() {
             it.messageBody.orEmpty()
         }
 
-        val db = FinanceDb(context)
+        val preferences = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        if (!preferences.getBoolean("sms_detection_enabled", true)) return
 
-val rules = db.getSmsBankRules()
+        val db = FinanceDb(context)
+        val rules = db.getSmsBankRules()
 
 val parsed = BankSmsParser.parse(
     sender = sender,
