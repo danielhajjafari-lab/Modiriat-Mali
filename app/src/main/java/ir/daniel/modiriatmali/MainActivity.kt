@@ -3198,37 +3198,51 @@ ModalNavigationDrawer(
                         "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی" -> "خانه"
                         else -> page
                     }
-                    NavigationBar(
+                    Box(
                         modifier = Modifier
-                            .navigationBarsPadding()
-                            .padding(horizontal = 4.dp)
-                            .height(68.dp),
-                        containerColor = Color.Transparent,
-                        tonalElevation = 0.dp
-                    ) {
-                        val navItems = listOf(
-                            Triple("خانه", Icons.Default.Home, "خانه"),
-                            Triple("تراکنش‌ها", Icons.Default.ReceiptLong, "جستجو و تاریخچه"),
-                            Triple("میانبرها", Icons.Default.GridView, "میانبرها"),
-                            Triple("نمودارها", Icons.Default.PieChart, "گزارش‌ها و PDF"),
-                            Triple("تنظیمات", Icons.Default.Settings, "تنظیمات")
-                        )
-                        navItems.forEach { item ->
-                            NavigationBarItem(
-                                selected = selectedMainPage == item.third,
-                                onClick = { if (page != item.third) navigateTo(item.third) },
-                                icon = { Icon(item.second, contentDescription = item.first) },
-                                label = { Text(item.first, fontSize = 11.sp) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = activeTheme.primary,
-                                    selectedTextColor = activeTheme.primary,
-                                    indicatorColor = activeTheme.primary.copy(alpha = 0.24f),
-                                    unselectedIconColor = financeThemeTextSecondary(activeTheme),
-                                    unselectedTextColor = financeThemeTextSecondary(activeTheme)
+                            .fillMaxWidth()
+                            .background(
+                                Brush.verticalGradient(
+                                    colorStops = arrayOf(
+                                        0.0f to Color.Transparent,
+                                        0.28f to activeTheme.background.copy(alpha = 0.42f),
+                                        1.0f to activeTheme.background
+                                    )
                                 )
+                            ),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        NavigationBar(
+                            modifier = Modifier
+                                .navigationBarsPadding()
+                                .padding(horizontal = 4.dp)
+                                .height(68.dp),
+                            containerColor = Color.Transparent,
+                            tonalElevation = 0.dp
+                        ) {
+                            val navItems = listOf(
+                                Triple("خانه", Icons.Default.Home, "خانه"),
+                                Triple("تراکنش‌ها", Icons.Default.ReceiptLong, "جستجو و تاریخچه"),
+                                Triple("میانبرها", Icons.Default.GridView, "میانبرها"),
+                                Triple("نمودارها", Icons.Default.PieChart, "گزارش‌ها و PDF"),
+                                Triple("تنظیمات", Icons.Default.Settings, "تنظیمات")
                             )
+                            navItems.forEach { item ->
+                                NavigationBarItem(
+                                    selected = selectedMainPage == item.third,
+                                    onClick = { if (page != item.third) navigateTo(item.third) },
+                                    icon = { Icon(item.second, contentDescription = item.first) },
+                                    label = { Text(item.first, fontSize = 11.sp) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = activeTheme.primary,
+                                        selectedTextColor = activeTheme.primary,
+                                        indicatorColor = activeTheme.primary.copy(alpha = 0.24f),
+                                        unselectedIconColor = financeThemeTextSecondary(activeTheme),
+                                        unselectedTextColor = financeThemeTextSecondary(activeTheme)
+                                    )
+                                )
+                            }
                         }
-
                     }
                 }
             }
@@ -3261,6 +3275,21 @@ ModalNavigationDrawer(
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") 16.dp else if (compactHome) 10.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") 12.dp else if (compactHome) 9.dp else 14.dp)
             ) {
+                val pagesNeedingHeader = setOf(
+                    "میانبرها", "دسته‌بندی‌ها", "مرکز اعلان‌ها",
+                    "ثبت درآمد", "ثبت هزینه", "پشتیبان‌گیری"
+                )
+                if (page in pagesNeedingHeader) {
+                    val header = when (page) {
+                        "میانبرها" -> "میانبرها" to Icons.Default.GridView
+                        "دسته‌بندی‌ها" -> "دسته‌بندی‌ها" to Icons.Default.Category
+                        "مرکز اعلان‌ها" -> "مرکز اعلان‌ها" to Icons.Default.Notifications
+                        "ثبت درآمد" -> "ثبت درآمد" to Icons.Default.TrendingUp
+                        "ثبت هزینه" -> "ثبت هزینه" to Icons.Default.ShoppingCart
+                        else -> "پشتیبان‌گیری" to Icons.Default.Backup
+                    }
+                    ReferencePageHeader(header.first, header.second, activeTheme, navigateBack)
+                }
                 if (page == "خانه") {
                     val homeIncomeColor = financeThemeIncomeColor(activeTheme)
                     val homeExpenseColor = financeThemeExpenseColor(activeTheme)
