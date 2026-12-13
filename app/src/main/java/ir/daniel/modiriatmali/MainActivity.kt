@@ -4372,6 +4372,7 @@ private fun TransactionForm(
     cardStylePreference: String = "متوسط",
     onSave: (Long, String, String, String) -> Unit
 ) {
+    val context = LocalContext.current
     val isIncome = page == "ثبت درآمد"
     val accent = if (isIncome) Color(0xFF00DDA5) else Color(0xFFFF4965)
     val dark = activeTheme.id != "light"
