@@ -4283,6 +4283,7 @@ editing?.let { item ->
                         cursorColor = activeTheme.primary
                     )
                 )
+                AmountWordsHint(editAmount)
 
                 OutlinedTextField(
                     shape = RoundedCornerShape(16.dp),
@@ -4485,6 +4486,7 @@ private fun TransactionForm(
                         colors = fieldColors, singleLine = true,
                         textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                     )
+                    AmountWordsHint(amountText)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     quickAmounts.forEach { value ->
@@ -7127,6 +7129,7 @@ private fun SettingsScreen(
                                     unfocusedLabelColor = subText
                                 )
                             )
+                            AmountWordsHint(thresholdTexts[index])
                             Text("ارتفاع کندل: ${candleHeights[index].toInt()} از ۴۸", color = subText, fontSize = 12.sp)
                             Slider(
                                 value = candleHeights[index],
@@ -8216,6 +8219,7 @@ colors = FilterChipDefaults.filterChipColors(
                     singleLine = true,
                     colors = fieldColors
                 )
+                AmountWordsHint(amount)
 
                 OutlinedTextField(
                     value = note,
@@ -8646,6 +8650,7 @@ private fun BankManagementScreen(
                     singleLine = true,
                     colors = fieldColors
                 )
+                AmountWordsHint(balance)
 
                 Button(
                     shape = financeThemeShape(activeTheme, 16),
@@ -8848,6 +8853,7 @@ colors = FilterChipDefaults.filterChipColors(
                         singleLine = true,
                         colors = fieldColors
                     )
+                    AmountWordsHint(balanceInputs[bank.id] ?: bank.balance.toString())
 
                     OutlinedTextField(
                     shape = financeThemeShape(activeTheme, 16),
@@ -8862,6 +8868,7 @@ colors = FilterChipDefaults.filterChipColors(
                         singleLine = true,
                         colors = fieldColors
                     )
+                    AmountWordsHint(actualBalanceInputs[bank.id] ?: "")
 
                     val actualBalance = actualBalanceInputs[bank.id]?.toLongOrNull()
                     if (actualBalance != null) {
@@ -9033,6 +9040,7 @@ private fun SavingsScreen(
                     singleLine = true,
                     colors = fieldColors
                 )
+                AmountWordsHint(target)
 
                 Button(
                     shape = financeThemeShape(activeTheme, 16),
@@ -9231,6 +9239,7 @@ colors = FilterChipDefaults.filterChipColors(
                         singleLine = true,
                         colors = fieldColors
                     )
+                    AmountWordsHint(if (editingId == goal.id) savedAmount else "")
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -12785,6 +12794,7 @@ private fun ReferenceBudgetScreen(
                     singleLine = true,
                     colors = fieldColors
                 )
+                AmountWordsHint(dailyLimit)
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -12805,7 +12815,8 @@ private fun ReferenceBudgetScreen(
         AlertDialog(
             onDismissRequest = { showBudgetEditor = false },
             title = { Text("تنظیم بودجه ماهانه", color = text) },
-            text = { OutlinedTextField(value = monthlyBudget, onValueChange = { monthlyBudget = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, singleLine = true, colors = fieldColors) },
+            text = { OutlinedTextField(value = monthlyBudget, onValueChange = { monthlyBudget = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, singleLine = true, colors = fieldColors)
+            AmountWordsHint(monthlyBudget) },
             confirmButton = {
                 TextButton(onClick = {
                     val value = monthlyBudget.toLongOrNull()
@@ -12911,6 +12922,7 @@ private fun ReferenceSavingsScreen(
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("نام هدف") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(14.dp))
                     OutlinedTextField(value = target, onValueChange = { target = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ هدف به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(14.dp))
+                    AmountWordsHint(target)
                     Button(onClick = {
                         val amount = target.toLongOrNull()
                         if (title.isBlank() || amount == null || amount <= 0L) message = "نام و مبلغ معتبر وارد کن."
@@ -12985,6 +12997,7 @@ private fun ReferenceSavingsScreen(
                         }
                         if (isEditing) {
                             OutlinedTextField(value = savedAmount, onValueChange = { savedAmount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ پس‌انداز فعلی") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                            AmountWordsHint(savedAmount)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = {
                                     val amount = savedAmount.toLongOrNull()
@@ -13018,6 +13031,7 @@ private fun ReferenceSavingsScreen(
                                     label = { Text("مبلغی که به پس‌انداز اضافه می‌کنی (تومان)") },
                                     modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors
                                 )
+                                AmountWordsHint(depositAmount)
                                 Button(
                                     onClick = {
                                         val amount = depositAmount.toLongOrNull()
@@ -13149,6 +13163,7 @@ private fun ReferenceDebtScreen(
                     }
                     OutlinedTextField(value = person, onValueChange = { person = it }, label = { Text("نام شخص") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
                     OutlinedTextField(value = amount, onValueChange = { amount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                    AmountWordsHint(amount)
                     OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("توضیحات (اختیاری)") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors)
                     Button(onClick = {
                         val value = amount.toLongOrNull()
@@ -13258,8 +13273,10 @@ private fun ReferenceBankManagementScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(value = editedBalances[bank.id] ?: bank.balance.toString(), onValueChange = { editedBalances = editedBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
                                 label = { Text("موجودی ثبت‌شده") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                            AmountWordsHint(editedBalances[bank.id] ?: bank.balance.toString())
                             OutlinedTextField(value = actualBalances[bank.id] ?: "", onValueChange = { actualBalances = actualBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
                                 label = { Text("موجودی واقعی (اختیاری)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                            AmountWordsHint(actualBalances[bank.id] ?: "")
                             val actual = actualBalances[bank.id]?.toLongOrNull()
                             if (actual != null) {
                                 val difference = actual - bank.balance
@@ -13291,6 +13308,7 @@ private fun ReferenceBankManagementScreen(
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("نام بانک یا حساب") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
                     OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("شماره حساب یا کارت (اختیاری)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
                     OutlinedTextField(value = initialBalance, onValueChange = { initialBalance = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("موجودی اولیه به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                    AmountWordsHint(initialBalance)
                     Button(onClick = {
                         val value = initialBalance.toLongOrNull() ?: 0L
                         if (name.isBlank()) message = "نام حساب را وارد کن."
