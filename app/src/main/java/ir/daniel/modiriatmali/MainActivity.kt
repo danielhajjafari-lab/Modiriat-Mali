@@ -3223,12 +3223,51 @@ ModalNavigationDrawer(
                             Text("همیشه یک قدم جلوتر", color = homeSecondaryText, fontSize = 9.sp)
                         }
                         Box {
-                            IconButton(onClick = { navigateTo("مرکز اعلان‌ها") }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) {
-                                Icon(Icons.Default.Notifications, contentDescription = "اعلان‌ها", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(26.dp))
+                            IconButton(onClick = { navigateTo("تنظیمات") }, modifier = Modifier.size(46.dp).background(activeTheme.primary.copy(alpha = 0.16f), CircleShape)) {
+                                Icon(Icons.Default.Settings, contentDescription = "تنظیمات", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(26.dp))
                             }
                             if (unreadNotificationCount > 0) {
                                 Box(Modifier.align(Alignment.TopEnd).size(19.dp).clip(CircleShape).background(Color(0xFFFF4774)), contentAlignment = Alignment.Center) {
                                     Text(unreadNotificationCount.coerceAtMost(9).toString(), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp)
+                            .shadow(if (isLightHome) 2.dp else 5.dp, RoundedCornerShape(24.dp)),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFE7FBF3) else Color(0xFF08291D)),
+                        border = BorderStroke(1.dp, if (isLightHome) Color(0xFFBDEED8) else Color(0xFF087A54))
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth().background(
+                                Brush.linearGradient(
+                                    if (isLightHome) listOf(Color(0xFFE5FFF3), Color(0xFFD4F7E8))
+                                    else listOf(Color(0xFF0B3928), Color(0xFF03150E))
+                                )
+                            ).padding(horizontal = 10.dp, vertical = 7.dp)
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_support_mascot),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(104.dp),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                                )
+                                Column(
+                                    Modifier.weight(1f),
+                                    horizontalAlignment = Alignment.End,
+                                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Text("مدیریت مالی هوشمند", color = homePrimaryText, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("همیشه در کنار نظم مالی تو", color = homeSecondaryText, fontSize = 11.sp)
+                                    Text("❤️ کنترل بهتر، آینده روشن‌تر", color = Color(0xFF00DDA5), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
