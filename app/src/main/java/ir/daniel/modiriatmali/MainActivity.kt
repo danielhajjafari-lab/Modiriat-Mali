@@ -693,6 +693,7 @@ private fun createBanksTable(db: SQLiteDatabase) {
     }
         fun getBudgetAlerts(): List<BudgetAlert> {
         val result = mutableListOf<BudgetAlert>()
+        writableDatabase.delete("budget_alerts", "percentage = ?", arrayOf("75"))
 
         readableDatabase.rawQuery(
             "SELECT id, percentage, enabled, alert_type, sound_uri, duration_seconds, vibration FROM budget_alerts ORDER BY percentage ASC, id ASC",
@@ -4121,11 +4122,11 @@ else -> EmptyCard(
                         .background(
                             Brush.verticalGradient(
                                 colorStops = arrayOf(
-                                    0.0f to Color.Transparent,
-                                    0.20f to activeTheme.background.copy(alpha = 0.12f),
+                                    0.0f to activeTheme.background.copy(alpha = 0.96f),
+                                    0.20f to activeTheme.background.copy(alpha = 0.72f),
                                     0.46f to activeTheme.background.copy(alpha = 0.38f),
-                                    0.74f to activeTheme.background.copy(alpha = 0.72f),
-                                    1.0f to activeTheme.background.copy(alpha = 0.96f)
+                                    0.74f to activeTheme.background.copy(alpha = 0.12f),
+                                    1.0f to Color.Transparent
                                 )
                             )
                         )
