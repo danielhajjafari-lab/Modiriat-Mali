@@ -7906,6 +7906,31 @@ private fun FinanceCalculator(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
+                            Row(
+                                Modifier.fillMaxSize().clickable {
+                                    historyStage = when (historyStage) {
+                                        CalculatorPanelMotion.CLOSED -> CalculatorPanelMotion.PREVIEW
+                                        CalculatorPanelMotion.PREVIEW -> CalculatorPanelMotion.FULL
+                                        else -> CalculatorPanelMotion.CLOSED
+                                    }
+                                },
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    if (historyStage == CalculatorPanelMotion.CLOSED) Icons.Default.History else Icons.Default.ExpandMore,
+                                    contentDescription = "حافظه محاسبات",
+                                    tint = accentGreen,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(7.dp))
+                                Text(
+                                    if (historyStage == CalculatorPanelMotion.CLOSED) "نمایش حافظه محاسبات" else "بستن حافظه",
+                                    color = accentGreen,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
