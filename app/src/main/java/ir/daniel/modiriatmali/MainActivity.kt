@@ -3407,7 +3407,9 @@ ModalNavigationDrawer(
             }
             Column(Modifier
     .fillMaxSize()
-    // Let page content draw underneath the transparent system status bar.
+    // Move page content slightly below the top edge and resize the scroll viewport for the keyboard.
+    .imePadding()
+    .padding(top = 8.dp)
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند") Modifier
@@ -4293,25 +4295,7 @@ else -> EmptyCard(
                 }
             }
 
-                // Shared top and bottom glass-fade edges for every app page.
-                // The overlays are visual only and do not intercept touch events.
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(108.dp)
-                        .align(Alignment.TopCenter)
-                        .background(
-                            Brush.verticalGradient(
-                                colorStops = arrayOf(
-                                    0.0f to Color.Transparent,
-                                    0.20f to activeTheme.background.copy(alpha = 0.12f),
-                                    0.46f to activeTheme.background.copy(alpha = 0.38f),
-                                    0.74f to activeTheme.background.copy(alpha = 0.72f),
-                                    1.0f to activeTheme.background.copy(alpha = 0.96f)
-                                )
-                            )
-                        )
-                )
+                // Keep the status bar fully clear: no translucent overlay over page content.
                 if (page in mainNavigationPages) {
                     val selectedMainPage = when (page) {
                         "بودجه‌بندی" -> "خانه"
