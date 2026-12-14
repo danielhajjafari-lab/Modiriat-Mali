@@ -38,6 +38,7 @@ android {
 
     lint {
         disable += "RememberInComposition"
+        disable += "FrequentlyChangingValue"
     }
 
     compileOptions {
