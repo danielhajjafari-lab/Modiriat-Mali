@@ -40,6 +40,7 @@ android {
         disable += "RememberInComposition"
         disable += "FrequentlyChangingValue"
         disable += "NullSafeMutableLiveData"
+        disable += "AutoboxingStateCreation"
     }
 
     compileOptions {
