@@ -12941,225 +12941,358 @@ private fun ReferenceSavingsScreen(
     onBack: () -> Unit,
     onChanged: () -> Unit
 ) {
+    val context = LocalContext.current
     val goals = remember(refresh) { db.getSavingsGoals() }
-    val savingsHistory = remember(refresh) { db.getSavingsHistoryLast7Days() }
+    val savingsHistory = remember(refresh) { db.getSavingsHistoryLast5Months() }
     val totalTarget = goals.sumOf { it.target }
     val totalSaved = goals.sumOf { it.saved }
     val totalRemaining = (totalTarget - totalSaved).coerceAtLeast(0L)
     val progress = if (totalTarget > 0L) (totalSaved.toDouble() / totalTarget.toDouble()).toFloat().coerceIn(0f, 1f) else 0f
+    val firstDeadline = goals.map { it.deadline }.filter { it.isNotBlank() }.minOrNull().orEmpty()
+    val shownDeadline = if (firstDeadline.isNotBlank()) {
+        formatDisplayDate("$firstDeadline 00:00", LocalDateFormat.current).substringBefore(" ")
+    } else {
+        "تاریخ هدف مشخص نشده"
+    }
+
     var showAddForm by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var target by remember { mutableStateOf("") }
+    var newDeadline by remember { mutableStateOf("") }
     var editingId by remember { mutableStateOf<Long?>(null) }
     var savedAmount by remember { mutableStateOf("") }
     var depositGoalId by remember { mutableStateOf<Long?>(null) }
     var depositAmount by remember { mutableStateOf("") }
+    var expandedGoalId by remember { mutableStateOf<Long?>(null) }
     var message by remember { mutableStateOf("") }
-    val text = financeThemeTextPrimary(activeTheme)
-    val secondary = financeThemeTextSecondary(activeTheme)
+
     val neon = Color(0xFF00DDB0)
-    val darkMode = activeTheme.id != "light"
-    val panel = if (darkMode) Color(0xFF06251D) else Color(0xFFE9F8F2)
-    val panelDeep = if (darkMode) Color(0xFF031A14) else Color(0xFFDDF3E9)
-    val outline = neon.copy(alpha = if (darkMode) 0.72f else 0.42f)
+    val secondary = Color(0xFFB7CCC5)
+    val text = Color(0xFFF4FFFB)
+    val panel = Color(0xFF00271E)
+    val panelDeep = Color(0xFF001B14)
+    val outline = Color(0xFF00B991)
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = text, unfocusedTextColor = text,
-        focusedContainerColor = activeTheme.surface, unfocusedContainerColor = activeTheme.surface,
-        focusedBorderColor = neon, unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.4f),
-        focusedLabelColor = neon, unfocusedLabelColor = secondary, cursorColor = neon
+        focusedTextColor = text,
+        unfocusedTextColor = text,
+        focusedContainerColor = panelDeep,
+        unfocusedContainerColor = panelDeep,
+        focusedBorderColor = neon,
+        unfocusedBorderColor = outline.copy(alpha = 0.55f),
+        focusedLabelColor = neon,
+        unfocusedLabelColor = secondary,
+        cursorColor = neon
     )
     val fmt: (Long) -> String = { NumberFormat.getInstance(Locale("fa", "IR")).format(it) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "بازگشت", tint = neon, modifier = Modifier.size(27.dp)) }
-            Spacer(Modifier.weight(1f))
-            Text("پس‌انداز", color = text, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
-            Spacer(Modifier.weight(1f))
-            Icon(Icons.Default.AccountBalanceWallet, null, tint = neon, modifier = Modifier.size(29.dp))
+
+    fun showDeadlinePicker(current: String, onSelected: (String) -> Unit) {
+        val cal = Calendar.getInstance()
+        if (current.isNotBlank()) {
+            runCatching {
+                val parsed = SimpleDateFormat("yyyy/MM/dd", Locale.US).parse(current)
+                if (parsed != null) cal.time = parsed
+            }
         }
+        android.app.DatePickerDialog(
+            context,
+            { _, year, month, day ->
+                onSelected(String.format(Locale.US, "%04d/%02d/%02d", year, month + 1, day))
+            },
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH),
+            cal.get(Calendar.DAY_OF_MONTH)
+        ).show()
+    }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت", tint = neon, modifier = Modifier.size(27.dp))
+                }
+                Spacer(Modifier.weight(1f))
+                Text("پس‌انداز", color = text, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = neon, modifier = Modifier.size(29.dp))
+            }
+        }
+
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth().height(116.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(0.94f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.radialGradient(colors = listOf(neon.copy(alpha = 0.18f), Color.Transparent), radius = 210f)
+                        )
+                    )
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_support_mascot),
+                        contentDescription = "ربات راهنمای پس‌انداز",
+                        modifier = Modifier.fillMaxSize().padding(1.dp),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                    )
+                    Text("🐷", modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 5.dp), fontSize = 22.sp)
+                    Text("🪙", modifier = Modifier.align(Alignment.TopEnd).padding(end = 19.dp, top = 7.dp), fontSize = 15.sp)
+                }
+                Card(
+                    Modifier.weight(1.06f).height(78.dp),
+                    shape = RoundedCornerShape(23.dp),
+                    colors = CardDefaults.cardColors(containerColor = panelDeep.copy(alpha = 0.96f)),
+                    border = BorderStroke(1.3.dp, neon.copy(alpha = 0.72f))
+                ) {
+                    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Text("آینده مالی خود را بسازید", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(5.dp))
+                        Text("با پس‌اندازهای هوشمند", color = neon, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+
         Card(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
             shape = RoundedCornerShape(25.dp),
-            colors = CardDefaults.cardColors(containerColor = panelDeep),
-            border = BorderStroke(1.5.dp, outline)
+            colors = CardDefaults.cardColors(containerColor = panel),
+            border = BorderStroke(1.4.dp, outline)
         ) {
-            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(0.9f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("🤖", fontSize = 48.sp)
-                    Text("🐷", fontSize = 26.sp)
-                }
-                Column(Modifier.weight(1.5f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("آینده مالی خود را بسازید", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text("با پس‌اندازهای هوشمند", color = neon, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text("قدم‌های کوچک، هدف‌های بزرگ", color = secondary, fontSize = 10.sp)
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(Modifier.fillMaxWidth().height(126.dp).padding(horizontal = 13.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(114.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = neon, trackColor = neon.copy(alpha = 0.17f), strokeWidth = 8.dp)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("\${(progress * 100).toInt()}٪", color = text, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("پیشرفت", color = secondary, fontSize = 10.sp)
+                        }
+                    }
+                    Box(Modifier.width(1.dp).height(91.dp).background(neon.copy(alpha = 0.30f)))
+                    Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.Center) {
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("هدف پس‌انداز", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Default.TrackChanges, null, tint = neon, modifier = Modifier.size(23.dp))
+                            }
+                            Text(fmt(totalTarget) + " تومان", color = neon, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                            Spacer(Modifier.height(7.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("تا پایان: $shownDeadline", color = secondary, fontSize = 9.sp, maxLines = 1)
+                                Icon(Icons.Default.CalendarMonth, null, tint = neon, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                    }
                 }
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = panel),
-            border = BorderStroke(1.5.dp, outline)) {
-            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(116.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = neon,
-                        trackColor = neon.copy(alpha = 0.13f), strokeWidth = 10.dp)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${(progress * 100).toInt()}٪", color = text, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("پیشرفت", color = secondary, fontSize = 11.sp)
+
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Card(Modifier.weight(1f).height(78.dp), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.3.dp, outline)) {
+                    Row(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🪙", fontSize = 34.sp)
+                        Spacer(Modifier.width(7.dp))
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("مبلغ پس‌انداز شده", color = text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(fmt(totalSaved), color = neon, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                            Text("تومان", color = secondary, fontSize = 9.sp)
+                        }
                     }
                 }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("هدف پس‌انداز", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        Icon(Icons.Default.TrackChanges, null, tint = neon)
-                    }
-                    Text(fmt(totalTarget) + " تومان", color = neon, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("پس‌اندازشده: ${fmt(totalSaved)} تومان", color = text, fontSize = 11.sp)
-                    Text("مانده تا هدف: ${fmt(totalRemaining)} تومان", color = secondary, fontSize = 10.sp)
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            listOf(
-                Triple("مبلغ پس‌انداز شده", totalSaved, "💰"),
-                Triple("مانده قابل برداشت", totalRemaining, "👛")
-            ).forEach { item ->
-                Card(Modifier.weight(1f), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = panel),
-                    border = BorderStroke(1.2.dp, outline)) {
-                    Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(item.third, fontSize = 28.sp)
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(item.first, color = text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                            Text(fmt(item.second), color = neon, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Card(Modifier.weight(1f).height(78.dp), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.3.dp, outline)) {
+                    Row(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.AccountBalanceWallet, null, tint = neon, modifier = Modifier.size(38.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("مانده قابل برداشت", color = text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(fmt(totalSaved), color = neon, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                             Text("تومان", color = secondary, fontSize = 9.sp)
                         }
                     }
                 }
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = panel),
-            border = BorderStroke(1.2.dp, outline)) {
-            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                    Text("روند پس‌انداز", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(7.dp))
-                    Icon(Icons.Default.BarChart, null, tint = neon)
+
+        Card(
+            Modifier.fillMaxWidth().height(169.dp),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = panel),
+            border = BorderStroke(1.3.dp, outline)
+        ) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("روند پس‌انداز", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Default.BarChart, null, tint = neon, modifier = Modifier.size(22.dp))
+                    }
                 }
-                if (savingsHistory.isEmpty()) {
-                    Text("پس از ثبت تغییر در مبلغ پس‌انداز، روند اینجا نمایش داده می‌شود.", color = secondary, fontSize = 11.sp)
-                } else {
-                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(128.dp)) {
-                        val values = savingsHistory.map { it.totalSaved.toDouble() }
-                        val minimum = minOf(0.0, values.minOrNull() ?: 0.0)
-                        val maximum = (values.maxOrNull() ?: 1.0).coerceAtLeast(1.0)
-                        val range = (maximum - minimum).coerceAtLeast(1.0)
-                        val left = 8.dp.toPx()
-                        val right = size.width - 8.dp.toPx()
-                        val top = 8.dp.toPx()
-                        val bottom = size.height - 8.dp.toPx()
-                        for (i in 0..3) {
-                            val gy = top + (bottom - top) * i / 3f
-                            drawLine(neon.copy(alpha = 0.12f), androidx.compose.ui.geometry.Offset(left, gy),
-                                androidx.compose.ui.geometry.Offset(right, gy), 1.dp.toPx())
+                val chartValues = savingsHistory.map { it.totalSaved.toFloat() }
+                val maxValue = chartValues.maxOrNull() ?: 0f
+                val axisMax = maxOf(50_000_000f, kotlin.math.ceil(maxValue / 10_000_000f) * 10_000_000f)
+                val axisLabels = listOf(axisMax, axisMax * 0.6f, axisMax * 0.4f, axisMax * 0.2f, 0f)
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Column(Modifier.width(30.dp).fillMaxHeight().padding(vertical = 1.dp), verticalArrangement = Arrangement.SpaceBetween, horizontalAlignment = Alignment.Start) {
+                            axisLabels.forEach { axis ->
+                                val label = if (axis == 0f) "۰" else NumberFormat.getNumberInstance(Locale("fa", "IR")).format((axis / 1_000_000f).toInt()) + "M"
+                                Text(label, color = secondary, fontSize = 8.sp, maxLines = 1)
+                            }
                         }
-                        var previous: androidx.compose.ui.geometry.Offset? = null
-                        values.forEachIndexed { index, value ->
-                            val x = if (values.size == 1) (left + right) / 2f else left + (right - left) * index / (values.size - 1).toFloat()
-                            val y = bottom - (((value - minimum) / range).toFloat() * (bottom - top))
-                            val point = androidx.compose.ui.geometry.Offset(x, y)
-                            previous?.let { drawLine(neon, it, point, 3.dp.toPx()) }
-                            drawCircle(neon.copy(alpha = 0.22f), 7.dp.toPx(), point)
-                            drawCircle(neon, 3.5.dp.toPx(), point)
-                            previous = point
+                        androidx.compose.foundation.Canvas(Modifier.weight(1f).fillMaxHeight()) {
+                            val left = 2.dp.toPx()
+                            val right = size.width - 3.dp.toPx()
+                            val top = 4.dp.toPx()
+                            val bottom = size.height - 4.dp.toPx()
+                            for (i in 0..4) {
+                                val y = top + (bottom - top) * i / 4f
+                                drawLine(neon.copy(alpha = 0.17f), androidx.compose.ui.geometry.Offset(left, y), androidx.compose.ui.geometry.Offset(right, y), 1.dp.toPx())
+                            }
+                            val points = chartValues.mapIndexed { index, value ->
+                                val x = if (chartValues.size <= 1) (left + right) / 2f else left + (right - left) * index / (chartValues.size - 1).toFloat()
+                                val y = bottom - (value / axisMax).coerceIn(0f, 1f) * (bottom - top)
+                                androidx.compose.ui.geometry.Offset(x, y)
+                            }
+                            for (i in 0 until points.lastIndex) {
+                                drawLine(neon, points[i], points[i + 1], 2.7.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                            }
+                            points.forEach { point ->
+                                drawCircle(neon.copy(alpha = 0.24f), 7.dp.toPx(), point)
+                                drawCircle(neon, 3.2.dp.toPx(), point)
+                                drawCircle(Color.White.copy(alpha = 0.92f), 1.3.dp.toPx(), point)
+                            }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        savingsHistory.forEach { Text(it.label, color = secondary, fontSize = 9.sp) }
+                    Row(Modifier.fillMaxWidth().padding(start = 34.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        savingsHistory.forEach { point -> Text(point.label, color = secondary, fontSize = 8.sp, maxLines = 1) }
                     }
                 }
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = panel),
-            border = BorderStroke(1.2.dp, outline)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = { showAddForm = !showAddForm }, border = BorderStroke(1.dp, neon),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = neon), shape = RoundedCornerShape(30.dp)) {
-                    Text(if (showAddForm) "بستن" else "افزودن هدف  +", fontWeight = FontWeight.Bold)
+
+        Card(Modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.3.dp, outline)) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = { showAddForm = !showAddForm }, shape = RoundedCornerShape(30.dp), border = BorderStroke(1.2.dp, neon), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 3.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = neon)) {
+                        Text(if (showAddForm) "بستن" else "افزودن هدف  +", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text("اهداف پس‌انداز من", color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(6.dp))
+                    Icon(Icons.Default.TrackChanges, null, tint = neon, modifier = Modifier.size(23.dp))
                 }
-                Spacer(Modifier.weight(1f))
-                Text("هدف‌های پس‌انداز من", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(6.dp))
-                Icon(Icons.Default.TrackChanges, null, tint = neon)
             }
         }
+
         AnimatedVisibility(showAddForm) {
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
-                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("نام هدف") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
-                    OutlinedTextField(value = target, onValueChange = { target = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ هدف به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = panel)) {
+                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("نام هدف") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(13.dp))
+                    OutlinedTextField(value = target, onValueChange = { target = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ هدف به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(13.dp))
                     AmountWordsHint(target)
+                    Surface(Modifier.fillMaxWidth().clickable { showDeadlinePicker(newDeadline) { newDeadline = it } }, shape = RoundedCornerShape(13.dp), color = panelDeep, border = BorderStroke(1.dp, outline.copy(alpha = 0.6f))) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.CalendarMonth, null, tint = neon)
+                            Spacer(Modifier.width(8.dp))
+                            Text(if (newDeadline.isBlank()) "انتخاب تاریخ پایان هدف (اختیاری)" else "تاریخ پایان: " + formatDisplayDate("$newDeadline 00:00", LocalDateFormat.current).substringBefore(" "), color = text, fontSize = 12.sp)
+                        }
+                    }
                     Button(onClick = {
                         val amount = target.toLongOrNull()
                         if (title.isBlank() || amount == null || amount <= 0L) message = "نام و مبلغ معتبر وارد کن."
-                        else if (db.addSavingsGoal(title.trim(), amount)) { title = ""; target = ""; message = "هدف اضافه شد."; showAddForm = false; onChanged() }
-                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = neon, contentColor = Color(0xFF00251B))) { Text("ثبت هدف جدید") }
+                        else if (db.addSavingsGoal(title.trim(), amount, newDeadline)) {
+                            title = ""
+                            target = ""
+                            newDeadline = ""
+                            message = "هدف پس‌انداز اضافه شد."
+                            showAddForm = false
+                            onChanged()
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = neon, contentColor = Color(0xFF00271E))) {
+                        Text("ثبت هدف جدید", fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
+
         if (goals.isEmpty()) {
-            EmptyCard("هنوز هدفی ثبت نشده است؛ اولین هدف را اضافه کن.", activeTheme)
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, outline)) {
+                Text("هنوز هدفی ثبت نشده است؛ اولین هدف را اضافه کن.", color = secondary, modifier = Modifier.padding(16.dp), fontSize = 12.sp)
+            }
         } else {
             goals.forEach { goal ->
                 val goalProgress = (goal.saved.toDouble() / goal.target.toDouble()).toFloat().coerceIn(0f, 1f)
                 val isEditing = editingId == goal.id
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = panel),
-                    border = BorderStroke(1.2.dp, outline)) {
-                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("${(goalProgress * 100).toInt()}٪", color = neon, fontWeight = FontWeight.ExtraBold)
-                            Text(goal.title, color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        LinearProgressIndicator(progress = { goalProgress }, modifier = Modifier.fillMaxWidth().height(8.dp),
-                            color = neon, trackColor = neon.copy(alpha = 0.16f))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("${fmt(goal.saved)} / ${fmt(goal.target)} تومان", color = secondary, fontSize = 10.sp)
-                            Text("هدف: ${fmt(goal.target)}", color = secondary, fontSize = 10.sp)
-                        }
-                        if (isEditing) {
-                            OutlinedTextField(value = savedAmount, onValueChange = { savedAmount = toEnglishDigits(it).filter(Char::isDigit) },
-                                label = { Text("مبلغ پس‌انداز فعلی") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
-                            AmountWordsHint(savedAmount)
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = {
-                                    val amount = savedAmount.toLongOrNull()
-                                    if (amount != null && amount >= 0L && db.updateSavingsAmount(goal.id, amount)) { editingId = null; savedAmount = ""; onChanged() }
-                                    else message = "مبلغ معتبر وارد کن."
-                                }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = neon, contentColor = Color(0xFF00251B))) { Text("ذخیره") }
-                                TextButton(onClick = { editingId = null; savedAmount = "" }, modifier = Modifier.weight(1f)) { Text("انصراف", color = secondary) }
-                                IconButton(onClick = { if (db.deleteSavingsGoal(goal.id)) { editingId = null; savedAmount = ""; onChanged() } }) {
-                                    Icon(Icons.Default.DeleteOutline, null, tint = financeThemeExpenseColor(activeTheme))
+                val isExpanded = expandedGoalId == goal.id || isEditing || depositGoalId == goal.id
+                val goalEmoji = when {
+                    goal.title.contains("سفر") || goal.title.contains("مسافرت") -> "✈️"
+                    goal.title.contains("خانه") || goal.title.contains("مسکن") -> "🏠"
+                    goal.title.contains("خودرو") || goal.title.contains("ماشین") -> "🚗"
+                    goal.title.contains("موبایل") || goal.title.contains("گوشی") -> "📱"
+                    goal.title.contains("کامپیوتر") || goal.title.contains("لپ‌تاپ") -> "💻"
+                    else -> "🎯"
+                }
+                Card(Modifier.fillMaxWidth().clickable { expandedGoalId = if (expandedGoalId == goal.id) null else goal.id }, shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.3.dp, outline)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(Icons.Default.ChevronLeft, null, tint = neon, modifier = Modifier.size(22.dp))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("\${(goalProgress * 100).toInt()}٪", color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                    LinearProgressIndicator(progress = { goalProgress }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(20.dp)), color = neon, trackColor = neon.copy(alpha = 0.16f))
+                                    Text("\${fmt(goal.saved)} / \${fmt(goal.target)}", color = secondary, fontSize = 8.sp, textAlign = TextAlign.Center, maxLines = 1)
                                 }
+                                Column(Modifier.weight(1.15f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(goal.title, color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    Text("هدف: \${fmt(goal.target)} تومان", color = secondary, fontSize = 8.sp, maxLines = 1)
+                                }
+                                Text(goalEmoji, fontSize = 27.sp)
                             }
-                        } else {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("مانده: ${fmt((goal.target - goal.saved).coerceAtLeast(0L))}", color = secondary, fontSize = 10.sp)
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    TextButton(onClick = { depositGoalId = if (depositGoalId == goal.id) null else goal.id; depositAmount = "" }) {
-                                        Text(if (depositGoalId == goal.id) "بستن" else "ثبت مبلغ", color = neon)
+                        }
+                        if (isExpanded) {
+                            Divider(color = neon.copy(alpha = 0.20f))
+                            if (isEditing) {
+                                OutlinedTextField(value = savedAmount, onValueChange = { savedAmount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ پس‌انداز فعلی") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                                AmountWordsHint(savedAmount)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Button(onClick = {
+                                        val amount = savedAmount.toLongOrNull()
+                                        if (amount != null && amount >= 0L && db.updateSavingsAmount(goal.id, amount)) {
+                                            editingId = null
+                                            savedAmount = ""
+                                            expandedGoalId = null
+                                            onChanged()
+                                        } else message = "مبلغ معتبر وارد کن."
+                                    }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = neon, contentColor = Color(0xFF00271E))) { Text("ذخیره") }
+                                    TextButton(onClick = { editingId = null; savedAmount = "" }) { Text("انصراف", color = secondary) }
+                                    IconButton(onClick = {
+                                        if (db.deleteSavingsGoal(goal.id)) {
+                                            editingId = null
+                                            expandedGoalId = null
+                                            savedAmount = ""
+                                            onChanged()
+                                        }
+                                    }) { Icon(Icons.Default.DeleteOutline, null, tint = Color(0xFFFF718A)) }
+                                }
+                            } else {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    OutlinedButton(onClick = { depositGoalId = if (depositGoalId == goal.id) null else goal.id; depositAmount = "" }, modifier = Modifier.weight(1f), border = BorderStroke(1.dp, neon), colors = ButtonDefaults.outlinedButtonColors(contentColor = neon)) {
+                                        Text("ثبت مبلغ", fontSize = 11.sp)
                                     }
-                                    TextButton(onClick = { editingId = goal.id; savedAmount = goal.saved.toString(); depositGoalId = null }) { Text("ویرایش", color = neon) }
+                                    TextButton(onClick = { editingId = goal.id; savedAmount = goal.saved.toString(); depositGoalId = null }) { Text("ویرایش مبلغ", color = neon, fontSize = 11.sp) }
                                 }
-                            }
-                            if (depositGoalId == goal.id) {
-                                OutlinedTextField(value = depositAmount, onValueChange = { depositAmount = toEnglishDigits(it).filter(Char::isDigit) },
-                                    label = { Text("مبلغ واریزی جدید (تومان)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
-                                AmountWordsHint(depositAmount)
-                                Button(onClick = {
-                                    val amount = depositAmount.toLongOrNull()
-                                    if (amount == null || amount <= 0L || amount > Long.MAX_VALUE - goal.saved) message = "مبلغ معتبر وارد کن."
-                                    else if (db.updateSavingsAmount(goal.id, goal.saved + amount)) {
-                                        depositGoalId = null; depositAmount = ""; message = "مبلغ با موفقیت به پس‌انداز اضافه شد."; onChanged()
-                                    } else message = "ثبت مبلغ انجام نشد."
-                                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = neon, contentColor = Color(0xFF00251B))) {
-                                    Text("ثبت و افزودن به پس‌انداز")
+                                if (depositGoalId == goal.id) {
+                                    OutlinedTextField(value = depositAmount, onValueChange = { depositAmount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ واریزی جدید (تومان)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                                    AmountWordsHint(depositAmount)
+                                    Button(onClick = {
+                                        val amount = depositAmount.toLongOrNull()
+                                        if (amount == null || amount <= 0L || amount > Long.MAX_VALUE - goal.saved) message = "مبلغ معتبر وارد کن."
+                                        else if (db.updateSavingsAmount(goal.id, goal.saved + amount)) {
+                                            depositGoalId = null
+                                            depositAmount = ""
+                                            expandedGoalId = null
+                                            message = "مبلغ با موفقیت به پس‌انداز اضافه شد."
+                                            onChanged()
+                                        } else message = "ثبت مبلغ انجام نشد."
+                                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = neon, contentColor = Color(0xFF00271E))) {
+                                        Text("ثبت و افزودن به پس‌انداز")
+                                    }
                                 }
                             }
                         }
@@ -13167,17 +13300,21 @@ private fun ReferenceSavingsScreen(
                 }
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = panelDeep),
-            border = BorderStroke(1.2.dp, outline)) {
-            Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("💡", fontSize = 30.sp)
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    Text("پیشنهاد هوشمند", color = neon, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Text("برای رسیدن به هدفت، ماهانه حداقل ${fmt(if (totalRemaining > 0L) totalRemaining / 12L else 0L)} تومان پس‌انداز کن.", color = text, fontSize = 10.sp)
+
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panelDeep), border = BorderStroke(1.3.dp, outline)) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Icon(Icons.Default.Lightbulb, null, tint = neon, modifier = Modifier.size(37.dp))
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("پیشنهاد هوشمند", color = neon, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Text("برای رسیدن به هدفت، ماهانه حداقل \${fmt(if (totalRemaining > 0L) (totalRemaining + 11L) / 12L else 0L)} تومان پس‌انداز کن.", color = text, fontSize = 9.sp, textAlign = TextAlign.End)
+                        }
+                    }
                 }
             }
         }
-        if (message.isNotBlank()) Text(message, color = neon, fontSize = 11.sp)
+        if (message.isNotBlank()) Text(message, color = neon, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 5.dp))
     }
 }
 
