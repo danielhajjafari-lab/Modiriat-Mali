@@ -2238,6 +2238,10 @@ private fun FinanceApp(
     var transactionFilter by remember { mutableStateOf("همه") }
 var refresh by remember { mutableIntStateOf(0) }
 val context = LocalContext.current
+val offlineAiAssistant = remember(context) { OfflineAiAssistant(context) }
+DisposableEffect(offlineAiAssistant) {
+    onDispose { offlineAiAssistant.close() }
+}
 
 val smsPermissionLauncher =
     rememberLauncherForActivityResult(
@@ -4257,6 +4261,7 @@ if (appNotifications.isEmpty()) {
 "پشتیبانی هوشمند" -> {
     SmartSupportScreen(
         activeTheme = activeTheme,
+        offlineAssistant = offlineAiAssistant,
         onNavigate = navigateTo,
         onBack = {
             if (pageHistory.isNotEmpty()) {
@@ -10500,11 +10505,21 @@ private fun smartSupportAnswer(destination: String): String = when (destination)
 @Composable
 private fun SmartSupportScreen(
     activeTheme: AppThemePreset,
+    offlineAssistant: OfflineAiAssistant,
     onNavigate: (String) -> Unit,
     onBack: () -> Unit
 ) {
     var searchText by remember { mutableStateOf("") }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var aiBusy by remember { mutableStateOf(false) }
+    var aiModelProgress by remember { mutableIntStateOf(if (offlineAssistant.isModelDownloaded()) 100 else 0) }
+    var aiStatus by remember {
+        mutableStateOf(
+            if (offlineAssistant.isModelDownloaded()) "هوش مصنوعی آفلاین آماده است."
+            else "برای بار اول، مدل هوش مصنوعی با اینترنت دریافت می‌شود؛ بعد از آن پاسخ‌ها روی گوشی ساخته می‌شوند."
+        )
+    }
     var showFaq by remember { mutableStateOf(true) }
     var supportMode by remember { mutableStateOf("landing") }
     var showOnlineNotice by remember { mutableStateOf(false) }
@@ -10542,6 +10557,7 @@ private fun SmartSupportScreen(
             archivedConversations.add(0, previous.toString()); messages.clear()
         }
         conversationTitle = "گفت‌وگوی جدید"; supportMode = "landing"
+        runCatching { offlineAssistant.startNewConversation() }
     }
 
     BackHandler(enabled = supportMode == "chat" || supportMode == "archive") {
@@ -10822,14 +10838,61 @@ private fun SmartSupportScreen(
 
     fun sendQuestion(question: String) {
         val cleanQuestion = question.trim()
-        if (cleanQuestion.isNotEmpty()) {
-            if (messages.isEmpty() && conversationTitle == "گفت‌وگوی جدید") {
-                conversationTitle = cleanQuestion.take(32)
+        if (cleanQuestion.isBlank() || aiBusy) return
+
+        if (messages.isEmpty() && conversationTitle == "گفت‌وگوی جدید") {
+            conversationTitle = cleanQuestion.take(32)
+        }
+        messages.add(cleanQuestion to "")
+        val answerIndex = messages.lastIndex
+        searchText = ""
+        showFaq = false
+        supportMode = "chat"
+        aiBusy = true
+        aiModelProgress = if (offlineAssistant.isModelDownloaded()) 100 else 0
+
+        scope.launch {
+            try {
+                aiStatus = if (aiModelProgress == 100) {
+                    "در حال آماده‌سازی هوش مصنوعی روی گوشی..."
+                } else {
+                    "در حال دریافت مدل هوش مصنوعی؛ فقط برای بار اول..."
+                }
+                offlineAssistant.prepare { progress ->
+                    aiModelProgress = progress
+                    aiStatus = if (progress < 100) {
+                        "دریافت مدل روی گوشی: $progress٪"
+                    } else {
+                        "مدل دریافت شد؛ در حال بارگذاری هوش مصنوعی..."
+                    }
+                }
+                aiStatus = "در حال فکر کردن و ساخت پاسخ روی گوشی..."
+                offlineAssistant.sendMessage(cleanQuestion) { chunk ->
+                    if (answerIndex in messages.indices) {
+                        val existing = messages[answerIndex]
+                        messages[answerIndex] = existing.first to (existing.second + chunk)
+                    }
+                }
+                if (answerIndex in messages.indices && messages[answerIndex].second.isBlank()) {
+                    messages[answerIndex] = cleanQuestion to "پاسخی از مدل دریافت نشد. لطفاً سؤال را با عبارت دیگری بپرس."
+                }
+                aiStatus = "پاسخ با هوش مصنوعی روی گوشی تولید شد."
+            } catch (error: Exception) {
+                val detail = error.message?.takeIf { it.isNotBlank() }?.take(240)
+                val friendly = when {
+                    detail?.contains("فضای خالی") == true -> detail
+                    detail?.contains("HTTP") == true || detail?.contains("دانلود") == true ||
+                        detail?.contains("اتصال") == true ->
+                        "برای دریافت اولیه مدل، اینترنت را روشن کن و دوباره سؤال را بفرست. بعد از دریافت مدل، گفتگو بدون اینترنت کار می‌کند.\nجزئیات: $detail"
+                    else -> "فعلاً نتوانستم مدل هوش مصنوعی را اجرا کنم. دوباره تلاش کن.\nجزئیات: ${detail ?: "خطای نامشخص"}"
+                }
+                if (answerIndex in messages.indices) {
+                    messages[answerIndex] = cleanQuestion to friendly
+                }
+                aiStatus = friendly
+            } finally {
+                aiBusy = false
             }
-            messages.add(cleanQuestion to answerFor(cleanQuestion))
-            searchText = ""
-            showFaq = false
-            supportMode = "chat"
         }
     }
 
@@ -10855,16 +10918,17 @@ private fun SmartSupportScreen(
         conversationTitle = "گفت‌وگوی جدید"
         showChatMenu = false
         supportMode = "landing"
+        scope.launch { runCatching { offlineAssistant.startNewConversation() } }
     }
 
     val isLightSupport = activeTheme.id == "light"
     val supportGreen = if (isLightSupport) Color(0xFF2E7D32) else Color(0xFF36D399)
     val supportDarkGreen = supportGreen
     val supportPaleGreen = if (isLightSupport) Color(0xFFE8F5E9) else Color(0xFF173329)
-    val supportSurface = if (isLightSupport) Color.White else Color(0xFF141414)
+    val supportSurface = if (isLightSupport) Color.White else Color(0xFF0B1B14)
     val supportText = financeThemeTextPrimary(activeTheme)
     val supportMutedText = financeThemeTextSecondary(activeTheme)
-    val supportBackground = if (isLightSupport) Color(0xFFF5FAF5) else Color.Black
+    val supportBackground = if (isLightSupport) Color(0xFFF5FAF5) else Color(0xFF03130C)
     val supportSoftSurface = if (isLightSupport) Color(0xFFE8F5E9) else Color(0xFF10251D)
     val supportBorder = if (isLightSupport) Color(0xFFC8E6C9) else Color(0xFF28513F)
     val supportAccentSoft = if (isLightSupport) Color(0xFFDCEFE0) else Color(0xFF1B3B2D)
@@ -10971,7 +11035,14 @@ private fun SmartSupportScreen(
                 ) {
                     Icon(Icons.Default.HeadsetMic, contentDescription = null, tint = supportMutedText, modifier = Modifier.size(38.dp))
                     Text("آفلاین", color = supportText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("پرسش و پاسخ درباره برنامه", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    Text("هوش مصنوعی روی گوشی؛ پاسخ به پرسش‌های متنوع", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    Text(
+                        if (offlineAssistant.isModelDownloaded()) "مدل آماده است؛ بدون اینترنت پاسخ می‌دهد."
+                        else "دریافت اولیه مدل با اینترنت؛ پس از آن کاملاً آفلاین",
+                        color = supportGreen,
+                        fontSize = 10.sp,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
             Card(
@@ -11170,6 +11241,9 @@ private fun SmartSupportScreen(
                             conversationTitle = title
                             archivedConversations.removeAt(index)
                             supportMode = "chat"
+                            scope.launch {
+                                runCatching { offlineAssistant.startNewConversation(messages.toList()) }
+                            }
                         },
                         colors = CardDefaults.cardColors(containerColor = supportSurface),
                         border = BorderStroke(1.dp, supportBorder)
@@ -11197,16 +11271,13 @@ private fun SmartSupportScreen(
                         DropdownMenuItem(text = { Text("گفت‌وگوی جدید") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = {
                             if (messages.isNotEmpty()) { val prev = org.json.JSONObject().put("title", conversationTitle).put("messages", org.json.JSONArray().also { ar -> messages.forEach { (q,a) -> ar.put(org.json.JSONObject().put("question",q).put("answer",a)) } }); archivedConversations.add(0,prev.toString()) }
                             messages.clear(); conversationTitle="گفت‌وگوی جدید"; showChatMenu=false; showFaq=true; supportMode="landing"
+                            scope.launch { runCatching { offlineAssistant.startNewConversation() } }
                         })
                         DropdownMenuItem(text = { Text("گفتگوهای قبلی") }, leadingIcon = { Icon(Icons.Default.Archive, null) }, onClick = { showChatMenu=false; showArchived=true; supportMode="archive" })
                         DropdownMenuItem(text = { Text("ویرایش نام گفتگو") }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { renameText=conversationTitle; showRenameDialog=true; showChatMenu=false })
                         DropdownMenuItem(text = { Text("حذف گفتگو") }, leadingIcon = { Icon(Icons.Default.DeleteOutline, null) }, onClick = { showChatMenu=false; showDeleteConfirm=true })
                     }
                 }
-                IconButton(onClick = {
-                    if (messages.isNotEmpty()) { val prev=org.json.JSONObject().put("title",conversationTitle).put("messages",org.json.JSONArray().also { ar -> messages.forEach { (q,a) -> ar.put(org.json.JSONObject().put("question",q).put("answer",a)) } }); archivedConversations.add(0,prev.toString()) }
-                    messages.clear(); conversationTitle="گفت‌وگوی جدید"; showFaq=true; supportMode="landing"
-                }) { Icon(Icons.Default.Add, contentDescription="گفت‌وگوی جدید", tint=supportGreen, modifier=Modifier.size(30.dp)) }
             }
             Column(
                 modifier = Modifier
@@ -11285,13 +11356,33 @@ private fun SmartSupportScreen(
                                 verticalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.Top) {
-                                    Text(
-                                        answer,
-                                        modifier = Modifier.weight(1f),
-                                        color = supportText,
-                                        fontSize = 14.sp,
-                                        lineHeight = 22.sp
-                                    )
+                                    if (answer.isBlank() && aiBusy && messageIndex == messages.lastIndex) {
+                                        Row(
+                                            modifier = Modifier.weight(1f),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(16.dp),
+                                                color = supportGreen,
+                                                strokeWidth = 2.dp
+                                            )
+                                            Text(
+                                                aiStatus,
+                                                color = supportMutedText,
+                                                fontSize = 12.sp,
+                                                lineHeight = 19.sp
+                                            )
+                                        }
+                                    } else {
+                                        Text(
+                                            answer,
+                                            modifier = Modifier.weight(1f),
+                                            color = supportText,
+                                            fontSize = 14.sp,
+                                            lineHeight = 22.sp
+                                        )
+                                    }
                                     IconButton(
                                         onClick = { messages.removeAt(messageIndex) },
                                         modifier = Modifier.size(28.dp)
@@ -11380,13 +11471,13 @@ private fun SmartSupportScreen(
                 )
                 IconButton(
                     onClick = { sendQuestion(searchText) },
-                    enabled = searchText.isNotBlank(),
+                    enabled = searchText.isNotBlank() && !aiBusy,
                     modifier = Modifier.size(46.dp).background(
-                        if (searchText.isNotBlank()) supportAccentSoft else supportDisabled,
+                        if (searchText.isNotBlank() && !aiBusy) supportAccentSoft else supportDisabled,
                         CircleShape
                     )
                 ) {
-                    Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = if (searchText.isNotBlank()) supportDarkGreen else supportMutedText, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Default.Send, contentDescription = "ارسال سؤال", tint = if (searchText.isNotBlank() && !aiBusy) supportDarkGreen else supportMutedText, modifier = Modifier.size(22.dp))
                 }
             }
         }
