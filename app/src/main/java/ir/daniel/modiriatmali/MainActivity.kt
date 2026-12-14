@@ -13089,14 +13089,14 @@ private fun ReferenceSavingsScreen(
                     Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.Center) {
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("هدف پس‌انداز", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Icon(Icons.Default.TrackChanges, null, tint = neon, modifier = Modifier.size(23.dp))
+                                Text("هدف پس‌انداز", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             }
                             Text(fmt(totalTarget) + " تومان", color = neon, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                             Spacer(Modifier.height(7.dp))
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("تا پایان: $shownDeadline", color = secondary, fontSize = 9.sp, maxLines = 1)
                                 Icon(Icons.Default.CalendarMonth, null, tint = neon, modifier = Modifier.size(20.dp))
+                                Text("تا پایان: $shownDeadline", color = secondary, fontSize = 9.sp, maxLines = 1)
                             }
                         }
                     }
@@ -13140,8 +13140,8 @@ private fun ReferenceSavingsScreen(
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("روند پس‌انداز", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         Icon(Icons.Default.BarChart, null, tint = neon, modifier = Modifier.size(22.dp))
+                        Text("روند پس‌انداز", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 val chartValues = savingsHistory.map { it.totalSaved.toFloat() }
@@ -13336,10 +13336,10 @@ private fun ReferenceSavingsScreen(
         }
 
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panelDeep), border = BorderStroke(1.3.dp, outline)) {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     Icon(Icons.Default.Lightbulb, null, tint = neon, modifier = Modifier.size(37.dp))
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("پیشنهاد هوشمند", color = neon, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                             Text("برای رسیدن به هدفت، ماهانه حداقل ${fmt(if (totalRemaining > 0L) (totalRemaining + 11L) / 12L else 0L)} تومان پس‌انداز کن.", color = text, fontSize = 9.sp, textAlign = TextAlign.End)
