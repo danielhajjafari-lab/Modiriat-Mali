@@ -1220,7 +1220,7 @@ fun getSavingsHistoryLast5Months(): List<SavingsHistoryPoint> {
         val nextMonth = (monthStart.clone() as android.icu.util.Calendar).apply {
             add(android.icu.util.Calendar.MONTH, 1)
         }
-        val endDate = nextMonth.time
+        val endDate = Date(nextMonth.timeInMillis - 1L)
         val snapshot = history.lastOrNull { !it.first.after(endDate) }?.second ?: 0L
         result.add(
             SavingsHistoryPoint(
@@ -3355,7 +3355,7 @@ ModalNavigationDrawer(
         else Modifier.verticalScroll(rememberScrollState())
     )
     .padding(bottom = if (page in mainNavigationPages) 116.dp else 0.dp)
-    .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") 16.dp else if (compactHome) 10.dp else 16.dp),
+    .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") 16.dp else if (page == "پس‌انداز" || compactHome) 10.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") 12.dp else if (compactHome) 9.dp else 14.dp)
             ) {
                 val pagesNeedingHeader = setOf(
