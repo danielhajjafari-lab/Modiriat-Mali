@@ -520,7 +520,16 @@ if (oldVersion < 15) {
     createSavingsHistoryTable(db)
 }
 if (oldVersion < 16) {
-    db.execSQL("ALTER TABLE savings_goals ADD COLUMN deadline TEXT NOT NULL DEFAULT ''")
+    var hasSavingsDeadline = false
+    db.rawQuery("PRAGMA table_info(savings_goals)", null).use { cursor ->
+        val nameIndex = cursor.getColumnIndexOrThrow("name")
+        while (cursor.moveToNext()) {
+            if (cursor.getString(nameIndex) == "deadline") hasSavingsDeadline = true
+        }
+    }
+    if (!hasSavingsDeadline) {
+        db.execSQL("ALTER TABLE savings_goals ADD COLUMN deadline TEXT NOT NULL DEFAULT ''")
+    }
 }
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
@@ -1306,6 +1315,16 @@ fun addSavingsGoal(title: String, target: Long, deadline: String = ""): Boolean 
         )
     }
     return inserted
+}
+
+fun updateSavingsDeadline(id: Long, deadline: String): Boolean {
+    if (id <= 0L) return false
+    return writableDatabase.update(
+        "savings_goals",
+        ContentValues().apply { put("deadline", deadline) },
+        "id = ?",
+        arrayOf(id.toString())
+    ) > 0
 }
 
 fun updateSavingsAmount(id: Long, amount: Long): Boolean {
@@ -13273,11 +13292,24 @@ private fun ReferenceSavingsScreen(
                                     }) { Icon(Icons.Default.DeleteOutline, null, tint = Color(0xFFFF718A)) }
                                 }
                             } else {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    OutlinedButton(onClick = { depositGoalId = if (depositGoalId == goal.id) null else goal.id; depositAmount = "" }, modifier = Modifier.weight(1f), border = BorderStroke(1.dp, neon), colors = ButtonDefaults.outlinedButtonColors(contentColor = neon)) {
-                                        Text("ثبت مبلغ", fontSize = 11.sp)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    OutlinedButton(onClick = { depositGoalId = if (depositGoalId == goal.id) null else goal.id; depositAmount = "" }, modifier = Modifier.weight(1f), border = BorderStroke(1.dp, neon), contentPadding = PaddingValues(horizontal = 7.dp, vertical = 3.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = neon)) {
+                                        Text("ثبت مبلغ", fontSize = 10.sp)
                                     }
-                                    TextButton(onClick = { editingId = goal.id; savedAmount = goal.saved.toString(); depositGoalId = null }) { Text("ویرایش مبلغ", color = neon, fontSize = 11.sp) }
+                                    TextButton(onClick = { editingId = goal.id; savedAmount = goal.saved.toString(); depositGoalId = null }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 3.dp)) {
+                                        Text("ویرایش مبلغ", color = neon, fontSize = 10.sp)
+                                    }
+                                    TextButton(
+                                        onClick = {
+                                            showDeadlinePicker(goal.deadline) { selected ->
+                                                if (db.updateSavingsDeadline(goal.id, selected)) {
+                                                    message = "تاریخ هدف به‌روزرسانی شد."
+                                                    onChanged()
+                                                } else message = "ذخیره تاریخ هدف انجام نشد."
+                                            }
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 3.dp)
+                                    ) { Text("تاریخ هدف", color = neon, fontSize = 10.sp) }
                                 }
                                 if (depositGoalId == goal.id) {
                                     OutlinedTextField(value = depositAmount, onValueChange = { depositAmount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ واریزی جدید (تومان)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
