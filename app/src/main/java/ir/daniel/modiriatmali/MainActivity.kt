@@ -10513,13 +10513,7 @@ private fun SmartSupportScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var aiBusy by remember { mutableStateOf(false) }
-    var aiModelProgress by remember { mutableIntStateOf(if (offlineAssistant.isModelDownloaded()) 100 else 0) }
-    var aiStatus by remember {
-        mutableStateOf(
-            if (offlineAssistant.isModelDownloaded()) "هوش مصنوعی آفلاین آماده است."
-            else "برای بار اول، مدل هوش مصنوعی با اینترنت دریافت می‌شود؛ بعد از آن پاسخ‌ها روی گوشی ساخته می‌شوند."
-        )
-    }
+    var aiStatus by remember { mutableStateOf("راهنمای آفلاین مدیریت مالی آماده است.") }
     var showFaq by remember { mutableStateOf(true) }
     var supportMode by remember { mutableStateOf("landing") }
     var showOnlineNotice by remember { mutableStateOf(false) }
@@ -10849,51 +10843,17 @@ private fun SmartSupportScreen(
         showFaq = false
         supportMode = "chat"
         aiBusy = true
-        aiModelProgress = if (offlineAssistant.isModelDownloaded()) 100 else 0
+        aiStatus = "در حال بررسی راهنمای داخلی برنامه..."
 
-        scope.launch {
-            try {
-                aiStatus = if (aiModelProgress == 100) {
-                    "در حال آماده‌سازی هوش مصنوعی روی گوشی..."
-                } else {
-                    "در حال دریافت مدل هوش مصنوعی؛ فقط برای بار اول..."
-                }
-                offlineAssistant.prepare { progress ->
-                    aiModelProgress = progress
-                    aiStatus = if (progress < 100) {
-                        "دریافت مدل روی گوشی: $progress٪"
-                    } else {
-                        "مدل دریافت شد؛ در حال بارگذاری هوش مصنوعی..."
-                    }
-                }
-                aiStatus = "در حال فکر کردن و ساخت پاسخ روی گوشی..."
-                offlineAssistant.sendMessage(cleanQuestion) { chunk ->
-                    if (answerIndex in messages.indices) {
-                        val existing = messages[answerIndex]
-                        messages[answerIndex] = existing.first to (existing.second + chunk)
-                    }
-                }
-                if (answerIndex in messages.indices && messages[answerIndex].second.isBlank()) {
-                    messages[answerIndex] = cleanQuestion to "پاسخی از مدل دریافت نشد. لطفاً سؤال را با عبارت دیگری بپرس."
-                }
-                aiStatus = "پاسخ با هوش مصنوعی روی گوشی تولید شد."
-            } catch (error: Exception) {
-                val detail = error.message?.takeIf { it.isNotBlank() }?.take(240)
-                val friendly = when {
-                    detail?.contains("فضای خالی") == true -> detail
-                    detail?.contains("HTTP") == true || detail?.contains("دانلود") == true ||
-                        detail?.contains("اتصال") == true ->
-                        "برای دریافت اولیه مدل، اینترنت را روشن کن و دوباره سؤال را بفرست. بعد از دریافت مدل، گفتگو بدون اینترنت کار می‌کند.\nجزئیات: $detail"
-                    else -> "فعلاً نتوانستم مدل هوش مصنوعی را اجرا کنم. دوباره تلاش کن.\nجزئیات: ${detail ?: "خطای نامشخص"}"
-                }
-                if (answerIndex in messages.indices) {
-                    messages[answerIndex] = cleanQuestion to friendly
-                }
-                aiStatus = friendly
-            } finally {
-                aiBusy = false
-            }
+        // Fully local, app-specific semantic matching. No model download or network call.
+        val localAnswer = runCatching { answerFor(cleanQuestion) }.getOrElse {
+            "برای اینکه راهنمایی اشتباه ندهم، لطفاً نام بخش برنامه و کاری را که می‌خواهی انجام بدهی بنویس."
         }
+        if (answerIndex in messages.indices) {
+            messages[answerIndex] = cleanQuestion to localAnswer
+        }
+        aiStatus = "راهنمای آفلاین مدیریت مالی"
+        aiBusy = false
     }
 
     fun archiveCurrentConversation() {
@@ -10950,16 +10910,10 @@ private fun SmartSupportScreen(
             .imePadding()
             .navigationBarsPadding()
             .background(
-                Brush.verticalGradient(
-                    listOf(
-                        if (activeTheme.id == "light") supportBackground else supportBackground,
-                        if (activeTheme.id == "light") supportSoftSurface else supportSoftSurface,
-                        if (activeTheme.id == "light") supportBackground else supportBackground
-                    )
-                )
+                supportBackground
             )
     ) {
-        ReferencePageHeader("پشتیبانی هوشمند", Icons.Default.HeadsetMic, activeTheme, onBack)
+        Spacer(Modifier.height(6.dp))
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -11035,14 +10989,8 @@ private fun SmartSupportScreen(
                 ) {
                     Icon(Icons.Default.HeadsetMic, contentDescription = null, tint = supportMutedText, modifier = Modifier.size(38.dp))
                     Text("آفلاین", color = supportText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("هوش مصنوعی روی گوشی؛ پاسخ به پرسش‌های متنوع", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
-                    Text(
-                        if (offlineAssistant.isModelDownloaded()) "مدل آماده است؛ بدون اینترنت پاسخ می‌دهد."
-                        else "دریافت اولیه مدل با اینترنت؛ پس از آن کاملاً آفلاین",
-                        color = supportGreen,
-                        fontSize = 10.sp,
-                        textAlign = TextAlign.Center
-                    )
+                    Text("راهنمای هوشمند درباره امکانات مدیریت مالی", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    Text("کاملاً آفلاین • بدون دانلود مدل • بدون اینترنت", color = supportGreen, fontSize = 10.sp, textAlign = TextAlign.Center)
                 }
             }
             Card(
