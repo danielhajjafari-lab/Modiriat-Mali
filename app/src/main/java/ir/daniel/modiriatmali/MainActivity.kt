@@ -2345,6 +2345,12 @@ var page by remember {
 val hostWindow = (context as? ComponentActivity)?.window
 SideEffect {
     hostWindow?.let { window ->
+        // Keep the system status bar fully transparent on every app page.
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+        }
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب"
             isAppearanceLightNavigationBars = activeTheme.id == "light"
