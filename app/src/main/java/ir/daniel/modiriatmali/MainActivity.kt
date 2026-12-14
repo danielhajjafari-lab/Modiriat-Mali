@@ -13342,7 +13342,7 @@ private fun ReferenceSavingsScreen(
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("پیشنهاد هوشمند", color = neon, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                            Text("برای رسیدن به هدفت، ماهانه حداقل ${fmt(if (totalRemaining > 0L) (totalRemaining + 11L) / 12L else 0L)} تومان پس‌انداز کن.", color = text, fontSize = 9.sp, textAlign = TextAlign.End)
+                            Text("برای رسیدن به هدفت، ماهانه حداقل ${fmt(if (totalRemaining > 0L) (totalRemaining + 11L) / 12L else 0L)} تومان پس‌انداز کن.", color = text, fontSize = 9.sp, textAlign = TextAlign.Start)
                         }
                     }
                 }
