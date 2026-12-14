@@ -28,10 +28,10 @@ class FinanceThemeTextColorTest {
         val light = financeThemePreset("light")
         val dark = financeThemePreset("dark")
 
-        assertEquals(Color.White, light.background)
+        assertEquals(Color(0xFFF5FBF7), light.background)
         assertEquals(Color.White, light.surface)
-        assertEquals(Color.Black, dark.background)
-        assertEquals(Color(0xFF141414), dark.surface)
+        assertEquals(Color(0xFF020806), dark.background)
+        assertEquals(Color(0xFF0D1C15), dark.surface)
     }
 
     @Test
