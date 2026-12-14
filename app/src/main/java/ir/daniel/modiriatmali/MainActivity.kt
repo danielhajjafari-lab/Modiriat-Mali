@@ -2345,16 +2345,21 @@ var page by remember {
 val hostWindow = (context as? ComponentActivity)?.window
 SideEffect {
     hostWindow?.let { window ->
-        // Keep the system status bar fully transparent on every app page.
+        // Draw the app edge-to-edge and keep both system bars transparent on every page.
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
         window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
         }
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب"
             isAppearanceLightNavigationBars = activeTheme.id == "light"
         }
+        window.decorView.requestApplyInsets()
     }
 }
 val bellRotation = remember {
@@ -3268,24 +3273,25 @@ ModalNavigationDrawer(
         ) { padding ->
             
 
-            Box(Modifier.fillMaxSize()) {
+            val pageBackdrop = when (page) {
+                "ماشین‌حساب" -> Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFFEEF5F2)))
+                "تنظیمات" -> if (activeTheme.id == "light") {
+                    Brush.verticalGradient(listOf(Color(0xFFE8F6EF), Color.White))
+                } else {
+                    Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFF001E18)))
+                }
+                "پس‌انداز" -> Brush.verticalGradient(listOf(Color.Black, Color.Black))
+                else -> if (activeTheme.id == "light") {
+                    Brush.verticalGradient(listOf(Color(0xFFF0FAF4), Color(0xFFF8FCFA), Color.White))
+                } else {
+                    Brush.verticalGradient(listOf(Color(0xFF03130C), Color(0xFF000604), Color(0xFF010907)))
+                }
+            }
+            // The background belongs to this full-screen container so it is also
+            // drawn beneath the transparent status bar, not only below its inset.
+            Box(Modifier.fillMaxSize().background(pageBackdrop)) {
             Column(Modifier
     .fillMaxSize()
-    .background(
-        when (page) {
-            "ماشین‌حساب" -> Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFFEEF5F2)))
-            "تنظیمات" -> if (activeTheme.id == "light") {
-                Brush.verticalGradient(listOf(Color(0xFFE8F6EF), Color.White))
-            } else {
-                Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFF001E18)))
-            }
-            else -> if (activeTheme.id == "light") {
-                Brush.verticalGradient(listOf(Color(0xFFF0FAF4), Color(0xFFF8FCFA), Color.White))
-            } else {
-                Brush.verticalGradient(listOf(Color(0xFF03130C), Color(0xFF000604), Color(0xFF010907)))
-            }
-        }
-    )
     .statusBarsPadding()
     .padding(padding)
     .then(
@@ -12986,7 +12992,7 @@ private fun ReferenceSavingsScreen(
                 if (savingsHistory.isEmpty()) {
                     Text("پس از ثبت تغییر در مبلغ پس‌انداز، روند اینجا نمایش داده می‌شود.", color = secondary, fontSize = 11.sp)
                 } else {
-                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(116.dp)) {
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(128.dp)) {
                         val values = savingsHistory.map { it.totalSaved.toDouble() }
                         val minimum = minOf(0.0, values.minOrNull() ?: 0.0)
                         val maximum = (values.maxOrNull() ?: 1.0).coerceAtLeast(1.0)
