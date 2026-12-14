@@ -3407,13 +3407,14 @@ ModalNavigationDrawer(
             }
             Column(Modifier
     .fillMaxSize()
-    .statusBarsPadding()
+    // Let page content draw underneath the transparent system status bar.
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند") Modifier
         else Modifier.verticalScroll(rememberScrollState())
     )
-    .padding(bottom = if (page in mainNavigationPages) 116.dp else 0.dp)
+    .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
+    .padding(bottom = if (page == "پس‌انداز") 28.dp else if (page in mainNavigationPages) 116.dp else 0.dp)
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") 16.dp else if (page == "پس‌انداز" || compactHome) 10.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") 12.dp else if (compactHome) 9.dp else 14.dp)
             ) {
@@ -13087,13 +13088,11 @@ private fun ReferenceSavingsScreen(
                         )
                     )
                     Image(
-                        painter = painterResource(id = R.drawable.ic_support_mascot),
-                        contentDescription = "ربات راهنمای پس‌انداز",
+                        painter = painterResource(id = R.drawable.ic_savings_hero),
+                        contentDescription = "تصویر مرجع ربات و قلک پس‌انداز",
                         modifier = Modifier.fillMaxSize().padding(1.dp),
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit
                     )
-                    Text("🐷", modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 5.dp), fontSize = 22.sp)
-                    Text("🪙", modifier = Modifier.align(Alignment.TopEnd).padding(end = 19.dp, top = 7.dp), fontSize = 15.sp)
                 }
                 Card(
                     Modifier.weight(1.06f).height(78.dp),
