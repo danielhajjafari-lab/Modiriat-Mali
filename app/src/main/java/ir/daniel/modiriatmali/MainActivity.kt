@@ -9653,7 +9653,7 @@ private fun createMonthlyPdf(
             text("برای این دوره تراکنشی ثبت نشده است.", margin, y + 22f, contentWidth.toInt(), 12f, true, ink, Layout.Alignment.ALIGN_CENTER)
         } else {
             sorted.forEachIndexed { index, item ->
-                if (y + 35f > 790f) {
+                if (y + 30f > 790f) {
                     footer()
                     document.finishPage(page!!)
                     page = null
@@ -9676,9 +9676,9 @@ private fun createMonthlyPdf(
                 values.forEachIndexed { i, value ->
                     val w = columnWidths[i]
                     x -= w
-                    drawCell(x, y, w, 35f, value, bold = i == 0)
+                    drawCell(x, y, w, 30f, value, bold = i == 0)
                 }
-                y += 35f
+                y += 30f
             }
         }
         footer()
