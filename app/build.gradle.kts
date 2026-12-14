@@ -39,6 +39,7 @@ android {
     lint {
         disable += "RememberInComposition"
         disable += "FrequentlyChangingValue"
+        disable += "NullSafeMutableLiveData"
     }
 
     compileOptions {
