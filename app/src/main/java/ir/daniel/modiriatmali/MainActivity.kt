@@ -3355,7 +3355,14 @@ ModalNavigationDrawer(
                 } else {
                     Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFF001E18)))
                 }
-                "پس‌انداز" -> Brush.verticalGradient(listOf(Color.Black, Color.Black))
+                "پس‌انداز" -> Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.0f to Color(0xFF001C15),
+                        0.28f to Color(0xFF000A07),
+                        0.72f to Color.Black,
+                        1.0f to Color(0xFF00150F)
+                    )
+                )
                 else -> if (activeTheme.id == "light") {
                     Brush.verticalGradient(listOf(Color(0xFFF0FAF4), Color(0xFFF8FCFA), Color.White))
                 } else {
@@ -3365,6 +3372,39 @@ ModalNavigationDrawer(
             // The background belongs to this full-screen container so it is also
             // drawn beneath the transparent status bar, not only below its inset.
             Box(Modifier.fillMaxSize().background(pageBackdrop)) {
+            if (page == "پس‌انداز") {
+                // Soft emerald light blooms continue behind the transparent system status bar.
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .size(340.dp)
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(Color(0xFF00DDB0).copy(alpha = 0.20f), Color(0xFF007A58).copy(alpha = 0.08f), Color.Transparent)
+                            )
+                        )
+                )
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .size(270.dp)
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(Color(0xFF00B98B).copy(alpha = 0.16f), Color.Transparent)
+                            )
+                        )
+                )
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .size(width = 420.dp, height = 300.dp)
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(Color(0xFF006B4D).copy(alpha = 0.17f), Color.Transparent)
+                            )
+                        )
+                )
+            }
             Column(Modifier
     .fillMaxSize()
     .statusBarsPadding()
