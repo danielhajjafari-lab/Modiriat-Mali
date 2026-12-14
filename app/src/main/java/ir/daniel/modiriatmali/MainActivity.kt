@@ -3317,7 +3317,7 @@ ModalNavigationDrawer(
     
         val mainNavigationPages = setOf(
             "خانه", "جستجو و تاریخچه", "میانبرها", "گزارش‌ها و PDF", "تنظیمات",
-            "بودجه‌بندی", "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها", "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی"
+            "بودجه‌بندی", "قرض و بدهی", "مدیریت بانک‌ها", "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی"
         )
         Scaffold(
             containerColor = activeTheme.background,
@@ -4241,11 +4241,11 @@ else -> EmptyCard(
                         .background(
                             Brush.verticalGradient(
                                 colorStops = arrayOf(
-                                    0.0f to activeTheme.background.copy(alpha = 0.96f),
-                                    0.20f to activeTheme.background.copy(alpha = 0.72f),
+                                    0.0f to Color.Transparent,
+                                    0.20f to activeTheme.background.copy(alpha = 0.12f),
                                     0.46f to activeTheme.background.copy(alpha = 0.38f),
-                                    0.74f to activeTheme.background.copy(alpha = 0.12f),
-                                    1.0f to Color.Transparent
+                                    0.74f to activeTheme.background.copy(alpha = 0.72f),
+                                    1.0f to activeTheme.background.copy(alpha = 0.96f)
                                 )
                             )
                         )
