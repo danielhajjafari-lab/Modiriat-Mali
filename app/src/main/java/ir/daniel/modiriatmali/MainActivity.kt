@@ -287,7 +287,8 @@ data class SavingsGoal(
     val id: Long,
     val title: String,
     val target: Long,
-    val saved: Long
+    val saved: Long,
+    val deadline: String = ""
 )
 
 data class SavingsHistoryPoint(
@@ -402,7 +403,7 @@ private fun createTransactionAuditTable(db: SQLiteDatabase) {
     )
 }
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 15) {
+    SQLiteOpenHelper(context, "finance.db", null, 16) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -515,6 +516,9 @@ if (oldVersion < 14) {
 }
 if (oldVersion < 15) {
     createSavingsHistoryTable(db)
+}
+if (oldVersion < 16) {
+    db.execSQL("ALTER TABLE savings_goals ADD COLUMN deadline TEXT NOT NULL DEFAULT ''")
 }
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
@@ -1118,7 +1122,8 @@ fun createSavingsTable(db: SQLiteDatabase) {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
             target INTEGER NOT NULL,
-            saved INTEGER NOT NULL DEFAULT 0
+            saved INTEGER NOT NULL DEFAULT 0,
+            deadline TEXT NOT NULL DEFAULT ''
         )
         """.trimIndent()
     )
@@ -1141,7 +1146,7 @@ fun getSavingsGoals(): List<SavingsGoal> {
     val result = mutableListOf<SavingsGoal>()
 
     readableDatabase.rawQuery(
-        "SELECT id, title, target, saved FROM savings_goals ORDER BY id DESC",
+        "SELECT id, title, target, saved, deadline FROM savings_goals ORDER BY id DESC",
         null
     ).use { cursor ->
         while (cursor.moveToNext()) {
@@ -1150,7 +1155,8 @@ fun getSavingsGoals(): List<SavingsGoal> {
                     cursor.getLong(0),
                     cursor.getString(1),
                     cursor.getLong(2),
-                    cursor.getLong(3)
+                    cursor.getLong(3),
+                    cursor.getString(4)
                 )
             )
         }
@@ -1176,6 +1182,53 @@ private fun recordSavingsHistorySnapshot() {
             put("event_date", eventDate)
         }
     )
+}
+
+fun getSavingsHistoryLast5Months(): List<SavingsHistoryPoint> {
+    val historyCount = readableDatabase.rawQuery("SELECT COUNT(*) FROM savings_history", null)
+        .use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+    if (historyCount == 0) recordSavingsHistorySnapshot()
+
+    val parser = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
+    val history = mutableListOf<Pair<Date, Long>>()
+    readableDatabase.rawQuery(
+        "SELECT event_date, total_saved FROM savings_history ORDER BY event_date ASC, id ASC",
+        null
+    ).use { cursor ->
+        while (cursor.moveToNext()) {
+            val parsed = runCatching { parser.parse(cursor.getString(0)) }.getOrNull()
+            if (parsed != null) history.add(parsed to cursor.getLong(1))
+        }
+    }
+
+    val persianLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
+    val monthFormatter = android.icu.text.SimpleDateFormat("MMMM", persianLocale)
+    val today = Date()
+    val result = mutableListOf<SavingsHistoryPoint>()
+    for (offset in 4 downTo 0) {
+        val monthStart = android.icu.util.Calendar.getInstance(persianLocale).apply {
+            time = today
+            add(android.icu.util.Calendar.MONTH, -offset)
+            set(android.icu.util.Calendar.DAY_OF_MONTH, 1)
+            set(android.icu.util.Calendar.HOUR_OF_DAY, 0)
+            set(android.icu.util.Calendar.MINUTE, 0)
+            set(android.icu.util.Calendar.SECOND, 0)
+            set(android.icu.util.Calendar.MILLISECOND, 0)
+        }
+        val nextMonth = (monthStart.clone() as android.icu.util.Calendar).apply {
+            add(android.icu.util.Calendar.MONTH, 1)
+        }
+        val endDate = nextMonth.time
+        val snapshot = history.lastOrNull { !it.first.after(endDate) }?.second ?: 0L
+        result.add(
+            SavingsHistoryPoint(
+                date = parser.format(monthStart.time),
+                label = monthFormatter.format(monthStart.time),
+                totalSaved = snapshot
+            )
+        )
+    }
+    return result
 }
 
 fun getSavingsHistoryLast7Days(): List<SavingsHistoryPoint> {
@@ -1231,13 +1284,14 @@ fun getSavingsHistoryLast7Days(): List<SavingsHistoryPoint> {
 }
 
 
-fun addSavingsGoal(title: String, target: Long): Boolean {
+fun addSavingsGoal(title: String, target: Long, deadline: String = ""): Boolean {
     if (title.isBlank() || target <= 0) return false
 
     val values = ContentValues().apply {
         put("title", title.trim())
         put("target", target)
         put("saved", 0L)
+        put("deadline", deadline)
     }
 
     val inserted = writableDatabase.insert("savings_goals", null, values) != -1L
