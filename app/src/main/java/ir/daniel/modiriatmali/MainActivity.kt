@@ -13081,7 +13081,7 @@ private fun ReferenceSavingsScreen(
                     Box(Modifier.size(114.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = neon, trackColor = neon.copy(alpha = 0.17f), strokeWidth = 8.dp)
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("\${(progress * 100).toInt()}٪", color = text, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("${(progress * 100).toInt()}٪", color = text, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                             Text("پیشرفت", color = secondary, fontSize = 10.sp)
                         }
                     }
@@ -13255,13 +13255,13 @@ private fun ReferenceSavingsScreen(
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Icon(Icons.Default.ChevronLeft, null, tint = neon, modifier = Modifier.size(22.dp))
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("\${(goalProgress * 100).toInt()}٪", color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                    Text("${(goalProgress * 100).toInt()}٪", color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                                     LinearProgressIndicator(progress = { goalProgress }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(20.dp)), color = neon, trackColor = neon.copy(alpha = 0.16f))
-                                    Text("\${fmt(goal.saved)} / \${fmt(goal.target)}", color = secondary, fontSize = 8.sp, textAlign = TextAlign.Center, maxLines = 1)
+                                    Text("${fmt(goal.saved)} / ${fmt(goal.target)}", color = secondary, fontSize = 8.sp, textAlign = TextAlign.Center, maxLines = 1)
                                 }
                                 Column(Modifier.weight(1.15f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(goal.title, color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                    Text("هدف: \${fmt(goal.target)} تومان", color = secondary, fontSize = 8.sp, maxLines = 1)
+                                    Text("هدف: ${fmt(goal.target)} تومان", color = secondary, fontSize = 8.sp, maxLines = 1)
                                 }
                                 Text(goalEmoji, fontSize = 27.sp)
                             }
@@ -13342,7 +13342,7 @@ private fun ReferenceSavingsScreen(
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("پیشنهاد هوشمند", color = neon, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                            Text("برای رسیدن به هدفت، ماهانه حداقل \${fmt(if (totalRemaining > 0L) (totalRemaining + 11L) / 12L else 0L)} تومان پس‌انداز کن.", color = text, fontSize = 9.sp, textAlign = TextAlign.End)
+                            Text("برای رسیدن به هدفت، ماهانه حداقل ${fmt(if (totalRemaining > 0L) (totalRemaining + 11L) / 12L else 0L)} تومان پس‌انداز کن.", color = text, fontSize = 9.sp, textAlign = TextAlign.End)
                         }
                     }
                 }
