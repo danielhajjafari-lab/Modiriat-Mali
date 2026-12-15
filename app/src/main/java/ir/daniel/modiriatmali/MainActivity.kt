@@ -7041,8 +7041,9 @@ private fun SettingsScreen(
 
             Column(
                 Modifier.fillMaxWidth().padding(
-                    horizontal = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp,
+                    start = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp,
                     top = 18.dp,
+                    end = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp,
                     bottom = 8.dp
                 ).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
