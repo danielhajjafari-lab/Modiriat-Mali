@@ -3418,7 +3418,8 @@ ModalNavigationDrawer(
             }
             Column(Modifier
     .fillMaxSize()
-    // Move page content slightly below the top edge and resize the scroll viewport for the keyboard.
+    // Keep page headers below the transparent status bar.
+    .statusBarsPadding()
     .imePadding()
     .padding(top = 8.dp)
     .padding(padding)
@@ -3428,8 +3429,8 @@ ModalNavigationDrawer(
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
     .padding(bottom = if (page == "پس‌انداز") 28.dp else if (page in mainNavigationPages) 116.dp else 0.dp)
-    .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") 16.dp else if (page == "پس‌انداز" || compactHome) 10.dp else 16.dp),
-                verticalArrangement = Arrangement.spacedBy(if (page == "خانه") 12.dp else if (compactHome) 9.dp else 14.dp)
+    .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page == "پس‌انداز" || compactHome) 10.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (page == "خانه") appSectionSpacing else if (compactHome) 9.dp else 14.dp)
             ) {
                 val pagesNeedingHeader = setOf(
                     "میانبرها", "دسته‌بندی‌ها", "مرکز اعلان‌ها",
@@ -4255,6 +4256,7 @@ if (appNotifications.isEmpty()) {
         applyLauncherIcon(context, iconId)
     },
     onNavigate = navigateTo,
+    onPersonalizationChanged = { refresh++ },
     onBack = {
         if (pageHistory.isNotEmpty()) {
             page = pageHistory.last()
@@ -6955,7 +6957,8 @@ private fun SettingsScreen(
     selectedIconId: String,
     onIconSelected: (String) -> Unit,
     onNavigate: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onPersonalizationChanged: () -> Unit
 ) {
     var selectedSettingsPage by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
@@ -6986,9 +6989,9 @@ private fun SettingsScreen(
     when (selectedSettingsPage) {
         "ظاهر برنامه" -> AppearanceSettingsSubpage(
             selectedThemeId, onThemeSelected, selectedIconId, onIconSelected,
-            activeTheme, onBack = { selectedSettingsPage = null }
+            activeTheme, onPersonalizationChanged = onPersonalizationChanged,
+            onBack = { selectedSettingsPage = null }
         )
-        "صفحه نمایش" -> DisplaySettingsSubpage(preferences, activeTheme, onBack = { selectedSettingsPage = null })
         "تنظیمات عمومی" -> GeneralSettingsSubpage(
             preferences, activeTheme, currency, { currency = it }, startPage, { startPage = it },
             confirmDelete, { confirmDelete = it }, dateFormat, { dateFormat = it },
@@ -7018,10 +7021,8 @@ private fun SettingsScreen(
                 val keywords: String = ""
             )
             val entries = listOf(
-                SettingEntry("پوسته برنامه", "روشن، تیره و پیش‌فرض دستگاه", Icons.Default.Palette, accent,
-                    { selectedSettingsPage = "ظاهر برنامه" }, "ظاهر برنامه تم آیکون شخصی سازی"),
-                SettingEntry("شخصی‌سازی آیکون", "انتخاب آیکون برنامه", Icons.Default.Apps, accent,
-                    { selectedSettingsPage = "ظاهر برنامه" }, "آیکون برنامه"),
+                SettingEntry("ظاهر برنامه", "حالت نمایش، آیکون و تنظیم صفحه اصلی", Icons.Default.Palette, accent,
+                    { selectedSettingsPage = "ظاهر برنامه" }, "پوسته تم روشن تیره آیکون شخصی سازی صفحه اصلی"),
                 SettingEntry("تنظیم هشدارها", "بودجه، یادآوری پیامک ثبت‌نشده، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
                     { onNavigate("تنظیم هشدارها") }, "هشدار اعلان یادآوری بودجه پیامک"),
                 SettingEntry("قفل بخش‌های خصوصی", "حفاظت از بخش‌های انتخاب‌شده", Icons.Default.Lock, Color(0xFF35CDB0),
@@ -7034,8 +7035,6 @@ private fun SettingsScreen(
                     { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
                 SettingEntry("محدودیت تراکنش‌ها", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
                     { selectedSettingsPage = "محدودیت تراکنش‌ها" }, "پله کندل نمودار"),
-                SettingEntry("صفحه نمایش", "تنظیمات نمایش و خوانایی", Icons.Default.Tune, Color(0xFF7C8FE8),
-                    { selectedSettingsPage = "صفحه نمایش" }, "نمایشگر صفحه روشنایی")
             )
             val filtered = entries.filter {
                 searchQuery.isBlank() || "${it.title} ${it.subtitle} ${it.keywords}".contains(searchQuery.trim(), ignoreCase = true)
@@ -7136,286 +7135,105 @@ private fun SettingsScreen(
 
 @Composable
 private fun AppThemeScreen(
-    selectedThemeId: String,
-    onThemeSelected: (String) -> Unit,
     selectedIconId: String,
     onIconSelected: (String) -> Unit,
-    activeTheme: AppThemePreset
+    activeTheme: AppThemePreset,
+    onPersonalizationChanged: () -> Unit
 ) {
     val context = LocalContext.current
-    val personalizationPrefs = remember {
-        context.getSharedPreferences("finance_personalization", Context.MODE_PRIVATE)
+    val prefs = remember { context.getSharedPreferences("finance_personalization", Context.MODE_PRIVATE) }
+    var homeLayout by remember { mutableStateOf(prefs.getString("home_layout", "کارت‌های بزرگ") ?: "کارت‌های بزرگ") }
+    var textScale by remember { mutableStateOf(prefs.getString("text_scale", "معمولی") ?: "معمولی") }
+    var cardStyle by remember { mutableStateOf(prefs.getString("card_style", "متوسط") ?: "متوسط") }
+    val main = financeThemeTextPrimary(activeTheme)
+    val muted = financeThemeTextSecondary(activeTheme)
+    fun save(key: String, value: String) {
+        prefs.edit().putString(key, value).apply()
+        onPersonalizationChanged()
     }
-    var homeLayout by remember {
-        mutableStateOf(personalizationPrefs.getString("home_layout", "کارت‌های بزرگ") ?: "کارت‌های بزرگ")
-    }
-    var textScale by remember {
-        mutableStateOf(personalizationPrefs.getString("text_scale", "معمولی") ?: "معمولی")
-    }
-    var cardStyle by remember {
-        mutableStateOf(personalizationPrefs.getString("card_style", "متوسط") ?: "متوسط")
-    }
-    fun savePersonalization(key: String, value: String) {
-        personalizationPrefs.edit().putString(key, value).apply()
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Card(
-            modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 22)),
-            shape = financeThemeShape(activeTheme, 16),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.22f)),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Icon(Icons.Default.Palette, contentDescription = null, tint = activeTheme.primary, modifier = Modifier.size(25.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("دو حالت ظاهری", color =LocalFinanceTextColor.current, fontWeight = FontWeight.Bold)
-                    Text("روشن و تیره؛ حالت پیش‌فرض از تنظیم دستگاه پیروی می‌کند.", color =LocalFinanceTextColor.current, fontSize = 12.sp)
-                }
-            }
-        }
-
-        Text(
-            "انتخاب آیکون برنامه",
-            color =LocalFinanceTextColor.current,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        val launcherIcons = listOf(
-            Triple("wallet", "کارت و کیف پول", R.drawable.ic_launcher_coin),
-            Triple("coin", "بیت‌کوین", R.drawable.ic_launcher_bitcoin)
-        )
-
-        launcherIcons.chunked(3).forEach { iconRow ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                iconRow.forEach { item ->
+    val icons = listOf(
+        Triple("wallet", "کارت و کیف پول", R.drawable.ic_launcher_coin),
+        Triple("coin", "بیت‌کوین", R.drawable.ic_launcher_bitcoin)
+    )
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("آیکون برنامه", color = main, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                icons.forEach { item ->
                     val selected = selectedIconId == item.first
-                    Card(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(122.dp)
-                            .shadow(3.dp, financeThemeShape(activeTheme, 18))
-                            .clickable { onIconSelected(item.first) },
-                        border = if (selected) {
-                            androidx.compose.foundation.BorderStroke(
-                                2.dp,
-                                activeTheme.primary
-                            )
-                        } else {
-                            androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                activeTheme.secondary.copy(alpha = 0.22f)
-                            )
-                        },
-                        shape = financeThemeShape(activeTheme, 18),
-                        colors = CardDefaults.cardColors(
-                            containerColor = activeTheme.surface
-                        )
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(9.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(7.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(58.dp)
-                                        .clip(financeThemeShape(activeTheme, 15))
-                                        .background(activeTheme.background),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Image(
-                                        painter = painterResource(item.third),
-                                        contentDescription = item.second,
-                                        modifier = Modifier.size(52.dp)
-                                    )
-                                }
-                                Text(
-                                    item.second,
-                                    color =LocalFinanceTextColor.current,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1
-                                )
+                    Card(Modifier.weight(1f).height(126.dp).clickable { onIconSelected(item.first) },
+                        shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(if (selected) 2.dp else 1.dp,
+                            if (selected) activeTheme.primary else activeTheme.secondary.copy(alpha = 0.25f)),
+                        colors = CardDefaults.cardColors(containerColor = activeTheme.background)) {
+                        Box(Modifier.fillMaxSize().padding(9.dp), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Image(painter = painterResource(item.third), contentDescription = item.second, modifier = Modifier.size(58.dp))
+                                Text(item.second, color = main, fontSize = 12.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
                             }
-                            if (selected) {
-                                Icon(
-                                    Icons.Default.CheckCircle,
-                                    contentDescription = "آیکون انتخاب‌شده",
-                                    tint = activeTheme.primary,
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .size(19.dp)
-                                )
-                            }
+                            if (selected) Icon(Icons.Default.CheckCircle, null, tint = activeTheme.primary,
+                                modifier = Modifier.align(Alignment.TopEnd).size(20.dp))
                         }
                     }
                 }
-                repeat(3 - iconRow.size) {
-                    Spacer(modifier = Modifier.weight(1f))
+            }
+            HorizontalDivider(color = muted.copy(alpha = 0.18f))
+            Text("تنظیم صفحه اصلی", color = main, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text("چیدمان کارت‌ها", color = muted, fontSize = 13.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("کارت‌های بزرگ", "فشرده").forEach { option ->
+                    FilterChip(selected = homeLayout == option,
+                        onClick = { homeLayout = option; save("home_layout", option) },
+                        label = { Text(option) }, modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary,
+                            selectedLabelColor = financeThemeOnPrimary(activeTheme), containerColor = activeTheme.background,
+                            labelColor = muted))
                 }
             }
-        }
-
-        Text(
-            "حالت نمایش برنامه",
-            color =LocalFinanceTextColor.current,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            "ظاهر برنامه را با سلیقه‌ات یا تنظیمات دستگاه هماهنگ کن.",
-            color =LocalFinanceTextColor.current,
-            fontSize = 13.sp
-        )
-        listOf("light" to "روشن", "dark" to "تیره", "system" to "پیش‌فرض دستگاه")
-            .forEach { (mode, title) ->
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .shadow(
-                            if (selectedThemeId == mode) 2.dp else 0.dp,
-                            financeThemeShape(activeTheme, 14)
-                        )
-                        .clip(financeThemeShape(activeTheme, 14))
-                        .clickable { onThemeSelected(mode) }
-                        .background(
-                            if (selectedThemeId == mode) activeTheme.primary.copy(alpha = 0.10f)
-                            else activeTheme.surface,
-                            financeThemeShape(activeTheme, 14)
-                        )
-                        .padding(vertical = 8.dp, horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = selectedThemeId == mode,
-                        onClick = { onThemeSelected(mode) },
-                        colors = RadioButtonDefaults.colors(
-                            selectedColor = activeTheme.primary,
-                            unselectedColor = financeThemeTextSecondary(activeTheme)
-                        )
-                    )
-                    Text(
-                        title,
-                        color =LocalFinanceTextColor.current,
-                        fontWeight = if (selectedThemeId == mode) FontWeight.Bold else FontWeight.Medium
-                    )
+            Text("اندازه نوشته‌ها", color = muted, fontSize = 13.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("کوچک", "معمولی", "بزرگ").forEach { option ->
+                    FilterChip(selected = textScale == option,
+                        onClick = { textScale = option; save("text_scale", option) },
+                        label = { Text(option) }, modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary,
+                            selectedLabelColor = financeThemeOnPrimary(activeTheme), containerColor = activeTheme.background,
+                            labelColor = muted))
                 }
             }
-
-        HorizontalDivider(color = activeTheme.secondary.copy(alpha = 0.35f))
-
-        Text(
-            "تنظیم صفحه اصلی",
-            color =LocalFinanceTextColor.current,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold
-        )
-        Text("چیدمان کارت‌ها", color =LocalFinanceTextColor.current)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("کارت‌های بزرگ", "فشرده").forEach { option ->
-                FilterChip(
-                    selected = homeLayout == option,
-                    onClick = {
-                        homeLayout = option
-                        savePersonalization("home_layout", option)
-                    },
-                    label = { Text(option) },
-                    shape = RoundedCornerShape(14.dp),
-colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                        containerColor = activeTheme.surface,
-                        labelColor = financeThemeTextSecondary(activeTheme)
-                    )
-                )
+            Text("اندازه و فاصله کارت‌ها", color = muted, fontSize = 13.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("جمع‌وجور", "متوسط", "باز").forEach { option ->
+                    FilterChip(selected = cardStyle == option,
+                        onClick = { cardStyle = option; save("card_style", option) },
+                        label = { Text(option) }, modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary,
+                            selectedLabelColor = financeThemeOnPrimary(activeTheme), containerColor = activeTheme.background,
+                            labelColor = muted))
+                }
             }
-        }
-
-        Text("اندازه نوشته‌ها", color =LocalFinanceTextColor.current)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("کوچک", "معمولی", "بزرگ").forEach { option ->
-                FilterChip(
-                    selected = textScale == option,
-                    onClick = {
-                        textScale = option
-                        savePersonalization("text_scale", option)
-                    },
-                    label = { Text(option) },
-                    shape = RoundedCornerShape(14.dp),
-colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                        containerColor = activeTheme.surface,
-                        labelColor = financeThemeTextSecondary(activeTheme)
-                    )
-                )
-            }
-        }
-
-        Text("اندازه و فاصله کارت‌ها", color =LocalFinanceTextColor.current)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("جمع‌وجور", "متوسط", "باز").forEach { option ->
-                FilterChip(
-                    selected = cardStyle == option,
-                    onClick = {
-                        cardStyle = option
-                        savePersonalization("card_style", option)
-                    },
-                    label = { Text(option) },
-                    shape = RoundedCornerShape(14.dp),
-colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeTheme.primary,
-                        selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                        containerColor = activeTheme.surface,
-                        labelColor = financeThemeTextSecondary(activeTheme)
-                    )
-                )
-            }
-        }
-
-        OutlinedButton(
-            onClick = {
+            HorizontalDivider(color = muted.copy(alpha = 0.16f))
+            TextButton(onClick = {
                 homeLayout = "کارت‌های بزرگ"
                 textScale = "معمولی"
                 cardStyle = "متوسط"
-                personalizationPrefs.edit()
-                    .putString("home_layout", homeLayout)
-                    .putString("text_scale", textScale)
-                    .putString("card_style", cardStyle)
-                    .apply()
-            },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-            shape = financeThemeShape(activeTheme, 16),
-            border = BorderStroke(1.dp, financeThemeExpenseColor(activeTheme).copy(alpha = 0.65f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = financeThemeTextPrimary(activeTheme))
-        ) {
-            Icon(Icons.Default.RestartAlt, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("بازگردانی تنظیمات شخصی‌سازی", fontWeight = FontWeight.SemiBold)
+                prefs.edit().putString("home_layout", homeLayout).putString("text_scale", textScale)
+                    .putString("card_style", cardStyle).apply()
+                onPersonalizationChanged()
+            }, modifier = Modifier.align(Alignment.End),
+                colors = ButtonDefaults.textButtonColors(contentColor = muted)) {
+                Icon(Icons.Default.RestartAlt, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(7.dp))
+                Text("بازگردانی تنظیمات پیش‌فرض")
+            }
+            Text("تنظیمات پس از انتخاب ذخیره می‌شوند و با بستن برنامه باقی می‌مانند.",
+                color = muted, fontSize = 11.sp, lineHeight = 17.sp)
         }
-        Text(
-            "این تنظیمات جدا از اطلاعات مالی ذخیره می‌شوند و با تغییر تم یا بستن برنامه باقی می‌مانند.",
-            color =LocalFinanceTextColor.current,
-            fontSize = 12.sp
-        )
     }
 }
 
@@ -13627,32 +13445,29 @@ private fun AppearanceSettingsSubpage(
     selectedIconId: String,
     onIconSelected: (String) -> Unit,
     activeTheme: AppThemePreset,
+    onPersonalizationChanged: () -> Unit,
     onBack: () -> Unit
 ) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val main = financeThemeTextPrimary(activeTheme)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsSubpageHeader("ظاهر برنامه", activeTheme, onBack)
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("حالت نمایش", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("حالت نمایش", color = main, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 listOf("light" to "روشن", "dark" to "تیره", "system" to "پیش‌فرض دستگاه").forEach { (id, label) ->
-                    Row(Modifier.fillMaxWidth().clickable { onThemeSelected(id) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = selectedThemeId == id, onClick = { onThemeSelected(id) })
-                        Text(label, color = financeThemeTextPrimary(activeTheme))
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { onThemeSelected(id) }
+                        .padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = selectedThemeId == id, onClick = { onThemeSelected(id) },
+                            colors = RadioButtonDefaults.colors(selectedColor = activeTheme.primary,
+                                unselectedColor = financeThemeTextSecondary(activeTheme)))
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, color = main, fontWeight = if (selectedThemeId == id) FontWeight.SemiBold else FontWeight.Normal)
                     }
                 }
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
-            Column(Modifier.padding(16.dp)) {
-                Text("آیکون برنامه", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
-                AppThemeScreen(
-                    selectedThemeId = selectedThemeId,
-                    onThemeSelected = onThemeSelected,
-                    selectedIconId = selectedIconId,
-                    onIconSelected = onIconSelected,
-                    activeTheme = activeTheme
-                )
-            }
-        }
+        AppThemeScreen(selectedIconId, onIconSelected, activeTheme, onPersonalizationChanged)
     }
 }
