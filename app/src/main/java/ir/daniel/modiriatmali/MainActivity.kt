@@ -6899,6 +6899,7 @@ private fun SettingsScreen(
     var generalExpanded by remember { mutableStateOf(false) }
     var tiersExpanded by remember { mutableStateOf(false) }
     var appearanceExpanded by remember { mutableStateOf(false) }
+    var selectedSettingsPage by remember { mutableStateOf<String?>(null) }
     var selectedTier by remember { mutableStateOf<Int?>(null) }
     var message by remember { mutableStateOf("") }
 
@@ -6968,6 +6969,9 @@ private fun SettingsScreen(
         }
     }
 
+    if (selectedSettingsPage == "صفحه نمایش") {
+        DisplaySettingsSubpage(preferences, activeTheme, onBack = { selectedSettingsPage = null })
+    } else {
     Column(
         modifier = Modifier.fillMaxWidth().padding(
             horizontal = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp,
@@ -7079,60 +7083,8 @@ private fun SettingsScreen(
                 SettingsOptionRow("درباره مدیریت مالی", "نسخه آفلاین و اطلاعات برنامه", Icons.Default.Star, Color(0xFFFFD43B)) {
                     showAboutDialog = true
                 }
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                        .clickable { onThemeSelected(if (selectedThemeId == "dark") "light" else "dark") }
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Switch(
-                        checked = selectedThemeId == "dark",
-                        onCheckedChange = { onThemeSelected(if (it) "dark" else "light") },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = Color(0xFF6554C0),
-                            uncheckedThumbColor = Color.White,
-                            uncheckedTrackColor = subText.copy(alpha = 0.38f)
-                        )
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("ظاهر برنامه", color = mainText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            when (selectedThemeId) {
-                                "dark" -> "حالت تیره"
-                                "system" -> "پیش‌فرض دستگاه"
-                                else -> "حالت روشن"
-                            },
-                            color = subText,
-                            fontSize = 11.sp
-                        )
-                    }
-                    Box(
-                        Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF8067E8).copy(alpha = 0.13f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.DarkMode, null, tint = Color(0xFF8067E8), modifier = Modifier.size(25.dp))
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().clickable { appearanceExpanded = !appearanceExpanded }
-                        .padding(horizontal = 15.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(if (appearanceExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = accent)
-                    Spacer(Modifier.weight(1f))
-                    Text("تنظیمات بیشتر ظاهر و آیکون", color = subText, fontSize = 11.sp)
-                }
-                AnimatedVisibility(visible = appearanceExpanded, enter = expandVertically(), exit = shrinkVertically()) {
-                    AppThemeScreen(
-                        selectedThemeId = selectedThemeId,
-                        onThemeSelected = onThemeSelected,
-                        selectedIconId = selectedIconId,
-                        onIconSelected = onIconSelected,
-                        activeTheme = activeTheme
-                    )
+                SettingsOptionRow("صفحه نمایش", "اندازه نمایش، رنگ، نور شب و کنترل‌های نمایشگر", Icons.Default.Palette, Color(0xFF8067E8)) {
+                    selectedSettingsPage = "صفحه نمایش"
                 }
             }
         }
@@ -7497,6 +7449,7 @@ private fun SettingsScreen(
         if (message.isNotBlank()) {
             Text(message, color = accent, fontSize = 11.sp)
         }
+    }
     }
 
     if (showProfileDialog) {
@@ -13837,5 +13790,97 @@ private fun ReferenceBankManagementScreen(
             }
         }
         if (message.isNotBlank()) Text(message, color = activeTheme.primary, fontSize = 11.sp)
+    }
+}
+
+
+@Composable
+private fun DisplaySettingsSubpage(
+    preferences: android.content.SharedPreferences,
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit
+) {
+    val light = activeTheme.id == "light"
+    val card = if (light) Color(0xFFEAEAEA) else Color(0xFF191919)
+    val main = financeThemeTextPrimary(activeTheme)
+    val muted = financeThemeTextSecondary(activeTheme)
+    val accent = if (light) Color(0xFF8067E8) else Color(0xFFB7A8FF)
+    var live by remember { mutableStateOf(preferences.getBoolean("display_live_preview", true)) }
+    var night by remember { mutableStateOf(preferences.getBoolean("display_night_light", false)) }
+    var rotate by remember { mutableStateOf(preferences.getBoolean("display_auto_rotate", false)) }
+    var textSize by remember { mutableStateOf(preferences.getString("display_text_size", "معمولی") ?: "معمولی") }
+    var contrast by remember { mutableStateOf(preferences.getString("display_contrast", "پیش‌فرض") ?: "پیش‌فرض") }
+    var detail by remember { mutableStateOf<String?>(null) }
+
+    @Composable
+    fun RowOption(title: String, subtitle: String = "", icon: ImageVector, tint: Color, trailing: @Composable () -> Unit = { Icon(Icons.Default.ChevronLeft, null, tint = muted) }, click: () -> Unit) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = click).padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            trailing()
+            Spacer(Modifier.weight(1f))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(title, color = main, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                if (subtitle.isNotBlank()) Text(subtitle, color = muted, fontSize = 12.sp, lineHeight = 20.sp)
+            }
+            Icon(icon, null, tint = tint, modifier = Modifier.size(25.dp))
+        }
+    }
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(Modifier.fillMaxWidth().height(78.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
+            Text("صفحه نمایش", color = main, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(20.dp))
+            Box(Modifier.size(54.dp).clip(CircleShape).background(card).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = accent, modifier = Modifier.size(27.dp))
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = card)) {
+            RowOption("اندازه نمایش و نوشتار", icon = Icons.Default.TextFields, tint = accent, click = { detail = "اندازه نمایش و نوشتار" })
+        }
+        Text("رنگ", color = accent, fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(top = 28.dp, end = 12.dp, bottom = 8.dp), textAlign = TextAlign.End)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = card)) {
+            Column {
+                RowOption("نمایش زنده", "بهینه‌سازی صفحه نمایش بر اساس زمان روز و شرایط محیطی برای بهبود خوانایی و کاهش خستگی چشم", Icons.Default.Visibility, Color(0xFF69A7FF), { Switch(live, { live = it; preferences.edit().putBoolean("display_live_preview", it).apply() }) }) { live = !live; preferences.edit().putBoolean("display_live_preview", live).apply() }
+                HorizontalDivider(color = muted.copy(alpha = 0.12f))
+                RowOption("نور شب", "در ساعت ۱۹:۰۰ به‌طور خودکار روشن می‌شود", Icons.Default.NightsStay, Color(0xFF9B80E8), { Switch(night, { night = it; preferences.edit().putBoolean("display_night_light", it).apply() }) }) { night = !night; preferences.edit().putBoolean("display_night_light", night).apply() }
+                HorizontalDivider(color = muted.copy(alpha = 0.12f))
+                RowOption("کنتراست رنگ", contrast, Icons.Default.Contrast, Color(0xFFB7A0F0)) { detail = "کنتراست رنگ" }
+            }
+        }
+        Text("دیگر کنترل‌های نمایشگر", color = accent, fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(top = 28.dp, end = 12.dp, bottom = 8.dp), textAlign = TextAlign.End)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = card)) {
+            Column {
+                RowOption("چرخش خودکار صفحه", icon = Icons.Default.ScreenRotation, tint = Color(0xFFD4A0C9), trailing = { Switch(rotate, { rotate = it; preferences.edit().putBoolean("display_auto_rotate", it).apply() }) }) { rotate = !rotate; preferences.edit().putBoolean("display_auto_rotate", rotate).apply() }
+                HorizontalDivider(color = muted.copy(alpha = 0.12f))
+                RowOption("نرخ تازه‌سازی", "به دلیل روشن بودن «بهینه‌سازی باتری» موقتاً غیرفعال شده است", Icons.Default.Speed, muted.copy(alpha = 0.55f), trailing = {}) { }
+                HorizontalDivider(color = muted.copy(alpha = 0.12f))
+                RowOption("برنامه‌های تمام صفحه", "اجبار برنامه‌های قدیمی به استفاده از نسبت تصویر تمام صفحه", Icons.Default.Fullscreen, Color(0xFF43B96B)) { detail = "برنامه‌های تمام صفحه" }
+            }
+        }
+        if (detail != null) {
+            AlertDialog(
+                onDismissRequest = { detail = null },
+                title = { Text(detail!!, color = main) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        val choices = if (detail == "اندازه نمایش و نوشتار") listOf("کوچک", "معمولی", "بزرگ", "خیلی بزرگ") else if (detail == "کنتراست رنگ") listOf("پیش‌فرض", "زیاد", "بیشترین") else listOf("پیش‌فرض سیستم", "فعال", "غیرفعال")
+                        val selected = if (detail == "اندازه نمایش و نوشتار") textSize else contrast
+                        choices.forEach { choice ->
+                            Row(Modifier.fillMaxWidth().clickable {
+                                if (detail == "اندازه نمایش و نوشتار") { textSize = choice; preferences.edit().putString("display_text_size", choice).apply() }
+                                else if (detail == "کنتراست رنگ") { contrast = choice; preferences.edit().putString("display_contrast", choice).apply() }
+                            }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected == choice, onClick = {
+                                    if (detail == "اندازه نمایش و نوشتار") { textSize = choice; preferences.edit().putString("display_text_size", choice).apply() }
+                                    else if (detail == "کنتراست رنگ") { contrast = choice; preferences.edit().putString("display_contrast", choice).apply() }
+                                })
+                                Text(choice, color = main)
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { detail = null }) { Text("بستن", color = accent) } },
+                containerColor = card
+            )
+        }
     }
 }
