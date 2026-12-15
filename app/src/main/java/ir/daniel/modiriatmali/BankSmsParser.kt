@@ -26,12 +26,14 @@ object BankSmsParser {
             val date = match.groupValues[1].replace('-', '/')
             val time = match.groupValues[2]
             val yearFirst = date.substringBefore('/').length == 4
+            val yearValue = if (yearFirst) date.substringBefore('/').toIntOrNull() else date.substringAfterLast('/').toIntOrNull()
+            val parseLocale = if ((yearValue ?: 0) >= 1700) java.util.Locale.US else java.util.Locale("fa", "IR")
             val datePatterns = if (yearFirst) listOf("yyyy/MM/dd") else listOf("dd/MM/yyyy", "MM/dd/yyyy")
             val timePattern = if (time.count { it == ':' } == 2) "HH:mm:ss" else "HH:mm"
             for (datePattern in datePatterns) {
                 val formatter = java.text.SimpleDateFormat(
                     "$datePattern $timePattern",
-                    java.util.Locale("fa", "IR")
+                    parseLocale
                 ).apply { isLenient = false }
                 try {
                     formatter.parse("$date $time")?.time?.let { return it }
