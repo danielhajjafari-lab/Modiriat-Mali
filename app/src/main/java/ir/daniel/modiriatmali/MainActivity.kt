@@ -12708,7 +12708,7 @@ private fun ReferenceSavingsScreen(
                             }
                         }
                         val values = history.map { it.totalSaved.toFloat() }
-                        Canvas(Modifier.fillMaxWidth().height(31.dp).padding(top = 3.dp)) {
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(31.dp).padding(top = 3.dp)) {
                             val left = 2.dp.toPx()
                             val right = size.width - 2.dp.toPx()
                             val top = 3.dp.toPx()
