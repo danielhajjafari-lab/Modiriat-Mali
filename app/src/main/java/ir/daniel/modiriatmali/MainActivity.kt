@@ -3423,7 +3423,7 @@ ModalNavigationDrawer(
     .padding(top = 8.dp)
     .padding(padding)
     .then(
-        if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند") Modifier
+        if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") Modifier
         else Modifier.verticalScroll(rememberScrollState())
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
