@@ -406,6 +406,7 @@ private fun createTransactionAuditTable(db: SQLiteDatabase) {
 }
 class FinanceDb(context: Context) :
     SQLiteOpenHelper(context, "finance.db", null, 16) {
+    private val appContext = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -1019,7 +1020,7 @@ fun setDailyLimit(amount: Long) {
                 put("date", transactionDate)
             }
 
-            db.insertOrThrow("transactions", null, values)
+            val insertedTransactionId = db.insertOrThrow("transactions", null, values)
             recordTransactionAudit(
                 action = "ثبت",
                 transactionType = type,
@@ -1030,11 +1031,18 @@ fun setDailyLimit(amount: Long) {
             )
 
             val amountText = NumberFormat.getInstance(Locale("fa", "IR")).format(amount)
+            val transactionTitle = if (type == "درآمد") "درآمد جدید ثبت شد" else "هزینه جدید ثبت شد"
+            val transactionMessage = "$amountText تومان در دسته «$category» ثبت شد."
             addNotification(
-                title = if (type == "درآمد") "درآمد جدید ثبت شد" else "هزینه جدید ثبت شد",
-                message = "$amountText تومان در دسته «$category» ثبت شد.",
+                title = transactionTitle,
+                message = transactionMessage,
                 targetPage = "جستجو و تاریخچه"
             )
+            if (insertedTransactionId > 0L) {
+                TransactionReminderScheduler.notifyForRegisteredTransaction(
+                    appContext, transactionTitle, transactionMessage, insertedTransactionId
+                )
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -2505,7 +2513,8 @@ if (pendingSmsToCategorize != null) {
                                 type = sms.type,
                                 amount = sms.amount,
                                 category = category,
-                                note = "ثبت خودکار از پیامک بانک ${sms.bankName}"
+                                note = "ثبت خودکار از پیامک بانک ${sms.bankName}",
+                                date = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR")).format(Date(sms.receivedAt))
                             )
                             if (sms.type == "هزینه") {
                                 enqueueBudgetAlertsForCurrentDay(context, db)
@@ -2558,7 +2567,8 @@ if (pendingSmsToCategorize != null) {
                                     type = sms.type,
                                     amount = sms.amount,
                                     category = categoryName,
-                                    note = "ثبت خودکار از پیامک بانک ${sms.bankName}"
+                                    note = "ثبت خودکار از پیامک بانک ${sms.bankName}",
+                                    date = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR")).format(Date(sms.receivedAt))
                                 )
                                 if (sms.type == "هزینه") {
                                     enqueueBudgetAlertsForCurrentDay(context, db)
@@ -4217,6 +4227,7 @@ if (appNotifications.isEmpty()) {
 "تنظیم هشدارها" -> {
     BudgetAlertsScreen(
     db = db,
+    preferences = themePreferences,
     activeTheme = activeTheme,
     onBack = navigateBack
 )
@@ -6281,6 +6292,7 @@ private fun BudgetScreen(
 @Composable
 private fun BudgetAlertsScreen(
     db: FinanceDb,
+    preferences: android.content.SharedPreferences,
     activeTheme: AppThemePreset,
     onBack: () -> Unit
 ) {
@@ -6290,6 +6302,10 @@ private fun BudgetAlertsScreen(
     var durationText by remember { mutableStateOf("5") }
     var vibration by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf("") }
+    var transactionAlertsEnabled by remember { mutableStateOf(preferences.getBoolean("transaction_alert_enabled", true)) }
+    var transactionAlertCount by remember { mutableStateOf(preferences.getInt("transaction_alert_count", 1).toString()) }
+    var transactionAlertInterval by remember { mutableStateOf(preferences.getInt("transaction_alert_interval_minutes", 15).toString()) }
+    var transactionAlertMessage by remember { mutableStateOf("") }
     val dark = activeTheme.id != "light"
     val accent = Color(0xFF00DDA5)
     val panel = if (dark) Color(0xFF07140F) else Color(0xFFF5FCF8)
@@ -6306,6 +6322,65 @@ private fun BudgetAlertsScreen(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         ReferencePageHeader("تنظیم هشدارها", Icons.Default.Notifications, activeTheme, onBack)
+        Card(
+            Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = panel),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Switch(
+                        checked = transactionAlertsEnabled,
+                        onCheckedChange = { transactionAlertsEnabled = it },
+                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent)
+                    )
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("هشدار ثبت تراکنش", color = primaryText, fontWeight = FontWeight.Bold)
+                        Text("اعلان هنگام ثبت هر درآمد یا هزینه", color = secondaryText, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Default.NotificationsActive, null, tint = accent, modifier = Modifier.size(25.dp))
+                }
+                OutlinedTextField(
+                    value = transactionAlertCount,
+                    onValueChange = { transactionAlertCount = toEnglishDigits(it).filter(Char::isDigit).take(3) },
+                    label = { Text("تعداد کل اعلان برای هر تراکنش") },
+                    supportingText = { Text("۱ تا ۱۰۰ اعلان؛ اعلان اول بلافاصله نمایش داده می‌شود.") },
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                    singleLine = true, colors = fieldColors
+                )
+                OutlinedTextField(
+                    value = transactionAlertInterval,
+                    onValueChange = { transactionAlertInterval = toEnglishDigits(it).filter(Char::isDigit).take(5) },
+                    label = { Text("فاصله بین اعلان‌ها (دقیقه)") },
+                    supportingText = { Text("از ۱ دقیقه تا ۷ روز؛ برای یک اعلان، فاصله اهمیتی ندارد.") },
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                    singleLine = true, colors = fieldColors
+                )
+                Button(
+                    onClick = {
+                        val count = transactionAlertCount.toIntOrNull()
+                        val interval = transactionAlertInterval.toIntOrNull()
+                        when {
+                            count == null || count !in 1..100 -> transactionAlertMessage = "تعداد اعلان باید بین ۱ تا ۱۰۰ باشد."
+                            interval == null || interval !in 1..10080 -> transactionAlertMessage = "فاصله باید بین ۱ تا ۱۰۰۸۰ دقیقه باشد."
+                            else -> {
+                                preferences.edit()
+                                    .putBoolean("transaction_alert_enabled", transactionAlertsEnabled)
+                                    .putInt("transaction_alert_count", count)
+                                    .putInt("transaction_alert_interval_minutes", interval)
+                                    .apply()
+                                transactionAlertMessage = if (transactionAlertsEnabled) "تنظیم هشدار ثبت تراکنش ذخیره شد." else "هشدار ثبت تراکنش خاموش شد."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(47.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF03130D))
+                ) { Text("ذخیره تنظیمات هشدار", fontWeight = FontWeight.Bold) }
+                if (transactionAlertMessage.isNotBlank()) {
+                    Text(transactionAlertMessage, color = accent, fontSize = 12.sp)
+                }
+            }
+        }
         Card(
             Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
             shape = RoundedCornerShape(25.dp),
