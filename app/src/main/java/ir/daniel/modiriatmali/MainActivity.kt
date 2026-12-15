@@ -12838,7 +12838,7 @@ private fun ReferenceSavingsScreen(
                                 } else message = "ساخت هدف انجام نشد."
                             },
                             modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = Color(0xFF00271E))
+                            colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = financeThemeOnPrimary(activeTheme))
                         ) { Text("ثبت هدف") }
                         TextButton(onClick = { addOpen = false }, colors = ButtonDefaults.textButtonColors(contentColor = muted)) {
                             Text("انصراف")
@@ -12951,7 +12951,7 @@ private fun ReferenceSavingsScreen(
                                                         } else message = "مبلغ معتبر وارد کن."
                                                     },
                                                     modifier = Modifier.weight(1f),
-                                                    colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = Color(0xFF00271E))
+                                                    colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = financeThemeOnPrimary(activeTheme))
                                                 ) { Text("ذخیره") }
                                                 TextButton(onClick = { editingId = null; editSaved = "" }) { Text("انصراف", color = muted) }
                                                 IconButton(onClick = {
@@ -13007,7 +13007,7 @@ private fun ReferenceSavingsScreen(
                                                         } else message = "ثبت مبلغ انجام نشد."
                                                     },
                                                     modifier = Modifier.fillMaxWidth(),
-                                                    colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = Color(0xFF00271E))
+                                                    colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = financeThemeOnPrimary(activeTheme))
                                                 ) { Text("ثبت و افزودن به پس‌انداز") }
                                             }
                                         }
