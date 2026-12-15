@@ -2440,7 +2440,7 @@ SideEffect {
             window.isNavigationBarContrastEnforced = false
         }
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب"
+            isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب" && page != "پس‌انداز"
             isAppearanceLightNavigationBars = activeTheme.id == "light"
         }
         window.decorView.requestApplyInsets()
@@ -2664,6 +2664,12 @@ val navigateBack: () -> Unit = {
         page = "خانه"
     }
 }
+val backToSettings: () -> Unit = {
+    if (pageHistory.lastOrNull() == "تنظیمات") pageHistory = pageHistory.dropLast(1)
+    page = "تنظیمات"
+}
+val settingsChildBack: () -> Unit =
+    if (pageHistory.lastOrNull() == "تنظیمات") backToSettings else navigateBack
 
 BackHandler(enabled = pageHistory.isNotEmpty()) {
     page = pageHistory.last()
@@ -3420,7 +3426,7 @@ ModalNavigationDrawer(
     // Keep page headers below the transparent status bar.
     .statusBarsPadding()
     .imePadding()
-    .padding(top = if (page in settingsStylePages) 0.dp else 8.dp)
+    .padding(top = if (page in settingsStylePages || page == "پس‌انداز") 0.dp else 8.dp)
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") Modifier
@@ -3428,7 +3434,8 @@ ModalNavigationDrawer(
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
     .padding(bottom = 116.dp)
-    .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages) 0.dp else if (page == "پس‌انداز" || compactHome) 10.dp else 16.dp),
+    .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages || page == "پس‌انداز") 0.dp else if (compactHome) 10.dp else 16.dp)
+    .then(if (page == "پس‌انداز") Modifier.padding(horizontal = 10.dp) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") appSectionSpacing else if (compactHome) 9.dp else 14.dp)
             ) {
                 val pagesNeedingHeader = setOf(
@@ -3864,7 +3871,7 @@ refresh++
                             ReferenceChartsScreen(
                                 transactions = transactions,
                                 activeTheme = activeTheme,
-                                onBack = navigateBack,
+                                onBack = settingsChildBack,
                                 onExport = { pdfLauncher.launch("گزارش مالی $currentMonth.pdf") }
                             )
                         }
@@ -4226,7 +4233,7 @@ if (appNotifications.isEmpty()) {
     db = db,
     preferences = themePreferences,
     activeTheme = activeTheme,
-    onBack = navigateBack
+    onBack = settingsChildBack
 )
 }
 "قفل بخش‌های خصوصی" -> {
@@ -4234,7 +4241,7 @@ if (appNotifications.isEmpty()) {
     preferences = themePreferences,
     activeTheme = activeTheme,
     cardStylePreference = cardStylePreference,
-    onBack = navigateBack
+    onBack = settingsChildBack
 )
 }
 
@@ -4287,7 +4294,7 @@ if (appNotifications.isEmpty()) {
     message = backupMessage,
     activeTheme = activeTheme,
     cardStylePreference = cardStylePreference,
-    onBack = navigateBack,
+    onBack = settingsChildBack,
     onCreateBackup = {
         backupMessage = ""
         backupLauncher.launch("ModiriatMali_Backup.zip")
@@ -13313,7 +13320,7 @@ private fun settingsPageBackground(theme: AppThemePreset): Color =
 @Composable
 private fun SettingsSubpageHeader(title: String, activeTheme: AppThemePreset, onBack: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(top = 18.dp).height(78.dp),
+        Modifier.fillMaxWidth().padding(top = 14.dp).height(78.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
