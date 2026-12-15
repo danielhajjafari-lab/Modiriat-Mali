@@ -7034,7 +7034,7 @@ private fun SettingsScreen(
                     { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
                 SettingEntry("محدودیت تراکنش‌ها", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
                     { selectedSettingsPage = "محدودیت تراکنش‌ها" }, "پله کندل نمودار"),
-                SettingEntry("صفحه نمایش", "تنظیمات نمایش و خوانایی", Icons.Default.DisplaySettings, Color(0xFF7C8FE8),
+                SettingEntry("صفحه نمایش", "تنظیمات نمایش و خوانایی", Icons.Default.Tune, Color(0xFF7C8FE8),
                     { selectedSettingsPage = "صفحه نمایش" }, "نمایشگر صفحه روشنایی")
             )
             val filtered = entries.filter {
@@ -7092,7 +7092,7 @@ private fun SettingsScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    Icon(Icons.AutoMirrored.Filled.ChevronLeft, null, tint = accent, modifier = Modifier.size(23.dp))
+                                    Icon(Icons.Default.ChevronLeft, null, tint = accent, modifier = Modifier.size(23.dp))
                                     Spacer(Modifier.weight(1f))
                                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text(item.title, color = mainText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -7112,7 +7112,7 @@ private fun SettingsScreen(
                 Card(Modifier.fillMaxWidth(), shape = shape, colors = CardDefaults.cardColors(containerColor = rowSurface)) {
                     Column {
                         Row(Modifier.fillMaxWidth().clickable { selectedSettingsPage = "درباره مدیریت مالی" }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.AutoMirrored.Filled.ChevronLeft, null, tint = accent)
+                            Icon(Icons.Default.ChevronLeft, null, tint = accent)
                             Spacer(Modifier.weight(1f))
                             Text("درباره مدیریت مالی", color = mainText, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.width(10.dp))
@@ -7120,7 +7120,7 @@ private fun SettingsScreen(
                         }
                         HorizontalDivider(color = subText.copy(alpha = 0.10f), modifier = Modifier.padding(horizontal = 14.dp))
                         Row(Modifier.fillMaxWidth().clickable { selectedSettingsPage = "سلب مسئولیت" }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.AutoMirrored.Filled.ChevronLeft, null, tint = accent)
+                            Icon(Icons.Default.ChevronLeft, null, tint = accent)
                             Spacer(Modifier.weight(1f))
                             Text("سلب مسئولیت", color = mainText, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.width(10.dp))
