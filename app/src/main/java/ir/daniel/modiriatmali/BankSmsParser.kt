@@ -9,10 +9,39 @@ data class BankSmsProfile(
 data class ParsedBankSms(
     val bankName: String,
     val type: String,
-    val amountToman: Long
+    val amountToman: Long,
+    val transactionAtMillis: Long? = null
 )
 
 object BankSmsParser {
+
+    private fun extractTransactionTimestamp(message: String): Long? {
+        val normalized = normalizeDigits(message)
+        val patterns = listOf(
+            Regex("""(\\d{4}[/-]\\d{1,2}[/-]\\d{1,2})\\s*[- T]+\\s*(\\d{1,2}:\\d{2}(?::\\d{2})?)"""),
+            Regex("""(\\d{1,2}[/-]\\d{1,2}[/-]\\d{4})\\s+([0-2]?\\d:\\d{2}(?::\\d{2})?)""")
+        )
+        for (regex in patterns) {
+            val match = regex.find(normalized) ?: continue
+            val date = match.groupValues[1].replace('-', '/')
+            val time = match.groupValues[2]
+            val yearFirst = date.substringBefore('/').length == 4
+            val datePatterns = if (yearFirst) listOf("yyyy/MM/dd") else listOf("dd/MM/yyyy", "MM/dd/yyyy")
+            val timePattern = if (time.count { it == ':' } == 2) "HH:mm:ss" else "HH:mm"
+            for (datePattern in datePatterns) {
+                val formatter = java.text.SimpleDateFormat(
+                    "$datePattern $timePattern",
+                    java.util.Locale("fa", "IR")
+                ).apply { isLenient = false }
+                try {
+                    formatter.parse("$date $time")?.time?.let { return it }
+                } catch (_: IllegalArgumentException) {
+                } catch (_: java.text.ParseException) {
+                }
+            }
+        }
+        return null
+    }
 
     private val defaultIncomeWords = listOf(
         "واریز",
@@ -138,6 +167,7 @@ object BankSmsParser {
     ): ParsedBankSms? {
 
         val normalized = normalizeDigits(message)
+        val transactionAtMillis = extractTransactionTimestamp(normalized)
         val senderNormalized = normalizeDigits(sender)
 
         val enabledRules = rules.filter { it.enabled }
@@ -275,7 +305,8 @@ var rule = matchingRules.sortedWith(
                     return ParsedBankSms(
                         bankName = selectedRule.bankName,
                         type = if (sign == "+") "درآمد" else "هزینه",
-                        amountToman = amountToman
+                        amountToman = amountToman,
+                        transactionAtMillis = transactionAtMillis
                     )
                 }
             }
@@ -424,7 +455,8 @@ var rule = matchingRules.sortedWith(
         return ParsedBankSms(
             bankName = selectedRule.bankName,
             type = type,
-            amountToman = amountToman
+            amountToman = amountToman,
+            transactionAtMillis = transactionAtMillis
         )
     }
 }
