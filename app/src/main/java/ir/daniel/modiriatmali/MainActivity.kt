@@ -2704,14 +2704,15 @@ val appFontScale = when (textScalePreference) {
     else -> 1f
 }
 val compactHome = homeLayoutPreference == "فشرده"
-val homeCardPadding = when (cardStylePreference) {
-    "جمع‌وجور" -> 10.dp
-    "باز" -> 22.dp
+val homeCardPadding = when {
+    compactHome || cardStylePreference == "جمع‌وجور" -> 10.dp
+    cardStylePreference == "باز" -> 22.dp
     else -> 16.dp
 }
-val appSectionSpacing = when (cardStylePreference) {
-    "جمع‌وجور" -> 8.dp
-    "باز" -> 18.dp
+val appSectionSpacing = when {
+    compactHome -> 7.dp
+    cardStylePreference == "جمع‌وجور" -> 8.dp
+    cardStylePreference == "باز" -> 18.dp
     else -> 12.dp
 }
 
