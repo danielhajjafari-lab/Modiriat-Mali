@@ -7080,51 +7080,61 @@ private fun SettingsScreen(
                 if (filtered.isEmpty()) {
                     Text("موردی با این عبارت پیدا نشد.", color = subText, modifier = Modifier.fillMaxWidth().padding(20.dp), textAlign = TextAlign.Center)
                 } else {
-                    Card(
-                        Modifier.fillMaxWidth(),
-                        shape = shape,
-                        colors = CardDefaults.cardColors(containerColor = surface)
-                    ) {
-                        Column {
-                            filtered.forEachIndexed { index, item ->
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        filtered.forEach { item ->
+                            Card(
+                                Modifier.fillMaxWidth().clickable { item.action() },
+                                shape = RoundedCornerShape(22.dp),
+                                colors = CardDefaults.cardColors(containerColor = surface)
+                            ) {
                                 Row(
-                                    Modifier.fillMaxWidth().clickable { item.action() }.padding(horizontal = 15.dp, vertical = 16.dp),
+                                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 19.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
-                                    Icon(Icons.Default.ChevronLeft, null, tint = accent, modifier = Modifier.size(23.dp))
-                                    Spacer(Modifier.weight(1f))
-                                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(item.title, color = mainText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                        Text(item.subtitle, color = subText, fontSize = 11.sp, lineHeight = 17.sp)
+                                    Box(
+                                        Modifier.size(54.dp).clip(RoundedCornerShape(16.dp)).background(item.tint.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(item.icon, contentDescription = null, tint = item.tint, modifier = Modifier.size(29.dp))
                                     }
-                                    Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(item.tint.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-                                        Icon(item.icon, null, tint = item.tint, modifier = Modifier.size(24.dp))
+                                    Column(
+                                        Modifier.weight(1f),
+                                        horizontalAlignment = Alignment.End,
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Text(item.title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(item.subtitle, color = subText, fontSize = 12.sp, lineHeight = 19.sp)
                                     }
+                                    Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
                                 }
-                                if (index != filtered.lastIndex) HorizontalDivider(color = subText.copy(alpha = 0.10f), modifier = Modifier.padding(horizontal = 14.dp))
                             }
                         }
                     }
                 }
                 Text("اطلاعات برنامه", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-                Card(Modifier.fillMaxWidth(), shape = shape, colors = CardDefaults.cardColors(containerColor = rowSurface)) {
-                    Column {
-                        Row(Modifier.fillMaxWidth().clickable { selectedSettingsPage = "درباره مدیریت مالی" }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.ChevronLeft, null, tint = accent)
-                            Spacer(Modifier.weight(1f))
-                            Text("درباره مدیریت مالی", color = mainText, fontWeight = FontWeight.Medium)
-                            Spacer(Modifier.width(10.dp))
-                            Icon(Icons.Default.Info, null, tint = accent)
-                        }
-                        HorizontalDivider(color = subText.copy(alpha = 0.10f), modifier = Modifier.padding(horizontal = 14.dp))
-                        Row(Modifier.fillMaxWidth().clickable { selectedSettingsPage = "سلب مسئولیت" }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.ChevronLeft, null, tint = accent)
-                            Spacer(Modifier.weight(1f))
-                            Text("سلب مسئولیت", color = mainText, fontWeight = FontWeight.Medium)
-                            Spacer(Modifier.width(10.dp))
-                            Icon(Icons.Default.Description, null, tint = accent)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    listOf(
+                        Triple("درباره مدیریت مالی", Icons.Default.Info, { selectedSettingsPage = "درباره مدیریت مالی" }),
+                        Triple("سلب مسئولیت", Icons.Default.Description, { selectedSettingsPage = "سلب مسئولیت" })
+                    ).forEach { (title, icon, action) ->
+                        Card(
+                            Modifier.fillMaxWidth().clickable { action() },
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.cardColors(containerColor = rowSurface)
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Box(Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(accent.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+                                    Icon(icon, null, tint = accent, modifier = Modifier.size(27.dp))
+                                }
+                                Text(title, modifier = Modifier.weight(1f), color = mainText, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, textAlign = TextAlign.End)
+                                Icon(Icons.Default.ChevronLeft, null, tint = accent, modifier = Modifier.size(24.dp))
+                            }
                         }
                     }
                 }
