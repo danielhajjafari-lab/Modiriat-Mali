@@ -9,7 +9,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import java.util.Calendar
 
 object TransactionReminderScheduler {
     private const val CHANNEL_ID = "transaction_registration"
@@ -25,8 +24,8 @@ object TransactionReminderScheduler {
         val preferences = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!preferences.getBoolean("transaction_alert_enabled", true)) return
 
-        val count = preferences.getInt("transaction_alert_count", 1).coerceIn(1, 50)
-        val intervalMinutes = preferences.getInt("transaction_alert_interval_minutes", 15).coerceIn(1, 1440)
+        val count = preferences.getInt("transaction_alert_count", 1).coerceIn(1, 100)
+        val intervalMinutes = preferences.getInt("transaction_alert_interval_minutes", 15).coerceIn(1, 10080)
         val notificationBaseId = 1_000_000_000 + (transactionId % 900_000_000L).toInt()
 
         show(app, notificationBaseId, title, message)
