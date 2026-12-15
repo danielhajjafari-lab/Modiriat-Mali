@@ -18,8 +18,8 @@ object BankSmsParser {
     private fun extractTransactionTimestamp(message: String): Long? {
         val normalized = normalizeDigits(message)
         val patterns = listOf(
-            Regex("""(\\d{4}[/-]\\d{1,2}[/-]\\d{1,2})\\s*[- T]+\\s*(\\d{1,2}:\\d{2}(?::\\d{2})?)"""),
-            Regex("""(\\d{1,2}[/-]\\d{1,2}[/-]\\d{4})\\s+([0-2]?\\d:\\d{2}(?::\\d{2})?)""")
+            Regex("""(\d{4}[/-]\d{1,2}[/-]\d{1,2})\s*[- T]+\s*(\d{1,2}:\d{2}(?::\d{2})?)"""),
+            Regex("""(\d{1,2}[/-]\d{1,2}[/-]\d{4})\s+([0-2]?\d:\d{2}(?::\d{2})?)""")
         )
         for (regex in patterns) {
             val match = regex.find(normalized) ?: continue
