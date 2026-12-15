@@ -47,6 +47,11 @@
         </activity-alias>
 
         <receiver
+            android:name=".TransactionReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
             android:name=".BankSmsReceiver"
             android:enabled="true"
             android:exported="true"
