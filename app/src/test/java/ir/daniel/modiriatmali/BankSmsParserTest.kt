@@ -234,6 +234,19 @@ class BankSmsParserTest {
     }
 
     @Test
+    fun extractsTransactionDateAndTimeFromSms() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "خرید مبلغ: ۴۵۶۷ تومان\\n۱۴۰۵/۰۹/۱۲ ۱۰:۲۰",
+            rules = listOf(rule())
+        )
+
+        assertEquals("هزینه", parsed?.type)
+        assertEquals(4567L, parsed?.amountToman)
+        org.junit.Assert.assertNotNull(parsed?.transactionAtMillis)
+    }
+
+    @Test
     fun recognizesMehrIranNumericSenderFormat() {
         val mehrRule = rule().copy(
             bankName = "بانک مهر ایران",
