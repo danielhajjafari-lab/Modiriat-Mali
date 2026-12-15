@@ -7510,7 +7510,14 @@ private fun FinanceCalculator(
             }
             "%" -> {
                 val value = display.toDoubleOrNull() ?: return
-                display = formatNumber(value / 100.0)
+                // With +/−, calculate the percentage from the first operand.
+                // With ×/÷ (or without a pending operation), use the percentage fraction.
+                val percentValue = when (pendingOperator) {
+                    "+", "−" -> (storedValue ?: 0.0) * value / 100.0
+                    else -> value / 100.0
+                }
+                display = formatNumber(percentValue)
+                startNewNumber = false
             }
             "+", "−", "×", "÷" -> {
                 val current = display.toDoubleOrNull() ?: return
