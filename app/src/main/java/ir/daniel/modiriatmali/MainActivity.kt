@@ -11892,7 +11892,7 @@ private fun ReferencePageHeader(
     onBack: (() -> Unit)? = null
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 3.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
