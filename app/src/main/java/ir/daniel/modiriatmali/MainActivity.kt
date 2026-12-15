@@ -7091,7 +7091,7 @@ private fun SettingsScreen(
                                     }
                                     Column(
                                         Modifier.weight(1f),
-                                        horizontalAlignment = Alignment.End,
+                                        horizontalAlignment = Alignment.Start,
                                         verticalArrangement = Arrangement.spacedBy(5.dp)
                                     ) {
                                         Text(item.title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -7103,7 +7103,7 @@ private fun SettingsScreen(
                     }
                 }
                 Text("اطلاعات برنامه", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     listOf(
                         Triple("درباره مدیریت مالی", Icons.Default.Info, { selectedSettingsPage = "درباره مدیریت مالی" }),
@@ -7122,7 +7122,7 @@ private fun SettingsScreen(
                                 Box(Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(accent.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
                                     Icon(icon, null, tint = accent, modifier = Modifier.size(27.dp))
                                 }
-                                Text(title, modifier = Modifier.weight(1f), color = mainText, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, textAlign = TextAlign.End)
+                                Text(title, modifier = Modifier.weight(1f), color = mainText, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, textAlign = TextAlign.Start)
                             }
                         }
                     }
@@ -13335,7 +13335,7 @@ private fun SettingsSubpageHeader(title: String, activeTheme: AppThemePreset, on
             color = financeThemeTextPrimary(activeTheme),
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.End
+            textAlign = TextAlign.Start
         )
     }
 }
