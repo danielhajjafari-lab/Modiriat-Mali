@@ -7601,11 +7601,12 @@ private fun FinanceCalculator(
             val displayPanelHeight = 150.dp
             val handleHeight = 36.dp
             val compactHistoryHeight = 67.dp
-            val closedHeightPx = with(density) { (displayPanelHeight + handleHeight).toPx() }
-            val previewHeightPx = with(density) { (displayPanelHeight + handleHeight + compactHistoryHeight).toPx() }
-            val closedTarget = closedHeightPx.coerceAtMost(maxPanelHeightPx)
-            val previewTarget = previewHeightPx.coerceIn(closedTarget, maxPanelHeightPx)
-            val expandedTarget = maxPanelHeightPx.coerceAtLeast(closedTarget)
+            val panelSpacePx = (maxPanelHeightPx - with(density) { (handleHeight + 8.dp).toPx() }).coerceAtLeast(0f)
+            val closedHeightPx = with(density) { displayPanelHeight.toPx() }
+            val previewHeightPx = with(density) { (displayPanelHeight + compactHistoryHeight).toPx() }
+            val closedTarget = closedHeightPx.coerceAtMost(panelSpacePx)
+            val previewTarget = previewHeightPx.coerceIn(closedTarget, panelSpacePx)
+            val expandedTarget = panelSpacePx.coerceAtLeast(closedTarget)
             if (panelHeightPx == 0f) panelHeightPx = closedTarget
 
             LaunchedEffect(historyStage, isHandleDragging, closedTarget, previewTarget, expandedTarget) {
@@ -7794,13 +7795,7 @@ private fun FinanceCalculator(
                             contentAlignment = Alignment.Center
                         ) {
                             Row(
-                                Modifier.fillMaxSize().clickable {
-                                    historyStage = when (historyStage) {
-                                        CalculatorPanelMotion.CLOSED -> CalculatorPanelMotion.PREVIEW
-                                        CalculatorPanelMotion.PREVIEW -> CalculatorPanelMotion.EXPANDED
-                                        else -> CalculatorPanelMotion.CLOSED
-                                    }
-                                },
+                                Modifier.fillMaxSize(),
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -7812,7 +7807,11 @@ private fun FinanceCalculator(
                                 )
                                 Spacer(Modifier.width(7.dp))
                                 Text(
-                                    if (historyStage == CalculatorPanelMotion.CLOSED) "نمایش حافظه محاسبات" else "بستن حافظه",
+                                    when (historyStage) {
+                                        CalculatorPanelMotion.CLOSED -> "برای نمایش حافظه بکشید"
+                                        CalculatorPanelMotion.PREVIEW -> "برای نمایش همه محاسبات بکشید"
+                                        else -> "برای بستن حافظه بکشید"
+                                    },
                                     color = accentGreen,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
