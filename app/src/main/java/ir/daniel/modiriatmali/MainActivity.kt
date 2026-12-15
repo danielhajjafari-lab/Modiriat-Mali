@@ -6971,6 +6971,10 @@ private fun SettingsScreen(
 
     when (selectedSettingsPage) {
         "صفحه نمایش" -> DisplaySettingsSubpage(preferences, activeTheme, onBack = { selectedSettingsPage = null })
+        "ظاهر برنامه" -> AppearanceSettingsSubpage(
+            selectedThemeId, onThemeSelected, selectedIconId, onIconSelected,
+            activeTheme, onBack = { selectedSettingsPage = null }
+        )
         "تنظیمات عمومی" -> GeneralSettingsSubpage(
             preferences, activeTheme, currency, { currency = it }, startPage, { startPage = it },
             confirmDelete, { confirmDelete = it }, dateFormat, { dateFormat = it },
@@ -7103,6 +7107,9 @@ private fun SettingsScreen(
                 }
                 SettingsOptionRow("صفحه نمایش", "اندازه نمایش، رنگ، نور شب و کنترل‌های نمایشگر", Icons.Default.Palette, Color(0xFF8067E8)) {
                     selectedSettingsPage = "صفحه نمایش"
+                }
+                SettingsOptionRow("ظاهر برنامه", "حالت روشن، تیره، پیش‌فرض دستگاه و آیکون برنامه", Icons.Default.DarkMode, Color(0xFF8067E8)) {
+                    selectedSettingsPage = "ظاهر برنامه"
                 }
             }
         }
@@ -13707,6 +13714,44 @@ private fun TransactionTierSettingsSubpage(
             edit.apply(); saved = true
         }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
             Icon(Icons.Default.Check, null); Spacer(Modifier.width(8.dp)); Text(if (saved) "تغییرات ذخیره شد" else "ثبت تغییرات")
+        }
+    }
+}
+
+
+@Composable
+private fun AppearanceSettingsSubpage(
+    selectedThemeId: String,
+    onThemeSelected: (String) -> Unit,
+    selectedIconId: String,
+    onIconSelected: (String) -> Unit,
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit
+) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SettingsSubpageHeader("ظاهر برنامه", activeTheme, onBack)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("حالت نمایش", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                listOf("light" to "روشن", "dark" to "تیره", "system" to "پیش‌فرض دستگاه").forEach { (id, label) ->
+                    Row(Modifier.fillMaxWidth().clickable { onThemeSelected(id) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = selectedThemeId == id, onClick = { onThemeSelected(id) })
+                        Text(label, color = financeThemeTextPrimary(activeTheme))
+                    }
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+            Column(Modifier.padding(16.dp)) {
+                Text("آیکون برنامه", color = financeThemeTextPrimary(activeTheme), fontWeight = FontWeight.Bold)
+                AppThemeScreen(
+                    selectedThemeId = selectedThemeId,
+                    onThemeSelected = onThemeSelected,
+                    selectedIconId = selectedIconId,
+                    onIconSelected = onIconSelected,
+                    activeTheme = activeTheme
+                )
+            }
         }
     }
 }
