@@ -3422,7 +3422,7 @@ ModalNavigationDrawer(
     // Keep page headers below the transparent status bar.
     .statusBarsPadding()
     .imePadding()
-    .padding(top = 8.dp)
+    .padding(top = if (page == "تنظیمات") 2.dp else 8.dp)
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") Modifier
