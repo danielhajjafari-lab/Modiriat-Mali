@@ -11,6 +11,8 @@ import android.os.Build
 import android.provider.Telephony
 import java.text.NumberFormat
 import java.util.Locale
+import java.util.Date
+import java.text.SimpleDateFormat
 import java.security.MessageDigest
 
 internal fun normalizeSmsFingerprintBody(messageBody: String): String =
@@ -62,11 +64,14 @@ val parsed = BankSmsParser.parse(
             .digest(fingerprintSource.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
 
+        val transactionAt = parsed.transactionAtMillis ?: receivedAt
+        val transactionDateText = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR"))
+            .format(Date(transactionAt))
         val smsId = db.addPendingSms(
             bankName = parsed.bankName,
             type = parsed.type,
             amount = parsed.amountToman,
-            receivedAt = receivedAt,
+            receivedAt = transactionAt,
             fingerprint = fingerprint
         )
 
@@ -74,7 +79,7 @@ val parsed = BankSmsParser.parse(
 db.addNotification(
     title = "تراکنش بانکی جدید",
     message = "${parsed.bankName} - ${parsed.type} - " +
-        "${NumberFormat.getInstance(Locale("fa", "IR")).format(parsed.amountToman)} تومان",
+        "${NumberFormat.getInstance(Locale("fa", "IR")).format(parsed.amountToman)} تومان - $transactionDateText",
     targetPage = "پیامک:$smsId"
 )
         showNotification(
@@ -82,6 +87,7 @@ db.addNotification(
             bankName = parsed.bankName,
             type = parsed.type,
             amount = parsed.amountToman,
+            transactionDateText = transactionDateText,
             smsId = smsId
         )
     }
@@ -91,6 +97,7 @@ db.addNotification(
         bankName: String,
         type: String,
         amount: Long,
+        transactionDateText: String,
         smsId: Long
     ) {
         val channelId = "bank_transactions"
