@@ -6957,23 +6957,18 @@ private fun SettingsScreen(
     onNavigate: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var profileName by remember { mutableStateOf(preferences.getString("profile_display_name", "کاربر مهمان") ?: "کاربر مهمان") }
-    var editedProfileName by remember { mutableStateOf(profileName) }
-    var showProfileDialog by remember { mutableStateOf(false) }
-    var showAboutDialog by remember { mutableStateOf(false) }
-    var showDisclaimerDialog by remember { mutableStateOf(false) }
+    var selectedSettingsPage by remember { mutableStateOf<String?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
     var currency by remember { mutableStateOf(preferences.getString("currency", "تومان") ?: "تومان") }
     var startPage by remember { mutableStateOf(preferences.getString("start_page", "خانه") ?: "خانه") }
     var confirmDelete by remember { mutableStateOf(preferences.getBoolean("confirm_delete", true)) }
     var dateFormat by remember { mutableStateOf(preferences.getString("date_format", "شمسی") ?: "شمسی") }
-    var showResetDialog by remember { mutableStateOf(false) }
-    var showStartPageMenu by remember { mutableStateOf(false) }
-    var generalExpanded by remember { mutableStateOf(false) }
-    var tiersExpanded by remember { mutableStateOf(false) }
-    var appearanceExpanded by remember { mutableStateOf(false) }
-    var selectedSettingsPage by remember { mutableStateOf<String?>(null) }
-    var selectedTier by remember { mutableStateOf<Int?>(null) }
-    var message by remember { mutableStateOf("") }
+    val mainText = financeThemeTextPrimary(activeTheme)
+    val subText = financeThemeTextSecondary(activeTheme)
+    val accent = activeTheme.primary
+    val surface = if (activeTheme.id == "light") Color(0xFFF0F7F3) else Color(0xFF0D241C)
+    val rowSurface = if (activeTheme.id == "light") Color(0xFFE5F0EA) else Color(0xFF142D24)
+    val shape = RoundedCornerShape(22.dp)
 
     val defaultThresholds = listOf(1_000_000L, 2_000_000L, 3_000_000L, 4_000_000L, 5_000_000L, 10_000_000L, 20_000_000L)
     val defaultHeights = listOf(8f, 13f, 18f, 23f, 28f, 38f, 48f)
@@ -6988,65 +6983,12 @@ private fun SettingsScreen(
         })
     }
 
-    val startPages = listOf("خانه", "ثبت درآمد", "ثبت هزینه", "مدیریت بانک‌ها", "قرض و بدهی", "پس‌انداز")
-    val isLight = activeTheme.id == "light"
-    val sectionSurface = if (isLight) Color(0xFFF0F7F3) else Color(0xFF0D241C)
-    val rowSurface = if (isLight) Color(0xFFE5F0EA) else Color(0xFF142D24)
-    val mainText = financeThemeTextPrimary(activeTheme)
-    val subText = financeThemeTextSecondary(activeTheme)
-    val accent = if (isLight) Color(0xFF087A54) else Color(0xFF36D399)
-    val sectionShape = RoundedCornerShape(24.dp)
-
-    @Composable
-    fun SectionHeader(
-        title: String,
-        subtitle: String,
-        icon: androidx.compose.ui.graphics.vector.ImageVector,
-        expanded: Boolean,
-        onToggle: () -> Unit,
-        leadingLabel: String? = null
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .clip(sectionShape)
-                .clickable(onClick = onToggle)
-                .padding(horizontal = 15.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
-            Spacer(Modifier.width(11.dp))
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                if (subtitle.isNotBlank()) Text(subtitle, color = subText, fontSize = 11.sp)
-            }
-            Spacer(Modifier.weight(1f))
-            if (leadingLabel != null) {
-                Text(
-                    leadingLabel,
-                    color = if (isLight) Color.White else Color(0xFF00271F),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    modifier = Modifier.clip(CircleShape)
-                        .background(accent)
-                        .padding(horizontal = 12.dp, vertical = 7.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-            }
-            Icon(
-                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (expanded) "بستن بخش" else "باز کردن بخش",
-                tint = accent,
-                modifier = Modifier.size(25.dp)
-            )
-        }
-    }
-
     when (selectedSettingsPage) {
-        "صفحه نمایش" -> DisplaySettingsSubpage(preferences, activeTheme, onBack = { selectedSettingsPage = null })
         "ظاهر برنامه" -> AppearanceSettingsSubpage(
             selectedThemeId, onThemeSelected, selectedIconId, onIconSelected,
             activeTheme, onBack = { selectedSettingsPage = null }
         )
+        "صفحه نمایش" -> DisplaySettingsSubpage(preferences, activeTheme, onBack = { selectedSettingsPage = null })
         "تنظیمات عمومی" -> GeneralSettingsSubpage(
             preferences, activeTheme, currency, { currency = it }, startPage, { startPage = it },
             confirmDelete, { confirmDelete = it }, dateFormat, { dateFormat = it },
@@ -7063,253 +7005,134 @@ private fun SettingsScreen(
         )
         "سلب مسئولیت" -> SettingsInfoSubpage(
             "سلب مسئولیت",
-            "مدیریت مالی ابزاری برای ثبت، دسته‌بندی و پیگیری شخصی اطلاعات مالی است. محاسبات و گزارش‌ها بر اساس داده‌هایی هستند که در برنامه ثبت می‌کنی و جایگزین اسناد رسمی بانکی یا مشاوره مالی، مالیاتی و حقوقی نیستند. پیش از هر تصمیم مالی، مبالغ، واحد پول و اطلاعات ثبت‌شده را بررسی کن. تهیه نسخه پشتیبان از اطلاعات بر عهده کاربر است.",
+            "مدیریت مالی ابزاری برای ثبت، دسته‌بندی و پیگیری شخصی اطلاعات مالی است. محاسبات و گزارش‌ها بر اساس داده‌هایی هستند که در برنامه ثبت می‌کنی و جایگزین اسناد رسمی بانکی یا مشاوره مالی، مالیاتی و حقوقی نیستند.",
             activeTheme, { selectedSettingsPage = null }
         )
-        else -> Column(
-        modifier = Modifier.fillMaxWidth().padding(
-            horizontal = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp,
-            vertical = 8.dp
-        ),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        // کارت هویتی بالای صفحه؛ اطلاعات حساب ساختگی یا اتصال آنلاین نمایش داده نمی‌شود.
-        Card(
-            modifier = Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(26.dp)),
-            shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = if (isLight) Color(0xFFF9F8F3) else Color(0xFF1D1D1F)),
-            border = BorderStroke(1.5.dp, Color(0xFFD8B64B))
-        ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 17.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(13.dp)
+        else -> {
+            data class SettingEntry(
+                val title: String,
+                val subtitle: String,
+                val icon: ImageVector,
+                val tint: Color,
+                val action: () -> Unit,
+                val keywords: String = ""
+            )
+            val entries = listOf(
+                SettingEntry("پوسته برنامه", "روشن، تیره و پیش‌فرض دستگاه", Icons.Default.Palette, accent,
+                    { selectedSettingsPage = "ظاهر برنامه" }, "ظاهر برنامه تم آیکون شخصی سازی"),
+                SettingEntry("شخصی‌سازی آیکون", "انتخاب آیکون برنامه", Icons.Default.Apps, accent,
+                    { selectedSettingsPage = "ظاهر برنامه" }, "آیکون برنامه"),
+                SettingEntry("تنظیم هشدارها", "بودجه، یادآوری پیامک ثبت‌نشده، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
+                    { onNavigate("تنظیم هشدارها") }, "هشدار اعلان یادآوری بودجه پیامک"),
+                SettingEntry("قفل بخش‌های خصوصی", "حفاظت از بخش‌های انتخاب‌شده", Icons.Default.Lock, Color(0xFF35CDB0),
+                    { onNavigate("قفل بخش‌های خصوصی") }, "امنیت رمز قفل حریم خصوصی"),
+                SettingEntry("پشتیبان‌گیری و بازیابی", "ساخت و بازیابی نسخه پشتیبان", Icons.Default.Backup, Color(0xFF49B879),
+                    { onNavigate("پشتیبان‌گیری") }, "اطلاعات بازیابی بکاپ"),
+                SettingEntry("محل ذخیره گزارش PDF", "انتخاب و مدیریت پوشه ذخیره گزارش‌ها", Icons.Default.PictureAsPdf, Color(0xFF31B9C9),
+                    { onNavigate("گزارش‌ها و PDF") }, "گزارش pdf پوشه فایل ذخیره"),
+                SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Settings, accent,
+                    { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
+                SettingEntry("محدودیت تراکنش‌ها", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
+                    { selectedSettingsPage = "محدودیت تراکنش‌ها" }, "پله کندل نمودار"),
+                SettingEntry("صفحه نمایش", "تنظیمات نمایش و خوانایی", Icons.Default.DisplaySettings, Color(0xFF7C8FE8),
+                    { selectedSettingsPage = "صفحه نمایش" }, "نمایشگر صفحه روشنایی")
+            )
+            val filtered = entries.filter {
+                searchQuery.isBlank() || "${it.title} ${it.subtitle} ${it.keywords}".contains(searchQuery.trim(), ignoreCase = true)
+            }
+
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp, vertical = 8.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
-                Box(
-                    Modifier.size(68.dp).clip(CircleShape).background(Color(0xFFFFC928)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("م", color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold)
-                }
-                Column(
-                    Modifier.weight(1f),
-                    horizontalAlignment = Alignment.Start,
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("مدیریت مالی", color = mainText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(
-                            "آفلاین",
-                            color = Color(0xFF2C2410),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.clip(CircleShape).background(Color(0xFFFFC928)).padding(horizontal = 10.dp, vertical = 5.dp)
-                        )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت", tint = accent)
                     }
-                    Text("نسخه محلی • اطلاعات روی همین دستگاه", color = subText, fontSize = 12.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("تنظیمات", color = mainText, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(10.dp))
+                    Icon(Icons.Default.Settings, contentDescription = null, tint = accent, modifier = Modifier.size(27.dp))
                 }
-            }
-        }
-
-        @Composable
-        fun SettingsOptionRow(
-            title: String,
-            subtitle: String,
-            icon: ImageVector,
-            iconTint: Color,
-            onClick: () -> Unit
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .clickable(onClick = onClick)
-                    .padding(horizontal = 14.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = subText, modifier = Modifier.size(23.dp))
-                Spacer(Modifier.weight(1f))
-                Column(
-                    Modifier.weight(1f),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Text(title, color = mainText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text(subtitle, color = subText, fontSize = 11.sp, lineHeight = 16.sp)
-                }
-                Box(
-                    Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(iconTint.copy(alpha = 0.13f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(25.dp))
-                }
-            }
-        }
-
-        // سه مدیر اصلی برنامه در یک کارت یکپارچه، مانند تصویر مرجع.
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(23.dp),
-            colors = CardDefaults.cardColors(containerColor = if (isLight) Color(0xFFF2F2F2) else Color(0xFF1E1E20)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-        ) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                SettingsOptionRow("مدیریت دسته‌بندی‌ها", "افزودن و ویرایش دسته‌های درآمد و هزینه", Icons.Default.Category, Color(0xFF2196F3)) {
-                    onNavigate("دسته‌بندی‌ها")
-                }
-                SettingsOptionRow("مدیریت اهداف پس‌انداز", "ساخت هدف، ثبت واریز و برداشت و پیگیری پیشرفت", Icons.Default.Savings, Color(0xFFFFB52E)) {
-                    onNavigate("پس‌انداز")
-                }
-                SettingsOptionRow("مدیریت بانک‌ها و حساب‌ها", "مدیریت حساب‌ها و موجودی‌های ثبت‌شده", Icons.Default.AccountBalance, Color(0xFFB36AE8)) {
-                    onNavigate("مدیریت بانک‌ها")
-                }
-            }
-        }
-
-        // اطلاعات نسخه و ظاهر، در گروهی مشابه کارت Premium و Appearance مرجع.
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(23.dp),
-            colors = CardDefaults.cardColors(containerColor = if (isLight) Color(0xFFF2F2F2) else Color(0xFF1E1E20)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-        ) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                SettingsOptionRow("درباره مدیریت مالی", "نسخه آفلاین و اطلاعات برنامه", Icons.Default.Star, Color(0xFFFFD43B)) {
-                    selectedSettingsPage = "درباره مدیریت مالی"
-                }
-                SettingsOptionRow("صفحه نمایش", "اندازه نمایش، رنگ، نور شب و کنترل‌های نمایشگر", Icons.Default.Palette, Color(0xFF8067E8)) {
-                    selectedSettingsPage = "صفحه نمایش"
-                }
-                SettingsOptionRow("ظاهر برنامه", "حالت روشن، تیره، پیش‌فرض دستگاه و آیکون برنامه", Icons.Default.DarkMode, Color(0xFF8067E8)) {
-                    selectedSettingsPage = "ظاهر برنامه"
-                }
-            }
-        }
-
-        // هشدارها و پیامک بانکی، گروه سوم در ساختار تصویر مرجع.
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(23.dp),
-            colors = CardDefaults.cardColors(containerColor = if (isLight) Color(0xFFF2F2F2) else Color(0xFF1E1E20)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-        ) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                SettingsOptionRow("تنظیم هشدارها", "مدیریت یادآورها، بودجه‌ها و اعلان‌ها", Icons.Default.Notifications, Color(0xFFFFD21F)) {
-                    onNavigate("تنظیم هشدارها")
-                }
-                SettingsOptionRow("تنظیم پیامک بانک‌ها", "مدیریت تشخیص و ثبت خودکار تراکنش‌ها", Icons.Default.Sms, Color(0xFFE36D73)) {
-                    onNavigate("تنظیم پیامک بانک‌ها")
-                }
-            }
-        }
-
-        // راهنما، سلب مسئولیت و مسیر ارتباط با پشتیبانی.
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(23.dp),
-            colors = CardDefaults.cardColors(containerColor = if (isLight) Color(0xFFF2F2F2) else Color(0xFF1E1E20)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-        ) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                SettingsOptionRow("راهنما و پرسش‌های متداول", "راهنمای استفاده از امکانات برنامه", Icons.Default.Help, Color(0xFFB85BE0)) {
-                    onNavigate("پشتیبانی هوشمند")
-                }
-                SettingsOptionRow("سلب مسئولیت", "حدود استفاده از اطلاعات و گزارش‌های برنامه", Icons.Default.Description, Color(0xFF43B96B)) {
-                    selectedSettingsPage = "سلب مسئولیت"
-                }
-                SettingsOptionRow("تماس با پشتیبانی", "گفتگو با راهنمای داخلی برنامه", Icons.Default.Mail, Color(0xFF2888DE)) {
-                    onNavigate("پشتیبانی هوشمند")
-                }
-            }
-        }
-
-        Text("تنظیمات تکمیلی", color = mainText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp, end = 5.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = sectionShape,
-            colors = CardDefaults.cardColors(containerColor = sectionSurface)
-        ) {
-            Column {
-                SettingsOptionRow("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Settings, accent) {
-                    selectedSettingsPage = "تنظیمات عمومی"
-                }
-                SettingsOptionRow("محدودیت تراکنش‌ها", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B)) {
-                    selectedSettingsPage = "محدودیت تراکنش‌ها"
-                }
-            }
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth().clip(sectionShape).clickable { onNavigate("پشتیبان‌گیری") },
-            shape = sectionShape,
-            colors = CardDefaults.cardColors(containerColor = sectionSurface)
-        ) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.ChevronLeft, null, tint = accent)
-                Spacer(Modifier.weight(1f))
-                Text("پشتیبان‌گیری و بازیابی", color = mainText, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.width(10.dp))
-                Icon(Icons.Default.Backup, null, tint = accent, modifier = Modifier.size(23.dp))
-            }
-        }
-        Button(
-            onClick = { showResetDialog = true },
-            modifier = Modifier.fillMaxWidth().height(47.dp),
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (isLight) Color(0xFFFFE7EC) else Color(0xFF351922),
-                contentColor = Color(0xFFE95A78)
-            ),
-            border = BorderStroke(1.dp, Color(0xFFE95A78).copy(alpha = 0.45f))
-        ) {
-            Icon(Icons.Default.RestartAlt, null)
-            Spacer(Modifier.width(7.dp))
-            Text("بازگردانی تنظیمات پیش‌فرض", fontWeight = FontWeight.Bold)
-        }
-        if (message.isNotBlank()) {
-            Text(message, color = accent, fontSize = 11.sp)
-        }
-    }
-    }
-
-    if (showProfileDialog) {
-        AlertDialog(
-            onDismissRequest = { showProfileDialog = false },
-            title = { Text("مدیریت حساب کاربری", color = mainText) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = editedProfileName,
-                        onValueChange = { editedProfileName = it },
-                        label = { Text("نام نمایشی") },
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = mainText, unfocusedTextColor = mainText,
-                            focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.35f),
-                            focusedLabelColor = accent, unfocusedLabelColor = subText,
-                            focusedContainerColor = sectionSurface, unfocusedContainerColor = sectionSurface
-                        )
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("جستجو در تنظیمات...", color = subText) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = accent) },
+                    trailingIcon = {
+                        if (searchQuery.isNotBlank()) IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Close, "پاک کردن", tint = subText)
+                        }
+                    },
+                    shape = RoundedCornerShape(18.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = mainText, unfocusedTextColor = mainText,
+                        focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.35f),
+                        focusedContainerColor = surface, unfocusedContainerColor = surface,
+                        cursorColor = accent
                     )
-                    Text("این نام فقط روی همین دستگاه ذخیره می‌شود و به حساب آنلاین متصل نیست.", color = subText, fontSize = 11.sp)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val clean = editedProfileName.trim()
-                    if (clean.isNotBlank()) {
-                        profileName = clean
-                        preferences.edit().putString("profile_display_name", clean).apply()
+                )
+                Text("دسته‌بندی تنظیمات", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                if (filtered.isEmpty()) {
+                    Text("موردی با این عبارت پیدا نشد.", color = subText, modifier = Modifier.fillMaxWidth().padding(20.dp), textAlign = TextAlign.Center)
+                } else {
+                    Card(
+                        Modifier.fillMaxWidth(),
+                        shape = shape,
+                        colors = CardDefaults.cardColors(containerColor = surface)
+                    ) {
+                        Column {
+                            filtered.forEachIndexed { index, item ->
+                                Row(
+                                    Modifier.fillMaxWidth().clickable { item.action() }.padding(horizontal = 15.dp, vertical = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Icon(Icons.AutoMirrored.Filled.ChevronLeft, null, tint = accent, modifier = Modifier.size(23.dp))
+                                    Spacer(Modifier.weight(1f))
+                                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(item.title, color = mainText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(item.subtitle, color = subText, fontSize = 11.sp, lineHeight = 17.sp)
+                                    }
+                                    Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(item.tint.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
+                                        Icon(item.icon, null, tint = item.tint, modifier = Modifier.size(24.dp))
+                                    }
+                                }
+                                if (index != filtered.lastIndex) HorizontalDivider(color = subText.copy(alpha = 0.10f), modifier = Modifier.padding(horizontal = 14.dp))
+                            }
+                        }
                     }
-                    showProfileDialog = false
-                }) { Text("ذخیره", color = accent) }
-            },
-            dismissButton = { TextButton(onClick = { showProfileDialog = false }) { Text("انصراف", color = subText) } },
-            containerColor = sectionSurface
-        )
+                }
+                Text("اطلاعات برنامه", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                Card(Modifier.fillMaxWidth(), shape = shape, colors = CardDefaults.cardColors(containerColor = rowSurface)) {
+                    Column {
+                        Row(Modifier.fillMaxWidth().clickable { selectedSettingsPage = "درباره مدیریت مالی" }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.AutoMirrored.Filled.ChevronLeft, null, tint = accent)
+                            Spacer(Modifier.weight(1f))
+                            Text("درباره مدیریت مالی", color = mainText, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.width(10.dp))
+                            Icon(Icons.Default.Info, null, tint = accent)
+                        }
+                        HorizontalDivider(color = subText.copy(alpha = 0.10f), modifier = Modifier.padding(horizontal = 14.dp))
+                        Row(Modifier.fillMaxWidth().clickable { selectedSettingsPage = "سلب مسئولیت" }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.AutoMirrored.Filled.ChevronLeft, null, tint = accent)
+                            Spacer(Modifier.weight(1f))
+                            Text("سلب مسئولیت", color = mainText, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.width(10.dp))
+                            Icon(Icons.Default.Description, null, tint = accent)
+                        }
+                    }
+                }
+            }
+        }
     }
-
 }
+
 
 @Composable
 private fun AppThemeScreen(
