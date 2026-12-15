@@ -6961,8 +6961,9 @@ private fun SettingsScreen(
     onBack: () -> Unit,
     onPersonalizationChanged: () -> Unit
 ) {
-    var selectedSettingsPage by remember { mutableStateOf<String?>(null) }
+    var selectedSettingsPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
+    BackHandler(enabled = selectedSettingsPage != null) { selectedSettingsPage = null }
     var currency by remember { mutableStateOf(preferences.getString("currency", "تومان") ?: "تومان") }
     var startPage by remember { mutableStateOf(preferences.getString("start_page", "خانه") ?: "خانه") }
     var confirmDelete by remember { mutableStateOf(preferences.getBoolean("confirm_delete", true)) }
@@ -6999,7 +7000,7 @@ private fun SettingsScreen(
             confirmDelete, { confirmDelete = it }, dateFormat, { dateFormat = it },
             onBack = { selectedSettingsPage = null }
         )
-        "محدودیت تراکنش‌ها" -> TransactionTierSettingsSubpage(
+        "تنظیمات نمودار" -> TransactionTierSettingsSubpage(
             preferences, activeTheme, thresholdTexts, { thresholdTexts = it },
             candleHeights, { candleHeights = it }, onBack = { selectedSettingsPage = null }
         )
@@ -7035,8 +7036,8 @@ private fun SettingsScreen(
                     { onNavigate("گزارش‌ها و PDF") }, "گزارش pdf پوشه فایل ذخیره"),
                 SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Settings, accent,
                     { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
-                SettingEntry("محدودیت تراکنش‌ها", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
-                    { selectedSettingsPage = "محدودیت تراکنش‌ها" }, "پله کندل نمودار"),
+                SettingEntry("تنظیمات نمودار", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
+                    { selectedSettingsPage = "تنظیمات نمودار" }, "پله کندل نمودار محدودیت تراکنش‌ها"),
             )
             val filtered = entries.filter {
                 searchQuery.isBlank() || "${it.title} ${it.subtitle} ${it.keywords}".contains(searchQuery.trim(), ignoreCase = true)
@@ -12587,14 +12588,15 @@ private fun ReferenceSavingsScreen(
     var expandedId by remember { mutableStateOf<Long?>(null) }
     var message by remember { mutableStateOf("") }
 
-    val green = Color(0xFF00DDB0)
-    val brightGreen = Color(0xFF19F0C0)
-    val white = Color(0xFFF4FFFB)
-    val muted = Color(0xFFB7CCC5)
-    val card = Color(0xFF00271E)
-    val deep = Color(0xFF001B14)
-    val gold = Color(0xFFFFC247)
-    val border = Color(0xFF0A6049)
+    val lightTheme = activeTheme.id == "light"
+    val green = activeTheme.primary
+    val brightGreen = if (lightTheme) Color(0xFF087F5B) else activeTheme.primary
+    val white = financeThemeTextPrimary(activeTheme)
+    val muted = financeThemeTextSecondary(activeTheme)
+    val card = activeTheme.surface
+    val deep = if (lightTheme) Color(0xFFEAF4EE) else activeTheme.surface
+    val gold = if (lightTheme) Color(0xFF9A6900) else Color(0xFFFFC247)
+    val border = activeTheme.secondary
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = white, unfocusedTextColor = white,
         focusedContainerColor = deep, unfocusedContainerColor = deep,
@@ -12668,7 +12670,7 @@ private fun ReferenceSavingsScreen(
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
                     Modifier.fillMaxSize()
-                        .background(Brush.linearGradient(listOf(Color(0xFF003B2B), deep, Color(0xFF002D20))))
+                        .background(Brush.linearGradient(listOf(activeTheme.primary.copy(alpha = if (lightTheme) 0.18f else 0.28f), deep, activeTheme.surface)))
                         .padding(horizontal = 8.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -12958,7 +12960,7 @@ private fun ReferenceSavingsScreen(
                                                         message = "هدف حذف شد."
                                                         onChanged()
                                                     }
-                                                }) { Icon(Icons.Default.DeleteOutline, null, tint = Color(0xFFFF718A)) }
+                                                }) { Icon(Icons.Default.DeleteOutline, null, tint = financeThemeExpenseColor(activeTheme)) }
                                             }
                                         } else {
                                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -13578,7 +13580,7 @@ private fun TransactionTierSettingsSubpage(
     var selected by remember { mutableStateOf<Int?>(null) }
     var saved by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        SettingsSubpageHeader("محدودیت تراکنش‌ها", activeTheme, onBack)
+        SettingsSubpageHeader("تنظیمات نمودار", activeTheme, onBack)
         Text("برای ویرایش سقف مبلغ و ارتفاع، هر پله را انتخاب کن.", color = muted, fontSize = 12.sp)
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
