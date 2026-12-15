@@ -1038,11 +1038,6 @@ fun setDailyLimit(amount: Long) {
                 message = transactionMessage,
                 targetPage = "جستجو و تاریخچه"
             )
-            if (insertedTransactionId > 0L) {
-                TransactionReminderScheduler.notifyForRegisteredTransaction(
-                    appContext, transactionTitle, transactionMessage, insertedTransactionId
-                )
-            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -1639,11 +1634,13 @@ fun getPendingSms(): List<PendingBankSms> {
 }
 
 fun deletePendingSms(id: Long): Boolean {
-    return writableDatabase.delete(
+    val deleted = writableDatabase.delete(
         "pending_bank_sms",
         "id = ?",
         arrayOf(id.toString())
     ) > 0
+    if (deleted) TransactionReminderScheduler.cancelForPendingSms(appContext, id)
+    return deleted
 }fun getSmsBankRules(): List<SmsBankRule> {
     val result = mutableListOf<SmsBankRule>()
 
