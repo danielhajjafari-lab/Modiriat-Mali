@@ -7166,84 +7166,86 @@ private fun AppThemeScreen(
         Triple("wallet", "کارت و کیف پول", R.drawable.ic_launcher_coin),
         Triple("coin", "بیت‌کوین", R.drawable.ic_launcher_bitcoin)
     )
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("آیکون برنامه", color = main, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                icons.forEach { item ->
-                    val selected = selectedIconId == item.first
-                    Card(Modifier.weight(1f).height(126.dp).clickable { onIconSelected(item.first) },
-                        shape = RoundedCornerShape(18.dp),
-                        border = BorderStroke(if (selected) 2.dp else 1.dp,
-                            if (selected) activeTheme.primary else activeTheme.secondary.copy(alpha = 0.25f)),
-                        colors = CardDefaults.cardColors(containerColor = activeTheme.background)) {
-                        Box(Modifier.fillMaxSize().padding(9.dp), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                Image(painter = painterResource(item.third), contentDescription = item.second, modifier = Modifier.size(58.dp))
-                                Text(item.second, color = main, fontSize = 12.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("آیکون برنامه", color = main, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    icons.forEach { item ->
+                        val selected = selectedIconId == item.first
+                        Card(Modifier.weight(1f).height(126.dp).clickable { onIconSelected(item.first) },
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(if (selected) 2.dp else 1.dp,
+                                if (selected) activeTheme.primary else activeTheme.secondary.copy(alpha = 0.25f)),
+                            colors = CardDefaults.cardColors(containerColor = activeTheme.background)) {
+                            Box(Modifier.fillMaxSize().padding(9.dp), contentAlignment = Alignment.Center) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Image(painter = painterResource(item.third), contentDescription = item.second, modifier = Modifier.size(58.dp))
+                                    Text(item.second, color = main, fontSize = 12.sp,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+                                }
+                                if (selected) Icon(Icons.Default.CheckCircle, null, tint = activeTheme.primary,
+                                    modifier = Modifier.align(Alignment.TopEnd).size(20.dp))
                             }
-                            if (selected) Icon(Icons.Default.CheckCircle, null, tint = activeTheme.primary,
-                                modifier = Modifier.align(Alignment.TopEnd).size(20.dp))
                         }
                     }
                 }
-            }
-            HorizontalDivider(color = muted.copy(alpha = 0.18f))
-            Text("تنظیم صفحه اصلی", color = main, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Text("چیدمان کارت‌ها", color = muted, fontSize = 13.sp)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("کارت‌های بزرگ", "فشرده").forEach { option ->
-                    FilterChip(selected = homeLayout == option,
-                        onClick = { homeLayout = option; save("home_layout", option) },
-                        label = { Text(option) }, modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = financeThemeOnPrimary(activeTheme), containerColor = activeTheme.background,
-                            labelColor = muted))
+                HorizontalDivider(color = muted.copy(alpha = 0.18f))
+                Text("تنظیم صفحه اصلی", color = main, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("چیدمان کارت‌ها", color = muted, fontSize = 13.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("کارت‌های بزرگ", "فشرده").forEach { option ->
+                        FilterChip(selected = homeLayout == option,
+                            onClick = { homeLayout = option; save("home_layout", option) },
+                            label = { Text(option) }, modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary,
+                                selectedLabelColor = financeThemeOnPrimary(activeTheme), containerColor = activeTheme.background,
+                                labelColor = muted))
+                    }
+                }
+                Text("اندازه نوشته‌ها", color = muted, fontSize = 13.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("کوچک", "معمولی", "بزرگ").forEach { option ->
+                        FilterChip(selected = textScale == option,
+                            onClick = { textScale = option; save("text_scale", option) },
+                            label = { Text(option) }, modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary,
+                                selectedLabelColor = financeThemeOnPrimary(activeTheme), containerColor = activeTheme.background,
+                                labelColor = muted))
+                    }
+                }
+                Text("اندازه و فاصله کارت‌ها", color = muted, fontSize = 13.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("جمع‌وجور", "متوسط", "باز").forEach { option ->
+                        FilterChip(selected = cardStyle == option,
+                            onClick = { cardStyle = option; save("card_style", option) },
+                            label = { Text(option) }, modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary,
+                                selectedLabelColor = financeThemeOnPrimary(activeTheme), containerColor = activeTheme.background,
+                                labelColor = muted))
+                    }
                 }
             }
-            Text("اندازه نوشته‌ها", color = muted, fontSize = 13.sp)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("کوچک", "معمولی", "بزرگ").forEach { option ->
-                    FilterChip(selected = textScale == option,
-                        onClick = { textScale = option; save("text_scale", option) },
-                        label = { Text(option) }, modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = financeThemeOnPrimary(activeTheme), containerColor = activeTheme.background,
-                            labelColor = muted))
-                }
-            }
-            Text("اندازه و فاصله کارت‌ها", color = muted, fontSize = 13.sp)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("جمع‌وجور", "متوسط", "باز").forEach { option ->
-                    FilterChip(selected = cardStyle == option,
-                        onClick = { cardStyle = option; save("card_style", option) },
-                        label = { Text(option) }, modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary,
-                            selectedLabelColor = financeThemeOnPrimary(activeTheme), containerColor = activeTheme.background,
-                            labelColor = muted))
-                }
-            }
-            HorizontalDivider(color = muted.copy(alpha = 0.16f))
-            TextButton(onClick = {
-                homeLayout = "کارت‌های بزرگ"
-                textScale = "معمولی"
-                cardStyle = "متوسط"
-                prefs.edit().putString("home_layout", homeLayout).putString("text_scale", textScale)
-                    .putString("card_style", cardStyle).apply()
-                onPersonalizationChanged()
-            }, modifier = Modifier.align(Alignment.End),
-                colors = ButtonDefaults.textButtonColors(contentColor = muted)) {
-                Icon(Icons.Default.RestartAlt, null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(7.dp))
-                Text("بازگردانی تنظیمات پیش‌فرض")
-            }
-            Text("تنظیمات پس از انتخاب ذخیره می‌شوند و با بستن برنامه باقی می‌مانند.",
-                color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+        }
+        Text("تنظیمات پس از انتخاب ذخیره می‌شوند و با بستن برنامه باقی می‌مانند.",
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            color = muted, fontSize = 11.sp, lineHeight = 17.sp, textAlign = TextAlign.End)
+        TextButton(onClick = {
+            homeLayout = "کارت‌های بزرگ"
+            textScale = "معمولی"
+            cardStyle = "متوسط"
+            prefs.edit().putString("home_layout", homeLayout).putString("text_scale", textScale)
+                .putString("card_style", cardStyle).apply()
+            onPersonalizationChanged()
+        }, modifier = Modifier.align(Alignment.End),
+            colors = ButtonDefaults.textButtonColors(contentColor = muted)) {
+            Icon(Icons.Default.RestartAlt, null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(7.dp))
+            Text("بازگردانی تنظیمات پیش‌فرض")
         }
     }
 }
