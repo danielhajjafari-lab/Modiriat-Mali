@@ -7045,7 +7045,7 @@ private fun SettingsScreen(
                     top = 18.dp,
                     bottom = 8.dp
                 ).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 OutlinedTextField(
                     value = searchQuery,
@@ -7071,7 +7071,7 @@ private fun SettingsScreen(
                 if (filtered.isEmpty()) {
                     Text("موردی با این عبارت پیدا نشد.", color = subText, modifier = Modifier.fillMaxWidth().padding(20.dp), textAlign = TextAlign.Center)
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         filtered.forEach { item ->
                             Card(
                                 Modifier.fillMaxWidth().clickable { item.action() },
