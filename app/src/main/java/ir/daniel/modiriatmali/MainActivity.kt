@@ -7480,20 +7480,6 @@ private fun SettingsScreen(
                 Icon(Icons.Default.Backup, null, tint = accent, modifier = Modifier.size(23.dp))
             }
         }
-        Card(
-            modifier = Modifier.fillMaxWidth().clip(sectionShape).clickable { showAboutDialog = true },
-            shape = sectionShape,
-            colors = CardDefaults.cardColors(containerColor = sectionSurface)
-        ) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.ChevronLeft, null, tint = accent)
-                Spacer(Modifier.weight(1f))
-                Text("درباره برنامه", color = mainText, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.width(10.dp))
-                Icon(Icons.Default.Info, null, tint = accent, modifier = Modifier.size(23.dp))
-            }
-        }
-
         Button(
             onClick = { showResetDialog = true },
             modifier = Modifier.fillMaxWidth().height(47.dp),
