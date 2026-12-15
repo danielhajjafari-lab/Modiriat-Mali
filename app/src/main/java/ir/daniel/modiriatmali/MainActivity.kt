@@ -3432,7 +3432,7 @@ ModalNavigationDrawer(
         else Modifier.verticalScroll(rememberScrollState())
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
-    .padding(bottom = if (page == "خانه" || page == "میانبرها") 24.dp else 116.dp)
+    .padding(bottom = if (page == "خانه" || page == "میانبرها") 116.dp else 24.dp)
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages || page == "پس‌انداز") 0.dp else if (compactHome) 10.dp else 16.dp)
     .then(if (page == "پس‌انداز") Modifier.padding(horizontal = 10.dp) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") appSectionSpacing else if (compactHome) 9.dp else 14.dp)
@@ -4317,7 +4317,7 @@ else -> EmptyCard(
             }
 
                 // Keep the status bar fully clear: no translucent overlay over page content.
-                if (page != "خانه" && page != "میانبرها") run {
+                if (page == "خانه" || page == "میانبرها") run {
                     val selectedMainPage = when (page) {
                         "بودجه‌بندی" -> "خانه"
                         "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها" -> "میانبرها"
