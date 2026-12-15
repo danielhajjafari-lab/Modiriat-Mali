@@ -6648,7 +6648,7 @@ private fun PrivateSectionLockScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-             .padding(lockPadding),
+             .padding(horizontal = lockPadding),
         verticalArrangement = Arrangement.spacedBy(lockSpacing)
     ) {
         SettingsSubpageHeader("قفل بخش‌های خصوصی", activeTheme, onBack)
@@ -9366,7 +9366,7 @@ private fun BackupScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-             .padding(backupPadding),
+             .padding(horizontal = backupPadding),
         verticalArrangement = Arrangement.spacedBy(backupSpacing)
     ) {
         SettingsSubpageHeader("پشتیبان‌گیری", activeTheme, onBack)
@@ -13317,7 +13317,7 @@ private fun settingsPageBackground(theme: AppThemePreset): Color =
 @Composable
 private fun SettingsSubpageHeader(title: String, activeTheme: AppThemePreset, onBack: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(78.dp),
+        Modifier.fillMaxWidth().padding(top = 18.dp).height(78.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
