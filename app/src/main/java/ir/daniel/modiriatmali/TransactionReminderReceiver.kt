@@ -95,6 +95,8 @@ object TransactionReminderScheduler {
 
 class TransactionReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val preferences = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        if (!preferences.getBoolean("transaction_alert_enabled", true)) return
         val id = intent.getIntExtra("notification_id", 0)
         if (id == 0) return
         val title = intent.getStringExtra("notification_title") ?: "تراکنش ثبت شد"
