@@ -90,6 +90,14 @@ db.addNotification(
             transactionDateText = transactionDateText,
             smsId = smsId
         )
+        TransactionReminderScheduler.scheduleForPendingSms(
+            context = context,
+            smsId = smsId,
+            bank = parsed.bankName,
+            type = parsed.type,
+            amount = parsed.amountToman,
+            dateText = transactionDateText
+        )
     }
 
     private fun showNotification(
