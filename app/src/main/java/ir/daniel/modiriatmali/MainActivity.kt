@@ -3352,6 +3352,9 @@ ModalNavigationDrawer(
             "خانه", "جستجو و تاریخچه", "میانبرها", "گزارش‌ها و PDF", "تنظیمات",
             "بودجه‌بندی", "قرض و بدهی", "مدیریت بانک‌ها", "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی"
         )
+        val settingsStylePages = setOf(
+            "تنظیمات", "تنظیم هشدارها", "قفل بخش‌های خصوصی", "پشتیبان‌گیری", "گزارش‌ها و PDF"
+        )
         Scaffold(
             containerColor = activeTheme.background,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -3362,10 +3365,9 @@ ModalNavigationDrawer(
 
             val pageBackdrop = when (page) {
                 "ماشین‌حساب" -> Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFFEEF5F2)))
-                "تنظیمات" -> if (activeTheme.id == "light") {
-                    Brush.verticalGradient(listOf(Color(0xFFE8F6EF), Color.White))
-                } else {
-                    Brush.verticalGradient(listOf(Color(0xFF00291F), Color(0xFF063E2F), Color(0xFF001E18)))
+                "تنظیمات", "تنظیم هشدارها", "قفل بخش‌های خصوصی", "پشتیبان‌گیری", "گزارش‌ها و PDF" -> {
+                    val settingsCanvas = if (activeTheme.id == "light") Color(0xFFF6F6F6) else Color.Black
+                    Brush.verticalGradient(listOf(settingsCanvas, settingsCanvas))
                 }
                 "پس‌انداز" -> Brush.verticalGradient(
                     colorStops = arrayOf(
@@ -3422,7 +3424,7 @@ ModalNavigationDrawer(
     // Keep page headers below the transparent status bar.
     .statusBarsPadding()
     .imePadding()
-    .padding(top = if (page == "تنظیمات") 2.dp else 8.dp)
+    .padding(top = if (page in settingsStylePages) 0.dp else 8.dp)
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") Modifier
@@ -3430,7 +3432,7 @@ ModalNavigationDrawer(
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
     .padding(bottom = if (page == "پس‌انداز") 28.dp else if (page in mainNavigationPages) 116.dp else 0.dp)
-    .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page == "پس‌انداز" || compactHome) 10.dp else 16.dp),
+    .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages) 0.dp else if (page == "پس‌انداز" || compactHome) 10.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") appSectionSpacing else if (compactHome) 9.dp else 14.dp)
             ) {
                 val pagesNeedingHeader = setOf(
@@ -4289,6 +4291,7 @@ if (appNotifications.isEmpty()) {
     message = backupMessage,
     activeTheme = activeTheme,
     cardStylePreference = cardStylePreference,
+    onBack = navigateBack,
     onCreateBackup = {
         backupMessage = ""
         backupLauncher.launch("ModiriatMali_Backup.zip")
@@ -6308,8 +6311,8 @@ private fun BudgetAlertsScreen(
     var transactionAlertMessage by remember { mutableStateOf("") }
     val dark = activeTheme.id != "light"
     val accent = Color(0xFF00DDA5)
-    val panel = if (dark) Color(0xFF07140F) else Color(0xFFF5FCF8)
-    val field = if (dark) Color(0xFF14251F) else Color.White
+    val panel = settingsCardSurface(activeTheme)
+    val field = if (dark) Color(0xFF242424) else Color.White
     val primaryText = financeThemeTextPrimary(activeTheme)
     val secondaryText = financeThemeTextSecondary(activeTheme)
     val alerts = remember(refresh) { db.getBudgetAlerts() }
@@ -6320,8 +6323,8 @@ private fun BudgetAlertsScreen(
         focusedLabelColor = accent, unfocusedLabelColor = secondaryText, cursorColor = accent
     )
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        ReferencePageHeader("تنظیم هشدارها", Icons.Default.Notifications, activeTheme, onBack)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        SettingsSubpageHeader("تنظیم هشدارها", activeTheme, onBack)
         Card(
             Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = panel),
@@ -6638,8 +6641,8 @@ private fun PrivateSectionLockScreen(
     cursorColor = activeTheme.primary,
     focusedTextColor = financeThemeTextPrimary(activeTheme),
     unfocusedTextColor = financeThemeTextPrimary(activeTheme),
-    focusedContainerColor = activeTheme.surface,
-    unfocusedContainerColor = activeTheme.surface
+    focusedContainerColor = settingsCardSurface(activeTheme),
+    unfocusedContainerColor = settingsCardSurface(activeTheme)
 )
 
     Column(
@@ -6648,13 +6651,7 @@ private fun PrivateSectionLockScreen(
              .padding(lockPadding),
         verticalArrangement = Arrangement.spacedBy(lockSpacing)
     ) {
-        ReferencePageHeader("قفل بخش‌های خصوصی", Icons.Default.Lock, activeTheme, onBack)
-        Text(
-            "قفل بخش‌های خصوصی",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color =LocalFinanceTextColor.current
-        )
+        SettingsSubpageHeader("قفل بخش‌های خصوصی", activeTheme, onBack)
 
         Text(
             if (pinConfigured)
@@ -6829,7 +6826,7 @@ private fun PrivateSectionLockScreen(
         sections.filter { it.second in selectedLockKeys }.forEach { (name, key) ->
             Card(
                 modifier = Modifier.fillMaxWidth().shadow(2.dp, financeThemeShape(activeTheme, 18)),
-                colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+                colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme)),
                 shape = financeThemeShape(activeTheme, 18),
                 border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.35f))
             ) {
@@ -6970,8 +6967,9 @@ private fun SettingsScreen(
     val mainText = financeThemeTextPrimary(activeTheme)
     val subText = financeThemeTextSecondary(activeTheme)
     val accent = activeTheme.primary
-    val surface = if (activeTheme.id == "light") Color(0xFFF0F7F3) else Color(0xFF0D241C)
-    val rowSurface = if (activeTheme.id == "light") Color(0xFFE5F0EA) else Color(0xFF142D24)
+    val surface = settingsCardSurface(activeTheme)
+    val rowSurface = settingsCardSurface(activeTheme)
+    val searchSurface = settingsSearchSurface(activeTheme)
     val shape = RoundedCornerShape(22.dp)
 
     val defaultThresholds = listOf(1_000_000L, 2_000_000L, 3_000_000L, 4_000_000L, 5_000_000L, 10_000_000L, 20_000_000L)
@@ -7042,41 +7040,34 @@ private fun SettingsScreen(
             }
 
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp, vertical = 8.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(13.dp)
+                Modifier.fillMaxWidth().padding(
+                    horizontal = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp,
+                    top = 18.dp,
+                    bottom = 8.dp
+                ).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت", tint = accent)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Text("تنظیمات", color = mainText, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(10.dp))
-                    Icon(Icons.Default.Settings, contentDescription = null, tint = accent, modifier = Modifier.size(27.dp))
-                }
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(68.dp),
                     singleLine = true,
                     placeholder = { Text("جستجو در تنظیمات...", color = subText) },
-                    leadingIcon = { Icon(Icons.Default.Search, null, tint = accent) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = Color(0xFF00C9B8)) },
                     trailingIcon = {
                         if (searchQuery.isNotBlank()) IconButton(onClick = { searchQuery = "" }) {
                             Icon(Icons.Default.Close, "پاک کردن", tint = subText)
                         }
                     },
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(36.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = mainText, unfocusedTextColor = mainText,
-                        focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.35f),
-                        focusedContainerColor = surface, unfocusedContainerColor = surface,
+                        focusedBorderColor = if (activeTheme.id == "light") Color(0xFFB9A69E) else Color(0xFF58423A),
+                        unfocusedBorderColor = if (activeTheme.id == "light") Color(0xFFD8D0CC) else Color(0xFF34251F),
+                        focusedContainerColor = searchSurface, unfocusedContainerColor = searchSurface,
                         cursorColor = accent
                     )
                 )
-                Text("دسته‌بندی تنظیمات", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
                 if (filtered.isEmpty()) {
                     Text("موردی با این عبارت پیدا نشد.", color = subText, modifier = Modifier.fillMaxWidth().padding(20.dp), textAlign = TextAlign.Center)
                 } else {
@@ -7106,7 +7097,6 @@ private fun SettingsScreen(
                                         Text(item.title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                                         Text(item.subtitle, color = subText, fontSize = 12.sp, lineHeight = 19.sp)
                                     }
-                                    Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
                                 }
                             }
                         }
@@ -7133,7 +7123,6 @@ private fun SettingsScreen(
                                     Icon(icon, null, tint = accent, modifier = Modifier.size(27.dp))
                                 }
                                 Text(title, modifier = Modifier.weight(1f), color = mainText, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, textAlign = TextAlign.End)
-                                Icon(Icons.Default.ChevronLeft, null, tint = accent, modifier = Modifier.size(24.dp))
                             }
                         }
                     }
@@ -7168,7 +7157,7 @@ private fun AppThemeScreen(
     )
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+            colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("آیکون برنامه", color = main, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -7178,7 +7167,7 @@ private fun AppThemeScreen(
                             shape = RoundedCornerShape(18.dp),
                             border = BorderStroke(if (selected) 2.dp else 1.dp,
                                 if (selected) activeTheme.primary else activeTheme.secondary.copy(alpha = 0.25f)),
-                            colors = CardDefaults.cardColors(containerColor = activeTheme.background)) {
+                            colors = CardDefaults.cardColors(containerColor = settingsPageBackground(activeTheme))) {
                             Box(Modifier.fillMaxSize().padding(9.dp), contentAlignment = Alignment.Center) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                     Image(painter = painterResource(item.third), contentDescription = item.second, modifier = Modifier.size(58.dp))
@@ -9358,7 +9347,8 @@ private fun BackupScreen(
     activeTheme: AppThemePreset,
     cardStylePreference: String = "متوسط",
     onCreateBackup: () -> Unit,
-    onRestore: () -> Unit
+    onRestore: () -> Unit,
+    onBack: () -> Unit
 ) {
     val backupPadding = when (cardStylePreference) {
         "جمع‌وجور" -> 10.dp
@@ -9378,13 +9368,14 @@ private fun BackupScreen(
              .padding(backupPadding),
         verticalArrangement = Arrangement.spacedBy(backupSpacing)
     ) {
+        SettingsSubpageHeader("پشتیبان‌گیری", activeTheme, onBack)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(2.dp, financeThemeShape(activeTheme, 20)),
             shape = financeThemeShape(activeTheme, 20),
             border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f)),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)
+            colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))
         ) {
             Column(
                 modifier = Modifier.padding(backupPadding),
@@ -12163,9 +12154,9 @@ private fun ReferenceChartsScreen(
     val maxBar = buckets.maxOfOrNull { maxOf(it.second, it.third) }?.coerceAtLeast(1L) ?: 1L
     val primary = financeThemeTextPrimary(activeTheme)
     val secondary = financeThemeTextSecondary(activeTheme)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ReferencePageHeader("نمودارها", Icons.Default.InsertChart, activeTheme, onBack)
-        Row(Modifier.fillMaxWidth().clip(CircleShape).background(activeTheme.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SettingsSubpageHeader("گزارش‌ها و PDF", activeTheme, onBack)
+        Row(Modifier.fillMaxWidth().clip(CircleShape).background(settingsCardSurface(activeTheme)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             ranges.forEach { range ->
                 val selected = selectedRange == range
                 Box(Modifier.weight(1f).clip(CircleShape).background(if (selected) activeTheme.primary else Color.Transparent)
@@ -12174,7 +12165,7 @@ private fun ReferenceChartsScreen(
                 }
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme)),
             border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.15f))) {
             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -13313,14 +13304,39 @@ private fun DisplaySettingsSubpage(
 }
 
 
+private fun settingsCardSurface(theme: AppThemePreset): Color =
+    if (theme.id == "light") Color(0xFFF0F0F0) else Color(0xFF191919)
+
+private fun settingsSearchSurface(theme: AppThemePreset): Color =
+    if (theme.id == "light") Color(0xFFF3EFED) else Color(0xFF190F0D)
+
+private fun settingsPageBackground(theme: AppThemePreset): Color =
+    if (theme.id == "light") Color(0xFFF6F6F6) else Color.Black
+
 @Composable
 private fun SettingsSubpageHeader(title: String, activeTheme: AppThemePreset, onBack: () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(78.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-        Text(title, color = financeThemeTextPrimary(activeTheme), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.width(20.dp))
-        Box(Modifier.size(54.dp).clip(CircleShape).background(activeTheme.surface).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+    Row(
+        Modifier.fillMaxWidth().height(78.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Start
+    ) {
+        Box(
+            Modifier.size(54.dp).clip(CircleShape)
+                .background(settingsCardSurface(activeTheme))
+                .clickable(onClick = onBack),
+            contentAlignment = Alignment.Center
+        ) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = activeTheme.primary, modifier = Modifier.size(27.dp))
         }
+        Spacer(Modifier.width(20.dp))
+        Text(
+            title,
+            modifier = Modifier.weight(1f),
+            color = financeThemeTextPrimary(activeTheme),
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.End
+        )
     }
 }
 
@@ -13328,7 +13344,7 @@ private fun SettingsSubpageHeader(title: String, activeTheme: AppThemePreset, on
 private fun SettingsInfoSubpage(title: String, body: String, activeTheme: AppThemePreset, onBack: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsSubpageHeader(title, activeTheme, onBack)
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
             Text(body, modifier = Modifier.padding(20.dp), color = financeThemeTextPrimary(activeTheme), fontSize = 14.sp, lineHeight = 25.sp)
         }
     }
@@ -13350,7 +13366,7 @@ private fun GeneralSettingsSubpage(
     val pages = listOf("خانه", "ثبت درآمد", "ثبت هزینه", "مدیریت بانک‌ها", "قرض و بدهی", "پس‌انداز")
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         SettingsSubpageHeader("تنظیمات عمومی", activeTheme, onBack)
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Text("واحد پول", color = main, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -13409,7 +13425,7 @@ private fun TransactionTierSettingsSubpage(
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         SettingsSubpageHeader("محدودیت تراکنش‌ها", activeTheme, onBack)
         Text("برای ویرایش سقف مبلغ و ارتفاع، هر پله را انتخاب کن.", color = muted, fontSize = 12.sp)
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 (0 until 7).forEach { index ->
                     val amount = thresholds[index].toLongOrNull()?.let { NumberFormat.getInstance(Locale("fa","IR")).format(it) } ?: "—"
@@ -13466,7 +13482,7 @@ private fun AppearanceSettingsSubpage(
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsSubpageHeader("ظاهر برنامه", activeTheme, onBack)
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
+            colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("حالت نمایش", color = main, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 listOf("light" to "روشن", "dark" to "تیره", "system" to "پیش‌فرض دستگاه").forEach { (id, label) ->
