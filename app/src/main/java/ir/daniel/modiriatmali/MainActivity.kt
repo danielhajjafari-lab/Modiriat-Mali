@@ -3424,16 +3424,15 @@ ModalNavigationDrawer(
             Column(Modifier
     .fillMaxSize()
     // Keep page headers below the transparent status bar.
-    .statusBarsPadding()
+    .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + if (page == "خانه" || page == "میانبرها") 8.dp else 14.dp)
     .imePadding()
-    .padding(top = if (page in settingsStylePages || page == "پس‌انداز") 0.dp else 8.dp)
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") Modifier
         else Modifier.verticalScroll(rememberScrollState())
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
-    .padding(bottom = 116.dp)
+    .padding(bottom = if (page == "خانه" || page == "میانبرها") 24.dp else 116.dp)
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages || page == "پس‌انداز") 0.dp else if (compactHome) 10.dp else 16.dp)
     .then(if (page == "پس‌انداز") Modifier.padding(horizontal = 10.dp) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") appSectionSpacing else if (compactHome) 9.dp else 14.dp)
@@ -4318,7 +4317,7 @@ else -> EmptyCard(
             }
 
                 // Keep the status bar fully clear: no translucent overlay over page content.
-                run {
+                if (page != "خانه" && page != "میانبرها") run {
                     val selectedMainPage = when (page) {
                         "بودجه‌بندی" -> "خانه"
                         "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها" -> "میانبرها"
@@ -12645,7 +12644,7 @@ private fun ReferenceSavingsScreen(
         // Header sits 14dp below the transparent status bar.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
-                Modifier.fillMaxWidth().padding(top = 14.dp).height(44.dp),
+                Modifier.fillMaxWidth().height(44.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
