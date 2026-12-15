@@ -2440,7 +2440,7 @@ SideEffect {
             window.isNavigationBarContrastEnforced = false
         }
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = activeTheme.id == "light" && page != "ماشین‌حساب" && page != "پس‌انداز"
+            isAppearanceLightStatusBars = activeTheme.id == "light"
             isAppearanceLightNavigationBars = activeTheme.id == "light"
         }
         window.decorView.requestApplyInsets()
@@ -3371,14 +3371,7 @@ ModalNavigationDrawer(
                     val settingsCanvas = if (activeTheme.id == "light") Color(0xFFF6F6F6) else Color.Black
                     Brush.verticalGradient(listOf(settingsCanvas, settingsCanvas))
                 }
-                "پس‌انداز" -> Brush.verticalGradient(
-                    colorStops = arrayOf(
-                        0.0f to Color(0xFF001C15),
-                        0.28f to Color(0xFF000A07),
-                        0.72f to Color.Black,
-                        1.0f to Color(0xFF00150F)
-                    )
-                )
+                "پس‌انداز" -> Brush.verticalGradient(listOf(activeTheme.background, activeTheme.surface, activeTheme.background))
                 else -> if (activeTheme.id == "light") {
                     Brush.verticalGradient(listOf(Color(0xFFF0FAF4), Color(0xFFF8FCFA), Color.White))
                 } else {
@@ -3396,7 +3389,7 @@ ModalNavigationDrawer(
                         .size(340.dp)
                         .background(
                             Brush.radialGradient(
-                                colors = listOf(Color(0xFF00DDB0).copy(alpha = 0.20f), Color(0xFF007A58).copy(alpha = 0.08f), Color.Transparent)
+                                colors = listOf(activeTheme.primary.copy(alpha = if (activeTheme.id == "light") 0.10f else 0.20f), activeTheme.secondary.copy(alpha = 0.06f), Color.Transparent)
                             )
                         )
                 )
@@ -3406,7 +3399,7 @@ ModalNavigationDrawer(
                         .size(270.dp)
                         .background(
                             Brush.radialGradient(
-                                colors = listOf(Color(0xFF00B98B).copy(alpha = 0.16f), Color.Transparent)
+                                colors = listOf(activeTheme.primary.copy(alpha = if (activeTheme.id == "light") 0.08f else 0.16f), Color.Transparent)
                             )
                         )
                 )
@@ -3416,7 +3409,7 @@ ModalNavigationDrawer(
                         .size(width = 420.dp, height = 300.dp)
                         .background(
                             Brush.radialGradient(
-                                colors = listOf(Color(0xFF006B4D).copy(alpha = 0.17f), Color.Transparent)
+                                colors = listOf(activeTheme.secondary.copy(alpha = if (activeTheme.id == "light") 0.07f else 0.17f), Color.Transparent)
                             )
                         )
                 )
