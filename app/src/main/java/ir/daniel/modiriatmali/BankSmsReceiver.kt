@@ -150,13 +150,14 @@ db.addNotification(
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("تراکنش بانکی جدید")
             .setContentText(
-                "$bankName - $type - $formattedAmount تومان"
+                "$bankName - $type - $formattedAmount تومان - $transactionDateText"
             )
             .setStyle(
                 Notification.BigTextStyle().bigText(
                     "بانک: $bankName\n" +
                         "نوع تراکنش: $type\n" +
                         "مبلغ: $formattedAmount تومان\n" +
+                        "تاریخ و ساعت تراکنش: $transactionDateText\n" +
                         "برای ثبت دسته‌بندی وارد برنامه شوید."
                 )
             )
