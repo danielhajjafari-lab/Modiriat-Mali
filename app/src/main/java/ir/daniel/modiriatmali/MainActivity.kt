@@ -6333,22 +6333,22 @@ private fun BudgetAlertsScreen(
                     )
                     Column(horizontalAlignment = Alignment.End) {
                         Text("هشدار ثبت تراکنش", color = primaryText, fontWeight = FontWeight.Bold)
-                        Text("اعلان هنگام ثبت هر درآمد یا هزینه", color = secondaryText, fontSize = 11.sp)
+                        Text("یادآوری پیامک بانکی تا زمان ثبت تراکنش", color = secondaryText, fontSize = 11.sp)
                     }
                     Icon(Icons.Default.NotificationsActive, null, tint = accent, modifier = Modifier.size(25.dp))
                 }
                 OutlinedTextField(
                     value = transactionAlertCount,
                     onValueChange = { transactionAlertCount = toEnglishDigits(it).filter(Char::isDigit).take(3) },
-                    label = { Text("تعداد کل اعلان برای هر تراکنش") },
-                    supportingText = { Text("۱ تا ۱۰۰ اعلان؛ اعلان اول بلافاصله نمایش داده می‌شود.") },
+                    label = { Text("تعداد یادآوری برای هر تراکنش ثبت‌نشده") },
+                    supportingText = { Text("۱ تا ۱۰۰ یادآوری؛ اولین یادآوری پس از فاصله زمانی انتخاب‌شده ارسال می‌شود.") },
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
                     singleLine = true, colors = fieldColors
                 )
                 OutlinedTextField(
                     value = transactionAlertInterval,
                     onValueChange = { transactionAlertInterval = toEnglishDigits(it).filter(Char::isDigit).take(5) },
-                    label = { Text("فاصله بین اعلان‌ها (دقیقه)") },
+                    label = { Text("فاصله بین یادآوری‌ها (دقیقه)") },
                     supportingText = { Text("از ۱ دقیقه تا ۷ روز؛ برای یک اعلان، فاصله اهمیتی ندارد.") },
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
                     singleLine = true, colors = fieldColors
