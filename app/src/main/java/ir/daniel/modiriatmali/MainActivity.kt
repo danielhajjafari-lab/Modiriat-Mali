@@ -3348,10 +3348,6 @@ ModalNavigationDrawer(
     }
 ) {
     
-        val mainNavigationPages = setOf(
-            "خانه", "جستجو و تاریخچه", "میانبرها", "گزارش‌ها و PDF", "تنظیمات",
-            "بودجه‌بندی", "قرض و بدهی", "مدیریت بانک‌ها", "تنظیم پیامک بانک‌ها", "پیامک‌های دریافتی"
-        )
         val settingsStylePages = setOf(
             "تنظیمات", "تنظیم هشدارها", "قفل بخش‌های خصوصی", "پشتیبان‌گیری", "گزارش‌ها و PDF"
         )
@@ -3431,13 +3427,13 @@ ModalNavigationDrawer(
         else Modifier.verticalScroll(rememberScrollState())
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
-    .padding(bottom = if (page == "پس‌انداز") 28.dp else if (page in mainNavigationPages) 116.dp else 0.dp)
+    .padding(bottom = 116.dp)
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages) 0.dp else if (page == "پس‌انداز" || compactHome) 10.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(if (page == "خانه") appSectionSpacing else if (compactHome) 9.dp else 14.dp)
             ) {
                 val pagesNeedingHeader = setOf(
                     "میانبرها", "دسته‌بندی‌ها", "مرکز اعلان‌ها",
-                    "ثبت درآمد", "ثبت هزینه", "پشتیبان‌گیری"
+                    "ثبت درآمد", "ثبت هزینه"
                 )
                 if (page in pagesNeedingHeader) {
                     val header = when (page) {
@@ -4315,7 +4311,7 @@ else -> EmptyCard(
             }
 
                 // Keep the status bar fully clear: no translucent overlay over page content.
-                if (page in mainNavigationPages) {
+                run {
                     val selectedMainPage = when (page) {
                         "بودجه‌بندی" -> "خانه"
                         "قرض و بدهی", "پس‌انداز", "مدیریت بانک‌ها" -> "میانبرها"
