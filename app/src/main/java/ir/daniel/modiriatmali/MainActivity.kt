@@ -3430,14 +3430,19 @@ ModalNavigationDrawer(
             }
             Column(Modifier
     .fillMaxSize()
-    // Keep page headers below the transparent status bar.
-    .statusBarsPadding()
     .imePadding()
     .padding(top = if (page in settingsStylePages || page == "پس‌انداز") 0.dp else 8.dp)
     .padding(padding)
     .then(
-        if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") Modifier
-        else Modifier.verticalScroll(rememberScrollState())
+        if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
+            // Fixed-layout screens keep their content safely below the status icons.
+            Modifier.statusBarsPadding()
+        } else {
+            // Put the status-bar inset inside the scrollable content: at rest the
+            // header starts below the icons, but while scrolling it can pass behind
+            // the transparent status bar and remain visible instead of being clipped.
+            Modifier.verticalScroll(rememberScrollState()).statusBarsPadding()
+        }
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
     .padding(bottom = if (page == "خانه" || page == "میانبرها") 116.dp else 24.dp)
