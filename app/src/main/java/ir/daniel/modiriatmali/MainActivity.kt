@@ -2452,7 +2452,9 @@ SideEffect {
             window.isNavigationBarContrastEnforced = false
         }
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = activeTheme.id == "light"
+            // Keep the status bar fully transparent and independent of the app theme.
+            // Fixed light status icons; this changes icon contrast only, never the bar background.
+            isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = activeTheme.id == "light"
         }
         window.decorView.requestApplyInsets()
