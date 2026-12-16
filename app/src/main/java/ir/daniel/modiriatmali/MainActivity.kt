@@ -60,6 +60,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.imeNestedScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -3371,6 +3372,7 @@ ModalNavigationDrawer(
         val settingsStylePages = setOf(
             "تنظیمات", "تنظیم هشدارها", "قفل بخش‌های خصوصی", "پشتیبان‌گیری", "گزارش‌ها و PDF"
         )
+        val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
         Scaffold(
             containerColor = activeTheme.background,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -3441,11 +3443,11 @@ ModalNavigationDrawer(
             // Put the status-bar inset inside the scrollable content: at rest the
             // header starts below the icons, but while scrolling it can pass behind
             // the transparent status bar and remain visible instead of being clipped.
-            Modifier.verticalScroll(rememberScrollState()).statusBarsPadding()
+            Modifier.verticalScroll(rememberScrollState()).imeNestedScroll().statusBarsPadding()
         }
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
-    .padding(bottom = if (page == "خانه" || page == "میانبرها") 116.dp else 24.dp)
+    .padding(bottom = if (keyboardVisible) 8.dp else if (page == "خانه" || page == "میانبرها") 116.dp else 24.dp)
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages || page == "پس‌انداز") 0.dp else if (compactHome) 10.dp else 16.dp)
     .then(if (page == "پس‌انداز") Modifier.padding(horizontal = 10.dp) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
