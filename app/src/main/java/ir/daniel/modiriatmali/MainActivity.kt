@@ -2241,8 +2241,7 @@ private fun applyLauncherIcon(context: Context, iconId: String) {
             )
         }
 }
-@OptIn(ExperimentalMaterial3Api::class)
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun FinanceApp(
     db: FinanceDb,
