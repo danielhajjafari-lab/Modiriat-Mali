@@ -3431,7 +3431,7 @@ ModalNavigationDrawer(
             Column(Modifier
     .fillMaxSize()
     .imePadding()
-    .padding(top = if (page in settingsStylePages || page == "پس‌انداز") 0.dp else 8.dp)
+    .padding(top = 12.dp)
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
