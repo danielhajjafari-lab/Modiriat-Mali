@@ -7048,12 +7048,6 @@ private fun SettingsScreen(
                     { selectedSettingsPage = "ظاهر برنامه" }, "تم روشن تیره پیش‌فرض دستگاه"),
                 SettingEntry("آیکون برنامه", "در ظاهر برنامه", Icons.Default.Apps, accent,
                     { selectedSettingsPage = "ظاهر برنامه" }, "نماد تصویر برنامه"),
-                SettingEntry("چیدمان کارت‌ها", "در ظاهر برنامه", Icons.Default.Dashboard, accent,
-                    { selectedSettingsPage = "ظاهر برنامه" }, "کارت بزرگ فشرده صفحه اصلی"),
-                SettingEntry("اندازه نوشته‌ها", "در ظاهر برنامه", Icons.Default.FormatSize, accent,
-                    { selectedSettingsPage = "ظاهر برنامه" }, "فونت متن کوچک معمولی بزرگ"),
-                SettingEntry("اندازه و فاصله کارت‌ها", "در ظاهر برنامه", Icons.Default.ViewAgenda, accent,
-                    { selectedSettingsPage = "ظاهر برنامه" }, "فشرده متوسط باز فاصله"),
                 SettingEntry("واحد پول", "در تنظیمات عمومی", Icons.Default.Payments, accent,
                     { selectedSettingsPage = "تنظیمات عمومی" }, "تومان ریال"),
                 SettingEntry("صفحه شروع برنامه", "در تنظیمات عمومی", Icons.Default.Home, accent,
@@ -7067,8 +7061,22 @@ private fun SettingsScreen(
                 SettingEntry("ارتفاع کندل", "در تنظیمات نمودار", Icons.Default.BarChart, accent,
                     { selectedSettingsPage = "تنظیمات نمودار" }, "اندازه بلندی کوتاهی"),
             )
-            val filtered = entries.filter {
-                searchQuery.isBlank() || "${it.title} ${it.subtitle} ${it.keywords}".contains(searchQuery.trim(), ignoreCase = true)
+            fun normalizeSettingSearch(value: String): String =
+                value.lowercase(Locale.ROOT)
+                    .replace('ي', 'ی')
+                    .replace('ك', 'ک')
+                    .replace("‌", "")
+                    .replace("ۀ", "ه")
+                    .replace("ة", "ه")
+            val normalizedQuery = normalizeSettingSearch(searchQuery).trim()
+            val searchTerms = normalizedQuery.split(Regex("\\s+")).filter { it.isNotBlank() }
+            val filtered = if (normalizedQuery.isBlank()) {
+                entries.take(7)
+            } else {
+                entries.filter { item ->
+                    val searchable = normalizeSettingSearch("${item.title} ${item.subtitle} ${item.keywords}")
+                    searchTerms.all { term -> searchable.contains(term) }
+                }
             }
 
             Column(
@@ -7135,6 +7143,7 @@ private fun SettingsScreen(
                         }
                     }
                 }
+                if (searchQuery.isBlank()) {
                 Text("اطلاعات برنامه", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -7159,6 +7168,7 @@ private fun SettingsScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }
@@ -13627,7 +13637,7 @@ private fun TransactionTierSettingsSubpage(
                             val bodyHeight = (heights[index] / 48f * size.height * 0.78f).coerceAtLeast(3.dp.toPx())
                             val bodyWidth = 9.dp.toPx()
                             val bodyTop = (size.height - bodyHeight) / 2f
-                            val candleColor = if (index % 2 == 0) activeTheme.primary else activeTheme.secondary
+                            val candleColor = financeThemeIncomeColor(activeTheme)
                             drawLine(candleColor, androidx.compose.ui.geometry.Offset(x, 2.dp.toPx()), androidx.compose.ui.geometry.Offset(x, size.height - 2.dp.toPx()), 2.dp.toPx())
                             drawRoundRect(candleColor, androidx.compose.ui.geometry.Offset(x - bodyWidth / 2f, bodyTop), androidx.compose.ui.geometry.Size(bodyWidth, bodyHeight), androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
                         }
