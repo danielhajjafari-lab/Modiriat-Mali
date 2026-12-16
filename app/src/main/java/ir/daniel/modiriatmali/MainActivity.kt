@@ -3417,8 +3417,9 @@ ModalNavigationDrawer(
             Column(Modifier
     .fillMaxSize()
     // Keep page headers below the transparent status bar.
-    .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + if (page == "خانه" || page == "میانبرها") 8.dp else 14.dp)
+    .statusBarsPadding()
     .imePadding()
+    .padding(top = if (page in settingsStylePages || page == "پس‌انداز") 0.dp else 8.dp)
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") Modifier
@@ -7030,6 +7031,29 @@ private fun SettingsScreen(
                     { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
                 SettingEntry("تنظیمات نمودار", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
                     { selectedSettingsPage = "تنظیمات نمودار" }, "پله کندل نمودار محدودیت تراکنش‌ها"),
+                // Inner settings are searchable too; selecting one opens its parent settings page.
+                SettingEntry("حالت نمایش", "در ظاهر برنامه", Icons.Default.DarkMode, accent,
+                    { selectedSettingsPage = "ظاهر برنامه" }, "تم روشن تیره پیش‌فرض دستگاه"),
+                SettingEntry("آیکون برنامه", "در ظاهر برنامه", Icons.Default.Apps, accent,
+                    { selectedSettingsPage = "ظاهر برنامه" }, "نماد تصویر برنامه"),
+                SettingEntry("چیدمان کارت‌ها", "در ظاهر برنامه", Icons.Default.Dashboard, accent,
+                    { selectedSettingsPage = "ظاهر برنامه" }, "کارت بزرگ فشرده صفحه اصلی"),
+                SettingEntry("اندازه نوشته‌ها", "در ظاهر برنامه", Icons.Default.FormatSize, accent,
+                    { selectedSettingsPage = "ظاهر برنامه" }, "فونت متن کوچک معمولی بزرگ"),
+                SettingEntry("اندازه و فاصله کارت‌ها", "در ظاهر برنامه", Icons.Default.ViewAgenda, accent,
+                    { selectedSettingsPage = "ظاهر برنامه" }, "فشرده متوسط باز فاصله"),
+                SettingEntry("واحد پول", "در تنظیمات عمومی", Icons.Default.Payments, accent,
+                    { selectedSettingsPage = "تنظیمات عمومی" }, "تومان ریال"),
+                SettingEntry("صفحه شروع برنامه", "در تنظیمات عمومی", Icons.Default.Home, accent,
+                    { selectedSettingsPage = "تنظیمات عمومی" }, "شروع خانه ثبت درآمد ثبت هزینه"),
+                SettingEntry("تأیید قبل از حذف اطلاعات", "در تنظیمات عمومی", Icons.Default.Delete, accent,
+                    { selectedSettingsPage = "تنظیمات عمومی" }, "تأیید حذف"),
+                SettingEntry("فرمت تاریخ", "در تنظیمات عمومی", Icons.Default.CalendarMonth, accent,
+                    { selectedSettingsPage = "تنظیمات عمومی" }, "شمسی میلادی"),
+                SettingEntry("سقف مبلغ هر پله", "در تنظیمات نمودار", Icons.Default.Payments, accent,
+                    { selectedSettingsPage = "تنظیمات نمودار" }, "مبلغ تومان"),
+                SettingEntry("ارتفاع کندل", "در تنظیمات نمودار", Icons.Default.BarChart, accent,
+                    { selectedSettingsPage = "تنظیمات نمودار" }, "اندازه بلندی کوتاهی"),
             )
             val filtered = entries.filter {
                 searchQuery.isBlank() || "${it.title} ${it.subtitle} ${it.keywords}".contains(searchQuery.trim(), ignoreCase = true)
@@ -13584,6 +13608,16 @@ private fun TransactionTierSettingsSubpage(
                         Column(horizontalAlignment = Alignment.End) {
                             Text("پله ${index + 1} — حداکثر مبلغ", color = main, fontWeight = FontWeight.Bold)
                             Text("$amount تومان  |  ارتفاع: ${heights[index].toInt()}", color = muted, fontSize = 11.sp)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Canvas(Modifier.size(width = 34.dp, height = 52.dp)) {
+                            val x = size.width / 2f
+                            val bodyHeight = (heights[index] / 48f * size.height * 0.78f).coerceAtLeast(3.dp.toPx())
+                            val bodyWidth = 9.dp.toPx()
+                            val bodyTop = (size.height - bodyHeight) / 2f
+                            val candleColor = if (index % 2 == 0) activeTheme.primary else activeTheme.secondary
+                            drawLine(candleColor, androidx.compose.ui.geometry.Offset(x, 2.dp.toPx()), androidx.compose.ui.geometry.Offset(x, size.height - 2.dp.toPx()), 2.dp.toPx())
+                            drawRoundRect(candleColor, androidx.compose.ui.geometry.Offset(x - bodyWidth / 2f, bodyTop), androidx.compose.ui.geometry.Size(bodyWidth, bodyHeight), androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
                         }
                     }
                     if (selected == index) {
