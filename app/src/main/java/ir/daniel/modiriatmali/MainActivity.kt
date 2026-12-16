@@ -23,7 +23,7 @@ import kotlinx.coroutines.delay
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.graphics.pdf.PdfDocument
-import android.graphics.Canvas
+import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.Layout
@@ -9219,7 +9219,7 @@ private fun createMonthlyPdf(
     val columnWidths = listOf(30f, 66f, 46f, 139f, 78f, 78f, 78f)
     var pageNumber = 0
     var page: PdfDocument.Page? = null
-    var canvas: Canvas? = null
+    var canvas: AndroidCanvas? = null
     var y = 0f
 
     fun paint(color: Int, size: Float = 10f, bold: Boolean = false): Paint =
@@ -13622,7 +13622,7 @@ private fun TransactionTierSettingsSubpage(
                             Text("$amount تومان  |  ارتفاع: ${heights[index].toInt()}", color = muted, fontSize = 11.sp)
                         }
                         Spacer(Modifier.width(12.dp))
-                        Canvas(Modifier.size(width = 34.dp, height = 52.dp)) {
+                        androidx.compose.foundation.Canvas(Modifier.size(width = 34.dp, height = 52.dp)) {
                             val x = size.width / 2f
                             val bodyHeight = (heights[index] / 48f * size.height * 0.78f).coerceAtLeast(3.dp.toPx())
                             val bodyWidth = 9.dp.toPx()
