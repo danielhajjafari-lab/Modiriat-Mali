@@ -3448,7 +3448,7 @@ ModalNavigationDrawer(
     .padding(bottom = if (page == "خانه" || page == "میانبرها") 116.dp else 24.dp)
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages || page == "پس‌انداز") 0.dp else if (compactHome) 10.dp else 16.dp)
     .then(if (page == "پس‌انداز") Modifier.padding(horizontal = 10.dp) else Modifier),
-                verticalArrangement = Arrangement.spacedBy(if (page == "خانه") appSectionSpacing else if (compactHome) 9.dp else 14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 val pagesNeedingHeader = setOf(
                     "میانبرها", "دسته‌بندی‌ها", "مرکز اعلان‌ها",
@@ -4681,7 +4681,12 @@ private fun TransactionForm(
                 )
                 val selectedDate = Date(selectedDateTime)
                 val timeText = SimpleDateFormat("HH:mm", Locale("fa", "IR")).format(selectedDate)
-                val dateText = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR")).format(selectedDate)
+                val dateLocale = if (LocalDateFormat.current == "شمسی") {
+                    android.icu.util.ULocale("fa_IR@calendar=persian")
+                } else {
+                    android.icu.util.ULocale("fa_IR@calendar=gregorian")
+                }
+                val dateText = android.icu.text.SimpleDateFormat("yyyy/MM/dd", dateLocale).format(selectedDate)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(Modifier.weight(1f).clickable {
                         val cal = java.util.Calendar.getInstance().apply { timeInMillis = selectedDateTime }
