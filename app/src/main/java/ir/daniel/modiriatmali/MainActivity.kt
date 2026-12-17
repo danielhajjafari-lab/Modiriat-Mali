@@ -75,6 +75,8 @@ import androidx.compose.runtime.*
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -2251,6 +2253,12 @@ private fun FinanceApp(
     var transactionFilter by remember { mutableStateOf("همه") }
 var refresh by remember { mutableIntStateOf(0) }
 val context = LocalContext.current
+val focusManager = LocalFocusManager.current
+val keyboardController = LocalSoftwareKeyboardController.current
+LaunchedEffect(page) {
+    focusManager.clearFocus(force = true)
+    keyboardController?.hide()
+}
 val offlineAiAssistant = remember(context) { OfflineAiAssistant(context) }
 DisposableEffect(offlineAiAssistant) {
     onDispose { offlineAiAssistant.close() }
@@ -3434,9 +3442,8 @@ ModalNavigationDrawer(
             Column(Modifier
     .fillMaxSize()
     .imePadding()
-    .padding(top = 8.dp)
     .padding(padding)
-    .padding(bottom = if (keyboardVisible) 12.dp else 0.dp)
+    .padding(bottom = if (keyboardVisible) 16.dp else 0.dp)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
             // Fixed-layout screens keep their content safely below the status icons.
