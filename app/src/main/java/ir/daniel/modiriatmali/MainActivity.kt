@@ -3381,6 +3381,7 @@ ModalNavigationDrawer(
             "تنظیمات", "تنظیم هشدارها", "قفل بخش‌های خصوصی", "پشتیبان‌گیری", "گزارش‌ها و PDF"
         )
         val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+        val statusBarTopInset = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
         Scaffold(
             containerColor = activeTheme.background,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -3442,16 +3443,14 @@ ModalNavigationDrawer(
     .fillMaxSize()
     .imePadding()
     .padding(padding)
-    .padding(bottom = if (keyboardVisible) 20.dp else 0.dp)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
-            // Fixed-layout screens keep their content safely below the status icons.
-            Modifier.statusBarsPadding()
+            Modifier.padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
         } else {
-            // Put the status-bar inset inside the scrollable content: at rest the
-            // header starts below the icons, but while scrolling it can pass behind
-            // the transparent status bar and remain visible instead of being clipped.
-            Modifier.verticalScroll(rememberScrollState()).statusBarsPadding()
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
+                .padding(bottom = if (keyboardVisible) 12.dp else 0.dp)
         }
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
