@@ -3436,6 +3436,7 @@ ModalNavigationDrawer(
     .imePadding()
     .padding(top = 8.dp)
     .padding(padding)
+    .padding(bottom = if (keyboardVisible) 12.dp else 0.dp)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
             // Fixed-layout screens keep their content safely below the status icons.
@@ -3444,11 +3445,11 @@ ModalNavigationDrawer(
             // Put the status-bar inset inside the scrollable content: at rest the
             // header starts below the icons, but while scrolling it can pass behind
             // the transparent status bar and remain visible instead of being clipped.
-            Modifier.verticalScroll(rememberScrollState()).imeNestedScroll().statusBarsPadding()
+            Modifier.imeNestedScroll().verticalScroll(rememberScrollState()).statusBarsPadding()
         }
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
-    .padding(bottom = if (keyboardVisible) 12.dp else if (page == "خانه" || page == "میانبرها") 116.dp else 24.dp)
+    .padding(bottom = if (keyboardVisible) 0.dp else if (page == "خانه" || page == "میانبرها") 116.dp else 24.dp)
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages || page == "پس‌انداز") 0.dp else if (compactHome) 10.dp else 16.dp)
     .then(if (page == "پس‌انداز") Modifier.padding(horizontal = 10.dp) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -3491,7 +3492,7 @@ ModalNavigationDrawer(
                     val homeCard = if (isLightHome) Color(0xFFFFFFFF) else activeTheme.surface
                     val homeBorder = if (isLightHome) Color(0xFFE9EDF0) else activeTheme.secondary.copy(alpha = 0.20f)
 
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 0.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         IconButton(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.size(46.dp)) {
                             Icon(Icons.Default.Menu, contentDescription = "منوی کناری", tint = if (isLightHome) Color(0xFF087A54) else Color.White, modifier = Modifier.size(27.dp))
                         }
@@ -11946,7 +11947,7 @@ private fun ReferencePageHeader(
     onBack: (() -> Unit)? = null
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 3.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -13526,7 +13527,7 @@ private fun settingsPageBackground(theme: AppThemePreset): Color =
 @Composable
 private fun SettingsSubpageHeader(title: String, activeTheme: AppThemePreset, onBack: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(top = 14.dp).height(78.dp),
+        Modifier.fillMaxWidth().height(54.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
