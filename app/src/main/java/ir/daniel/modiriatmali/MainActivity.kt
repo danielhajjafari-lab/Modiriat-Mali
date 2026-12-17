@@ -3445,7 +3445,9 @@ ModalNavigationDrawer(
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
-            Modifier.padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
+            Modifier
+                .padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
+                .padding(bottom = if (keyboardVisible) 12.dp else 0.dp)
         } else {
             Modifier
                 .verticalScroll(rememberScrollState())
