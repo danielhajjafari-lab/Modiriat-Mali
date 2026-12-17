@@ -60,7 +60,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.imeNestedScroll
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -3443,7 +3442,7 @@ ModalNavigationDrawer(
     .fillMaxSize()
     .imePadding()
     .padding(padding)
-    .padding(bottom = if (keyboardVisible) 16.dp else 0.dp)
+    .padding(bottom = if (keyboardVisible) 20.dp else 0.dp)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
             // Fixed-layout screens keep their content safely below the status icons.
@@ -3452,7 +3451,7 @@ ModalNavigationDrawer(
             // Put the status-bar inset inside the scrollable content: at rest the
             // header starts below the icons, but while scrolling it can pass behind
             // the transparent status bar and remain visible instead of being clipped.
-            Modifier.imeNestedScroll().verticalScroll(rememberScrollState()).statusBarsPadding()
+            Modifier.verticalScroll(rememberScrollState()).statusBarsPadding()
         }
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
