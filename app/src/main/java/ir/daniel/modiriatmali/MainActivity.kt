@@ -3434,7 +3434,7 @@ ModalNavigationDrawer(
             Column(Modifier
     .fillMaxSize()
     .imePadding()
-    .padding(top = 12.dp)
+    .padding(top = 8.dp)
     .padding(padding)
     .then(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
@@ -3448,7 +3448,7 @@ ModalNavigationDrawer(
         }
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
-    .padding(bottom = if (keyboardVisible) 8.dp else if (page == "خانه" || page == "میانبرها") 116.dp else 24.dp)
+    .padding(bottom = if (keyboardVisible) 12.dp else if (page == "خانه" || page == "میانبرها") 116.dp else 24.dp)
     .padding(if (page == "ماشین‌حساب") 0.dp else if (page == "خانه") homeCardPadding else if (page in settingsStylePages || page == "پس‌انداز") 0.dp else if (compactHome) 10.dp else 16.dp)
     .then(if (page == "پس‌انداز") Modifier.padding(horizontal = 10.dp) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
