@@ -155,7 +155,7 @@ db.addNotification(
             context,
             channelId
         )
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_launcher_coin)
             .setContentTitle("تراکنش بانکی جدید")
             .setContentText(
                 "$bankName - $type - $formattedAmount تومان - $transactionDateText"
