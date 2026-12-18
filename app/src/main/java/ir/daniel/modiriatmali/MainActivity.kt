@@ -4823,7 +4823,7 @@ private fun TransactionForm(
                 ) {
                     OutlinedTextField(
                         value = note, onValueChange = { note = it },
-                        label = { Text("توضیحات (اختیاری)") },
+                        label = { Text(if (category == "سایر") "توضیحات (اجباری)" else "توضیحات (اختیاری)") },
                         leadingIcon = { Icon(Icons.Default.EditNote, null, tint = accent) },
                         modifier = Modifier.fillMaxWidth().onFocusChanged { noteFocused = it.isFocused },
                         shape = RoundedCornerShape(15.dp),
@@ -4897,6 +4897,7 @@ private fun TransactionForm(
                             amount == null || amount <= 0L -> error = "مبلغ معتبر وارد کن."
                             category.isBlank() -> error = "یک دسته‌بندی انتخاب کن."
                             finalCategory.isBlank() -> error = "نام دسته دلخواه را وارد کن."
+                            category == "سایر" && note.isBlank() -> error = "برای دسته «سایر»، توضیحات را وارد کن."
                             else -> onSave(amount, finalCategory, note.trim(), SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR")).format(Date(selectedDateTime)))
                         }
                     },
