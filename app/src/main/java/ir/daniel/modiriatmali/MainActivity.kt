@@ -3448,12 +3448,12 @@ ModalNavigationDrawer(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
             Modifier
                 .padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
-                .padding(bottom = if (keyboardVisible) 12.dp else 0.dp)
+                .padding(bottom = if (keyboardVisible) 36.dp else 0.dp)
         } else {
             Modifier
                 .verticalScroll(rememberScrollState())
                 .padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
-                .padding(bottom = if (keyboardVisible) 12.dp else 0.dp)
+                .padding(bottom = if (keyboardVisible) 36.dp else 0.dp)
         }
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
