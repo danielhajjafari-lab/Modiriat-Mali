@@ -4639,7 +4639,7 @@ private fun PersianDatePickerDialog(
                     IconButton(onClick = {
                         val c = android.icu.util.Calendar.getInstance(locale).apply { timeInMillis = displayedMonthMillis; add(android.icu.util.Calendar.MONTH, 1) }
                         displayedMonthMillis = c.timeInMillis
-                    }) { Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = accent) }
+                    }) { Icon(Icons.Filled.ArrowForward, null, tint = accent) }
                 }
                 Row(Modifier.fillMaxWidth()) {
                     dayLabels.forEach { label ->
