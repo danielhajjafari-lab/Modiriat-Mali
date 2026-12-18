@@ -15,6 +15,31 @@ import java.util.Date
 import java.text.SimpleDateFormat
 import java.security.MessageDigest
 
+internal fun currentLauncherNotificationIcon(context: Context): Int {
+    val packageManager = context.packageManager
+
+    fun isAliasEnabled(aliasName: String): Boolean {
+        val component = android.content.ComponentName(context, "${context.packageName}.$aliasName")
+        return try {
+            when (packageManager.getComponentEnabledSetting(component)) {
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER,
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED -> false
+                else -> packageManager.getActivityInfo(component, 0).enabled
+            }
+        } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
+    return when {
+        isAliasEnabled("CoinIcon") -> R.drawable.ic_launcher_bitcoin
+        isAliasEnabled("WalletIcon") -> R.drawable.ic_launcher_coin
+        else -> R.mipmap.ic_launcher
+    }
+}
+
 internal fun normalizeSmsFingerprintBody(messageBody: String): String =
     BankSmsParser.normalizeDigits(messageBody)
         .replace(Regex("\\s+"), " ")
@@ -155,7 +180,7 @@ db.addNotification(
             context,
             channelId
         )
-            .setSmallIcon(R.drawable.ic_launcher_coin)
+            .setSmallIcon(currentLauncherNotificationIcon(context))
             .setContentTitle("تراکنش بانکی جدید")
             .setContentText(
                 "$bankName - $type - $formattedAmount تومان - $transactionDateText"
