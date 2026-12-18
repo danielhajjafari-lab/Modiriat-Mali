@@ -2254,10 +2254,6 @@ var refresh by remember { mutableIntStateOf(0) }
 val context = LocalContext.current
 val focusManager = LocalFocusManager.current
 val keyboardController = LocalSoftwareKeyboardController.current
-LaunchedEffect(page) {
-    focusManager.clearFocus(force = true)
-    keyboardController?.hide()
-}
 val offlineAiAssistant = remember(context) { OfflineAiAssistant(context) }
 DisposableEffect(offlineAiAssistant) {
     onDispose { offlineAiAssistant.close() }
@@ -2439,6 +2435,11 @@ if (showSmsPermissionDialog) {
 
 var page by remember {
     mutableStateOf("خانه")
+}
+
+LaunchedEffect(page) {
+    focusManager.clearFocus(force = true)
+    keyboardController?.hide()
 }
 
 val hostWindow = (context as? ComponentActivity)?.window
