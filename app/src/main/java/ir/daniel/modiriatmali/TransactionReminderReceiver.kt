@@ -74,7 +74,7 @@ object TransactionReminderScheduler {
         val openPending = PendingIntent.getActivity(context, id, openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = Notification.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_launcher_coin)
             .setContentTitle(title).setContentText(message)
             .setStyle(Notification.BigTextStyle().bigText(message))
             .setContentIntent(openPending).setAutoCancel(true)
