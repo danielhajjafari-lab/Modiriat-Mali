@@ -65,6 +65,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -4597,6 +4600,15 @@ private fun TransactionForm(
     var category by remember { mutableStateOf("") }
     var customCategory by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
+    var noteFocused by remember { mutableStateOf(false) }
+    val noteBringIntoViewRequester = remember { BringIntoViewRequester() }
+    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    LaunchedEffect(noteFocused, keyboardVisible) {
+        if (noteFocused && keyboardVisible) {
+            delay(120)
+            noteBringIntoViewRequester.bringIntoView()
+        }
+    }
     var selectedDateTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var error by remember { mutableStateOf("") }
     val quickAmounts = if (isIncome) listOf(500_000L, 1_000_000L, 5_000_000L, 10_000_000L)
@@ -4684,13 +4696,21 @@ private fun TransactionForm(
                         label = { Text("نام دسته دلخواه") }, modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(15.dp), colors = fieldColors, singleLine = true)
                 }
-                OutlinedTextField(
-                    value = note, onValueChange = { note = it },
-                    label = { Text("توضیحات (اختیاری)") },
-                    leadingIcon = { Icon(Icons.Default.EditNote, null, tint = accent) },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp),
-                    colors = fieldColors, minLines = 2, maxLines = 3
-                )
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewRequester(noteBringIntoViewRequester)
+                        .padding(bottom = if (keyboardVisible && noteFocused) 44.dp else 0.dp)
+                ) {
+                    OutlinedTextField(
+                        value = note, onValueChange = { note = it },
+                        label = { Text("توضیحات (اختیاری)") },
+                        leadingIcon = { Icon(Icons.Default.EditNote, null, tint = accent) },
+                        modifier = Modifier.fillMaxWidth().onFocusChanged { noteFocused = it.isFocused },
+                        shape = RoundedCornerShape(15.dp),
+                        colors = fieldColors, minLines = 2, maxLines = 3
+                    )
+                }
                 val selectedDate = Date(selectedDateTime)
                 val timeText = SimpleDateFormat("HH:mm", Locale("fa", "IR")).format(selectedDate)
                 val dateLocale = if (LocalDateFormat.current == "شمسی") {
