@@ -4579,6 +4579,123 @@ deleting?.let { item ->
 }
 }
 
+@Composable
+private fun PersianDatePickerDialog(
+    initialMillis: Long,
+    activeTheme: AppThemePreset,
+    onDismiss: () -> Unit,
+    onDateSelected: (Long) -> Unit
+) {
+    val locale = remember { android.icu.util.ULocale("fa_IR@calendar=persian") }
+    var displayedMonthMillis by remember(initialMillis) { mutableLongStateOf(initialMillis) }
+    var selectedMillis by remember(initialMillis) { mutableLongStateOf(initialMillis) }
+    val dark = activeTheme.id != "light"
+    val surface = if (dark) Color(0xFF101A16) else Color.White
+    val textColor = financeThemeTextPrimary(activeTheme)
+    val muted = financeThemeTextSecondary(activeTheme)
+    val accent = activeTheme.primary
+    val monthCalendar = android.icu.util.Calendar.getInstance(locale).apply {
+        timeInMillis = displayedMonthMillis
+        set(android.icu.util.Calendar.DAY_OF_MONTH, 1)
+    }
+    val monthTitle = android.icu.text.SimpleDateFormat("MMMM yyyy", locale).format(Date(displayedMonthMillis))
+    val firstDayOffset = monthCalendar.get(android.icu.util.Calendar.DAY_OF_WEEK) % 7
+    val daysInMonth = monthCalendar.getActualMaximum(android.icu.util.Calendar.DAY_OF_MONTH)
+    val selectedCalendar = android.icu.util.Calendar.getInstance(locale).apply { timeInMillis = selectedMillis }
+    val selectedYear = selectedCalendar.get(android.icu.util.Calendar.YEAR)
+    val selectedMonth = selectedCalendar.get(android.icu.util.Calendar.MONTH)
+    val selectedDay = selectedCalendar.get(android.icu.util.Calendar.DAY_OF_MONTH)
+    val dayLabels = listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
+    val cells = (0 until 42).map { index ->
+        val day = index - firstDayOffset + 1
+        if (day in 1..daysInMonth) day else null
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = surface,
+        title = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    android.icu.text.SimpleDateFormat("yyyy", locale).format(Date(selectedMillis)),
+                    color = accent,
+                    fontSize = 14.sp
+                )
+                Text(
+                    android.icu.text.SimpleDateFormat("d MMMM", locale).format(Date(selectedMillis)),
+                    color = textColor,
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    IconButton(onClick = {
+                        val c = android.icu.util.Calendar.getInstance(locale).apply { timeInMillis = displayedMonthMillis; add(android.icu.util.Calendar.MONTH, -1) }
+                        displayedMonthMillis = c.timeInMillis
+                    }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = accent) }
+                    Text(monthTitle, color = textColor, fontWeight = FontWeight.Bold)
+                    IconButton(onClick = {
+                        val c = android.icu.util.Calendar.getInstance(locale).apply { timeInMillis = displayedMonthMillis; add(android.icu.util.Calendar.MONTH, 1) }
+                        displayedMonthMillis = c.timeInMillis
+                    }) { Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = accent) }
+                }
+                Row(Modifier.fillMaxWidth()) {
+                    dayLabels.forEach { label ->
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            Text(label, color = muted, fontSize = 12.sp)
+                        }
+                    }
+                }
+                cells.chunked(7).forEach { week ->
+                    Row(Modifier.fillMaxWidth()) {
+                        week.forEach { day ->
+                            Box(
+                                Modifier.weight(1f).aspectRatio(1f)
+                                    .then(if (day != null) Modifier.clip(CircleShape).background(
+                                        if (selectedYear == monthCalendar.get(android.icu.util.Calendar.YEAR) &&
+                                            selectedMonth == monthCalendar.get(android.icu.util.Calendar.MONTH) &&
+                                            selectedDay == day) accent else Color.Transparent
+                                    ).clickable {
+                                        val c = android.icu.util.Calendar.getInstance(locale).apply {
+                                            timeInMillis = displayedMonthMillis
+                                            set(android.icu.util.Calendar.DAY_OF_MONTH, day)
+                                            val oldTime = android.icu.util.Calendar.getInstance().apply { timeInMillis = selectedMillis }
+                                            set(android.icu.util.Calendar.HOUR_OF_DAY, oldTime.get(android.icu.util.Calendar.HOUR_OF_DAY))
+                                            set(android.icu.util.Calendar.MINUTE, oldTime.get(android.icu.util.Calendar.MINUTE))
+                                            set(android.icu.util.Calendar.SECOND, oldTime.get(android.icu.util.Calendar.SECOND))
+                                        }
+                                        selectedMillis = c.timeInMillis
+                                    } else Modifier),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (day != null) {
+                                    val isSelected = selectedYear == monthCalendar.get(android.icu.util.Calendar.YEAR) &&
+                                        selectedMonth == monthCalendar.get(android.icu.util.Calendar.MONTH) && selectedDay == day
+                                    Text(
+                                        NumberFormat.getInstance(Locale("fa", "IR")).format(day),
+                                        color = if (isSelected) financeThemeOnPrimary(activeTheme) else textColor,
+                                        fontSize = 13.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onDateSelected(selectedMillis); onDismiss() }) {
+                Text("تأیید", color = accent)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("لغو", color = accent) }
+        }
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun TransactionForm(
@@ -4611,6 +4728,7 @@ private fun TransactionForm(
         }
     }
     var selectedDateTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var showDatePicker by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     val quickAmounts = if (isIncome) listOf(500_000L, 1_000_000L, 5_000_000L, 10_000_000L)
         else listOf(100_000L, 500_000L, 1_000_000L, 5_000_000L)
@@ -4736,19 +4854,34 @@ private fun TransactionForm(
                         }
                     }
                     Surface(Modifier.weight(1f).clickable {
-                        val cal = java.util.Calendar.getInstance().apply { timeInMillis = selectedDateTime }
-                        android.app.DatePickerDialog(context, { _, y, m, d ->
-                            cal.set(java.util.Calendar.YEAR, y)
-                            cal.set(java.util.Calendar.MONTH, m)
-                            cal.set(java.util.Calendar.DAY_OF_MONTH, d)
-                            selectedDateTime = cal.timeInMillis
-                        }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show()
+                        showDatePicker = true
                     }, shape = RoundedCornerShape(13.dp), color = field, border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.CalendarMonth, null, tint = accent, modifier = Modifier.size(19.dp))
                             Spacer(Modifier.width(6.dp)); Text(dateText, color = primaryText, fontSize = 11.sp)
                             Spacer(Modifier.weight(1f)); Icon(Icons.Default.Edit, null, tint = accent, modifier = Modifier.size(14.dp))
                         }
+                    }
+                }
+                if (showDatePicker && LocalDateFormat.current == "شمسی") {
+                    PersianDatePickerDialog(
+                        initialMillis = selectedDateTime,
+                        activeTheme = activeTheme,
+                        onDismiss = { showDatePicker = false },
+                        onDateSelected = { selectedDateTime = it }
+                    )
+                } else if (showDatePicker) {
+                    LaunchedEffect(showDatePicker) {
+                        val cal = java.util.Calendar.getInstance().apply { timeInMillis = selectedDateTime }
+                        android.app.DatePickerDialog(context, { _, y, m, d ->
+                            cal.set(java.util.Calendar.YEAR, y)
+                            cal.set(java.util.Calendar.MONTH, m)
+                            cal.set(java.util.Calendar.DAY_OF_MONTH, d)
+                            selectedDateTime = cal.timeInMillis
+                            showDatePicker = false
+                        }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).apply {
+                            setOnCancelListener { showDatePicker = false }
+                        }.show()
                     }
                 }
                 Text("برای تغییر ساعت یا تاریخ، روی کادر مربوطه بزن.", color = secondaryText, fontSize = 10.sp)
