@@ -60,6 +60,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.imeNestedScroll
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -3448,12 +3449,11 @@ ModalNavigationDrawer(
         if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
             Modifier
                 .padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
-                .padding(bottom = if (keyboardVisible) 36.dp else 0.dp)
         } else {
             Modifier
                 .verticalScroll(rememberScrollState())
+                .imeNestedScroll()
                 .padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
-                .padding(bottom = if (keyboardVisible) 36.dp else 0.dp)
         }
     )
     .then(if (page == "پس‌انداز") Modifier.navigationBarsPadding() else Modifier)
