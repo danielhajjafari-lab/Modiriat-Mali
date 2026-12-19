@@ -413,7 +413,7 @@ private fun createTransactionAuditTable(db: SQLiteDatabase) {
     )
 }
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 16) {
+    SQLiteOpenHelper(context, "finance.db", null, 17) {
     private val appContext = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -540,6 +540,10 @@ if (oldVersion < 16) {
         db.execSQL("ALTER TABLE savings_goals ADD COLUMN deadline TEXT NOT NULL DEFAULT ''")
     }
 }
+if (oldVersion < 17) {
+    // بانک‌های پیش‌فرض حذف می‌شوند؛ قوانین ثبت‌شده توسط کاربر حفظ می‌شوند.
+    db.execSQL("DELETE FROM sms_bank_rules WHERE is_default = 1")
+}
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
     db.execSQL(
@@ -559,56 +563,9 @@ if (oldVersion < 16) {
         )
         """.trimIndent()
     )
+}
 
-    // نسخه‌های قبلی به دلیل اجرای این تابع هنگام هر بار خواندن،
-    // ممکن است چند نسخه از قوانین پیش‌فرض ساخته باشند؛ موارد تکراری پاک می‌شوند.
-    db.execSQL(
-        """
-        DELETE FROM sms_bank_rules
-        WHERE is_default = 1
-          AND id NOT IN (
-              SELECT MIN(id)
-              FROM sms_bank_rules
-              WHERE is_default = 1
-              GROUP BY TRIM(bank_name) COLLATE NOCASE
-          )
-        """.trimIndent()
-    )
-
-    // ایندکس یکتا جلوی ساخته‌شدن دوباره قوانین پیش‌فرض را می‌گیرد.
-    db.execSQL(
-        "CREATE UNIQUE INDEX IF NOT EXISTS idx_sms_default_bank_name " +
-            "ON sms_bank_rules(bank_name COLLATE NOCASE) WHERE is_default = 1"
-    )
-
-    val defaults = listOf("ملی", "مهر ایران", "بلو")
-
-    defaults.forEach { bank ->
-        val exists = db.rawQuery(
-            "SELECT 1 FROM sms_bank_rules " +
-                "WHERE is_default = 1 AND TRIM(bank_name) = ? COLLATE NOCASE LIMIT 1",
-            arrayOf(bank)
-        ).use { it.moveToFirst() }
-
-        if (!exists) {
-            val values = ContentValues().apply {
-                put("bank_name", bank)
-                put("enabled", 1)
-                put("is_default", 1)
-                put("unit", "ریال")
-            }
-
-            db.insertWithOnConflict(
-                "sms_bank_rules",
-                null,
-                values,
-                SQLiteDatabase.CONFLICT_IGNORE
-            )
-        }
-    }
- }
-    
-private fun createBudgetTables(db: SQLiteDatabase) {
+    private fun createBudgetTables(db: SQLiteDatabase) {
     db.execSQL(
         "CREATE TABLE IF NOT EXISTS budget_settings (" +
             "id INTEGER PRIMARY KEY CHECK(id = 1), " +
@@ -1652,7 +1609,7 @@ fun deletePendingSms(id: Long): Boolean {
 }fun getSmsBankRules(): List<SmsBankRule> {
     val result = mutableListOf<SmsBankRule>()
 
-    // اطمینان از وجود جدول و قوانین پیش‌فرض
+    // اطمینان از وجود جدول قوانین بانک‌های ثبت‌شده توسط کاربر
     val database = writableDatabase
     createSmsBankRulesTable(database)
 
@@ -2256,6 +2213,9 @@ private fun FinanceApp(
     
     var transactionFilter by remember { mutableStateOf("همه") }
 var refresh by remember { mutableIntStateOf(0) }
+val registeredSmsBankCount = remember(refresh) {
+    runCatching { db.getSmsBankRules().count { !it.isDefault } }.getOrDefault(0)
+}
 val context = LocalContext.current
 val focusManager = LocalFocusManager.current
 val keyboardController = LocalSoftwareKeyboardController.current
@@ -3520,6 +3480,58 @@ ModalNavigationDrawer(
                                 Box(Modifier.align(Alignment.TopEnd).size(19.dp).clip(CircleShape).background(Color(0xFFFF4774)), contentAlignment = Alignment.Center) {
                                     Text(unreadNotificationCount.coerceAtMost(9).toString(), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                 }
+                            }
+                        }
+                    }
+
+                    if (registeredSmsBankCount == 0) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable { navigateTo("تنظیم پیامک بانک‌ها") },
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isLightHome) Color(0xFFEAFBF4) else Color(0xFF142F25)
+                            ),
+                            border = BorderStroke(
+                                1.dp,
+                                if (isLightHome) Color(0xFFBFEAD6) else Color(0xFF28664D)
+                            )
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.AccountBalance,
+                                    contentDescription = null,
+                                    tint = Color(0xFF159B70),
+                                    modifier = Modifier.size(30.dp)
+                                )
+                                Column(
+                                    Modifier.weight(1f),
+                                    horizontalAlignment = Alignment.End,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        "هنوز بانکی ثبت نکرده‌ای",
+                                        color = homePrimaryText,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        "برای ثبت بانک و فعال‌سازی تشخیص پیامک بانکی، اینجا بزن.",
+                                        color = homeSecondaryText,
+                                        fontSize = 11.sp,
+                                        textAlign = TextAlign.End
+                                    )
+                                }
+                                Icon(
+                                    Icons.Default.ChevronLeft,
+                                    contentDescription = "ثبت بانک",
+                                    tint = Color(0xFF159B70),
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
                         }
                     }
