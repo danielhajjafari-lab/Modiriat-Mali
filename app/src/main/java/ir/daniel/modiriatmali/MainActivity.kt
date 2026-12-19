@@ -7237,6 +7237,8 @@ private fun SettingsScreen(
                     { selectedSettingsPage = "ظاهر برنامه" }, "پوسته تم روشن تیره آیکون شخصی سازی صفحه اصلی"),
                 SettingEntry("تنظیم هشدارها", "بودجه، یادآوری پیامک ثبت‌نشده، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
                     { onNavigate("تنظیم هشدارها") }, "هشدار اعلان یادآوری بودجه پیامک"),
+                SettingEntry("تنظیم پیامک بانک‌ها", "ثبت و مدیریت بانک‌هایی که پیامک تراکنش آن‌ها خوانده می‌شود", Icons.Default.Sms, Color(0xFF35CDB0),
+                    { onNavigate("تنظیم پیامک بانک‌ها") }, "پیامک بانک تشخیص خودکار ثبت بانک پیامک‌های بانکی"),
                 SettingEntry("قفل بخش‌های خصوصی", "حفاظت از بخش‌های انتخاب‌شده", Icons.Default.Lock, Color(0xFF35CDB0),
                     { onNavigate("قفل بخش‌های خصوصی") }, "امنیت رمز قفل حریم خصوصی"),
                 SettingEntry("پشتیبان‌گیری و بازیابی", "ساخت و بازیابی نسخه پشتیبان", Icons.Default.Backup, Color(0xFF49B879),
