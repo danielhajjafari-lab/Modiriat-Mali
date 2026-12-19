@@ -237,7 +237,6 @@ var rule = matchingRules.sortedWith(
 
             if (hasMehrFormat) {
                 rule = enabledRules.firstOrNull { item ->
-                    item.isDefault &&
                     normalizeDigits(item.bankName).contains("مهر")
                 }
             }
@@ -268,7 +267,9 @@ var rule = matchingRules.sortedWith(
         }
 
         // تشخیص مبلغ علامت‌دار برای بانک ملی و مهر ایران
-        if (selectedRule.isDefault) {
+        if (normalizeDigits(selectedRule.bankName).let {
+                it.contains("ملی") || it.contains("مهر")
+            }) {
 
             val bankName =
                 normalizeDigits(selectedRule.bankName)
