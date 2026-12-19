@@ -213,7 +213,7 @@ class BankSmsParserTest {
             bankName = "بانک ملی",
             senderKeyword = "ملی",
             unit = "ریال",
-            isDefault = true
+            isDefault = false
         )
 
         val income = BankSmsParser.parse(
@@ -252,7 +252,7 @@ class BankSmsParserTest {
             bankName = "بانک مهر ایران",
             senderKeyword = "UNMATCHED",
             unit = "ریال",
-            isDefault = true
+            isDefault = false
         )
 
         val parsed = BankSmsParser.parse(
