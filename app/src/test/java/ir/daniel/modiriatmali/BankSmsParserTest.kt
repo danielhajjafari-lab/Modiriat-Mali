@@ -146,6 +146,17 @@ class BankSmsParserTest {
     }
 
     @Test
+    fun ignoresDefaultBankRuleEvenWhenEnabled() {
+        val parsed = BankSmsParser.parse(
+            sender = "TESTBANK",
+            message = "واریز مبلغ: ۱۰۰۰ تومان",
+            rules = listOf(rule().copy(isDefault = true))
+        )
+
+        assertNull(parsed)
+    }
+
+    @Test
     fun ignoresDisabledBankRule() {
         val parsed = BankSmsParser.parse(
             sender = "TESTBANK",
