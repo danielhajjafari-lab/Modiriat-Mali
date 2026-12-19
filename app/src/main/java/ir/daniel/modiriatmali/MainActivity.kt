@@ -2457,6 +2457,24 @@ if (pendingSmsToCategorize != null) {
     val sms = pendingSmsToCategorize!!
     val categories = db.getCategories(sms.type)
     var customSmsCategory by remember(sms.id) { mutableStateOf("") }
+    var smsDescription by remember(sms.id) { mutableStateOf("") }
+
+    fun saveSmsTransaction(category: String) {
+        val description = smsDescription.trim()
+        val transactionNote = "ثبت خودکار از پیامک بانک ${sms.bankName}" +
+            if (description.isBlank()) "" else "\nتوضیحات: $description"
+        db.add(
+            type = sms.type,
+            amount = sms.amount,
+            category = category,
+            note = transactionNote,
+            date = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR")).format(Date(sms.receivedAt))
+        )
+        if (sms.type == "هزینه") enqueueBudgetAlertsForCurrentDay(context, db)
+        db.deletePendingSms(sms.id)
+        refresh++
+        pendingSmsToCategorize = null
+    }
 
     AlertDialog(
         onDismissRequest = {
@@ -2479,6 +2497,27 @@ if (pendingSmsToCategorize != null) {
                     "مبلغ: ${NumberFormat.getInstance(Locale("fa", "IR")).format(sms.amount)} تومان",
                     fontWeight = FontWeight.Bold
                 )
+                OutlinedTextField(
+                    value = smsDescription,
+                    onValueChange = { smsDescription = it },
+                    label = { Text("توضیحات (اختیاری)") },
+                    placeholder = { Text("اگر توضیحی داری اینجا بنویس...") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    maxLines = 4,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                        focusedContainerColor = activeTheme.surface,
+                        unfocusedContainerColor = activeTheme.surface,
+                        focusedBorderColor = activeTheme.primary,
+                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
+                        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
+                        cursorColor = activeTheme.primary
+                    )
+                )
                 Divider()
                 Text(
                     "این تراکنش را در کدام دسته ثبت کنم؟",
@@ -2494,21 +2533,7 @@ if (pendingSmsToCategorize != null) {
                     shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary),
                         border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.42f)),
-                        onClick = {
-                            db.add(
-                                type = sms.type,
-                                amount = sms.amount,
-                                category = category,
-                                note = "ثبت خودکار از پیامک بانک ${sms.bankName}",
-                                date = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR")).format(Date(sms.receivedAt))
-                            )
-                            if (sms.type == "هزینه") {
-                                enqueueBudgetAlertsForCurrentDay(context, db)
-                            }
-                            db.deletePendingSms(sms.id)
-                            refresh++
-                            pendingSmsToCategorize = null
-                        },
+                        onClick = { saveSmsTransaction(category) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(category)
@@ -2549,19 +2574,7 @@ if (pendingSmsToCategorize != null) {
                             val categoryReady = alreadyExists ||
                                 db.addCategory(sms.type, categoryName)
                             if (categoryReady) {
-                                db.add(
-                                    type = sms.type,
-                                    amount = sms.amount,
-                                    category = categoryName,
-                                    note = "ثبت خودکار از پیامک بانک ${sms.bankName}",
-                                    date = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR")).format(Date(sms.receivedAt))
-                                )
-                                if (sms.type == "هزینه") {
-                                    enqueueBudgetAlertsForCurrentDay(context, db)
-                                }
-                                db.deletePendingSms(sms.id)
-                                refresh++
-                                pendingSmsToCategorize = null
+                                saveSmsTransaction(categoryName)
                             } else {
                                 Toast.makeText(context, "ساخت دسته انجام نشد؛ شاید این نام تکراری باشد", Toast.LENGTH_SHORT).show()
                             }
@@ -12186,6 +12199,70 @@ private fun ReferenceMetricCard(
 }
 
 @Composable
+private fun TransactionDetailScreen(
+    item: MoneyTransaction,
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val isIncome = item.type == "درآمد"
+    val accent = if (isIncome) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme)
+    val number = NumberFormat.getInstance(Locale("fa", "IR"))
+    val primary = financeThemeTextPrimary(activeTheme)
+    val secondary = financeThemeTextSecondary(activeTheme)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت", tint = activeTheme.primary) }
+            Text("جزئیات تراکنش", color = primary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.size(48.dp))
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface), border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(76.dp).clip(CircleShape).background(accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                    Icon(transactionCategoryIcon(item), null, tint = accent, modifier = Modifier.size(38.dp))
+                }
+                Text(item.category.ifBlank { item.type }, color = primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text((if (isIncome) "+" else "−") + number.format(item.amount) + " تومان", color = accent, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                Text(item.type, color = secondary, fontSize = 13.sp)
+            }
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface), border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.16f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                DetailInfoRow("دسته‌بندی", item.category.ifBlank { "—" }, activeTheme)
+                Divider(color = activeTheme.primary.copy(alpha = 0.12f))
+                DetailInfoRow("نوع تراکنش", item.type, activeTheme)
+                Divider(color = activeTheme.primary.copy(alpha = 0.12f))
+                DetailInfoRow("تاریخ و ساعت", displayDate(item.date), activeTheme)
+                if (item.note.isNotBlank()) {
+                    Divider(color = activeTheme.primary.copy(alpha = 0.12f))
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp), horizontalAlignment = Alignment.End) {
+                        Text("توضیحات", color = secondary, fontSize = 12.sp)
+                        Text(item.note, color = primary, fontSize = 14.sp, textAlign = TextAlign.End)
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick = onDelete, modifier = Modifier.weight(1f), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, financeThemeExpenseColor(activeTheme)), colors = ButtonDefaults.outlinedButtonColors(contentColor = financeThemeExpenseColor(activeTheme))) {
+                Icon(Icons.Default.DeleteOutline, null); Spacer(Modifier.width(6.dp)); Text("حذف تراکنش")
+            }
+            Button(onClick = onEdit, modifier = Modifier.weight(1f), shape = RoundedCornerShape(15.dp), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) {
+                Icon(Icons.Default.Edit, null); Spacer(Modifier.width(6.dp)); Text("ویرایش تراکنش")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailInfoRow(label: String, value: String, activeTheme: AppThemePreset) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(value, color = financeThemeTextPrimary(activeTheme), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+    }
+}
+
+@Composable
 private fun ReferenceTransactionScreen(
     transactions: List<MoneyTransaction>,
     activeTheme: AppThemePreset,
@@ -12200,8 +12277,13 @@ private fun ReferenceTransactionScreen(
     var selectedType by remember { mutableStateOf(initialType.takeIf { it in listOf("همه", "درآمد", "هزینه") } ?: "همه") }
     var selectedPeriod by remember { mutableStateOf("همه") }
     var showPeriodMenu by remember { mutableStateOf(false) }
+    var selectedTransaction by remember { mutableStateOf<MoneyTransaction?>(null) }
     LaunchedEffect(initialType) {
         if (initialType in listOf("همه", "درآمد", "هزینه")) selectedType = initialType
+    }
+    selectedTransaction?.let { item ->
+        TransactionDetailScreen(item, activeTheme, { selectedTransaction = null }, { onEdit(item) }, { onDelete(item) })
+        return
     }
     val dateFormat = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
     val today = dateFormat.format(Date())
@@ -12304,7 +12386,7 @@ private fun ReferenceTransactionScreen(
                     val categoryIcon = transactionCategoryIcon(item)
                     var showActions by remember(item.id) { mutableStateOf(false) }
                     Card(
-                        Modifier.fillMaxWidth(),
+                        Modifier.fillMaxWidth().clickable { selectedTransaction = item },
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
                         border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.14f))
