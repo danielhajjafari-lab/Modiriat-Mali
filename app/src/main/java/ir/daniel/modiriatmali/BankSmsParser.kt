@@ -172,7 +172,8 @@ object BankSmsParser {
         val transactionAtMillis = extractTransactionTimestamp(normalized)
         val senderNormalized = normalizeDigits(sender)
 
-        val enabledRules = rules.filter { it.enabled }
+        // فقط قوانین فعال و ثبت‌شده توسط کاربر مجاز به پردازش هستند.
+        val enabledRules = rules.filter { it.enabled && !it.isDefault }
 
         val matchingRules = enabledRules.filter { item ->
 
