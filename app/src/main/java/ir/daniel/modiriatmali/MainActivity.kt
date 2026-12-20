@@ -2673,9 +2673,8 @@ val backToSettings: () -> Unit = {
 val settingsChildBack: () -> Unit =
     if (pageHistory.lastOrNull() == "تنظیمات") backToSettings else navigateBack
 
-BackHandler(enabled = pageHistory.isNotEmpty()) {
-    page = pageHistory.last()
-    pageHistory = pageHistory.dropLast(1)
+BackHandler(enabled = page != "خانه" || pageHistory.isNotEmpty()) {
+    navigateBack()
 }
 LaunchedEffect(Unit) {
     val startPage = themePreferences.getString(
@@ -4316,14 +4315,7 @@ if (appNotifications.isEmpty()) {
     },
     onNavigate = navigateTo,
     onPersonalizationChanged = { refresh++ },
-    onBack = {
-        if (pageHistory.isNotEmpty()) {
-            page = pageHistory.last()
-            pageHistory = pageHistory.dropLast(1)
-        } else {
-            navigateTo("خانه")
-        }
-    }
+    onBack = navigateBack
 )
 }
 
@@ -4332,14 +4324,7 @@ if (appNotifications.isEmpty()) {
         activeTheme = activeTheme,
         offlineAssistant = offlineAiAssistant,
         onNavigate = navigateTo,
-        onBack = {
-            if (pageHistory.isNotEmpty()) {
-                page = pageHistory.last()
-                pageHistory = pageHistory.dropLast(1)
-            } else {
-                navigateTo("خانه")
-            }
-        }
+        onBack = navigateBack
     )
 }
 "پشتیبان‌گیری" -> {
@@ -12280,6 +12265,9 @@ private fun ReferenceTransactionScreen(
     var selectedPeriod by remember { mutableStateOf("همه") }
     var showPeriodMenu by remember { mutableStateOf(false) }
     var selectedTransaction by remember { mutableStateOf<MoneyTransaction?>(null) }
+    BackHandler(enabled = selectedTransaction != null) {
+        selectedTransaction = null
+    }
     LaunchedEffect(initialType) {
         if (initialType in listOf("همه", "درآمد", "هزینه")) selectedType = initialType
     }
