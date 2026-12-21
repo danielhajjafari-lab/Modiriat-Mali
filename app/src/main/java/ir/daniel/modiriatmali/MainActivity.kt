@@ -2458,11 +2458,12 @@ if (pendingSmsToCategorize != null) {
     val categories = db.getCategories(sms.type)
     var customSmsCategory by remember(sms.id) { mutableStateOf("") }
     var smsDescription by remember(sms.id) { mutableStateOf("") }
+    var showOtherCategoryDescription by remember(sms.id) { mutableStateOf(false) }
 
     fun saveSmsTransaction(category: String) {
         val description = smsDescription.trim()
-        val transactionNote = "ثبت خودکار از پیامک بانک ${sms.bankName}" +
-            if (description.isBlank()) "" else "\nتوضیحات: $description"
+        val transactionNote = sms.bankName +
+            if (description.isBlank()) "" else "\n$description"
         db.add(
             type = sms.type,
             amount = sms.amount,
@@ -2497,28 +2498,6 @@ if (pendingSmsToCategorize != null) {
                     "مبلغ: ${NumberFormat.getInstance(Locale("fa", "IR")).format(sms.amount)} تومان",
                     fontWeight = FontWeight.Bold
                 )
-                OutlinedTextField(
-                    value = smsDescription,
-                    onValueChange = { smsDescription = it },
-                    label = { Text("توضیحات (اختیاری)") },
-                    placeholder = { Text("اگر توضیحی داری اینجا بنویس...") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 2,
-                    maxLines = 4,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = financeThemeTextPrimary(activeTheme),
-                        unfocusedTextColor = financeThemeTextPrimary(activeTheme),
-                        focusedContainerColor = activeTheme.surface,
-                        unfocusedContainerColor = activeTheme.surface,
-                        focusedBorderColor = activeTheme.primary,
-                        unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
-                        focusedLabelColor = financeThemeTextPrimary(activeTheme),
-                        unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
-                        cursorColor = activeTheme.primary
-                    )
-                )
-                Divider()
                 Text(
                     "این تراکنش را در کدام دسته ثبت کنم؟",
                     fontWeight = FontWeight.Bold
@@ -2533,10 +2512,51 @@ if (pendingSmsToCategorize != null) {
                     shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary),
                         border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.42f)),
-                        onClick = { saveSmsTransaction(category) },
+                        onClick = {
+                            if (category.trim().equals("سایر", ignoreCase = true)) {
+                                showOtherCategoryDescription = !showOtherCategoryDescription
+                            } else {
+                                saveSmsTransaction(category)
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(category)
+                    }
+                }
+
+                if (showOtherCategoryDescription) {
+                    OutlinedTextField(
+                        value = smsDescription,
+                        onValueChange = { smsDescription = it },
+                        label = { Text("توضیحات (اختیاری)") },
+                        placeholder = { Text("توضیحات دلخواه را وارد کن...") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2,
+                        maxLines = 4,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = financeThemeTextPrimary(activeTheme),
+                            unfocusedTextColor = financeThemeTextPrimary(activeTheme),
+                            focusedContainerColor = activeTheme.surface,
+                            unfocusedContainerColor = activeTheme.surface,
+                            focusedBorderColor = activeTheme.primary,
+                            unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.45f),
+                            focusedLabelColor = financeThemeTextPrimary(activeTheme),
+                            unfocusedLabelColor = financeThemeTextSecondary(activeTheme),
+                            cursorColor = activeTheme.primary
+                        )
+                    )
+                    Button(
+                        onClick = { saveSmsTransaction("سایر") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = activeTheme.primary,
+                            contentColor = financeThemeOnPrimary(activeTheme)
+                        )
+                    ) {
+                        Text("ثبت تراکنش")
                     }
                 }
 
