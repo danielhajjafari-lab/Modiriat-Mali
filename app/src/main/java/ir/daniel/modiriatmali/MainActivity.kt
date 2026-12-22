@@ -12281,6 +12281,7 @@ private fun SmsBankSettingsReferenceScreen(
     var bankEnabled by remember { mutableStateOf(true) }
     var sampleSender by remember { mutableStateOf("") }
     var sampleSms by remember { mutableStateOf("") }
+    var sampleDirection by remember { mutableStateOf("برداشت") }
     var testResult by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var template by remember { mutableStateOf(prefs.getString("sms_template", "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") ?: "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") }
@@ -12292,15 +12293,17 @@ private fun SmsBankSettingsReferenceScreen(
 
     fun clearForm() {
         editingId = -1L; bankName = ""; senderKeyword = ""; incomeKeywords = ""; expenseKeywords = ""
-        amountStart = ""; amountEnd = ""; unit = "تومان"; balanceKeyword = "موجودی"
-        bankEnabled = true; sampleSender = ""; sampleSms = ""; testResult = ""; message = ""
+        amountStart = ""; amountEnd = ""; unit = ""; balanceKeyword = ""
+        bankEnabled = true; sampleSender = ""; sampleSms = ""; sampleDirection = "برداشت"; testResult = ""; message = ""
     }
     fun loadRule(rule: SmsBankRule) {
         editingId = rule.id; bankName = rule.bankName; senderKeyword = rule.senderKeyword
         incomeKeywords = rule.incomeKeywords; expenseKeywords = rule.expenseKeywords
         amountStart = rule.amountStart; amountEnd = rule.amountEnd; unit = rule.unit
         balanceKeyword = rule.balanceKeyword; bankEnabled = rule.enabled
-        sampleSender = rule.senderKeyword; sampleSms = ""; testResult = ""; message = ""
+        sampleSender = rule.senderKeyword; sampleSms = ""; sampleDirection =
+            if (rule.expenseKeywords.isNotBlank()) "برداشت" else "واریز"
+        testResult = ""; message = ""
         expandedForm = true
     }
     fun currentRule() = SmsBankRule(
@@ -12310,6 +12313,61 @@ private fun SmsBankSettingsReferenceScreen(
         balanceKeyword = balanceKeyword, enabled = bankEnabled,
         isDefault = rules.firstOrNull { it.id == editingId }?.isDefault ?: false
     )
+
+    fun analyzeSampleAndFillFields() {
+        val body = BankSmsParser.normalizeDigits(sampleSms)
+        if (body.isBlank()) {
+            testResult = "ابتدا متن پیامک نمونه را وارد کنید."
+            return
+        }
+        if (sampleSender.isNotBlank()) senderKeyword = sampleSender.trim()
+
+        val incomeWords = listOf("واریز", "دریافت", "شارژ", "وصول", "پرداخت حقوق", "سود")
+        val expenseWords = listOf("برداشت", "خرید", "انتقال", "پرداخت", "کسر", "خروج")
+        val matchedDirectionWords = (if (sampleDirection == "واریز") incomeWords else expenseWords)
+            .filter { body.contains(it, ignoreCase = true) }
+        val detectedWords = matchedDirectionWords.distinct().joinToString("، ")
+        if (sampleDirection == "واریز") {
+            if (detectedWords.isNotBlank()) incomeKeywords = detectedWords
+        } else {
+            if (detectedWords.isNotBlank()) expenseKeywords = detectedWords
+        }
+
+        val amountLabels = listOf("مبلغ", "وجه", "به مبلغ", "میزان")
+        val amountMatch = Regex("[0-9][0-9,٬.]*").find(body)
+        if (amountMatch != null) {
+            val beforeAmount = body.substring(0, amountMatch.range.first)
+            val label = amountLabels.filter { beforeAmount.contains(it) }
+                .maxByOrNull { it.length }
+            if (label != null) amountStart = label
+
+            val afterAmount = body.substring(amountMatch.range.last + 1)
+            val unitMatch = Regex("ریال|تومان").find(afterAmount)
+            if (unitMatch != null) {
+                amountEnd = unitMatch.value
+                unit = unitMatch.value
+            } else if (body.contains("ریال")) {
+                unit = "ریال"
+            } else if (body.contains("تومان")) {
+                unit = "تومان"
+            }
+        }
+        val balanceMatch = listOf("موجودی", "مانده").firstOrNull {
+            body.contains(it, ignoreCase = true)
+        }
+        if (balanceMatch != null) balanceKeyword = balanceMatch
+
+        testResult = buildString {
+            append("فیلدهای قابل تشخیص از پیامک پر شدند.")
+            append("\nنوع تنظیم: ").append(sampleDirection)
+            if (senderKeyword.isNotBlank()) append("\nفرستنده: ").append(senderKeyword)
+            if (detectedWords.isNotBlank()) append("\nعبارت تشخیص: ").append(detectedWords)
+            if (amountStart.isNotBlank()) append("\nعبارت قبل از مبلغ: ").append(amountStart)
+            if (amountEnd.isNotBlank()) append("\nعبارت بعد از مبلغ: ").append(amountEnd)
+            if (unit.isNotBlank()) append("\nواحد: ").append(unit)
+            if (balanceKeyword.isNotBlank()) append("\nکلمه موجودی: ").append(balanceKeyword)
+        }
+    }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -12394,9 +12452,30 @@ private fun SmsBankSettingsReferenceScreen(
                         Text("فعال بودن تشخیص این بانک", color = primaryText, fontWeight = FontWeight.SemiBold)
                     }
                     Divider(color = accent.copy(alpha = 0.24f))
-                    Text("قالب پیامک و آزمایش", color = primaryText, fontWeight = FontWeight.Bold)
+                    Text("قالب پیامک و تشخیص خودکار", color = primaryText, fontWeight = FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = sampleDirection == "برداشت",
+                            onClick = { sampleDirection = "برداشت" },
+                            label = { Text("نمونه برداشت") },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText)
+                        )
+                        FilterChip(
+                            selected = sampleDirection == "واریز",
+                            onClick = { sampleDirection = "واریز" },
+                            label = { Text("نمونه واریز") },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText)
+                        )
+                    }
                     SmsField("شماره یا نام فرستنده نمونه", sampleSender, { sampleSender = it }, "شماره فرستنده پیامک آزمایشی")
                     SmsField("متن کامل پیامک نمونه", sampleSms, { sampleSms = it }, "متن پیامک را وارد کنید...", 3)
+                    OutlinedButton(
+                        onClick = { analyzeSampleAndFillFields() },
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)
+                    ) {
+                        Icon(Icons.Default.AutoFixHigh, null, tint = accent); Spacer(Modifier.width(7.dp)); Text("تشخیص پیامک و پرکردن خودکار فیلدها")
+                    }
                     OutlinedButton(
                         onClick = {
                             testResult = when {
@@ -12413,7 +12492,7 @@ private fun SmsBankSettingsReferenceScreen(
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)
                     ) {
-                        Icon(Icons.Default.Send, null, tint = accent); Spacer(Modifier.width(7.dp)); Text("ارسال پیام آزمایشی و بررسی الگو")
+                        Icon(Icons.Default.Send, null, tint = accent); Spacer(Modifier.width(7.dp)); Text("آزمایش تنظیمات")
                     }
                     if (testResult.isNotBlank()) Text(testResult, color = if (testResult.startsWith("تشخیص موفق")) accent else secondaryText, fontSize = 12.sp)
                     OutlinedTextField(value = template, onValueChange = { template = it }, modifier = Modifier.fillMaxWidth(), label = { Text("قالب متن پیام") }, minLines = 2, shape = RoundedCornerShape(14.dp), colors = fieldColors)
