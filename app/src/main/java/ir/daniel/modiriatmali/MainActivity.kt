@@ -7396,8 +7396,6 @@ private fun SettingsScreen(
 }
 
 
-@Composable
-
 private fun normalizeBankLogoName(value: String): String =
     value.trim().lowercase(Locale.ROOT)
         .replace('ي', 'ی')
@@ -7543,6 +7541,7 @@ private fun BankLogoSettingsSubpage(
     }
 }
 
+@Composable
 private fun AppThemeScreen(
     selectedIconId: String,
     onIconSelected: (String) -> Unit,
