@@ -69,6 +69,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -11861,6 +11862,7 @@ colors = FilterChipDefaults.filterChipColors(
 
 
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SmsBankSettingsReferenceScreen(
     db: FinanceDb,
