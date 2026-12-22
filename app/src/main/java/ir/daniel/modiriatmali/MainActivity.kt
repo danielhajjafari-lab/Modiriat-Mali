@@ -7416,6 +7416,14 @@ private fun bundledBankLogo(name: String): Int? {
     }
 }
 
+private fun hasAvailableBankLogo(context: Context, bankName: String): Boolean {
+    if (bundledBankLogo(bankName) != null) return true
+    val key = normalizeBankLogoName(bankName)
+    val prefs = context.getSharedPreferences("bank_logos", Context.MODE_PRIVATE)
+    val customPath = prefs.getString("custom_$key", null)
+    return !customPath.isNullOrBlank() && File(customPath).isFile
+}
+
 @Composable
 private fun BankLogoDisplay(bankName: String, activeTheme: AppThemePreset) {
     val context = LocalContext.current
@@ -7428,7 +7436,7 @@ private fun BankLogoDisplay(bankName: String, activeTheme: AppThemePreset) {
     val bundled = bundledBankLogo(bankName)
     if (customBitmap != null || bundled != null) {
         Box(
-            Modifier.size(76.dp).clip(RoundedCornerShape(15.dp)).background(Color.White).padding(5.dp),
+            Modifier.size(54.dp).clip(RoundedCornerShape(13.dp)).background(Color.White).padding(4.dp),
             contentAlignment = Alignment.Center
         ) {
             if (customBitmap != null) {
@@ -12408,6 +12416,7 @@ private fun TransactionDetailScreen(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val context = LocalContext.current
     val isIncome = item.type == "درآمد"
     val accent = if (isIncome) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme)
     val number = NumberFormat.getInstance(Locale("fa", "IR"))
@@ -12438,13 +12447,34 @@ private fun TransactionDetailScreen(
                 DetailInfoRow("تاریخ و ساعت", displayDate(item.date), activeTheme)
                 if (item.note.isNotBlank()) {
                     val noteParts = item.note.split("\n", limit = 2)
-                    val bankName = noteParts.firstOrNull()?.trim().orEmpty()
-                    val userDescription = noteParts.getOrNull(1)?.trim().orEmpty()
+                    val firstLine = noteParts.firstOrNull()?.trim().orEmpty()
+                    val bankName = firstLine.takeIf { it.isNotBlank() && hasAvailableBankLogo(context, it) }.orEmpty()
+                    val userDescription = if (bankName.isNotBlank()) {
+                        noteParts.getOrNull(1)?.trim().orEmpty()
+                    } else {
+                        item.note.trim()
+                    }
                     Divider(color = activeTheme.primary.copy(alpha = 0.12f))
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
-                        Text("توضیحات", color = secondary, fontSize = 12.sp)
-                        if (bankName.isNotBlank()) BankLogoDisplay(bankName, activeTheme)
-                        if (userDescription.isNotBlank()) Text(userDescription, color = primary, fontSize = 14.sp, textAlign = TextAlign.End)
+                    if (bankName.isNotBlank()) {
+                        Column(
+                            Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(7.dp),
+                            horizontalAlignment = Alignment.End
+                        ) {
+                            Text("بانک", color = secondary, fontSize = 12.sp)
+                            BankLogoDisplay(bankName, activeTheme)
+                        }
+                    }
+                    if (userDescription.isNotBlank()) {
+                        if (bankName.isNotBlank()) Divider(color = activeTheme.primary.copy(alpha = 0.12f))
+                        Column(
+                            Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(7.dp),
+                            horizontalAlignment = Alignment.End
+                        ) {
+                            Text("توضیحات", color = secondary, fontSize = 12.sp)
+                            Text(userDescription, color = primary, fontSize = 14.sp, textAlign = TextAlign.End)
+                        }
                     }
                 }
             }
@@ -12491,7 +12521,19 @@ private fun ReferenceTransactionScreen(
         if (initialType in listOf("همه", "درآمد", "هزینه")) selectedType = initialType
     }
     selectedTransaction?.let { item ->
-        TransactionDetailScreen(item, activeTheme, { selectedTransaction = null }, { onEdit(item) }, { onDelete(item) })
+        TransactionDetailScreen(
+            item,
+            activeTheme,
+            { selectedTransaction = null },
+            {
+                selectedTransaction = null
+                onEdit(item)
+            },
+            {
+                selectedTransaction = null
+                onDelete(item)
+            }
+        )
         return
     }
     val dateFormat = SimpleDateFormat("yyyy/MM/dd", Locale("fa", "IR"))
