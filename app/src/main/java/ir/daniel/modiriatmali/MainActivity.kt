@@ -12314,8 +12314,8 @@ private fun SmsBankSettingsReferenceScreen(
         isDefault = rules.firstOrNull { it.id == editingId }?.isDefault ?: false
     )
 
-    fun analyzeSampleAndFillFields() {
-        val body = BankSmsParser.normalizeDigits(sampleSms)
+    fun analyzeSampleAndFillFields(sampleText: String = sampleSms) {
+        val body = BankSmsParser.normalizeDigits(sampleText)
         if (body.isBlank()) {
             testResult = "ابتدا متن پیامک نمونه را وارد کنید."
             return
@@ -12468,7 +12468,15 @@ private fun SmsBankSettingsReferenceScreen(
                         )
                     }
                     SmsField("شماره یا نام فرستنده نمونه", sampleSender, { sampleSender = it }, "شماره فرستنده پیامک آزمایشی")
-                    SmsField("متن کامل پیامک نمونه", sampleSms, { sampleSms = it }, "متن پیامک را وارد کنید...", 3)
+                    SmsField("متن کامل پیامک نمونه", sampleSms, {
+                        sampleSms = it
+                        val directionWords = listOf("واریز", "دریافت", "شارژ", "وصول", "برداشت", "خرید", "انتقال", "پرداخت", "کسر", "خروج")
+                        if (Regex("[0-9]").containsMatchIn(it) &&
+                            directionWords.any { word -> it.contains(word, ignoreCase = true) }
+                        ) {
+                            analyzeSampleAndFillFields(it)
+                        }
+                    }, "متن پیامک را وارد کنید...", 3)
                     OutlinedButton(
                         onClick = { analyzeSampleAndFillFields() },
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
