@@ -2465,7 +2465,7 @@ if (pendingSmsToCategorize != null) {
 
     fun saveSmsTransaction(category: String) {
         val description = smsDescription.trim()
-        val transactionNote = sms.bankName +
+        val transactionNote = "بانک: " + sms.bankName +
             if (description.isBlank()) "" else "\n$description"
         db.add(
             type = sms.type,
@@ -7436,8 +7436,19 @@ private fun isRecognizedBankName(context: Context, bankName: String): Boolean {
         .any { normalizeBankLogoName(it) == key }
 }
 
+private fun transactionBankName(note: String, context: Context): String {
+    val firstLine = note.substringBefore("\n").trim()
+    if (firstLine.startsWith("بانک:")) return firstLine.removePrefix("بانک:").trim()
+    return firstLine.takeIf { it.isNotBlank() && isRecognizedBankName(context, it) }.orEmpty()
+}
+
+private fun transactionUserDescription(note: String, bankName: String): String {
+    if (note.startsWith("بانک:")) return note.substringAfter("\n", "").trim()
+    return if (bankName.isNotBlank()) note.substringAfter("\n", "").trim() else note.trim()
+}
+
 @Composable
-private fun BankLogoDisplay(bankName: String, activeTheme: AppThemePreset) {
+private fun BankLogoDisplay(bankName: String, activeTheme: AppThemePreset, size: Dp = 54.dp) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("bank_logos", Context.MODE_PRIVATE) }
     val key = remember(bankName) { normalizeBankLogoName(bankName) }
@@ -7448,7 +7459,7 @@ private fun BankLogoDisplay(bankName: String, activeTheme: AppThemePreset) {
     val bundled = bundledBankLogo(bankName)
     if (customBitmap != null || bundled != null) {
         Box(
-            Modifier.size(54.dp).clip(RoundedCornerShape(13.dp)).background(Color.White).padding(4.dp),
+            Modifier.size(size).clip(RoundedCornerShape(13.dp)).background(Color.White).padding(4.dp),
             contentAlignment = Alignment.Center
         ) {
             if (customBitmap != null) {
@@ -7458,7 +7469,7 @@ private fun BankLogoDisplay(bankName: String, activeTheme: AppThemePreset) {
             }
         }
     } else {
-        Text(bankName, color = financeThemeTextPrimary(activeTheme), fontSize = 14.sp, textAlign = TextAlign.End)
+        Text(bankName, color = financeThemeTextPrimary(activeTheme), fontSize = if (size < 45.dp) 10.sp else 14.sp, textAlign = TextAlign.End, maxLines = 2)
     }
 }
 
@@ -12448,12 +12459,14 @@ private fun SmsBankSettingsReferenceScreen(
                                     if (rule.incomeKeywords.isNotBlank()) add("واریز")
                                     if (rule.expenseKeywords.isNotBlank()) add("برداشت")
                                 }
-                                Text(
-                                    "تشخیص پیامک: " + (detectedDirections.joinToString(" و ").ifBlank { "نوع مشخص نشده" }),
-                                    color = secondaryText,
-                                    fontSize = 11.sp
-                                )
-                                Text("› مدیریت تنظیمات", color = accent, fontSize = 12.sp, modifier = Modifier.clickable { loadRule(rule) })
+                                Text("وضعیت: " + if (rule.enabled) "فعال" else "غیرفعال", color = if (rule.enabled) accent else secondaryText, fontSize = 11.sp)
+                                Text("فرستنده: " + rule.senderKeyword.ifBlank { "ثبت نشده" }, color = secondaryText, fontSize = 11.sp)
+                                Text("کلمات واریز: " + rule.incomeKeywords.ifBlank { "ثبت نشده" }, color = secondaryText, fontSize = 11.sp)
+                                Text("کلمات برداشت: " + rule.expenseKeywords.ifBlank { "ثبت نشده" }, color = secondaryText, fontSize = 11.sp)
+                                Text("محدوده مبلغ: " + rule.amountStart.ifBlank { "ابتدای متن" } + " ← " + rule.amountEnd.ifBlank { "بدون پایان مشخص" }, color = secondaryText, fontSize = 11.sp)
+                                Text("واحد: " + rule.unit + " • کلمه موجودی: " + rule.balanceKeyword.ifBlank { "ثبت نشده" }, color = secondaryText, fontSize = 11.sp)
+                                Text("نوع تشخیص: " + (detectedDirections.joinToString(" و ").ifBlank { "پیش‌فرض / نامشخص" }), color = secondaryText, fontSize = 11.sp)
+                                Text("› ویرایش این بانک", color = accent, fontSize = 12.sp, modifier = Modifier.clickable { loadRule(rule) })
                             }
                             Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(29.dp))
                         }
@@ -12655,17 +12668,8 @@ private fun TransactionDetailScreen(
                 Divider(color = activeTheme.primary.copy(alpha = 0.12f))
                 DetailInfoRow("تاریخ و ساعت", displayDate(item.date), activeTheme)
                 if (item.note.isNotBlank()) {
-                    val noteParts = item.note.split("\n", limit = 2)
-                    val firstLine = noteParts.firstOrNull()?.trim().orEmpty()
-                    val hasSeparateDescription = noteParts.size > 1
-                    val bankName = firstLine.takeIf {
-                        it.isNotBlank() && (hasSeparateDescription || isRecognizedBankName(context, it))
-                    }.orEmpty()
-                    val userDescription = if (bankName.isNotBlank()) {
-                        noteParts.getOrNull(1)?.trim().orEmpty()
-                    } else {
-                        item.note.trim()
-                    }
+                    val bankName = transactionBankName(item.note, context)
+                    val userDescription = transactionUserDescription(item.note, bankName)
                     Divider(color = activeTheme.primary.copy(alpha = 0.12f))
                     if (bankName.isNotBlank()) {
                         Column(
@@ -12721,6 +12725,7 @@ private fun ReferenceTransactionScreen(
     onAddIncome: () -> Unit,
     onAddExpense: () -> Unit
 ) {
+    val context = LocalContext.current
     var search by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf(initialType.takeIf { it in listOf("همه", "درآمد", "هزینه") } ?: "همه") }
     var selectedPeriod by remember { mutableStateOf("همه") }
@@ -12847,6 +12852,8 @@ private fun ReferenceTransactionScreen(
                     val isIncome = item.type == "درآمد"
                     val tint = if (isIncome) financeThemeIncomeColor(activeTheme) else financeThemeExpenseColor(activeTheme)
                     val categoryIcon = transactionCategoryIcon(item)
+                    val bankName = transactionBankName(item.note, context)
+                    val userDescription = transactionUserDescription(item.note, bankName)
                     var showActions by remember(item.id) { mutableStateOf(false) }
                     Card(
                         Modifier.fillMaxWidth().clickable { selectedTransaction = item },
@@ -12862,9 +12869,10 @@ private fun ReferenceTransactionScreen(
                         Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
                             Icon(categoryIcon, null, tint = tint, modifier = Modifier.size(21.dp))
                         }
+                        if (bankName.isNotBlank()) BankLogoDisplay(bankName, activeTheme, 34.dp)
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(item.category.ifBlank { item.type }, color = financeThemeTextPrimary(activeTheme), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text(displayDate(item.date) + if (item.note.isBlank()) "" else " • " + item.note, color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp, maxLines = 1)
+                            Text(displayDate(item.date) + if (userDescription.isBlank()) "" else " • " + userDescription, color = financeThemeTextSecondary(activeTheme), fontSize = 10.sp, maxLines = 1)
                         }
                         Text((if (isIncome) "+" else "−") + NumberFormat.getInstance(Locale("fa", "IR")).format(item.amount), color = tint, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         Box {
