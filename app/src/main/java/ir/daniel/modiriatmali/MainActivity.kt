@@ -23,6 +23,7 @@ import kotlinx.coroutines.delay
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.graphics.pdf.PdfDocument
+import android.graphics.BitmapFactory
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -94,6 +95,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -7219,6 +7221,10 @@ private fun SettingsScreen(
             preferences, activeTheme, thresholdTexts, { thresholdTexts = it },
             candleHeights, { candleHeights = it }, onBack = { selectedSettingsPage = null }
         )
+        "لوگوهای بانک‌ها" -> BankLogoSettingsSubpage(
+            activeTheme,
+            onBack = { selectedSettingsPage = null }
+        )
         "درباره مدیریت مالی" -> SettingsInfoSubpage(
             "درباره مدیریت مالی",
             "مدیریت مالی برای ثبت و پیگیری درآمد، هزینه، بودجه، پس‌انداز، قرض و حساب‌های بانکی طراحی شده است. اطلاعات مالی به‌صورت محلی روی دستگاه نگهداری می‌شوند.",
@@ -7245,6 +7251,8 @@ private fun SettingsScreen(
                     { onNavigate("تنظیم هشدارها") }, "هشدار اعلان یادآوری بودجه پیامک"),
                 SettingEntry("تنظیم پیامک بانک‌ها", "ثبت و مدیریت بانک‌هایی که پیامک تراکنش آن‌ها خوانده می‌شود", Icons.Default.Sms, Color(0xFF35CDB0),
                     { onNavigate("تنظیم پیامک بانک‌ها") }, "پیامک بانک تشخیص خودکار ثبت بانک پیامک‌های بانکی"),
+                SettingEntry("لوگوهای بانک‌ها", "افزودن تصویر لوگوی بانک‌های دیگر از گالری", Icons.Default.AccountBalance, accent,
+                    { selectedSettingsPage = "لوگوهای بانک‌ها" }, "تصویر عکس لوگو بانک گالری"),
                 SettingEntry("قفل بخش‌های خصوصی", "حفاظت از بخش‌های انتخاب‌شده", Icons.Default.Lock, Color(0xFF35CDB0),
                     { onNavigate("قفل بخش‌های خصوصی") }, "امنیت رمز قفل حریم خصوصی"),
                 SettingEntry("پشتیبان‌گیری و بازیابی", "ساخت و بازیابی نسخه پشتیبان", Icons.Default.Backup, Color(0xFF49B879),
@@ -7283,7 +7291,7 @@ private fun SettingsScreen(
             val normalizedQuery = normalizeSettingSearch(searchQuery).trim()
             val searchTerms = normalizedQuery.split(Regex("\\s+")).filter { it.isNotBlank() }
             val filtered = if (normalizedQuery.isBlank()) {
-                entries.take(7)
+                entries.take(8)
             } else {
                 entries.filter { item ->
                     val searchable = normalizeSettingSearch("${item.title} ${item.subtitle} ${item.keywords}")
@@ -7389,6 +7397,152 @@ private fun SettingsScreen(
 
 
 @Composable
+
+private fun normalizeBankLogoName(value: String): String =
+    value.trim().lowercase(Locale.ROOT)
+        .replace('ي', 'ی')
+        .replace('ك', 'ک')
+        .replace("‌", "")
+        .replace(" ", "")
+        .replace("بانک", "")
+
+private fun bundledBankLogo(name: String): Int? {
+    val key = normalizeBankLogoName(name)
+    return when {
+        key.contains("بلو") -> R.drawable.bank_logo_blubank
+        key.contains("ملی") -> R.drawable.bank_logo_melli
+        key.contains("مهر") -> R.drawable.bank_logo_mehr_iran
+        key.contains("ملت") -> R.drawable.bank_logo_mellat
+        key.contains("تجارت") -> R.drawable.bank_logo_tejarat
+        else -> null
+    }
+}
+
+@Composable
+private fun BankLogoDisplay(bankName: String, activeTheme: AppThemePreset) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("bank_logos", Context.MODE_PRIVATE) }
+    val key = remember(bankName) { normalizeBankLogoName(bankName) }
+    val customPath = prefs.getString("custom_$key", null)
+    val customBitmap = remember(customPath) {
+        customPath?.let { path -> runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull() }
+    }
+    val bundled = bundledBankLogo(bankName)
+    if (customBitmap != null || bundled != null) {
+        Box(
+            Modifier.size(76.dp).clip(RoundedCornerShape(15.dp)).background(Color.White).padding(5.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (customBitmap != null) {
+                Image(bitmap = customBitmap, contentDescription = "لوگوی $bankName", modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+            } else {
+                Image(painter = painterResource(bundled!!), contentDescription = "لوگوی $bankName", modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+            }
+        }
+    } else {
+        Text(bankName, color = financeThemeTextPrimary(activeTheme), fontSize = 14.sp, textAlign = TextAlign.End)
+    }
+}
+
+@Composable
+private fun BankLogoSettingsSubpage(
+    activeTheme: AppThemePreset,
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("bank_logos", Context.MODE_PRIVATE) }
+    var bankName by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var refresh by remember { mutableIntStateOf(0) }
+    val main = financeThemeTextPrimary(activeTheme)
+    val muted = financeThemeTextSecondary(activeTheme)
+    val accent = activeTheme.primary
+    val savedLogos = remember(refresh) {
+        prefs.all.keys.filter { it.startsWith("custom_") }.sorted().mapNotNull { prefKey ->
+            val key = prefKey.removePrefix("custom_")
+            val name = prefs.getString("name_$key", null)
+            val path = prefs.getString(prefKey, null)
+            if (name.isNullOrBlank() || path.isNullOrBlank() || !File(path).exists()) null else key to name
+        }
+    }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val name = bankName.trim()
+            val key = normalizeBankLogoName(name)
+            if (name.isBlank() || key.isBlank()) {
+                message = "اول نام بانک را وارد کن."
+            } else {
+                val destination = File(context.filesDir, "bank_logo_" + Integer.toHexString(key.hashCode()) + ".img")
+                val copied = runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        destination.outputStream().use { output -> input.copyTo(output) }
+                    } ?: error("فایل تصویر خوانده نشد")
+                }.isSuccess
+                if (copied) {
+                    prefs.edit().putString("custom_$key", destination.absolutePath)
+                        .putString("name_$key", name).apply()
+                    bankName = ""
+                    message = "لوگوی $name ذخیره شد."
+                    refresh++
+                } else {
+                    message = "ذخیره تصویر انجام نشد؛ دوباره امتحان کن."
+                }
+            }
+        }
+    }
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت", tint = accent) }
+            Text("لوگوهای بانک‌ها", color = main, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.size(48.dp))
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("لوگوهای آماده برنامه", color = main, fontWeight = FontWeight.Bold)
+                Text("بلو، ملی، مهر ایران، ملت و تجارت از قبل داخل برنامه هستند. برای بانک‌های دیگر، نام بانک و تصویر لوگو را اضافه کن.", color = muted, fontSize = 12.sp, lineHeight = 19.sp)
+                OutlinedTextField(
+                    value = bankName, onValueChange = { bankName = it; message = "" },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text("نام بانک") }, placeholder = { Text("مثلاً بانک پاسارگاد") },
+                    shape = RoundedCornerShape(14.dp)
+                )
+                Button(
+                    onClick = {
+                        if (bankName.isBlank()) message = "اول نام بانک را وارد کن."
+                        else imagePicker.launch("image/*")
+                    },
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = financeThemeOnPrimary(activeTheme))
+                ) {
+                    Icon(Icons.Default.AddPhotoAlternate, null)
+                    Spacer(Modifier.width(7.dp))
+                    Text("انتخاب عکس لوگو از گالری")
+                }
+                if (message.isNotBlank()) Text(message, color = accent, fontSize = 12.sp)
+            }
+        }
+        if (savedLogos.isNotEmpty()) {
+            Text("لوگوهای اضافه‌شده", color = main, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            savedLogos.forEach { (key, name) ->
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = {
+                            prefs.getString("custom_$key", null)?.let { File(it).delete() }
+                            prefs.edit().remove("custom_$key").remove("name_$key").apply()
+                            refresh++
+                        }) { Icon(Icons.Default.DeleteOutline, "حذف لوگو", tint = financeThemeExpenseColor(activeTheme)) }
+                        Spacer(Modifier.weight(1f))
+                        Text(name, color = main, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.width(10.dp))
+                        Icon(Icons.Default.AccountBalance, null, tint = accent)
+                    }
+                }
+            }
+        }
+        Text("تصویرها فقط روی همین گوشی ذخیره می‌شوند و برای نمایش لوگو نیازی به اینترنت نیست.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+    }
+}
+
 private fun AppThemeScreen(
     selectedIconId: String,
     onIconSelected: (String) -> Unit,
@@ -12284,10 +12438,14 @@ private fun TransactionDetailScreen(
                 Divider(color = activeTheme.primary.copy(alpha = 0.12f))
                 DetailInfoRow("تاریخ و ساعت", displayDate(item.date), activeTheme)
                 if (item.note.isNotBlank()) {
+                    val noteParts = item.note.split("\n", limit = 2)
+                    val bankName = noteParts.firstOrNull()?.trim().orEmpty()
+                    val userDescription = noteParts.getOrNull(1)?.trim().orEmpty()
                     Divider(color = activeTheme.primary.copy(alpha = 0.12f))
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp), horizontalAlignment = Alignment.End) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
                         Text("توضیحات", color = secondary, fontSize = 12.sp)
-                        Text(item.note, color = primary, fontSize = 14.sp, textAlign = TextAlign.End)
+                        if (bankName.isNotBlank()) BankLogoDisplay(bankName, activeTheme)
+                        if (userDescription.isNotBlank()) Text(userDescription, color = primary, fontSize = 14.sp, textAlign = TextAlign.End)
                     }
                 }
             }
