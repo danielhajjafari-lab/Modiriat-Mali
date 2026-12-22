@@ -11902,6 +11902,10 @@ private fun SmsBankSettingsReferenceScreen(
     var message by remember { mutableStateOf("") }
     var template by remember { mutableStateOf(prefs.getString("sms_template", "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") ?: "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") }
     var expandedForm by remember { mutableStateOf(true) }
+    val bankNameBringIntoView = remember { BringIntoViewRequester() }
+    val bankNameFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val screenScope = rememberCoroutineScope()
+    val keyboard = LocalSoftwareKeyboardController.current
 
     fun clearForm() {
         editingId = -1L; bankName = ""; senderKeyword = ""; incomeKeywords = ""; expenseKeywords = ""
@@ -11967,7 +11971,28 @@ private fun SmsBankSettingsReferenceScreen(
                             singleLine = lines == 1, minLines = lines, shape = RoundedCornerShape(14.dp), colors = fieldColors
                         )
                     }
-                    SmsField("نام بانک", bankName, { bankName = it }, "نام بانک را وارد کنید...")
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .bringIntoViewRequester(bankNameBringIntoView),
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        OutlinedTextField(
+                            value = bankName,
+                            onValueChange = { bankName = it; testResult = ""; message = "" },
+                            modifier = Modifier.fillMaxWidth().focusRequester(bankNameFocus),
+                            label = { Text("نام بانک") },
+                            placeholder = { Text("نام بانک را وارد کنید...") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = fieldColors
+                        )
+                        Text(
+                            "الزامی",
+                            modifier = Modifier.align(Alignment.Start).padding(start = 8.dp, top = 2.dp),
+                            color = Color.Red,
+                            fontSize = 10.sp
+                        )
+                    }
                     SmsField("شماره فرستنده", senderKeyword, { senderKeyword = it }, "شماره یا شناسه فرستنده...")
                     SmsField("کلمات واریز", incomeKeywords, { incomeKeywords = it }, "مثلاً: واریز، حقوق، یارانه")
                     SmsField("کلمات برداشت", expenseKeywords, { expenseKeywords = it }, "مثلاً: برداشت، انتقال، خرید")
@@ -12013,8 +12038,14 @@ private fun SmsBankSettingsReferenceScreen(
                         OutlinedButton(onClick = { prefs.edit().putString("sms_template", template).apply(); message = "قالب پیام ذخیره شد." }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)) { Text("ذخیره قالب") }
                         Button(
                             onClick = {
-                                if (bankName.isBlank()) message = "نام بانک را وارد کنید."
-                                else {
+                                if (bankName.isBlank()) {
+                                    message = "نام بانک را وارد کنید."
+                                    screenScope.launch {
+                                        bankNameBringIntoView.bringIntoView()
+                                        bankNameFocus.requestFocus()
+                                        keyboard?.show()
+                                    }
+                                } else {
                                     val saved = runCatching { db.saveSmsBankRule(currentRule()) }.getOrDefault(false)
                                     message = if (saved) { clearForm(); onChanged(); "بانک با موفقیت ثبت شد." }
                                     else "ثبت بانک انجام نشد؛ نام تکراری یا اطلاعات نامعتبر است."
@@ -12041,6 +12072,15 @@ private fun SmsBankSettingsReferenceScreen(
                             Switch(checked = rule.enabled, onCheckedChange = { value -> db.setSmsBankRuleEnabled(rule.id, value); onChanged() }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(rule.bankName, color = primaryText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                val detectedDirections = buildList {
+                                    if (rule.incomeKeywords.isNotBlank()) add("واریز")
+                                    if (rule.expenseKeywords.isNotBlank()) add("برداشت")
+                                }
+                                Text(
+                                    "تشخیص پیامک: " + (detectedDirections.joinToString(" و ").ifBlank { "نوع مشخص نشده" }),
+                                    color = secondaryText,
+                                    fontSize = 11.sp
+                                )
                                 Text("› مدیریت تنظیمات", color = accent, fontSize = 12.sp, modifier = Modifier.clickable { loadRule(rule) })
                             }
                             Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(29.dp))
