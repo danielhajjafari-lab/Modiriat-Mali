@@ -7686,7 +7686,7 @@ private fun BankLogoSettingsSubpage(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ChevronLeft, null, tint = muted)
+                        Icon(Icons.Default.ChevronLeft, null, tint = muted)
                         Spacer(Modifier.weight(1f))
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(bank, color = main, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -7718,7 +7718,7 @@ private fun BankLogoSettingsSubpage(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.ChevronLeft, null, tint = muted)
+                                Icon(Icons.Default.ChevronLeft, null, tint = muted)
                                 Spacer(Modifier.weight(1f))
                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(bank, color = main, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
