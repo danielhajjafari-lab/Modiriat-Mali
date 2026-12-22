@@ -7424,6 +7424,18 @@ private fun hasAvailableBankLogo(context: Context, bankName: String): Boolean {
     return !customPath.isNullOrBlank() && File(customPath).isFile
 }
 
+private fun isRecognizedBankName(context: Context, bankName: String): Boolean {
+    val key = normalizeBankLogoName(bankName)
+    if (key.isBlank()) return false
+    val builtInBanks = listOf("بلو", "ملی", "مهر ایران", "ملت", "تجارت")
+    if (builtInBanks.any { normalizeBankLogoName(it) == key }) return true
+    val prefs = context.getSharedPreferences("bank_logos", Context.MODE_PRIVATE)
+    return prefs.all.keys
+        .filter { it.startsWith("name_") }
+        .mapNotNull { prefs.getString(it, null) }
+        .any { normalizeBankLogoName(it) == key }
+}
+
 @Composable
 private fun BankLogoDisplay(bankName: String, activeTheme: AppThemePreset) {
     val context = LocalContext.current
@@ -12645,7 +12657,10 @@ private fun TransactionDetailScreen(
                 if (item.note.isNotBlank()) {
                     val noteParts = item.note.split("\n", limit = 2)
                     val firstLine = noteParts.firstOrNull()?.trim().orEmpty()
-                    val bankName = firstLine.takeIf { it.isNotBlank() && hasAvailableBankLogo(context, it) }.orEmpty()
+                    val hasSeparateDescription = noteParts.size > 1
+                    val bankName = firstLine.takeIf {
+                        it.isNotBlank() && (hasSeparateDescription || isRecognizedBankName(context, it))
+                    }.orEmpty()
                     val userDescription = if (bankName.isNotBlank()) {
                         noteParts.getOrNull(1)?.trim().orEmpty()
                     } else {
