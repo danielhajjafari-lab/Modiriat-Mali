@@ -12297,7 +12297,7 @@ private fun SmsBankSettingsReferenceScreen(
     var testResult by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var template by remember { mutableStateOf(prefs.getString("sms_template", "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") ?: "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") }
-    var expandedForm by remember { mutableStateOf(true) }
+    var expandedForm by remember { mutableStateOf(false) }
     val bankNameBringIntoView = remember { BringIntoViewRequester() }
     val bankNameFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val screenScope = rememberCoroutineScope()
@@ -12307,6 +12307,7 @@ private fun SmsBankSettingsReferenceScreen(
         editingId = -1L; bankName = ""; senderKeyword = ""; incomeKeywords = ""; expenseKeywords = ""
         amountStart = ""; amountEnd = ""; unit = ""; balanceKeyword = ""
         bankEnabled = true; sampleSender = ""; sampleSms = ""; sampleDirection = "برداشت"; testResult = ""; message = ""
+        expandedForm = false
     }
     fun loadRule(rule: SmsBankRule) {
         // Re-read the selected record from SQLite before populating the edit form.
@@ -12350,11 +12351,11 @@ private fun SmsBankSettingsReferenceScreen(
         // Keep the sample direction authoritative: a word such as «پرداخت» can
         // appear in both kinds of bank messages and must not register both rules.
         if (sampleDirection == "واریز") {
+            // Update only the selected direction; preserve the other saved direction.
             incomeKeywords = foundIncome.joinToString("، ").ifBlank { "واریز" }
-            expenseKeywords = ""
         } else {
+            // Update only the selected direction; preserve the other saved direction.
             expenseKeywords = foundExpense.joinToString("، ").ifBlank { "برداشت" }
-            incomeKeywords = ""
         }
         val amountLabels = listOf("به مبلغ", "مبلغ", "وجه", "میزان")
         val amountMatch = Regex("[0-9][0-9,٬.]*").find(body)
