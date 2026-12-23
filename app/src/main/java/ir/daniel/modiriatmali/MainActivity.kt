@@ -7436,15 +7436,16 @@ private fun isRecognizedBankName(context: Context, bankName: String): Boolean {
         .any { normalizeBankLogoName(it) == key }
 }
 
-private fun transactionBankName(note: String, context: Context): String {
-    val firstLine = note.substringBefore("\n").trim()
-    if (firstLine.startsWith("بانک:")) return firstLine.removePrefix("بانک:").trim()
-    return firstLine.takeIf { it.isNotBlank() && isRecognizedBankName(context, it) }.orEmpty()
-}
+private fun transactionBankName(note: String, context: Context): String =
+    note.lineSequence().map { it.trim() }.firstOrNull { line ->
+        line.startsWith("بانک:") || (line.isNotBlank() && isRecognizedBankName(context, line))
+    }?.removePrefix("بانک:")?.trim().orEmpty()
 
 private fun transactionUserDescription(note: String, bankName: String): String {
-    if (note.startsWith("بانک:")) return note.substringAfter("\n", "").trim()
-    return if (bankName.isNotBlank()) note.substringAfter("\n", "").trim() else note.trim()
+    val lines = note.lines().map { it.trim() }.filter { it.isNotBlank() }
+    val bankLine = lines.firstOrNull { it.startsWith("بانک:") }
+        ?: lines.firstOrNull { it == bankName && bankName.isNotBlank() }
+    return if (bankLine != null) lines.filterNot { it == bankLine }.joinToString("\n") else note.trim()
 }
 
 @Composable
@@ -7584,7 +7585,7 @@ private fun BankLogoSettingsSubpage(
                     verticalArrangement = Arrangement.spacedBy(13.dp)
                 ) {
                     Box(
-                        Modifier.size(124.dp).clip(RoundedCornerShape(28.dp))
+                        Modifier.size(92.dp).clip(RoundedCornerShape(22.dp))
                             .background(settingsPageBackground(activeTheme))
                             .border(1.dp, accent.copy(alpha = 0.22f), RoundedCornerShape(28.dp)),
                         contentAlignment = Alignment.Center
@@ -7719,7 +7720,7 @@ private fun BankLogoSettingsSubpage(
                             )
                         }
                         Box(
-                            Modifier.size(58.dp).clip(RoundedCornerShape(15.dp))
+                            Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
                                 .background(Color.White).padding(2.dp),
                             contentAlignment = Alignment.Center
                         ) { BankLogoDisplay(bank, activeTheme) }
@@ -7748,7 +7749,7 @@ private fun BankLogoSettingsSubpage(
                                     Text("لوگوی سفارشی", color = muted, fontSize = 11.sp)
                                 }
                                 Box(
-                                    Modifier.size(58.dp).clip(RoundedCornerShape(15.dp))
+                                    Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
                                         .background(Color.White).padding(2.dp),
                                     contentAlignment = Alignment.Center
                                 ) { BankLogoDisplay(bank, activeTheme) }
@@ -12316,56 +12317,38 @@ private fun SmsBankSettingsReferenceScreen(
 
     fun analyzeSampleAndFillFields(sampleText: String = sampleSms) {
         val body = BankSmsParser.normalizeDigits(sampleText)
-        if (body.isBlank()) {
-            testResult = "ابتدا متن پیامک نمونه را وارد کنید."
-            return
-        }
+        if (body.isBlank()) { testResult = "ابتدا متن پیامک نمونه را وارد کنید."; return }
         if (sampleSender.isNotBlank()) senderKeyword = sampleSender.trim()
-
         val incomeWords = listOf("واریز", "دریافت", "شارژ", "وصول", "پرداخت حقوق", "سود")
         val expenseWords = listOf("برداشت", "خرید", "انتقال", "پرداخت", "کسر", "خروج")
-        val matchedDirectionWords = (if (sampleDirection == "واریز") incomeWords else expenseWords)
-            .filter { body.contains(it, ignoreCase = true) }
-        val detectedWords = matchedDirectionWords.distinct().joinToString("، ")
-        if (sampleDirection == "واریز") {
-            if (detectedWords.isNotBlank()) incomeKeywords = detectedWords
-        } else {
-            if (detectedWords.isNotBlank()) expenseKeywords = detectedWords
-        }
-
-        val amountLabels = listOf("مبلغ", "وجه", "به مبلغ", "میزان")
+        val foundIncome = incomeWords.filter { body.contains(it, true) }.distinct()
+        val foundExpense = expenseWords.filter { body.contains(it, true) }.distinct()
+        if (foundIncome.isNotEmpty()) incomeKeywords = foundIncome.joinToString("، ")
+        if (foundExpense.isNotEmpty()) expenseKeywords = foundExpense.joinToString("، ")
+        if (foundIncome.isNotEmpty() && foundExpense.isEmpty()) sampleDirection = "واریز"
+        else if (foundExpense.isNotEmpty() && foundIncome.isEmpty()) sampleDirection = "برداشت"
+        val amountLabels = listOf("به مبلغ", "مبلغ", "وجه", "میزان")
         val amountMatch = Regex("[0-9][0-9,٬.]*").find(body)
         if (amountMatch != null) {
-            val beforeAmount = body.substring(0, amountMatch.range.first)
-            val label = amountLabels.filter { beforeAmount.contains(it) }
-                .maxByOrNull { it.length }
-            if (label != null) amountStart = label
-
-            val afterAmount = body.substring(amountMatch.range.last + 1)
-            val unitMatch = Regex("ریال|تومان").find(afterAmount)
-            if (unitMatch != null) {
-                amountEnd = unitMatch.value
-                unit = unitMatch.value
-            } else if (body.contains("ریال")) {
-                unit = "ریال"
-            } else if (body.contains("تومان")) {
-                unit = "تومان"
+            val before = body.substring(0, amountMatch.range.first)
+            amountLabels.filter { before.contains(it) }.maxByOrNull { it.length }?.let { amountStart = it }
+            val after = body.substring(amountMatch.range.last + 1)
+            (Regex("ریال|تومان").find(after) ?: Regex("ریال|تومان").find(body))?.let {
+                amountEnd = it.value; unit = it.value
             }
         }
-        val balanceMatch = listOf("موجودی", "مانده").firstOrNull {
-            body.contains(it, ignoreCase = true)
-        }
-        if (balanceMatch != null) balanceKeyword = balanceMatch
-
+        listOf("موجودی", "مانده").firstOrNull { body.contains(it, true) }?.let { balanceKeyword = it }
         testResult = buildString {
-            append("فیلدهای قابل تشخیص از پیامک پر شدند.")
-            append("\nنوع تنظیم: ").append(sampleDirection)
-            if (senderKeyword.isNotBlank()) append("\nفرستنده: ").append(senderKeyword)
-            if (detectedWords.isNotBlank()) append("\nعبارت تشخیص: ").append(detectedWords)
-            if (amountStart.isNotBlank()) append("\nعبارت قبل از مبلغ: ").append(amountStart)
-            if (amountEnd.isNotBlank()) append("\nعبارت بعد از مبلغ: ").append(amountEnd)
-            if (unit.isNotBlank()) append("\nواحد: ").append(unit)
-            if (balanceKeyword.isNotBlank()) append("\nکلمه موجودی: ").append(balanceKeyword)
+            append("نتیجه تشخیص پیامک نمونه:")
+            append("\nفرستنده: ").append(senderKeyword.ifBlank { "تشخیص داده نشد" })
+            append("\nکلمات واریز: ").append(incomeKeywords.ifBlank { "تشخیص داده نشد" })
+            append("\nکلمات برداشت: ").append(expenseKeywords.ifBlank { "تشخیص داده نشد" })
+            append("\nعبارت قبل مبلغ: ").append(amountStart.ifBlank { "تشخیص داده نشد" })
+            append("\nعبارت بعد مبلغ: ").append(amountEnd.ifBlank { "تشخیص داده نشد" })
+            append("\nواحد مبلغ: ").append(unit.ifBlank { "تشخیص داده نشد" })
+            append("\nکلمه موجودی: ").append(balanceKeyword.ifBlank { "تشخیص داده نشد" })
+            append("\nنوع نمونه: ").append(sampleDirection)
+            append("\nاین مقادیر هنوز ذخیره نشده‌اند؛ برای ثبت «ذخیره تغییرات» را بزن.")
         }
     }
 
@@ -12547,13 +12530,10 @@ private fun SmsBankSettingsReferenceScreen(
                                     if (rule.expenseKeywords.isNotBlank()) add("برداشت")
                                 }
                                 Text("وضعیت: " + if (rule.enabled) "فعال" else "غیرفعال", color = if (rule.enabled) accent else secondaryText, fontSize = 11.sp)
-                                Text("فرستنده: " + rule.senderKeyword.ifBlank { "ثبت نشده" }, color = secondaryText, fontSize = 11.sp)
-                                Text("کلمات واریز: " + rule.incomeKeywords.ifBlank { "ثبت نشده" }, color = secondaryText, fontSize = 11.sp)
-                                Text("کلمات برداشت: " + rule.expenseKeywords.ifBlank { "ثبت نشده" }, color = secondaryText, fontSize = 11.sp)
-                                Text("محدوده مبلغ: " + rule.amountStart.ifBlank { "ابتدای متن" } + " ← " + rule.amountEnd.ifBlank { "بدون پایان مشخص" }, color = secondaryText, fontSize = 11.sp)
-                                Text("واحد: " + rule.unit + " • کلمه موجودی: " + rule.balanceKeyword.ifBlank { "ثبت نشده" }, color = secondaryText, fontSize = 11.sp)
-                                Text("نوع تشخیص: " + (detectedDirections.joinToString(" و ").ifBlank { "پیش‌فرض / نامشخص" }), color = secondaryText, fontSize = 11.sp)
-                                Text("› ویرایش این بانک", color = accent, fontSize = 12.sp, modifier = Modifier.clickable { loadRule(rule) })
+                                Text("› ویرایش این بانک", color = accent, fontSize = 12.sp, modifier = Modifier.clickable {
+                                    loadRule(rule)
+                                    screenScope.launch { bankNameBringIntoView.bringIntoView() }
+                                })
                             }
                             Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(29.dp))
                         }
