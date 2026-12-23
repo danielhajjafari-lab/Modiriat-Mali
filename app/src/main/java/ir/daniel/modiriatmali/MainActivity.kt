@@ -7585,15 +7585,15 @@ private fun BankLogoSettingsSubpage(
                     verticalArrangement = Arrangement.spacedBy(13.dp)
                 ) {
                     Box(
-                        Modifier.size(92.dp).clip(RoundedCornerShape(22.dp))
+                        Modifier.size(68.dp).clip(RoundedCornerShape(18.dp))
                             .background(settingsPageBackground(activeTheme))
                             .border(1.dp, accent.copy(alpha = 0.22f), RoundedCornerShape(28.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         if (hasCustom || hasBuiltIn) {
-                            BankLogoDisplay(bank, activeTheme)
+                            BankLogoDisplay(bank, activeTheme, 42.dp)
                         } else {
-                            Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(54.dp))
+                            Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(38.dp))
                         }
                     }
                     Text(bank, color = main, fontSize = 20.sp, fontWeight = FontWeight.Bold)
@@ -7723,7 +7723,7 @@ private fun BankLogoSettingsSubpage(
                             Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
                                 .background(Color.White).padding(2.dp),
                             contentAlignment = Alignment.Center
-                        ) { BankLogoDisplay(bank, activeTheme) }
+                        ) { BankLogoDisplay(bank, activeTheme, 32.dp) }
                     }
                 }
             }
@@ -12319,14 +12319,19 @@ private fun SmsBankSettingsReferenceScreen(
         val body = BankSmsParser.normalizeDigits(sampleText)
         if (body.isBlank()) { testResult = "ابتدا متن پیامک نمونه را وارد کنید."; return }
         if (sampleSender.isNotBlank()) senderKeyword = sampleSender.trim()
-        val incomeWords = listOf("واریز", "دریافت", "شارژ", "وصول", "پرداخت حقوق", "سود")
-        val expenseWords = listOf("برداشت", "خرید", "انتقال", "پرداخت", "کسر", "خروج")
+        val incomeWords = listOf("واریز", "دریافت", "شارژ", "وصول", "حقوق", "سود")
+        val expenseWords = listOf("برداشت", "خرید", "انتقال", "کسر", "خروج", "پرداخت")
         val foundIncome = incomeWords.filter { body.contains(it, true) }.distinct()
         val foundExpense = expenseWords.filter { body.contains(it, true) }.distinct()
-        if (foundIncome.isNotEmpty()) incomeKeywords = foundIncome.joinToString("، ")
-        if (foundExpense.isNotEmpty()) expenseKeywords = foundExpense.joinToString("، ")
-        if (foundIncome.isNotEmpty() && foundExpense.isEmpty()) sampleDirection = "واریز"
-        else if (foundExpense.isNotEmpty() && foundIncome.isEmpty()) sampleDirection = "برداشت"
+        // Keep the sample direction authoritative: a word such as «پرداخت» can
+        // appear in both kinds of bank messages and must not register both rules.
+        if (sampleDirection == "واریز") {
+            incomeKeywords = foundIncome.joinToString("، ").ifBlank { "واریز" }
+            expenseKeywords = ""
+        } else {
+            expenseKeywords = foundExpense.joinToString("، ").ifBlank { "برداشت" }
+            incomeKeywords = ""
+        }
         val amountLabels = listOf("به مبلغ", "مبلغ", "وجه", "میزان")
         val amountMatch = Regex("[0-9][0-9,٬.]*").find(body)
         if (amountMatch != null) {
