@@ -3989,7 +3989,8 @@ refresh++
                                     editing = item
                                     editAmount = item.amount.toString()
                                     editCategory = item.category
-                                    editNote = item.note
+                                    val existingBankName = transactionBankName(item.note, context)
+                                    editNote = transactionUserDescription(item.note, existingBankName)
                                     editError = ""
                                 },
                                 onDelete = { item ->
@@ -4538,11 +4539,19 @@ editing?.let { item ->
                             editError = "دسته یا دلیل را وارد کن."
 
                         else -> {
+                            val preservedBankName = transactionBankName(item.note, context)
+                            val editedDescription = editNote.trim()
+                            val updatedNote = if (preservedBankName.isNotBlank()) {
+                                "بانک: $preservedBankName" +
+                                    if (editedDescription.isBlank()) "" else "\n$editedDescription"
+                            } else {
+                                editedDescription
+                            }
                             db.update(
                                 item.copy(
                                     amount = amount,
                                     category = editCategory.trim(),
-                                    note = editNote.trim()
+                                    note = updatedNote
                                 )
                             )
                             if (item.type == "هزینه") {
