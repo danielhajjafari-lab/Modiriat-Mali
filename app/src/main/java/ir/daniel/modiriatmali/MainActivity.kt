@@ -7548,8 +7548,10 @@ private fun BankLogoSettingsSubpage(
             else "لوگوی سفارشی حذف شد."
     }
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        Modifier.fillMaxWidth()
+            .padding(horizontal = 14.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             Modifier.fillMaxWidth(),
