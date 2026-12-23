@@ -7540,7 +7540,7 @@ private fun BankLogoSettingsSubpage(
     }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         Row(
             Modifier.fillMaxWidth(),
@@ -7701,29 +7701,29 @@ private fun BankLogoSettingsSubpage(
             builtInBanks.forEach { bank ->
                 Card(
                     Modifier.fillMaxWidth().clickable { selectedBank = bank; message = "" },
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, accent.copy(alpha = 0.14f)),
                     colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))
                 ) {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Icon(Icons.Default.ChevronLeft, null, tint = muted)
                         Spacer(Modifier.weight(1f))
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(bank, color = main, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Text(bank, color = main, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                             Text(
                                 if (prefs.getString("custom_${normalizeBankLogoName(bank)}", null) != null) "لوگوی سفارشی فعال" else "لوگوی آماده برنامه",
-                                color = muted, fontSize = 11.sp
+                                color = muted, fontSize = 10.sp
                             )
                         }
                         Box(
-                            Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
+                            Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))
                                 .background(Color.White).padding(2.dp),
                             contentAlignment = Alignment.Center
-                        ) { BankLogoDisplay(bank, activeTheme, 32.dp) }
+                        ) { BankLogoDisplay(bank, activeTheme, 26.dp) }
                     }
                 }
             }
@@ -7746,13 +7746,13 @@ private fun BankLogoSettingsSubpage(
                                 Spacer(Modifier.weight(1f))
                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(bank, color = main, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                                    Text("لوگوی سفارشی", color = muted, fontSize = 11.sp)
+                                    Text("لوگوی سفارشی", color = muted, fontSize = 10.sp)
                                 }
                                 Box(
                                     Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
                                         .background(Color.White).padding(2.dp),
                                     contentAlignment = Alignment.Center
-                                ) { BankLogoDisplay(bank, activeTheme) }
+                                ) { BankLogoDisplay(bank, activeTheme, 26.dp) }
                             }
                         }
                     }
