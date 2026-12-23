@@ -12298,13 +12298,26 @@ private fun SmsBankSettingsReferenceScreen(
         bankEnabled = true; sampleSender = ""; sampleSms = ""; sampleDirection = "برداشت"; testResult = ""; message = ""
     }
     fun loadRule(rule: SmsBankRule) {
-        editingId = rule.id; bankName = rule.bankName; senderKeyword = rule.senderKeyword
-        incomeKeywords = rule.incomeKeywords; expenseKeywords = rule.expenseKeywords
-        amountStart = rule.amountStart; amountEnd = rule.amountEnd; unit = rule.unit
-        balanceKeyword = rule.balanceKeyword; bankEnabled = rule.enabled
-        sampleSender = rule.senderKeyword; sampleSms = ""; sampleDirection =
-            if (rule.expenseKeywords.isNotBlank()) "برداشت" else "واریز"
-        testResult = ""; message = ""
+        // Re-read the selected record from SQLite before populating the edit form.
+        // This avoids relying on a potentially stale list item after a refresh.
+        val savedRule = runCatching {
+            db.getSmsBankRules().firstOrNull { it.id == rule.id }
+        }.getOrNull() ?: rule
+        editingId = savedRule.id
+        bankName = savedRule.bankName
+        senderKeyword = savedRule.senderKeyword
+        incomeKeywords = savedRule.incomeKeywords
+        expenseKeywords = savedRule.expenseKeywords
+        amountStart = savedRule.amountStart
+        amountEnd = savedRule.amountEnd
+        unit = savedRule.unit.ifBlank { "تومان" }
+        balanceKeyword = savedRule.balanceKeyword
+        bankEnabled = savedRule.enabled
+        sampleSender = savedRule.senderKeyword
+        sampleSms = ""
+        sampleDirection = if (savedRule.expenseKeywords.isNotBlank()) "برداشت" else "واریز"
+        testResult = ""
+        message = ""
         expandedForm = true
     }
     fun currentRule() = SmsBankRule(
@@ -12739,29 +12752,33 @@ private fun TransactionDetailScreen(
                 DetailInfoRow("نوع تراکنش", item.type, activeTheme)
                 Divider(color = activeTheme.primary.copy(alpha = 0.12f))
                 DetailInfoRow("تاریخ و ساعت", displayDate(item.date), activeTheme)
-                if (item.note.isNotBlank()) {
-                    val bankName = transactionBankName(item.note, context)
-                    val userDescription = transactionUserDescription(item.note, bankName)
+                val bankName = transactionBankName(item.note, context)
+                val userDescription = transactionUserDescription(item.note, bankName)
+                if (bankName.isNotBlank() || userDescription.isNotBlank()) {
                     Divider(color = activeTheme.primary.copy(alpha = 0.12f))
-                    if (bankName.isNotBlank()) {
-                        Column(
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        Text("توضیحات", color = secondary, fontSize = 12.sp)
+                        Row(
                             Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(7.dp),
-                            horizontalAlignment = Alignment.End
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("بانک", color = secondary, fontSize = 12.sp)
-                            BankLogoDisplay(bankName, activeTheme)
-                        }
-                    }
-                    if (userDescription.isNotBlank()) {
-                        if (bankName.isNotBlank()) Divider(color = activeTheme.primary.copy(alpha = 0.12f))
-                        Column(
-                            Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(7.dp),
-                            horizontalAlignment = Alignment.End
-                        ) {
-                            Text("توضیحات", color = secondary, fontSize = 12.sp)
-                            Text(userDescription, color = primary, fontSize = 14.sp, textAlign = TextAlign.End)
+                            if (bankName.isNotBlank()) {
+                                BankLogoDisplay(bankName, activeTheme)
+                            }
+                            if (userDescription.isNotBlank()) {
+                                Text(
+                                    userDescription,
+                                    modifier = Modifier.weight(1f),
+                                    color = primary,
+                                    fontSize = 14.sp,
+                                    textAlign = TextAlign.End
+                                )
+                            }
                         }
                     }
                 }
