@@ -366,7 +366,8 @@ data class SmsBankRule(
     val unit: String,
     val balanceKeyword: String,
     val enabled: Boolean,
-    val isDefault: Boolean
+    val isDefault: Boolean,
+    val updatedAt: Long = 0L
 )
 private fun createPendingBankSmsTable(db: SQLiteDatabase) {
     db.execSQL(
@@ -416,7 +417,7 @@ private fun createTransactionAuditTable(db: SQLiteDatabase) {
     )
 }
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 17) {
+    SQLiteOpenHelper(context, "finance.db", null, 18) {
     private val appContext = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -547,6 +548,18 @@ if (oldVersion < 17) {
     // بانک‌های پیش‌فرض حذف می‌شوند؛ قوانین ثبت‌شده توسط کاربر حفظ می‌شوند.
     db.execSQL("DELETE FROM sms_bank_rules WHERE is_default = 1")
 }
+if (oldVersion < 18) {
+    var hasUpdatedAt = false
+    db.rawQuery("PRAGMA table_info(sms_bank_rules)", null).use { cursor ->
+        val nameIndex = cursor.getColumnIndexOrThrow("name")
+        while (cursor.moveToNext()) {
+            if (cursor.getString(nameIndex) == "updated_at") hasUpdatedAt = true
+        }
+    }
+    if (!hasUpdatedAt) {
+        db.execSQL("ALTER TABLE sms_bank_rules ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0")
+    }
+}
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
     db.execSQL(
@@ -562,7 +575,8 @@ if (oldVersion < 17) {
             unit TEXT NOT NULL DEFAULT 'ریال',
             balance_keyword TEXT NOT NULL DEFAULT '',
             enabled INTEGER NOT NULL DEFAULT 1,
-            is_default INTEGER NOT NULL DEFAULT 0
+            is_default INTEGER NOT NULL DEFAULT 0,
+            updated_at INTEGER NOT NULL DEFAULT 0
         )
         """.trimIndent()
     )
@@ -1620,7 +1634,7 @@ fun deletePendingSms(id: Long): Boolean {
         """
         SELECT id, bank_name, sender_keyword, income_keywords,
                expense_keywords, amount_start, amount_end,
-               unit, balance_keyword, enabled, is_default
+               unit, balance_keyword, enabled, is_default, updated_at
         FROM sms_bank_rules
         ORDER BY is_default DESC, bank_name ASC
         """.trimIndent(),
@@ -1639,7 +1653,8 @@ fun deletePendingSms(id: Long): Boolean {
                     unit = cursor.getString(7),
                     balanceKeyword = cursor.getString(8),
                     enabled = cursor.getInt(9) == 1,
-                    isDefault = cursor.getInt(10) == 1
+                    isDefault = cursor.getInt(10) == 1,
+                    updatedAt = cursor.getLong(11)
                 )
             )
         }
@@ -1662,6 +1677,7 @@ fun saveSmsBankRule(rule: SmsBankRule): Boolean {
         put("balance_keyword", rule.balanceKeyword.trim())
         put("enabled", if (rule.enabled) 1 else 0)
         put("is_default", if (rule.isDefault) 1 else 0)
+        put("updated_at", System.currentTimeMillis())
     }
 
     return if (rule.id > 0L) {
@@ -1692,6 +1708,7 @@ fun deleteSmsBankRule(id: Long): Boolean {
 fun setSmsBankRuleEnabled(id: Long, enabled: Boolean): Boolean {
     val values = ContentValues().apply {
         put("enabled", if (enabled) 1 else 0)
+        put("updated_at", System.currentTimeMillis())
     }
 
     return writableDatabase.update(
@@ -12269,16 +12286,15 @@ private fun SmsBankSettingsReferenceScreen(
     val rules = remember(refresh) { runCatching { db.getSmsBankRules() }.getOrDefault(emptyList()) }
     val prefs = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
     val accent = Color(0xFF00DDA5)
-    val dark = activeTheme.id != "light"
-    val panel = if (dark) Color(0xFF061A12) else Color(0xFFF2FCF7)
-    val field = if (dark) Color(0xFF10271E) else Color.White
-    val primaryText = financeThemeTextPrimary(activeTheme)
-    val secondaryText = financeThemeTextSecondary(activeTheme)
+    val panel = if (activeTheme.id == "light") Color(0xFFF2FCF7) else Color(0xFF061A12)
+    val field = if (activeTheme.id == "light") Color.White else Color(0xFF10271E)
+    val primary = financeThemeTextPrimary(activeTheme)
+    val muted = financeThemeTextSecondary(activeTheme)
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = primaryText, unfocusedTextColor = primaryText,
+        focusedTextColor = primary, unfocusedTextColor = primary,
         focusedContainerColor = field, unfocusedContainerColor = field,
         focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.32f),
-        focusedLabelColor = accent, unfocusedLabelColor = secondaryText, cursorColor = accent
+        focusedLabelColor = accent, unfocusedLabelColor = muted, cursorColor = accent
     )
     var generalEnabled by remember { mutableStateOf(prefs.getBoolean("sms_detection_enabled", true)) }
     var editingId by remember { mutableLongStateOf(-1L) }
@@ -12295,285 +12311,371 @@ private fun SmsBankSettingsReferenceScreen(
     var sampleSms by remember { mutableStateOf("") }
     var sampleDirection by remember { mutableStateOf("برداشت") }
     var testResult by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf("") }
+    var formMessage by remember { mutableStateOf("") }
+    var pageMessage by remember { mutableStateOf("") }
     var template by remember { mutableStateOf(prefs.getString("sms_template", "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") ?: "{نام عزیز}، تراکنش شما با موفقیت ثبت شد.") }
+    var showTemplate by remember { mutableStateOf(false) }
     var expandedForm by remember { mutableStateOf(false) }
-    val bankNameBringIntoView = remember { BringIntoViewRequester() }
-    val bankNameFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    val screenScope = rememberCoroutineScope()
-    val keyboard = LocalSoftwareKeyboardController.current
+    var step by remember { mutableIntStateOf(1) }
+    var withdrawalChecked by remember { mutableStateOf(false) }
+    var incomeChecked by remember { mutableStateOf(false) }
+    var bankMenuExpanded by remember { mutableStateOf(false) }
+    var openMenuId by remember { mutableStateOf<Long?>(null) }
+    var deleteTarget by remember { mutableStateOf<SmsBankRule?>(null) }
+    val bringBankIntoView = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    val bankOptions = remember(rules) {
+        (listOf("بانک ملت", "بانک پاسارگاد", "بانک ملی", "بانک تجارت", "بانک مهر ایران", "بلو") + rules.map { it.bankName }).distinct()
+    }
 
     fun clearForm() {
         editingId = -1L; bankName = ""; senderKeyword = ""; incomeKeywords = ""; expenseKeywords = ""
-        amountStart = ""; amountEnd = ""; unit = ""; balanceKeyword = ""
-        bankEnabled = true; sampleSender = ""; sampleSms = ""; sampleDirection = "برداشت"; testResult = ""; message = ""
-        expandedForm = false
+        amountStart = ""; amountEnd = ""; unit = "تومان"; balanceKeyword = "موجودی"; bankEnabled = true
+        sampleSender = ""; sampleSms = ""; sampleDirection = "برداشت"; testResult = ""; formMessage = ""
+        step = 1; withdrawalChecked = false; incomeChecked = false; bankMenuExpanded = false; expandedForm = false
     }
     fun loadRule(rule: SmsBankRule) {
-        // Re-read the selected record from SQLite before populating the edit form.
-        // This avoids relying on a potentially stale list item after a refresh.
-        val savedRule = runCatching {
-            db.getSmsBankRules().firstOrNull { it.id == rule.id }
-        }.getOrNull() ?: rule
-        editingId = savedRule.id
-        bankName = savedRule.bankName
-        senderKeyword = savedRule.senderKeyword
-        incomeKeywords = savedRule.incomeKeywords
-        expenseKeywords = savedRule.expenseKeywords
-        amountStart = savedRule.amountStart
-        amountEnd = savedRule.amountEnd
-        unit = savedRule.unit.ifBlank { "تومان" }
-        balanceKeyword = savedRule.balanceKeyword
-        bankEnabled = savedRule.enabled
-        sampleSender = savedRule.senderKeyword
-        sampleSms = ""
-        sampleDirection = if (savedRule.expenseKeywords.isNotBlank()) "برداشت" else "واریز"
-        testResult = ""
-        message = ""
-        expandedForm = true
+        val saved = runCatching { db.getSmsBankRules().firstOrNull { it.id == rule.id } }.getOrNull() ?: rule
+        editingId = saved.id; bankName = saved.bankName; senderKeyword = saved.senderKeyword
+        incomeKeywords = saved.incomeKeywords; expenseKeywords = saved.expenseKeywords
+        amountStart = saved.amountStart; amountEnd = saved.amountEnd; unit = saved.unit.ifBlank { "تومان" }
+        balanceKeyword = saved.balanceKeyword; bankEnabled = saved.enabled; sampleSender = saved.senderKeyword
+        sampleSms = ""; sampleDirection = "برداشت"; testResult = ""; formMessage = ""
+        step = 3; withdrawalChecked = saved.expenseKeywords.isNotBlank(); incomeChecked = saved.incomeKeywords.isNotBlank()
+        expandedForm = true; pageMessage = ""
     }
     fun currentRule() = SmsBankRule(
-        id = editingId, bankName = bankName.trim(), senderKeyword = senderKeyword,
-        incomeKeywords = incomeKeywords, expenseKeywords = expenseKeywords,
-        amountStart = amountStart, amountEnd = amountEnd, unit = unit,
-        balanceKeyword = balanceKeyword, enabled = bankEnabled,
+        id = editingId, bankName = bankName.trim(), senderKeyword = senderKeyword.trim(),
+        incomeKeywords = incomeKeywords, expenseKeywords = expenseKeywords, amountStart = amountStart,
+        amountEnd = amountEnd, unit = unit, balanceKeyword = balanceKeyword, enabled = bankEnabled,
         isDefault = rules.firstOrNull { it.id == editingId }?.isDefault ?: false
     )
-
-    fun analyzeSampleAndFillFields(sampleText: String = sampleSms) {
-        val body = BankSmsParser.normalizeDigits(sampleText)
+    fun analyzeSample() {
+        val body = BankSmsParser.normalizeDigits(sampleSms)
         if (body.isBlank()) { testResult = "ابتدا متن پیامک نمونه را وارد کنید."; return }
         if (sampleSender.isNotBlank()) senderKeyword = sampleSender.trim()
         val incomeWords = listOf("واریز", "دریافت", "شارژ", "وصول", "حقوق", "سود")
         val expenseWords = listOf("برداشت", "خرید", "انتقال", "کسر", "خروج", "پرداخت")
         val foundIncome = incomeWords.filter { body.contains(it, true) }.distinct()
         val foundExpense = expenseWords.filter { body.contains(it, true) }.distinct()
-        // Keep the sample direction authoritative: a word such as «پرداخت» can
-        // appear in both kinds of bank messages and must not register both rules.
-        if (sampleDirection == "واریز") {
-            // Update only the selected direction; preserve the other saved direction.
-            incomeKeywords = foundIncome.joinToString("، ").ifBlank { "واریز" }
-        } else {
-            // Update only the selected direction; preserve the other saved direction.
-            expenseKeywords = foundExpense.joinToString("، ").ifBlank { "برداشت" }
-        }
-        val amountLabels = listOf("به مبلغ", "مبلغ", "وجه", "میزان")
+        if (sampleDirection == "واریز") incomeKeywords = foundIncome.joinToString("، ").ifBlank { "واریز" }
+        else expenseKeywords = foundExpense.joinToString("، ").ifBlank { "برداشت" }
         val amountMatch = Regex("[0-9][0-9,٬.]*").find(body)
         if (amountMatch != null) {
             val before = body.substring(0, amountMatch.range.first)
-            amountLabels.filter { before.contains(it) }.maxByOrNull { it.length }?.let { amountStart = it }
+            listOf("به مبلغ", "مبلغ", "وجه", "میزان").filter { before.contains(it) }.maxByOrNull { it.length }?.let { amountStart = it }
             val after = body.substring(amountMatch.range.last + 1)
-            (Regex("ریال|تومان").find(after) ?: Regex("ریال|تومان").find(body))?.let {
-                amountEnd = it.value; unit = it.value
-            }
+            (Regex("ریال|تومان").find(after) ?: Regex("ریال|تومان").find(body))?.let { amountEnd = it.value; unit = it.value }
         }
         listOf("موجودی", "مانده").firstOrNull { body.contains(it, true) }?.let { balanceKeyword = it }
-        testResult = buildString {
-            append("نتیجه تشخیص پیامک نمونه:")
-            append("\nفرستنده: ").append(senderKeyword.ifBlank { "تشخیص داده نشد" })
-            append("\nکلمات واریز: ").append(incomeKeywords.ifBlank { "تشخیص داده نشد" })
-            append("\nکلمات برداشت: ").append(expenseKeywords.ifBlank { "تشخیص داده نشد" })
-            append("\nعبارت قبل مبلغ: ").append(amountStart.ifBlank { "تشخیص داده نشد" })
-            append("\nعبارت بعد مبلغ: ").append(amountEnd.ifBlank { "تشخیص داده نشد" })
-            append("\nواحد مبلغ: ").append(unit.ifBlank { "تشخیص داده نشد" })
-            append("\nکلمه موجودی: ").append(balanceKeyword.ifBlank { "تشخیص داده نشد" })
-            append("\nنوع نمونه: ").append(sampleDirection)
-            append("\nاین مقادیر هنوز ذخیره نشده‌اند؛ برای ثبت «ذخیره تغییرات» را بزن.")
+        testResult = "پیامک تحلیل شد؛ اطلاعات این مرحله تا ثبت نهایی در فرم نگهداری می‌شود."
+    }
+    fun checkSample(direction: String): Boolean {
+        if (bankName.isBlank()) { testResult = "ابتدا نام بانک را انتخاب یا وارد کنید."; return false }
+        if (senderKeyword.isBlank()) { testResult = "شماره یا شناسه فرستنده را وارد کنید."; return false }
+        if (sampleSms.isBlank()) { testResult = "متن پیامک نمونه را وارد کنید."; return false }
+        sampleDirection = direction; sampleSender = senderKeyword; analyzeSample()
+        val parsed = runCatching { BankSmsParser.parse(senderKeyword, sampleSms, listOf(currentRule())) }.getOrNull()
+        if (parsed == null) { testResult = "پیامک تشخیص داده نشد؛ متن نمونه و کلمات تشخیص را بررسی کنید."; return false }
+        val detectedIncome = parsed.type.contains("درآمد") || parsed.type.contains("واریز")
+        if (detectedIncome != (direction == "واریز")) {
+            testResult = "نوع پیامک با مرحله انتخاب‌شده هماهنگ نیست."
+            return false
+        }
+        testResult = "پیامک $direction با موفقیت بررسی شد."
+        return true
+    }
+
+    @Composable
+    fun Field(label: String, value: String, update: (String) -> Unit, hint: String = "", lines: Int = 1) {
+        OutlinedTextField(
+            value = value, onValueChange = { update(it); testResult = ""; formMessage = "" },
+            modifier = Modifier.fillMaxWidth(), label = { Text(label) },
+            placeholder = { if (hint.isNotBlank()) Text(hint, color = muted) },
+            singleLine = lines == 1, minLines = lines, shape = RoundedCornerShape(14.dp), colors = fieldColors
+        )
+    }
+    @Composable
+    fun BankField() {
+        Column(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = bankName, onValueChange = { bankName = it; pageMessage = "" },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("نام بانک") },
+                    placeholder = { Text("نام بانک را انتخاب یا وارد کنید") }, singleLine = true,
+                    trailingIcon = { IconButton(onClick = { bankMenuExpanded = true }) { Icon(Icons.Default.ArrowDropDown, "انتخاب بانک", tint = accent) } },
+                    shape = RoundedCornerShape(14.dp), colors = fieldColors
+                )
+                DropdownMenu(expanded = bankMenuExpanded, onDismissRequest = { bankMenuExpanded = false }) {
+                    bankOptions.forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { bankName = option; bankMenuExpanded = false }) }
+                }
+            }
+            Text("الزامی", modifier = Modifier.align(Alignment.Start).padding(start = 8.dp, top = 2.dp), color = Color.Red, fontSize = 10.sp)
+        }
+    }
+    @Composable
+    fun Stepper() {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                (1..3).forEach { value ->
+                    Box(Modifier.size(36.dp).clip(CircleShape)
+                        .background(if (value <= step) accent else Color.Transparent)
+                        .border(1.5.dp, if (value <= step) accent else muted.copy(alpha = 0.55f), CircleShape),
+                        contentAlignment = Alignment.Center) {
+                        Text(value.toString(), color = if (value <= step) Color.Black else primary, fontWeight = FontWeight.Bold)
+                    }
+                    if (value < 3) Box(Modifier.weight(1f).height(3.dp).background(if (value < step) accent else muted.copy(alpha = 0.35f)))
+                }
+            }
         }
     }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.size(46.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت", tint = accent, modifier = Modifier.size(27.dp)) }
-            Text("تنظیم پیامک‌ها", color = primaryText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+            Text("تنظیم پیامک‌ها", color = primary, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
             IconButton(onClick = onOpenReceived, modifier = Modifier.size(46.dp)) { Icon(Icons.Default.Mail, "پیامک‌های دریافتی", tint = accent, modifier = Modifier.size(29.dp)) }
         }
+
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Image(painterResource(R.drawable.ic_support_mascot), null, Modifier.size(108.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("دریافت پیامک‌های اطلاع‌رسانی", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Text("دریافت پیامک تراکنش‌ها و هشدارها", color = secondaryText, fontSize = 11.sp)
+                    Text("دریافت پیام‌های اطلاع‌رسانی", color = primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("دریافت پیامک تراکنش‌ها و هشدارها", color = muted, fontSize = 11.sp)
                 }
-                Icon(Icons.Default.Notifications, null, tint = accent, modifier = Modifier.size(31.dp))
+                Switch(checked = generalEnabled, onCheckedChange = {
+                    generalEnabled = it; prefs.edit().putBoolean("sms_detection_enabled", it).apply()
+                }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
             }
         }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Switch(checked = generalEnabled, onCheckedChange = { generalEnabled = it; prefs.edit().putBoolean("sms_detection_enabled", it).apply() }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    Text("فعال‌سازی پیامک‌ها", color = primaryText, fontWeight = FontWeight.Bold)
-                    Text("دریافت پیامک‌های اطلاع‌رسانی", color = secondaryText, fontSize = 11.sp)
-                }
-                Icon(Icons.Default.Notifications, null, tint = accent, modifier = Modifier.size(29.dp))
-            }
-        }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.58f))) {
-            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().clickable { expandedForm = !expandedForm }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(29.dp))
-                    Text(if (editingId > 0) "ویرایش بانک" else "افزودن بانک جدید", color = primaryText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    IconButton(onClick = { expandedForm = !expandedForm }) { Icon(if (expandedForm) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = accent) }
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp), horizontalAlignment = Alignment.End) {
+                        Text(if (editingId > 0L) "ویرایش بانک" else "ثبت بانک جدید", color = primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        if (!expandedForm) Text(if (editingId > 0L) "برای تغییر اطلاعات بانک لمس کنید" else "برای شروع ثبت بانک لمس کنید", color = muted, fontSize = 11.sp)
+                    }
+                    IconButton(onClick = { if (!expandedForm && editingId < 0L) clearForm(); expandedForm = !expandedForm }) {
+                        Icon(if (expandedForm) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = accent)
+                    }
                 }
-                if (expandedForm) {
-                    @Composable
-                    fun SmsField(label: String, value: String, change: (String) -> Unit, hint: String = "", lines: Int = 1) {
-                        OutlinedTextField(
-                            value = value, onValueChange = { change(it); testResult = "" },
-                            modifier = Modifier.fillMaxWidth(), label = { Text(label) },
-                            placeholder = { if (hint.isNotBlank()) Text(hint, color = secondaryText) },
-                            singleLine = lines == 1, minLines = lines, shape = RoundedCornerShape(14.dp), colors = fieldColors
-                        )
-                    }
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                            .bringIntoViewRequester(bankNameBringIntoView),
-                        horizontalAlignment = Alignment.Start
-                    ) {
-                        OutlinedTextField(
-                            value = bankName,
-                            onValueChange = { bankName = it; testResult = ""; message = "" },
-                            modifier = Modifier.fillMaxWidth().focusRequester(bankNameFocus),
-                            label = { Text("نام بانک") },
-                            placeholder = { Text("نام بانک را وارد کنید...") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            colors = fieldColors
-                        )
-                        Text(
-                            "الزامی",
-                            modifier = Modifier.align(Alignment.Start).padding(start = 8.dp, top = 2.dp),
-                            color = Color.Red,
-                            fontSize = 10.sp
-                        )
-                    }
-                    SmsField("شماره فرستنده", senderKeyword, { senderKeyword = it }, "شماره یا شناسه فرستنده...")
-                    SmsField("کلمات واریز", incomeKeywords, { incomeKeywords = it }, "مثلاً: واریز، حقوق، یارانه")
-                    SmsField("کلمات برداشت", expenseKeywords, { expenseKeywords = it }, "مثلاً: برداشت، انتقال، خرید")
-                    SmsField("متن قبل از مبلغ", amountStart, { amountStart = it }, "مثلاً: مبلغ")
-                    SmsField("متن بعد از مبلغ", amountEnd, { amountEnd = it }, "مثلاً: تومان")
-                    SmsField("کلمه تشخیص موجودی", balanceKeyword, { balanceKeyword = it }, "مثلاً: موجودی")
+
+                if (expandedForm && editingId > 0L) {
+                    Text("اطلاعات ثبت‌شده بانک", color = accent, fontWeight = FontWeight.Bold)
+                    BankField()
+                    Field("شماره فرستنده", senderKeyword, { senderKeyword = it })
+                    Field("کلمات پیامک واریز", incomeKeywords, { incomeKeywords = it })
+                    Field("کلمات پیامک برداشت", expenseKeywords, { expenseKeywords = it })
+                    Field("عبارت قبل از مبلغ", amountStart, { amountStart = it })
+                    Field("عبارت بعد از مبلغ", amountEnd, { amountEnd = it })
+                    Field("کلمه تشخیص موجودی", balanceKeyword, { balanceKeyword = it })
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                        Text("واحد مبلغ", color = primaryText, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.width(10.dp))
-                        FilterChip(selected = unit == "تومان", onClick = { unit = "تومان" }, label = { Text("تومان") }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText))
+                        Text("واحد مبلغ", color = primary, fontWeight = FontWeight.SemiBold); Spacer(Modifier.width(10.dp))
+                        FilterChip(selected = unit == "تومان", onClick = { unit = "تومان" }, label = { Text("تومان") }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primary))
                         Spacer(Modifier.width(6.dp))
-                        FilterChip(selected = unit == "ریال", onClick = { unit = "ریال" }, label = { Text("ریال") }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText))
+                        FilterChip(selected = unit == "ریال", onClick = { unit = "ریال" }, label = { Text("ریال") }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primary))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Switch(checked = bankEnabled, onCheckedChange = { bankEnabled = it }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
-                        Text("فعال بودن تشخیص این بانک", color = primaryText, fontWeight = FontWeight.SemiBold)
+                        Text("فعال بودن تشخیص این بانک", color = primary)
                     }
-                    Divider(color = accent.copy(alpha = 0.24f))
-                    Text("قالب پیامک و تشخیص خودکار", color = primaryText, fontWeight = FontWeight.Bold)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = sampleDirection == "برداشت",
-                            onClick = { sampleDirection = "برداشت" },
-                            label = { Text("نمونه برداشت") },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText)
-                        )
-                        FilterChip(
-                            selected = sampleDirection == "واریز",
-                            onClick = { sampleDirection = "واریز" },
-                            label = { Text("نمونه واریز") },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primaryText)
-                        )
+                    Button(onClick = {
+                        if (bankName.isBlank()) formMessage = "نام بانک را وارد کنید."
+                        else if (runCatching { db.saveSmsBankRule(currentRule()) }.getOrDefault(false)) {
+                            clearForm(); onChanged(); pageMessage = "تغییرات بانک با موفقیت ذخیره شد."
+                        } else formMessage = "ذخیره تغییرات انجام نشد."
+                    }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black)) {
+                        Icon(Icons.Default.Save, null); Spacer(Modifier.width(8.dp)); Text("ذخیره تغییرات", fontWeight = FontWeight.Bold)
                     }
-                    SmsField("شماره یا نام فرستنده نمونه", sampleSender, { sampleSender = it }, "شماره فرستنده پیامک آزمایشی")
-                    SmsField("متن کامل پیامک نمونه", sampleSms, {
-                        sampleSms = it
-                        val directionWords = listOf("واریز", "دریافت", "شارژ", "وصول", "برداشت", "خرید", "انتقال", "پرداخت", "کسر", "خروج")
-                        if (Regex("[0-9]").containsMatchIn(it) &&
-                            directionWords.any { word -> it.contains(word, ignoreCase = true) }
-                        ) {
-                            analyzeSampleAndFillFields(it)
-                        }
-                    }, "متن پیامک را وارد کنید...", 3)
-                    OutlinedButton(
-                        onClick = { analyzeSampleAndFillFields() },
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)
-                    ) {
-                        Icon(Icons.Default.AutoFixHigh, null, tint = accent); Spacer(Modifier.width(7.dp)); Text("تشخیص پیامک و پرکردن خودکار فیلدها")
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            testResult = when {
-                                bankName.isBlank() -> "ابتدا نام بانک را وارد کنید."
-                                sampleSms.isBlank() -> "متن پیامک نمونه را وارد کنید."
+                    TextButton(onClick = { clearForm() }, modifier = Modifier.align(Alignment.End)) { Text("لغو ویرایش", color = muted) }
+                    if (formMessage.isNotBlank()) Text(formMessage, color = Color.Red, fontSize = 12.sp)
+                }
+
+                if (expandedForm && editingId <= 0L) {
+                    Text("مرحله $step از ۳", color = accent, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.End))
+                    Stepper()
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = field), border = BorderStroke(1.dp, accent.copy(alpha = 0.24f))) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            when (step) {
+                                1 -> {
+                                    Text("مرحله اول: اطلاعات بانک و پیامک برداشت", color = primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text("نام بانک و نمونه پیامک برداشت را وارد کنید.", color = muted, fontSize = 12.sp)
+                                    BankField()
+                                    Field("شماره فرستنده", senderKeyword, { senderKeyword = it; sampleSender = it }, "شماره یا شناسه فرستنده...")
+                                    Field("نمونه پیامک برداشت", sampleSms, { sampleSms = it }, "متن کامل پیامک برداشت را وارد کنید...", 3)
+                                }
+                                2 -> {
+                                    Text("مرحله دوم: ثبت پیامک واریز", color = primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text("نمونه پیامک واریز را وارد کنید؛ اطلاعات برداشت حفظ می‌شود.", color = muted, fontSize = 12.sp)
+                                    Text("بانک: $bankName", color = primary, fontWeight = FontWeight.SemiBold)
+                                    Field("شماره فرستنده", senderKeyword, { senderKeyword = it; sampleSender = it })
+                                    Field("نمونه پیامک واریز", sampleSms, { sampleSms = it }, "متن کامل پیامک واریز را وارد کنید...", 3)
+                                }
                                 else -> {
-                                    val parsed = BankSmsParser.parse(sampleSender, sampleSms, listOf(currentRule()))
-                                    if (parsed != null) "تشخیص موفق بود • " + parsed.bankName + " • " + parsed.type + " • " +
-                                        NumberFormat.getInstance(Locale("fa", "IR")).format(parsed.amountToman) + " تومان"
-                                    else "پیامک تشخیص داده نشد؛ کلمات و محدوده مبلغ را بررسی کنید."
+                                    Text("مرحله سوم: بررسی و ثبت نهایی", color = primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text("اطلاعات هر دو جهت را بررسی کنید؛ سپس بانک ذخیره می‌شود.", color = muted, fontSize = 12.sp)
+                                    Field("شماره فرستنده", senderKeyword, { senderKeyword = it })
+                                    Field("کلمات پیامک واریز", incomeKeywords, { incomeKeywords = it })
+                                    Field("کلمات پیامک برداشت", expenseKeywords, { expenseKeywords = it })
+                                    Field("عبارت قبل از مبلغ", amountStart, { amountStart = it })
+                                    Field("عبارت بعد از مبلغ", amountEnd, { amountEnd = it })
+                                    Field("کلمه تشخیص موجودی", balanceKeyword, { balanceKeyword = it })
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                                        Text("واحد مبلغ", color = primary, fontWeight = FontWeight.SemiBold); Spacer(Modifier.width(10.dp))
+                                        FilterChip(selected = unit == "تومان", onClick = { unit = "تومان" }, label = { Text("تومان") }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primary))
+                                        Spacer(Modifier.width(6.dp))
+                                        FilterChip(selected = unit == "ریال", onClick = { unit = "ریال" }, label = { Text("ریال") }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = Color.Black, labelColor = primary))
+                                    }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        Switch(checked = bankEnabled, onCheckedChange = { bankEnabled = it }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
+                                        Text("فعال بودن تشخیص این بانک", color = primary)
+                                    }
                                 }
                             }
-                        },
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)
-                    ) {
-                        Icon(Icons.Default.Send, null, tint = accent); Spacer(Modifier.width(7.dp)); Text("آزمایش تنظیمات")
+                        }
                     }
-                    if (testResult.isNotBlank()) Text(testResult, color = if (testResult.startsWith("تشخیص موفق")) accent else secondaryText, fontSize = 12.sp)
-                    OutlinedTextField(value = template, onValueChange = { template = it }, modifier = Modifier.fillMaxWidth(), label = { Text("قالب متن پیام") }, minLines = 2, shape = RoundedCornerShape(14.dp), colors = fieldColors)
+
+                    if ((step == 1 && withdrawalChecked) || (step == 2 && incomeChecked)) {
+                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.13f)), border = BorderStroke(1.dp, accent)) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Default.CheckCircle, null, tint = accent, modifier = Modifier.size(28.dp))
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                                    Text(if (step == 1) "پیامک برداشت با موفقیت بررسی شد" else "پیامک واریز با موفقیت بررسی شد", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text(if (step == 1) "اطلاعات برداشت نگه داشته شد؛ مرحله بعد پیامک واریز را ثبت کنید." else "هر دو پیامک آماده ثبت نهایی هستند.", color = muted, fontSize = 11.sp)
+                                }
+                            }
+                        }
+                    }
+                    if (testResult.isNotBlank()) Text(testResult, color = if (testResult.contains("موفقیت") || testResult.contains("تحلیل شد")) accent else muted, fontSize = 12.sp)
+                    if (formMessage.isNotBlank()) Text(formMessage, color = Color.Red, fontSize = 12.sp)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { prefs.edit().putString("sms_template", template).apply(); message = "قالب پیام ذخیره شد." }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)) { Text("ذخیره قالب") }
+                        if (step > 1) OutlinedButton(onClick = { step--; sampleSms = ""; testResult = "" }, modifier = Modifier.weight(0.8f).height(50.dp), shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primary)) { Text("مرحله قبل") }
                         Button(
                             onClick = {
-                                if (bankName.isBlank()) {
-                                    message = "نام بانک را وارد کنید."
-                                    screenScope.launch {
-                                        bankNameBringIntoView.bringIntoView()
-                                        bankNameFocus.requestFocus()
-                                        keyboard?.show()
+                                when (step) {
+                                    1 -> if (withdrawalChecked) {
+                                        step = 2; sampleDirection = "واریز"; sampleSms = ""; sampleSender = senderKeyword; testResult = ""
+                                    } else if (checkSample("برداشت")) { withdrawalChecked = true; formMessage = "" }
+                                    2 -> if (incomeChecked) { step = 3; testResult = "" }
+                                        else if (checkSample("واریز")) { incomeChecked = true; formMessage = "" }
+                                    else -> {
+                                        if (bankName.isBlank()) formMessage = "نام بانک را وارد کنید."
+                                        else if (incomeKeywords.isBlank() || expenseKeywords.isBlank()) formMessage = "هر دو پیامک واریز و برداشت باید ثبت و بررسی شوند."
+                                        else if (runCatching { db.saveSmsBankRule(currentRule()) }.getOrDefault(false)) {
+                                            clearForm(); onChanged(); pageMessage = "بانک با هر دو پیامک واریز و برداشت ثبت شد."
+                                        } else formMessage = "ثبت نهایی بانک انجام نشد؛ نام بانک ممکن است تکراری باشد."
                                     }
-                                } else {
-                                    val saved = runCatching { db.saveSmsBankRule(currentRule()) }.getOrDefault(false)
-                                    message = if (saved) { clearForm(); onChanged(); "بانک با موفقیت ثبت شد." }
-                                    else "ثبت بانک انجام نشد؛ نام تکراری یا اطلاعات نامعتبر است."
                                 }
                             },
-                            modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp),
+                            modifier = Modifier.weight(1.2f).height(50.dp), shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black)
-                        ) { Text(if (editingId > 0) "ذخیره تغییرات" else "ثبت بانک", fontWeight = FontWeight.Bold) }
+                        ) {
+                            Text(when (step) {
+                                1 -> if (withdrawalChecked) "ادامه و ثبت پیامک واریز" else "ثبت پیامک برداشت"
+                                2 -> if (incomeChecked) "ادامه و بررسی نهایی" else "ثبت پیامک واریز"
+                                else -> "ثبت نهایی بانک"
+                            }, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(6.dp)); Icon(Icons.Default.ArrowForward, null)
+                        }
                     }
-                    if (editingId > 0) TextButton(onClick = { clearForm() }, modifier = Modifier.align(Alignment.End)) { Text("لغو ویرایش", color = secondaryText) }
-                    if (message.isNotBlank()) Text(message, color = accent, fontSize = 12.sp)
                 }
             }
         }
+
+        if (pageMessage.isNotBlank()) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.12f)), border = BorderStroke(1.dp, accent.copy(alpha = 0.6f))) {
+                Text(pageMessage, Modifier.fillMaxWidth().padding(12.dp), color = accent, textAlign = TextAlign.End, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            }
+        }
+
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.FormatListBulleted, null, tint = accent, modifier = Modifier.size(27.dp))
-                    Text("بانک‌های ثبت‌شده / مدیریت بانک‌ها", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Icon(Icons.Default.Layers, null, tint = accent, modifier = Modifier.size(27.dp))
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp), horizontalAlignment = Alignment.End) {
+                        Text("بانک‌های ثبت‌شده", color = primary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text("مدیریت بانک‌های فعال شما", color = muted, fontSize = 11.sp)
+                    }
                 }
+                if (rules.isEmpty()) Text("هنوز بانکی ثبت نشده است.", Modifier.fillMaxWidth().padding(vertical = 14.dp), color = muted, textAlign = TextAlign.Center, fontSize = 12.sp)
                 rules.forEach { rule ->
-                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = field), border = BorderStroke(1.dp, accent.copy(alpha = 0.38f))) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Switch(checked = rule.enabled, onCheckedChange = { value -> db.setSmsBankRuleEnabled(rule.id, value); onChanged() }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
-                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(rule.bankName, color = primaryText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                val detectedDirections = buildList {
-                                    if (rule.incomeKeywords.isNotBlank()) add("واریز")
-                                    if (rule.expenseKeywords.isNotBlank()) add("برداشت")
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = field), border = BorderStroke(1.dp, accent.copy(alpha = 0.34f))) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box {
+                                IconButton(onClick = { openMenuId = rule.id }) { Icon(Icons.Default.MoreVert, "گزینه‌های ${rule.bankName}", tint = accent, modifier = Modifier.size(25.dp)) }
+                                DropdownMenu(expanded = openMenuId == rule.id, onDismissRequest = { openMenuId = null }) {
+                                    DropdownMenuItem(text = { Text("ویرایش") }, leadingIcon = { Icon(Icons.Default.Edit, null, tint = accent) }, onClick = {
+                                        openMenuId = null; loadRule(rule); scope.launch { bringBankIntoView.bringIntoView() }
+                                    })
+                                    if (!rule.isDefault) {
+                                        DropdownMenuItem(text = { Text("حذف بانک", color = Color(0xFFFF4B5C)) }, leadingIcon = { Icon(Icons.Default.Delete, null, tint = Color(0xFFFF4B5C)) }, onClick = {
+                                            openMenuId = null; deleteTarget = rule
+                                        })
+                                    }
                                 }
-                                Text("وضعیت: " + if (rule.enabled) "فعال" else "غیرفعال", color = if (rule.enabled) accent else secondaryText, fontSize = 11.sp)
-                                Text("› ویرایش این بانک", color = accent, fontSize = 12.sp, modifier = Modifier.clickable {
-                                    loadRule(rule)
-                                    screenScope.launch { bankNameBringIntoView.bringIntoView() }
-                                })
                             }
-                            Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(29.dp))
+                            Switch(checked = rule.enabled, onCheckedChange = { value -> db.setSmsBankRuleEnabled(rule.id, value); onChanged() }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent))
+                            Box(Modifier.width(1.dp).height(43.dp).background(accent.copy(alpha = 0.28f)))
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(rule.bankName, color = primary, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                                val updatedLabel = if (rule.updatedAt > 0L) {
+                                    val raw = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US).format(Date(rule.updatedAt))
+                                    "آخرین بروزرسانی: " + formatDisplayDate(raw, prefs.getString("date_format", "شمسی") ?: "شمسی")
+                                } else "آخرین بروزرسانی: —"
+                                Text(updatedLabel, color = muted, fontSize = 10.sp, maxLines = 1)
+                            }
+                            if (hasAvailableBankLogo(context, rule.bankName)) BankLogoDisplay(rule.bankName, activeTheme, 54.dp)
+                            else Box(Modifier.size(54.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.AccountBalance, null, tint = accent, modifier = Modifier.size(29.dp))
+                            }
                         }
                     }
                 }
-                OutlinedButton(onClick = { clearForm(); expandedForm = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.5.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)) {
+                OutlinedButton(onClick = {
+                    clearForm(); expandedForm = true; pageMessage = ""
+                    scope.launch { bringBankIntoView.bringIntoView() }
+                }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.5.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = primary)) {
                     Icon(Icons.Default.Add, null, tint = accent); Spacer(Modifier.width(8.dp)); Text("افزودن بانک جدید", fontWeight = FontWeight.Bold)
                 }
             }
         }
+
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))) {
+            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(Modifier.fillMaxWidth().clickable { showTemplate = !showTemplate }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Icon(if (showTemplate) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = accent)
+                    Text("قالب پیام اطلاع‌رسانی", color = primary, fontWeight = FontWeight.SemiBold)
+                }
+                if (showTemplate) {
+                    OutlinedTextField(value = template, onValueChange = { template = it }, modifier = Modifier.fillMaxWidth(), label = { Text("قالب متن پیام") }, minLines = 2, shape = RoundedCornerShape(14.dp), colors = fieldColors)
+                    Button(onClick = { prefs.edit().putString("sms_template", template).apply(); pageMessage = "قالب پیام ذخیره شد." }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black)) { Text("ذخیره قالب") }
+                }
+            }
+        }
+    }
+
+    deleteTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("حذف بانک") },
+            text = { Text("بانک «${target.bankName}» و تنظیمات پیامک واریز و برداشت آن حذف شود؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val deleted = runCatching { db.deleteSmsBankRule(target.id) }.getOrDefault(false)
+                    deleteTarget = null
+                    if (deleted) {
+                        if (editingId == target.id) clearForm()
+                        onChanged()
+                        pageMessage = "بانک ${target.bankName} حذف شد."
+                    } else pageMessage = "حذف بانک انجام نشد."
+                }) { Text("حذف بانک", color = Color(0xFFFF4B5C)) }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("انصراف", color = muted) } },
+            containerColor = panel, titleContentColor = primary, textContentColor = muted
+        )
     }
 }
 
