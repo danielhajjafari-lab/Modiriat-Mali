@@ -7481,7 +7481,21 @@ private fun BankLogoDisplay(bankName: String, activeTheme: AppThemePreset, size:
     val key = remember(bankName) { normalizeBankLogoName(bankName) }
     val customPath = prefs.getString("custom_$key", null)
     val customBitmap = remember(customPath) {
-        customPath?.let { path -> runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull() }
+        customPath?.let { path ->
+            runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(path, bounds)
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                    null
+                } else {
+                    var sampleSize = 1
+                    val maxDimension = maxOf(bounds.outWidth, bounds.outHeight)
+                    while (maxDimension / sampleSize > 512) sampleSize *= 2
+                    val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                    BitmapFactory.decodeFile(path, options)?.asImageBitmap()
+                }
+            }.getOrNull()
+        }
     }
     val bundled = bundledBankLogo(bankName)
     if (customBitmap != null || bundled != null) {
