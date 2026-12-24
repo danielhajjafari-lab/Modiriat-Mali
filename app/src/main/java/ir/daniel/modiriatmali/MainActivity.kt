@@ -12400,14 +12400,14 @@ private fun SmsBankSettingsReferenceScreen(
         Column(Modifier.fillMaxWidth()) {
             Box(Modifier.fillMaxWidth()) {
                 OutlinedTextField(
-                    value = bankName, onValueChange = { bankName = it; pageMessage = "" },
+                    value = bankName, onValueChange = { bankName = it; pageMessage = ""; withdrawalChecked = false; incomeChecked = false },
                     modifier = Modifier.fillMaxWidth(), label = { Text("نام بانک") },
                     placeholder = { Text("نام بانک را انتخاب یا وارد کنید") }, singleLine = true,
                     trailingIcon = { IconButton(onClick = { bankMenuExpanded = true }) { Icon(Icons.Default.ArrowDropDown, "انتخاب بانک", tint = accent) } },
                     shape = RoundedCornerShape(14.dp), colors = fieldColors
                 )
                 DropdownMenu(expanded = bankMenuExpanded, onDismissRequest = { bankMenuExpanded = false }) {
-                    bankOptions.forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { bankName = option; bankMenuExpanded = false }) }
+                    bankOptions.forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { bankName = option; bankMenuExpanded = false; withdrawalChecked = false; incomeChecked = false }) }
                 }
             }
             Text("الزامی", modifier = Modifier.align(Alignment.Start).padding(start = 8.dp, top = 2.dp), color = Color.Red, fontSize = 10.sp)
@@ -12504,15 +12504,15 @@ private fun SmsBankSettingsReferenceScreen(
                                     Text("مرحله اول: اطلاعات بانک و پیامک برداشت", color = primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                     Text("نام بانک و نمونه پیامک برداشت را وارد کنید.", color = muted, fontSize = 12.sp)
                                     BankField()
-                                    Field("شماره فرستنده", senderKeyword, { senderKeyword = it; sampleSender = it }, "شماره یا شناسه فرستنده...")
-                                    Field("نمونه پیامک برداشت", sampleSms, { sampleSms = it }, "متن کامل پیامک برداشت را وارد کنید...", 3)
+                                    Field("شماره فرستنده", senderKeyword, { senderKeyword = it; sampleSender = it; withdrawalChecked = false; incomeChecked = false }, "شماره یا شناسه فرستنده...")
+                                    Field("نمونه پیامک برداشت", sampleSms, { sampleSms = it; withdrawalChecked = false }, "متن کامل پیامک برداشت را وارد کنید...", 3)
                                 }
                                 2 -> {
                                     Text("مرحله دوم: ثبت پیامک واریز", color = primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                     Text("نمونه پیامک واریز را وارد کنید؛ اطلاعات برداشت حفظ می‌شود.", color = muted, fontSize = 12.sp)
                                     Text("بانک: $bankName", color = primary, fontWeight = FontWeight.SemiBold)
-                                    Field("شماره فرستنده", senderKeyword, { senderKeyword = it; sampleSender = it })
-                                    Field("نمونه پیامک واریز", sampleSms, { sampleSms = it }, "متن کامل پیامک واریز را وارد کنید...", 3)
+                                    Field("شماره فرستنده", senderKeyword, { senderKeyword = it; sampleSender = it; withdrawalChecked = false; incomeChecked = false })
+                                    Field("نمونه پیامک واریز", sampleSms, { sampleSms = it; incomeChecked = false }, "متن کامل پیامک واریز را وارد کنید...", 3)
                                 }
                                 else -> {
                                     Text("مرحله سوم: بررسی و ثبت نهایی", color = primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
