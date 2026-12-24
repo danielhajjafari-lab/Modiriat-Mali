@@ -3462,7 +3462,7 @@ ModalNavigationDrawer(
     .imePadding()
     .padding(padding)
     .then(
-        if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات") {
+        if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات" || page == "تنظیم پیامک بانک‌ها") {
             Modifier
                 .padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
         } else {
