@@ -420,6 +420,54 @@ private fun createTransactionAuditTable(db: SQLiteDatabase) {
         """.trimIndent()
     )
 }
+private const val APP_NOTIFICATION_CHANNEL_ID = "app_notifications"
+
+private fun showAppSystemNotification(
+    context: Context,
+    notificationId: Long,
+    title: String,
+    message: String,
+    targetPage: String
+) {
+    if (Build.VERSION.SDK_INT >= 33 &&
+        context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+        android.content.pm.PackageManager.PERMISSION_GRANTED
+    ) return
+
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val channel = NotificationChannel(
+            APP_NOTIFICATION_CHANNEL_ID,
+            "اعلان‌های مدیریت مالی",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = "هشدارها و رویدادهای برنامه مدیریت مالی"
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    val openIntent = Intent(context, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        putExtra("notification_target_page", targetPage)
+    }
+    val pendingIntent = PendingIntent.getActivity(
+        context,
+        notificationId.toInt(),
+        openIntent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+    val notification = NotificationCompat.Builder(context, APP_NOTIFICATION_CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.ic_dialog_info)
+        .setContentTitle(title)
+        .setContentText(message)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+        .setContentIntent(pendingIntent)
+        .setAutoCancel(true)
+        .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        .build()
+    runCatching { manager.notify(notificationId.toInt(), notification) }
+}
+
 class FinanceDb(context: Context) :
     SQLiteOpenHelper(context, "finance.db", null, 18) {
     private val appContext = context.applicationContext
@@ -1738,11 +1786,11 @@ fun addNotification(
         put("is_read", 0)
     }
 
-    return writableDatabase.insert(
-        "app_notifications",
-        null,
-        values
-    )
+    val notificationId = writableDatabase.insert("app_notifications", null, values)
+    if (notificationId > 0L) {
+        showAppSystemNotification(appContext, notificationId, title.trim(), message.trim(), targetPage)
+    }
+    return notificationId
 }
 
 fun getNotifications(): List<AppNotification> {
@@ -2176,7 +2224,6 @@ FinanceDb(applicationContext).use { notificationDb ->
         message = "مصرف هزینه روزانه به آستانه ${alert.percentage}٪ رسیده است.",
         targetPage = "بودجه‌بندی"
     )
-    showBudgetSystemNotification(applicationContext, alert)
     notificationDb.markBudgetAlertTriggered(alertId, today)
 }
             Result.success()
