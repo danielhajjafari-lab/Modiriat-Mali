@@ -6,6 +6,10 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import androidx.core.app.NotificationCompat
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentValues
@@ -2076,6 +2080,66 @@ private fun enqueueBudgetAlertsForCurrentDay(
     }
 }
 
+private const val BUDGET_ALERT_CHANNEL_ID = "budget_alerts"
+
+private fun showBudgetSystemNotification(
+    context: Context,
+    alert: BudgetAlert
+) {
+    if (
+        Build.VERSION.SDK_INT >= 33 &&
+        context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+    ) {
+        return
+    }
+
+    val notificationManager =
+        context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val channel = NotificationChannel(
+            BUDGET_ALERT_CHANNEL_ID,
+            "هشدارهای بودجه",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = "اعلان رسیدن مصرف هزینه به درصد هشدار تعیین‌شده"
+            setSound(null, null)
+            enableVibration(false)
+        }
+        notificationManager.createNotificationChannel(channel)
+    }
+
+    val message = "مصرف هزینه روزانه به آستانه ${alert.percentage}٪ رسیده است."
+    val openAppIntent = Intent(context, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+    }
+    val pendingIntent = PendingIntent.getActivity(
+        context,
+        alert.id.toInt(),
+        openAppIntent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val notification = NotificationCompat.Builder(context, BUDGET_ALERT_CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.ic_dialog_info)
+        .setContentTitle("هشدار بودجه")
+        .setContentText(message)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+        .setContentIntent(pendingIntent)
+        .setAutoCancel(true)
+        .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        .setSilent(true)
+        .build()
+
+    runCatching {
+        notificationManager.notify(
+            ("budget-alert-" + alert.id).hashCode(),
+            notification
+        )
+    }
+}
+
 class BudgetAlertWorker(
     context: Context,
     params: WorkerParameters
@@ -2112,6 +2176,7 @@ FinanceDb(applicationContext).use { notificationDb ->
         message = "مصرف هزینه روزانه به آستانه ${alert.percentage}٪ رسیده است.",
         targetPage = "بودجه‌بندی"
     )
+    showBudgetSystemNotification(applicationContext, alert)
     notificationDb.markBudgetAlertTriggered(alertId, today)
 }
             Result.success()
