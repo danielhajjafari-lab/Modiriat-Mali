@@ -4098,7 +4098,11 @@ refresh++
                                 onBack = navigateBack,
                                 onChanged = { refresh++ },
                                 onOpenReceived = { navigateTo("پیامک‌های دریافتی") },
-                                onOpenSupport = { navigateTo("پشتیبانی هوشمند") }
+                                onOpenSupport = {
+                                    context.getSharedPreferences("smart_support_chat", Context.MODE_PRIVATE)
+                                        .edit().putBoolean("sms_support_entry", true).apply()
+                                    navigateTo("پشتیبانی هوشمند")
+                                }
                             )
                         }
                         "پیامک‌های دریافتی" -> {
