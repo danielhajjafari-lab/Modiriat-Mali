@@ -105,7 +105,8 @@ db.addNotification(
     title = "تراکنش بانکی جدید",
     message = "${parsed.bankName} - ${parsed.type} - " +
         "${NumberFormat.getInstance(Locale("fa", "IR")).format(parsed.amountToman)} تومان - $transactionDateText",
-    targetPage = "پیامک:$smsId"
+    targetPage = "پیامک:$smsId",
+    showSystemNotification = false
 )
         showNotification(
             context = context,
