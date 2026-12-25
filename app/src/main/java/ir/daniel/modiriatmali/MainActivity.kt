@@ -4048,7 +4048,8 @@ refresh++
                                 activeTheme = activeTheme,
                                 onBack = navigateBack,
                                 onChanged = { refresh++ },
-                                onOpenReceived = { navigateTo("پیامک‌های دریافتی") }
+                                onOpenReceived = { navigateTo("پیامک‌های دریافتی") },
+                                onOpenSupport = { navigateTo("پشتیبانی هوشمند") }
                             )
                         }
                         "پیامک‌های دریافتی" -> {
@@ -4425,6 +4426,9 @@ if (appNotifications.isEmpty()) {
 )
 }
 
+"ارتباط با سازنده" -> {
+    DeveloperContactScreen(activeTheme = activeTheme, onBack = navigateBack)
+}
 "پشتیبانی هوشمند" -> {
     SmartSupportScreen(
         activeTheme = activeTheme,
@@ -7354,6 +7358,8 @@ private fun SettingsScreen(
                     { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
                 SettingEntry("تنظیمات نمودار", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
                     { selectedSettingsPage = "تنظیمات نمودار" }, "پله کندل نمودار محدودیت تراکنش‌ها"),
+                SettingEntry("ارتباط با سازنده", "ارسال پیشنهاد، گزارش مشکل و دریافت پشتیبانی در تلگرام", Icons.Default.SupportAgent, Color(0xFF229ED9),
+                    { onNavigate("ارتباط با سازنده") }, "سازنده پشتیبانی تلگرام تماس"),
                 // Inner settings are searchable too; selecting one opens its parent settings page.
                 SettingEntry("حالت نمایش", "در ظاهر برنامه", Icons.Default.DarkMode, accent,
                     { selectedSettingsPage = "ظاهر برنامه" }, "تم روشن تیره پیش‌فرض دستگاه"),
@@ -10828,6 +10834,15 @@ private fun SmartSupportScreen(
             archivedConversations.add(0, previous.toString()); messages.clear()
         }
         conversationTitle = "گفت‌وگوی جدید"; supportMode = "landing"
+        if (supportPrefs.getBoolean("sms_support_entry", false) &&
+            !supportPrefs.getBoolean("sms_support_notice_seen", false)
+        ) {
+            messages.add("__sms_support_notice__" to "به پشتیبانی مراجعه کنید")
+            supportPrefs.edit().putBoolean("sms_support_notice_seen", true).apply()
+            supportMode = "chat"
+            showFaq = false
+        }
+        supportPrefs.edit().remove("sms_support_entry").apply()
         runCatching { offlineAssistant.startNewConversation() }
     }
 
@@ -11512,6 +11527,7 @@ private fun SmartSupportScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 messages.forEachIndexed { messageIndex, (question, answer) ->
+                    if (question != "__sms_support_notice__") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
@@ -11551,6 +11567,7 @@ private fun SmartSupportScreen(
                             tint = supportGreen,
                             modifier = Modifier.size(32.dp)
                         )
+                    }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -11613,6 +11630,22 @@ private fun SmartSupportScreen(
                                         modifier = Modifier.size(28.dp)
                                     ) {
                                         Icon(Icons.Default.DeleteOutline, contentDescription = "حذف این پیام", tint = supportMutedText, modifier = Modifier.size(17.dp))
+                                    }
+                                }
+                                if (question == "__sms_support_notice__") {
+                                    TextButton(
+                                        onClick = {
+                                            runCatching {
+                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/Hajafary")))
+                                            }.onFailure {
+                                                Toast.makeText(context, "تلگرام در دسترس نیست.", Toast.LENGTH_SHORT).show()
+                                            }
+                                        },
+                                        modifier = Modifier.align(Alignment.End)
+                                    ) {
+                                        Icon(Icons.Default.Send, null, tint = supportGreen)
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("ارتباط با پشتیبانی", color = supportGreen, fontWeight = FontWeight.Bold)
                                     }
                                 }
                                 val destination = smartSupportDestination(question)
@@ -12359,7 +12392,8 @@ private fun SmsBankSettingsReferenceScreen(
     activeTheme: AppThemePreset,
     onBack: () -> Unit,
     onChanged: () -> Unit,
-    onOpenReceived: () -> Unit
+    onOpenReceived: () -> Unit,
+    onOpenSupport: () -> Unit
 ) {
     val context = LocalContext.current
     val rules = remember(refresh) { runCatching { db.getSmsBankRules() }.getOrDefault(emptyList()) }
@@ -12518,7 +12552,11 @@ private fun SmsBankSettingsReferenceScreen(
 
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = panel), border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Image(painterResource(R.drawable.ic_support_mascot), null, Modifier.size(108.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                Image(painterResource(R.drawable.ic_support_mascot), "ورود به دستیار هوشمند", Modifier.size(108.dp).clickable {
+                    context.getSharedPreferences("smart_support_chat", Context.MODE_PRIVATE)
+                        .edit().putBoolean("sms_support_entry", true).apply()
+                    onOpenSupport()
+                }, contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("دریافت پیام‌های اطلاع‌رسانی", color = primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text("دریافت پیامک تراکنش‌ها و هشدارها", color = muted, fontSize = 11.sp)
@@ -14558,6 +14596,31 @@ private fun SettingsSubpageHeader(title: String, activeTheme: AppThemePreset, on
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Start
         )
+    }
+}
+
+@Composable
+private fun DeveloperContactScreen(activeTheme: AppThemePreset, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val primary = financeThemeTextPrimary(activeTheme)
+    val muted = financeThemeTextSecondary(activeTheme)
+    val accent = Color(0xFF229ED9)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        SettingsSubpageHeader("ارتباط با سازنده", activeTheme, onBack)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Default.SupportAgent, null, tint = accent, modifier = Modifier.size(46.dp))
+                Text("پشتیبانی و ارتباط با سازنده", color = primary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("برای ارسال پیشنهاد، گزارش مشکل یا دریافت راهنمایی، از طریق تلگرام پیام بده.", color = muted, textAlign = TextAlign.Center, lineHeight = 23.sp)
+                Text("@Hajafary", color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+                Button(onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/Hajafary"))) }
+                        .onFailure { Toast.makeText(context, "تلگرام در دسترس نیست.", Toast.LENGTH_SHORT).show() }
+                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White)) {
+                    Icon(Icons.Default.Send, null); Spacer(Modifier.width(8.dp)); Text("گفت‌وگو در تلگرام")
+                }
+            }
+        }
     }
 }
 
