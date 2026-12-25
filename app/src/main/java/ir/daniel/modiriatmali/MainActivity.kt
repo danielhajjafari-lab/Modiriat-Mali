@@ -464,6 +464,7 @@ private fun showAppSystemNotification(
         .setContentIntent(pendingIntent)
         .setAutoCancel(true)
         .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        .setSilent(title == "هشدار بودجه")
         .build()
     runCatching { manager.notify(notificationId.toInt(), notification) }
 }
