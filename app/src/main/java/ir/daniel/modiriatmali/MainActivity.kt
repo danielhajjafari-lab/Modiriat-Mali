@@ -8150,7 +8150,7 @@ private fun FinanceCalculator(
         val unsigned = raw.removePrefix("-")
         val parts = unsigned.split(".", limit = 2)
         val grouped = parts[0].reversed().chunked(3).joinToString(",").reversed()
-        return (if (negative) "-" else "") + grouped + if (parts.size > 1) ".\${parts[1]}" else ""
+        return (if (negative) "-" else "") + grouped + if (parts.size > 1) "${parts[1]}" else ""
     }
 
     fun rawOffsetFromFormatted(formatted: String, offset: Int): Int =
