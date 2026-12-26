@@ -4482,7 +4482,8 @@ if (appNotifications.isEmpty()) {
         db = db,
         transactions = transactions,
         activeTheme = activeTheme,
-        onBack = navigateBack
+        onBack = navigateBack,
+        onAlerts = { navigateTo("تنظیم هشدارها") }
     )
 }
 
@@ -8318,7 +8319,7 @@ private fun FinanceCalculator(
                         Text("حافظه", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.weight(1f))
-                    Text("نمایشگر", color = headerMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(1.dp))
                 }
                 Text(
                     if (lastExpression.isNotBlank()) lastExpression
@@ -8405,18 +8406,18 @@ private fun FinanceCalculator(
                             }
                             // Android-style draggable teardrop handle under the cursor.
                             val handleTop = caretBottom + 2.dp.toPx()
-                            val handleHalfWidth = 8.dp.toPx()
-                            val handleHeight = 17.dp.toPx()
+                            val handleHalfWidth = 11.dp.toPx()
+                            val handleHeight = 23.dp.toPx()
                             val handlePath = androidx.compose.ui.graphics.Path().apply {
                                 moveTo(caretX, handleTop)
-                                cubicTo(caretX - 2.dp.toPx(), handleTop + 3.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + 6.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + 10.dp.toPx())
+                                cubicTo(caretX - 2.dp.toPx(), handleTop + 4.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 8.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 13.dp.toPx())
                                 cubicTo(caretX - handleHalfWidth, handleTop + handleHeight,
                                     caretX + handleHalfWidth, handleTop + handleHeight,
-                                    caretX + handleHalfWidth, handleTop + 10.dp.toPx())
-                                cubicTo(caretX + handleHalfWidth, handleTop + 6.dp.toPx(),
-                                    caretX + 2.dp.toPx(), handleTop + 3.dp.toPx(),
+                                    caretX + handleHalfWidth, handleTop + 13.dp.toPx())
+                                cubicTo(caretX + handleHalfWidth, handleTop + 8.dp.toPx(),
+                                    caretX + 2.dp.toPx(), handleTop + 4.dp.toPx(),
                                     caretX, handleTop)
                                 close()
                             }
@@ -13628,7 +13629,8 @@ private fun ReferenceBudgetScreen(
     db: FinanceDb,
     transactions: List<MoneyTransaction>,
     activeTheme: AppThemePreset,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onAlerts: () -> Unit
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
@@ -13675,7 +13677,29 @@ private fun ReferenceBudgetScreen(
     val warningGold = Color(0xFFFFC04D)
     val categoryTints = listOf(financeThemeExpenseColor(activeTheme), Color(0xFF20B9D2), warningGold, activeTheme.primary, Color(0xFF9A7CE5))
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        ReferencePageHeader("مدیریت بودجه", Icons.Default.PieChart, activeTheme, onBack)
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            IconButton(onClick = onAlerts, modifier = Modifier.size(42.dp)) {
+                Icon(Icons.Default.Notifications, contentDescription = "تنظیم هشدارها",
+                    tint = activeTheme.primary, modifier = Modifier.size(27.dp))
+            }
+            Text(
+                "مدیریت بودجه",
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center,
+                color = financeThemeTextPrimary(activeTheme),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1
+            )
+            IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت",
+                    tint = activeTheme.primary, modifier = Modifier.size(27.dp))
+            }
+        }
 
         Card(
             Modifier.fillMaxWidth(),
@@ -14927,7 +14951,6 @@ private fun GeneralSettingsSubpage(
                 }
                 Spacer(Modifier.weight(1f))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                    Icon(Icons.Default.Settings, null, tint = accent, modifier = Modifier.size(34.dp))
                     Text("تنظیمات عمومی", color = mainText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.weight(1f))
