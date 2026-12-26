@@ -2339,6 +2339,11 @@ private fun AmountWordsHint(value: String, modifier: Modifier = Modifier) {
 private fun displayMoney(value: Long): String {
     return money(value, LocalCurrency.current)
 }
+private fun formatFinancialDigits(value: String): String {
+    val digits = toEnglishDigits(value).filter(Char::isDigit)
+    return digits.reversed().chunked(3).joinToString(" ").reversed()
+}
+
 private fun toEnglishDigits(value: String): String {
     val persian = "۰۱۲۳۴۵۶۷۸۹"
     val arabic = "٠١٢٣٤٥٦٧٨٩"
@@ -4647,7 +4652,7 @@ editing?.let { item ->
                 OutlinedTextField(
         modifier = Modifier.autoBringIntoViewOnFocus(),
                     shape = RoundedCornerShape(16.dp),
-                    value = editAmount,
+                    value = formatFinancialDigits(editAmount),
                     onValueChange = {
                         editAmount = toEnglishDigits(it).filter(Char::isDigit)
                         editError = ""
@@ -4989,7 +4994,7 @@ private fun TransactionForm(
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(if (isIncome) "مبلغ درآمد (تومان)" else "مبلغ هزینه (تومان)", color = primaryText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     OutlinedTextField(
-                        value = amountText,
+                        value = formatFinancialDigits(amountText),
                         onValueChange = { amountText = toEnglishDigits(it).filter(Char::isDigit); error = "" },
                         placeholder = { Text("مبلغ را وارد کن", color = secondaryText) },
                         trailingIcon = { Icon(Icons.Default.Calculate, null, tint = accent) },
@@ -5968,7 +5973,7 @@ private fun AdvancedTransactionSearch(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         OutlinedTextField(
                             shape = RoundedCornerShape(16.dp),
-                            value = minAmount,
+                            value = formatFinancialDigits(minAmount),
                             onValueChange = { minAmount = toEnglishDigits(it).filter(Char::isDigit) },
                             label = { Text("حداقل مبلغ", color = LocalFinanceTextColor.current) },
                             modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
@@ -5980,7 +5985,7 @@ private fun AdvancedTransactionSearch(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         OutlinedTextField(
                             shape = RoundedCornerShape(16.dp),
-                            value = maxAmount,
+                            value = formatFinancialDigits(maxAmount),
                             onValueChange = { maxAmount = toEnglishDigits(it).filter(Char::isDigit) },
                             label = { Text("حداکثر مبلغ", color = LocalFinanceTextColor.current) },
                             modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
@@ -6480,7 +6485,7 @@ private fun BudgetScreen(
                 )
 
                 OutlinedTextField(
-                    value = limitText,
+                    value = formatFinancialDigits(limitText),
                     onValueChange = {
                         limitText = toEnglishDigits(it).filter(Char::isDigit)
                         message = ""
@@ -8791,7 +8796,7 @@ colors = FilterChipDefaults.filterChipColors(
                 )
 
                 OutlinedTextField(
-                    value = amount,
+                    value = formatFinancialDigits(amount),
                     onValueChange = {
                         amount = toEnglishDigits(it).filter(Char::isDigit)
                     },
@@ -9224,7 +9229,7 @@ private fun BankManagementScreen(
 
                 OutlinedTextField(
                     shape = financeThemeShape(activeTheme, 16),
-                    value = balance,
+                    value = formatFinancialDigits(balance),
                     onValueChange = {
                         balance = toEnglishDigits(it).filter(Char::isDigit)
                     },
@@ -9422,7 +9427,7 @@ colors = FilterChipDefaults.filterChipColors(
 
                     OutlinedTextField(
                     shape = financeThemeShape(activeTheme, 16),
-                        value = balanceInputs[bank.id] ?: bank.balance.toString(),
+                        value = formatFinancialDigits(balanceInputs[bank.id] ?: bank.balance.toString()),
                         onValueChange = {
                             balanceInputs = balanceInputs.toMutableMap().apply {
                                 put(
@@ -9440,7 +9445,7 @@ colors = FilterChipDefaults.filterChipColors(
 
                     OutlinedTextField(
                     shape = financeThemeShape(activeTheme, 16),
-                        value = actualBalanceInputs[bank.id] ?: "",
+                        value = formatFinancialDigits(actualBalanceInputs[bank.id] ?: ""),
                         onValueChange = {
                             actualBalanceInputs = actualBalanceInputs.toMutableMap().apply {
                                 put(bank.id, toEnglishDigits(it).filter(Char::isDigit))
@@ -9613,7 +9618,7 @@ private fun SavingsScreen(
                 )
 
                 OutlinedTextField(
-                    value = target,
+                    value = formatFinancialDigits(target),
                     onValueChange = {
                         target = toEnglishDigits(it).filter(Char::isDigit)
                     },
@@ -13877,7 +13882,7 @@ private fun ReferenceBudgetScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
         modifier = Modifier.autoBringIntoViewOnFocus(),
-                        value = dailyLimit,
+                        value = formatFinancialDigits(dailyLimit),
                         onValueChange = { dailyLimit = toEnglishDigits(it).filter(Char::isDigit) },
                         label = { Text("مبلغ روزانه به تومان") },
                         singleLine = true,
@@ -13909,7 +13914,7 @@ private fun ReferenceBudgetScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
         modifier = Modifier.autoBringIntoViewOnFocus(),
-                        value = monthlyBudget,
+                        value = formatFinancialDigits(monthlyBudget),
                         onValueChange = { monthlyBudget = toEnglishDigits(it).filter(Char::isDigit) },
                         label = { Text("مبلغ به تومان") },
                         singleLine = true,
@@ -14182,7 +14187,7 @@ private fun ReferenceSavingsScreen(
                     Text("افزودن هدف جدید", color = green, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("نام هدف") },
                         modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(13.dp))
-                    OutlinedTextField(value = target, onValueChange = { target = toEnglishDigits(it).filter(Char::isDigit) },
+                    OutlinedTextField(value = formatFinancialDigits(target), onValueChange = { target = toEnglishDigits(it).filter(Char::isDigit) },
                         label = { Text("مبلغ هدف به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true,
                         colors = fieldColors, shape = RoundedCornerShape(13.dp))
                     AmountWordsHint(target)
@@ -14311,7 +14316,7 @@ private fun ReferenceSavingsScreen(
                                         HorizontalDivider(color = green.copy(alpha = 0.22f))
                                         if (editing) {
                                             OutlinedTextField(
-                                                value = editSaved,
+                                                value = formatFinancialDigits(editSaved),
                                                 onValueChange = { editSaved = toEnglishDigits(it).filter(Char::isDigit) },
                                                 label = { Text("مبلغ پس‌انداز فعلی") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                                                 singleLine = true, colors = fieldColors
@@ -14366,7 +14371,7 @@ private fun ReferenceSavingsScreen(
                                             }
                                             if (depositing) {
                                                 OutlinedTextField(
-                                                    value = depositText,
+                                                    value = formatFinancialDigits(depositText),
                                                     onValueChange = { depositText = toEnglishDigits(it).filter(Char::isDigit) },
                                                     label = { Text("مبلغ واریزی جدید (تومان)") },
                                                     modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors
@@ -14586,7 +14591,7 @@ private fun ReferenceDebtScreen(
                         }
                     }
                     OutlinedTextField(value = person, onValueChange = { person = it }, label = { Text("نام شخص") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
-                    OutlinedTextField(value = amount, onValueChange = { amount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = formatFinancialDigits(amount), onValueChange = { amount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                     AmountWordsHint(amount)
                     OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("توضیحات (اختیاری)") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), colors = fieldColors)
                     Button(onClick = {
@@ -14695,10 +14700,10 @@ private fun ReferenceBankManagementScreen(
                     }
                     AnimatedVisibility(expanded) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = editedBalances[bank.id] ?: bank.balance.toString(), onValueChange = { editedBalances = editedBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
+                            OutlinedTextField(value = formatFinancialDigits(editedBalances[bank.id] ?: bank.balance.toString()), onValueChange = { editedBalances = editedBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
                                 label = { Text("موجودی ثبت‌شده") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                             AmountWordsHint(editedBalances[bank.id] ?: bank.balance.toString())
-                            OutlinedTextField(value = actualBalances[bank.id] ?: "", onValueChange = { actualBalances = actualBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
+                            OutlinedTextField(value = formatFinancialDigits(actualBalances[bank.id] ?: ""), onValueChange = { actualBalances = actualBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
                                 label = { Text("موجودی واقعی (اختیاری)") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                             AmountWordsHint(actualBalances[bank.id] ?: "")
                             val actual = actualBalances[bank.id]?.toLongOrNull()
@@ -14731,7 +14736,7 @@ private fun ReferenceBankManagementScreen(
                 Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("نام بانک یا حساب") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                     OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("شماره حساب یا کارت (اختیاری)") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
-                    OutlinedTextField(value = initialBalance, onValueChange = { initialBalance = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("موجودی اولیه به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = formatFinancialDigits(initialBalance), onValueChange = { initialBalance = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("موجودی اولیه به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                     AmountWordsHint(initialBalance)
                     Button(onClick = {
                         val value = initialBalance.toLongOrNull() ?: 0L
@@ -15127,7 +15132,7 @@ private fun TransactionTierSettingsSubpage(
                     }
                     if (selected == index) {
                         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = thresholds[index], onValueChange = { value ->
+                            OutlinedTextField(value = formatFinancialDigits(thresholds[index]), onValueChange = { value ->
                                 if (value.all(Char::isDigit) && value.length <= 15) onThresholdsChange(thresholds.toMutableList().also { it[index] = value })
                             }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, label = { Text("حداکثر مبلغ به تومان") }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                             AmountWordsHint(thresholds[index])
