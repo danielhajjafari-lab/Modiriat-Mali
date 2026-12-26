@@ -6696,10 +6696,6 @@ private fun BudgetAlertsScreen(
     var durationText by remember { mutableStateOf("5") }
     var vibration by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf("") }
-    var transactionAlertsEnabled by remember { mutableStateOf(preferences.getBoolean("transaction_alert_enabled", true)) }
-    var transactionAlertCount by remember { mutableStateOf(preferences.getInt("transaction_alert_count", 1).toString()) }
-    var transactionAlertInterval by remember { mutableStateOf(preferences.getInt("transaction_alert_interval_minutes", 15).toString()) }
-    var transactionAlertMessage by remember { mutableStateOf("") }
     val dark = activeTheme.id != "light"
     val accent = Color(0xFF00DDA5)
     val panel = settingsCardSurface(activeTheme)
@@ -6716,65 +6712,6 @@ private fun BudgetAlertsScreen(
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         SettingsSubpageHeader("تنظیم هشدارها", activeTheme, onBack)
-        Card(
-            Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = panel),
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
-        ) {
-            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Switch(
-                        checked = transactionAlertsEnabled,
-                        onCheckedChange = { transactionAlertsEnabled = it },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent)
-                    )
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text("هشدار ثبت تراکنش", color = primaryText, fontWeight = FontWeight.Bold)
-                        Text("یادآوری پیامک بانکی تا زمان ثبت تراکنش", color = secondaryText, fontSize = 11.sp)
-                    }
-                    Icon(Icons.Default.NotificationsActive, null, tint = accent, modifier = Modifier.size(25.dp))
-                }
-                OutlinedTextField(
-                    value = transactionAlertCount,
-                    onValueChange = { transactionAlertCount = toEnglishDigits(it).filter(Char::isDigit).take(3) },
-                    label = { Text("تعداد یادآوری برای هر تراکنش ثبت‌نشده") },
-                    supportingText = { Text("۱ تا ۱۰۰ یادآوری؛ اولین یادآوری پس از فاصله زمانی انتخاب‌شده ارسال می‌شود.") },
-                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(14.dp),
-                    singleLine = true, colors = fieldColors
-                )
-                OutlinedTextField(
-                    value = transactionAlertInterval,
-                    onValueChange = { transactionAlertInterval = toEnglishDigits(it).filter(Char::isDigit).take(5) },
-                    label = { Text("فاصله بین یادآوری‌ها (دقیقه)") },
-                    supportingText = { Text("از ۱ دقیقه تا ۷ روز؛ برای یک اعلان، فاصله اهمیتی ندارد.") },
-                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(14.dp),
-                    singleLine = true, colors = fieldColors
-                )
-                Button(
-                    onClick = {
-                        val count = transactionAlertCount.toIntOrNull()
-                        val interval = transactionAlertInterval.toIntOrNull()
-                        when {
-                            count == null || count !in 1..100 -> transactionAlertMessage = "تعداد اعلان باید بین ۱ تا ۱۰۰ باشد."
-                            interval == null || interval !in 1..10080 -> transactionAlertMessage = "فاصله باید بین ۱ تا ۱۰۰۸۰ دقیقه باشد."
-                            else -> {
-                                preferences.edit()
-                                    .putBoolean("transaction_alert_enabled", transactionAlertsEnabled)
-                                    .putInt("transaction_alert_count", count)
-                                    .putInt("transaction_alert_interval_minutes", interval)
-                                    .apply()
-                                transactionAlertMessage = if (transactionAlertsEnabled) "تنظیم هشدار ثبت تراکنش ذخیره شد." else "هشدار ثبت تراکنش خاموش شد."
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().height(47.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF03130D))
-                ) { Text("ذخیره تنظیمات هشدار", fontWeight = FontWeight.Bold) }
-                if (transactionAlertMessage.isNotBlank()) {
-                    Text(transactionAlertMessage, color = accent, fontSize = 12.sp)
-                }
-            }
-        }
         Card(
             Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
             shape = RoundedCornerShape(25.dp),
@@ -7418,8 +7355,8 @@ private fun SettingsScreen(
             val entries = listOf(
                 SettingEntry("ظاهر برنامه", "حالت نمایش، آیکون و تنظیم صفحه اصلی", Icons.Default.Palette, accent,
                     { selectedSettingsPage = "ظاهر برنامه" }, "پوسته تم روشن تیره آیکون شخصی سازی صفحه اصلی"),
-                SettingEntry("تنظیم هشدارها", "بودجه، یادآوری پیامک ثبت‌نشده، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
-                    { onNavigate("تنظیم هشدارها") }, "هشدار اعلان یادآوری بودجه پیامک"),
+                SettingEntry("تنظیم هشدارها", "هشدار بودجه، آستانه، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
+                    { onNavigate("تنظیم هشدارها") }, "هشدار اعلان بودجه درصد صدا لرزش"),
                 SettingEntry("تنظیم پیامک بانک‌ها", "ثبت و مدیریت بانک‌هایی که پیامک تراکنش آن‌ها خوانده می‌شود", Icons.Default.Sms, Color(0xFF35CDB0),
                     { onNavigate("تنظیم پیامک بانک‌ها") }, "پیامک بانک تشخیص خودکار ثبت بانک پیامک‌های بانکی"),
                 SettingEntry("لوگوهای بانک‌ها", "افزودن تصویر لوگوی بانک‌های دیگر از گالری", Icons.Default.AccountBalance, accent,
