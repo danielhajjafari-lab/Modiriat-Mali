@@ -7435,6 +7435,8 @@ private fun SettingsScreen(
             val entries = listOf(
                 SettingEntry("ظاهر برنامه", "حالت نمایش، آیکون و تنظیم صفحه اصلی", Icons.Default.Palette, accent,
                     { selectedSettingsPage = "ظاهر برنامه" }, "پوسته تم روشن تیره آیکون شخصی سازی صفحه اصلی"),
+                SettingEntry("تماس با پشتیبانی", "گفتگو در تلگرام با پشتیبانی مدیریت مالی", Icons.Default.SupportAgent, Color(0xFF229ED9),
+                    { onNavigate("ارتباط با سازنده") }, "تماس پشتیبانی تلگرام Hajafary سازنده"),
                 SettingEntry("تنظیم هشدارها", "بودجه، یادآوری پیامک ثبت‌نشده، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
                     { onNavigate("تنظیم هشدارها") }, "هشدار اعلان یادآوری بودجه پیامک"),
                 SettingEntry("تنظیم پیامک بانک‌ها", "ثبت و مدیریت بانک‌هایی که پیامک تراکنش آن‌ها خوانده می‌شود", Icons.Default.Sms, Color(0xFF35CDB0),
@@ -7451,8 +7453,6 @@ private fun SettingsScreen(
                     { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
                 SettingEntry("تنظیمات نمودار", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
                     { selectedSettingsPage = "تنظیمات نمودار" }, "پله کندل نمودار محدودیت تراکنش‌ها"),
-                SettingEntry("تماس با پشتیبانی", "گفتگو در تلگرام با پشتیبانی مدیریت مالی", Icons.Default.SupportAgent, Color(0xFF229ED9),
-                    { onNavigate("ارتباط با سازنده") }, "تماس پشتیبانی تلگرام Hajafary سازنده"),
                 // Inner settings are searchable too; selecting one opens its parent settings page.
                 SettingEntry("حالت نمایش", "در ظاهر برنامه", Icons.Default.DarkMode, accent,
                     { selectedSettingsPage = "ظاهر برنامه" }, "تم روشن تیره پیش‌فرض دستگاه"),
@@ -8144,6 +8144,21 @@ private fun FinanceCalculator(
         else String.format(Locale.US, "%.8f", value).trimEnd('0').trimEnd('.')
     }
 
+    fun formatCalculatorDisplay(raw: String): String {
+        if (raw.isBlank() || raw == "خطا") return raw
+        val negative = raw.startsWith("-")
+        val unsigned = raw.removePrefix("-")
+        val parts = unsigned.split(".", limit = 2)
+        val grouped = parts[0].reversed().chunked(3).joinToString(",").reversed()
+        return (if (negative) "-" else "") + grouped + if (parts.size > 1) ".\${parts[1]}" else ""
+    }
+
+    fun rawOffsetFromFormatted(formatted: String, offset: Int): Int =
+        formatted.take(offset.coerceIn(0, formatted.length)).count { it != ',' }
+
+    fun formattedOffsetFromRaw(raw: String, offset: Int): Int =
+        formatCalculatorDisplay(raw.take(offset.coerceIn(0, raw.length))).length
+
     fun saveHistory() {
         val array = org.json.JSONArray()
         calculationHistory.forEach { item ->
@@ -8331,17 +8346,20 @@ private fun FinanceCalculator(
                     maxLines = 1,
                     textAlign = TextAlign.End
                 )
+                val formattedDisplay = formatCalculatorDisplay(display)
                 Box(
                     modifier = Modifier.fillMaxWidth().height(98.dp)
-                        .pointerInput(display, displayTextLayout) {
+                        .pointerInput(formattedDisplay, displayTextLayout) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
                                 fun moveCaret(position: androidx.compose.ui.geometry.Offset) {
                                     displayTextLayout?.let { layout ->
                                         val textTop = (size.height - layout.size.height) / 2f
-                                        cursorPosition = layout.getOffsetForPosition(
+                                        val visualOffset = layout.getOffsetForPosition(
                                             androidx.compose.ui.geometry.Offset(position.x, position.y - textTop)
-                                        ).coerceIn(0, display.length)
+                                        ).coerceIn(0, formattedDisplay.length)
+                                        cursorPosition = rawOffsetFromFormatted(formattedDisplay, visualOffset)
+                                            .coerceIn(0, display.length)
                                         showCursor = true
                                     }
                                 }
@@ -8370,14 +8388,14 @@ private fun FinanceCalculator(
                     contentAlignment = Alignment.CenterEnd
                 ) {
                     Text(
-                        text = display,
+                        text = formattedDisplay,
                         modifier = Modifier.fillMaxWidth(),
                         color = Color.White,
                         style = androidx.compose.ui.text.TextStyle(
                             fontSize = when {
-                                display.length > 13 -> 35.sp
-                                display.length > 10 -> 42.sp
-                                display.length > 7 -> 50.sp
+                                formattedDisplay.length > 13 -> 35.sp
+                                formattedDisplay.length > 10 -> 42.sp
+                                formattedDisplay.length > 7 -> 50.sp
                                 else -> 58.sp
                             },
                             fontWeight = FontWeight.ExtraBold,
@@ -8392,7 +8410,8 @@ private fun FinanceCalculator(
                         val layout = displayTextLayout
                         if (showCursor && layout != null) {
                             val textTop = (size.height - layout.size.height) / 2f
-                            val caret = layout.getCursorRect(cursorPosition.coerceIn(0, display.length))
+                            val visualCursorPosition = formattedOffsetFromRaw(display, cursorPosition)
+                            val caret = layout.getCursorRect(visualCursorPosition.coerceIn(0, formattedDisplay.length))
                             val caretX = caret.left
                             val caretTop = caret.top + textTop
                             val caretBottom = caret.bottom + textTop
@@ -8405,19 +8424,19 @@ private fun FinanceCalculator(
                                 )
                             }
                             // Android-style draggable teardrop handle under the cursor.
-                            val handleTop = caretBottom + 2.dp.toPx()
-                            val handleHalfWidth = 11.dp.toPx()
-                            val handleHeight = 23.dp.toPx()
+                            val handleTop = caretBottom + 1.dp.toPx()
+                            val handleHalfWidth = 15.dp.toPx()
+                            val handleHeight = 30.dp.toPx()
                             val handlePath = androidx.compose.ui.graphics.Path().apply {
                                 moveTo(caretX, handleTop)
-                                cubicTo(caretX - 2.dp.toPx(), handleTop + 4.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + 8.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + 13.dp.toPx())
+                                cubicTo(caretX - 3.dp.toPx(), handleTop + 5.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 10.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 17.dp.toPx())
                                 cubicTo(caretX - handleHalfWidth, handleTop + handleHeight,
                                     caretX + handleHalfWidth, handleTop + handleHeight,
-                                    caretX + handleHalfWidth, handleTop + 13.dp.toPx())
-                                cubicTo(caretX + handleHalfWidth, handleTop + 8.dp.toPx(),
-                                    caretX + 2.dp.toPx(), handleTop + 4.dp.toPx(),
+                                    caretX + handleHalfWidth, handleTop + 17.dp.toPx())
+                                cubicTo(caretX + handleHalfWidth, handleTop + 10.dp.toPx(),
+                                    caretX + 3.dp.toPx(), handleTop + 5.dp.toPx(),
                                     caretX, handleTop)
                                 close()
                             }
@@ -8425,8 +8444,8 @@ private fun FinanceCalculator(
                             drawPath(handlePath, handleColor)
                             drawCircle(
                                 color = Color(0xFFDCE8FF),
-                                radius = 3.dp.toPx(),
-                                center = androidx.compose.ui.geometry.Offset(caretX, handleTop + handleHeight * 0.60f)
+                                radius = 3.5.dp.toPx(),
+                                center = androidx.compose.ui.geometry.Offset(caretX, handleTop + handleHeight * 0.62f)
                             )
                         }
                     }
