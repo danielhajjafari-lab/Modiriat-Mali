@@ -13682,8 +13682,8 @@ private fun ReferenceBudgetScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            IconButton(onClick = onAlerts, modifier = Modifier.size(42.dp)) {
-                Icon(Icons.Default.Notifications, contentDescription = "تنظیم هشدارها",
+            IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت",
                     tint = activeTheme.primary, modifier = Modifier.size(27.dp))
             }
             Text(
@@ -13695,14 +13695,12 @@ private fun ReferenceBudgetScreen(
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1
             )
-            IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت",
-                    tint = activeTheme.primary, modifier = Modifier.size(27.dp))
-            }
+            Icon(Icons.Default.PieChart, contentDescription = null,
+                tint = activeTheme.primary, modifier = Modifier.size(30.dp).padding(2.dp))
         }
 
         Card(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth().clickable(onClick = onAlerts),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = if (activeTheme.id == "light") Color(0xFFFFF3D2) else Color(0xFF302611)),
             border = BorderStroke(1.dp, warningGold.copy(alpha = 0.72f))
@@ -14951,6 +14949,7 @@ private fun GeneralSettingsSubpage(
                 }
                 Spacer(Modifier.weight(1f))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Icon(Icons.Default.Settings, contentDescription = null, tint = accent, modifier = Modifier.size(34.dp))
                     Text("تنظیمات عمومی", color = mainText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.weight(1f))
