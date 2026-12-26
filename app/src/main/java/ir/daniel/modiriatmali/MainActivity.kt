@@ -9055,7 +9055,7 @@ colors = FilterChipDefaults.filterChipColors(
                     HorizontalDivider()
 
                     OutlinedTextField(
-                        value = paidInputs[debt.id] ?: debt.paid.toString(),
+                        value = formatFinancialDigits(paidInputs[debt.id] ?: debt.paid.toString()),
                         onValueChange = {
                             paidInputs = paidInputs.toMutableMap().apply {
                                 put(
@@ -9817,7 +9817,7 @@ colors = FilterChipDefaults.filterChipColors(
                     )
 
                     OutlinedTextField(
-                        value = if (editingId == goal.id) savedAmount else "",
+                        value = if (editingId == goal.id) formatFinancialDigits(savedAmount) else "",
                         onValueChange = {
                             savedAmount = toEnglishDigits(it).filter(Char::isDigit)
                         },
@@ -14557,7 +14557,7 @@ private fun ReferenceDebtScreen(
                                 Text("مبلغ اولیه: " + NumberFormat.getInstance(Locale("fa", "IR")).format(debt.amount) + " تومان", color = secondary, fontSize = 11.sp)
                                 Text("پرداخت/دریافت‌شده: " + NumberFormat.getInstance(Locale("fa", "IR")).format(debt.paid) + " تومان", color = secondary, fontSize = 11.sp)
                                 if (debt.note.isNotBlank()) Text(debt.note, color = secondary, fontSize = 11.sp)
-                                OutlinedTextField(value = paidInputs[debt.id] ?: debt.paid.toString(), onValueChange = { paidInputs = paidInputs.toMutableMap().apply { put(debt.id, toEnglishDigits(it).filter(Char::isDigit)) } },
+                                OutlinedTextField(value = formatFinancialDigits(paidInputs[debt.id] ?: debt.paid.toString()), onValueChange = { paidInputs = paidInputs.toMutableMap().apply { put(debt.id, toEnglishDigits(it).filter(Char::isDigit)) } },
                                     label = { Text("مجموع پرداخت یا دریافت‌شده") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(onClick = {
