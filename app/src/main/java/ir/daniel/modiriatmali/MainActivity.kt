@@ -4995,14 +4995,13 @@ private fun TransactionForm(
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(if (isIncome) "مبلغ درآمد (تومان)" else "مبلغ هزینه (تومان)", color = primaryText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     OutlinedTextField(
-                        textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(amountText),
                         onValueChange = { amountText = toEnglishDigits(it).filter(Char::isDigit); error = "" },
                         placeholder = { Text("مبلغ را وارد کن", color = secondaryText) },
                         trailingIcon = { Icon(Icons.Default.Calculate, null, tint = accent) },
                         modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(18.dp),
                         colors = fieldColors, singleLine = true,
-                        textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                        textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                     )
                     AmountWordsHint(amountText)
                 }
