@@ -156,6 +156,24 @@ private fun displayDate(value: String): String {
     return formatDisplayDate(value, LocalDateFormat.current)
 }
 
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Modifier.autoBringIntoViewOnFocus(): Modifier {
+    val requester = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    return this
+        .bringIntoViewRequester(requester)
+        .onFocusChanged { focusState ->
+            if (focusState.isFocused) {
+                scope.launch {
+                    delay(180)
+                    runCatching { requester.bringIntoView() }
+                }
+            }
+        }
+}
+
+
 private val Night = Color(0xFF000000)
 private val Panel = Color(0xFF0A1711)
 private val Cyan = Color(0xFF00E6AD)
@@ -1776,7 +1794,7 @@ fun addNotification(
     title: String,
     message: String,
     targetPage: String = "خانه",
-    showSystemNotification: Boolean = true
+    showSystemNotification: Boolean = false
 ): Long {
     if (title.isBlank() || message.isBlank()) return -1L
 
@@ -1995,6 +2013,16 @@ class MainActivity : ComponentActivity() {
         )
 
         val db = FinanceDb(this)
+        val notificationPolicyPrefs = getSharedPreferences("app_notification_policy", Context.MODE_PRIVATE)
+        if (!notificationPolicyPrefs.getBoolean("budget_only_policy_v1", false)) {
+            runCatching {
+                (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancelAll()
+                db.getPendingSms().forEach { pendingSms ->
+                    TransactionReminderScheduler.cancelForPendingSms(this, pendingSms.id)
+                }
+            }
+            notificationPolicyPrefs.edit().putBoolean("budget_only_policy_v1", true).apply()
+        }
 
         setContent {
             FinanceApp(
@@ -2224,10 +2252,12 @@ FinanceDb(applicationContext).use { notificationDb ->
     notificationDb.addNotification(
         title = "هشدار بودجه",
         message = "مصرف هزینه روزانه به آستانه ${alert.percentage}٪ رسیده است.",
-        targetPage = "بودجه‌بندی"
+        targetPage = "بودجه‌بندی",
+        showSystemNotification = false
     )
     notificationDb.markBudgetAlertTriggered(alertId, today)
 }
+showBudgetSystemNotification(applicationContext, alert)
             Result.success()
         } catch (e: Exception) {
             Result.retry()
@@ -2665,7 +2695,7 @@ if (pendingSmsToCategorize != null) {
                         onValueChange = { smsDescription = it },
                         label = { Text("توضیحات (اختیاری)") },
                         placeholder = { Text("توضیحات دلخواه را وارد کن...") },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                         minLines = 2,
                         maxLines = 4,
                         shape = RoundedCornerShape(14.dp),
@@ -2701,7 +2731,7 @@ if (pendingSmsToCategorize != null) {
                     onValueChange = { customSmsCategory = it },
                     label = { Text("نام دسته جدید") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = financeThemeTextPrimary(activeTheme),
                         unfocusedTextColor = financeThemeTextPrimary(activeTheme),
@@ -3120,6 +3150,7 @@ if (pendingPrivatePage != null) {
                 Text("برای ورود، رمز چهاررقمی را وارد کن.")
 
                 OutlinedTextField(
+        modifier = Modifier.autoBringIntoViewOnFocus(),
                     shape = RoundedCornerShape(16.dp),
                     value = privatePinInput,
                     onValueChange = {
@@ -4183,7 +4214,7 @@ refresh++
                     shape = RoundedCornerShape(16.dp),
             value = notificationSearch,
             onValueChange = { notificationSearch = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             singleLine = true,
             label = { Text("جستجو در اعلان‌ها", color =LocalFinanceTextColor.current) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary) },
@@ -4598,6 +4629,7 @@ editing?.let { item ->
                 )
 
                 OutlinedTextField(
+        modifier = Modifier.autoBringIntoViewOnFocus(),
                     shape = RoundedCornerShape(16.dp),
                     value = editAmount,
                     onValueChange = {
@@ -4621,6 +4653,7 @@ editing?.let { item ->
                 AmountWordsHint(editAmount)
 
                 OutlinedTextField(
+        modifier = Modifier.autoBringIntoViewOnFocus(),
                     shape = RoundedCornerShape(16.dp),
                     value = editCategory,
                     onValueChange = {
@@ -4643,6 +4676,7 @@ editing?.let { item ->
                 )
 
                 OutlinedTextField(
+        modifier = Modifier.autoBringIntoViewOnFocus(),
                     shape = RoundedCornerShape(16.dp),
                     value = editNote,
                     onValueChange = { editNote = it },
@@ -4899,15 +4933,6 @@ private fun TransactionForm(
     var category by remember { mutableStateOf("") }
     var customCategory by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
-    var noteFocused by remember { mutableStateOf(false) }
-    val noteBringIntoViewRequester = remember { BringIntoViewRequester() }
-    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    LaunchedEffect(noteFocused, keyboardVisible) {
-        if (noteFocused && keyboardVisible) {
-            delay(120)
-            noteBringIntoViewRequester.bringIntoView()
-        }
-    }
     var selectedDateTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var showDatePicker by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
@@ -4952,7 +4977,7 @@ private fun TransactionForm(
                         onValueChange = { amountText = toEnglishDigits(it).filter(Char::isDigit); error = "" },
                         placeholder = { Text("مبلغ را وارد کن", color = secondaryText) },
                         trailingIcon = { Icon(Icons.Default.Calculate, null, tint = accent) },
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                        modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(18.dp),
                         colors = fieldColors, singleLine = true,
                         textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                     )
@@ -4993,20 +5018,17 @@ private fun TransactionForm(
                 }
                 if (category == "سایر") {
                     OutlinedTextField(value = customCategory, onValueChange = { customCategory = it; error = "" },
-                        label = { Text("نام دسته دلخواه") }, modifier = Modifier.fillMaxWidth(),
+                        label = { Text("نام دسته دلخواه") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                         shape = RoundedCornerShape(15.dp), colors = fieldColors, singleLine = true)
                 }
                 Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .bringIntoViewRequester(noteBringIntoViewRequester)
-                        .padding(bottom = if (keyboardVisible && noteFocused) 44.dp else 0.dp)
+                    Modifier.fillMaxWidth()
                 ) {
                     OutlinedTextField(
                         value = note, onValueChange = { note = it },
                         label = { Text(if (category == "سایر") "توضیحات (اجباری)" else "توضیحات (اختیاری)") },
                         leadingIcon = { Icon(Icons.Default.EditNote, null, tint = accent) },
-                        modifier = Modifier.fillMaxWidth().onFocusChanged { noteFocused = it.isFocused },
+                        modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                         shape = RoundedCornerShape(15.dp),
                         colors = fieldColors, minLines = 2, maxLines = 3
                     )
@@ -5155,7 +5177,7 @@ private fun TransactionAuditScreen(
                     shape = RoundedCornerShape(16.dp),
             value = searchText,
             onValueChange = { searchText = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             singleLine = true,
             label = { Text("جست‌وجو در دسته، توضیحات یا تاریخ", color =LocalFinanceTextColor.current) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary) },
@@ -5426,7 +5448,7 @@ private fun CategoryManager(
             value = newName,
             onValueChange = { newName = it; message = "" },
             label = { Text("نام دسته جدید", color =LocalFinanceTextColor.current) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             shape = financeThemeShape(activeTheme, 16),
             colors = fieldColors,
             singleLine = true
@@ -5462,7 +5484,7 @@ private fun CategoryManager(
             leadingIcon = {
                 Icon(Icons.Default.Search, contentDescription = null, tint = activeTheme.primary)
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             shape = financeThemeShape(activeTheme, 16),
             colors = fieldColors,
             singleLine = true
@@ -5596,6 +5618,7 @@ colors = FilterChipDefaults.filterChipColors(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
+        modifier = Modifier.autoBringIntoViewOnFocus(),
                     shape = RoundedCornerShape(16.dp),
                         value = editText,
                         onValueChange = { editText = it },
@@ -5830,7 +5853,7 @@ private fun AdvancedTransactionSearch(
                     color =LocalFinanceTextColor.current
                 )
             },
-            modifier = Modifier.fillMaxWidth().padding(bottom = searchSpacing - 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = searchSpacing - 4.dp).autoBringIntoViewOnFocus(),
             singleLine = true,
             colors = fieldColors
         )
@@ -5889,7 +5912,7 @@ private fun AdvancedTransactionSearch(
                     value = categoryText,
                     onValueChange = { categoryText = it },
                     label = { Text("دسته‌بندی", color = LocalFinanceTextColor.current) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -5899,7 +5922,7 @@ private fun AdvancedTransactionSearch(
                     value = dateText,
                     onValueChange = { dateText = it },
                     label = { Text("تاریخ (مثلاً ۱۴۰۵/۰۸)", color = LocalFinanceTextColor.current) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -5932,7 +5955,7 @@ private fun AdvancedTransactionSearch(
                             value = minAmount,
                             onValueChange = { minAmount = toEnglishDigits(it).filter(Char::isDigit) },
                             label = { Text("حداقل مبلغ", color = LocalFinanceTextColor.current) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                             singleLine = true,
                             colors = fieldColors
                         )
@@ -5944,7 +5967,7 @@ private fun AdvancedTransactionSearch(
                             value = maxAmount,
                             onValueChange = { maxAmount = toEnglishDigits(it).filter(Char::isDigit) },
                             label = { Text("حداکثر مبلغ", color = LocalFinanceTextColor.current) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                             singleLine = true,
                             colors = fieldColors
                         )
@@ -6452,7 +6475,7 @@ private fun BudgetScreen(
                             color =LocalFinanceTextColor.current
                         )
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     shape = financeThemeShape(activeTheme, 16),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -6716,7 +6739,7 @@ private fun BudgetAlertsScreen(
                     onValueChange = { transactionAlertCount = toEnglishDigits(it).filter(Char::isDigit).take(3) },
                     label = { Text("تعداد یادآوری برای هر تراکنش ثبت‌نشده") },
                     supportingText = { Text("۱ تا ۱۰۰ یادآوری؛ اولین یادآوری پس از فاصله زمانی انتخاب‌شده ارسال می‌شود.") },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(14.dp),
                     singleLine = true, colors = fieldColors
                 )
                 OutlinedTextField(
@@ -6724,7 +6747,7 @@ private fun BudgetAlertsScreen(
                     onValueChange = { transactionAlertInterval = toEnglishDigits(it).filter(Char::isDigit).take(5) },
                     label = { Text("فاصله بین یادآوری‌ها (دقیقه)") },
                     supportingText = { Text("از ۱ دقیقه تا ۷ روز؛ برای یک اعلان، فاصله اهمیتی ندارد.") },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(14.dp),
                     singleLine = true, colors = fieldColors
                 )
                 Button(
@@ -6781,7 +6804,7 @@ private fun BudgetAlertsScreen(
                     value = percentageText,
                     onValueChange = { percentageText = toEnglishDigits(it).filter(Char::isDigit); message = "" },
                     label = { Text("درصد هشدار مصرف بودجه (۱ تا ۱۰۰)") },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(15.dp),
                     singleLine = true, colors = fieldColors
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -6833,7 +6856,7 @@ private fun BudgetAlertsScreen(
                     value = durationText,
                     onValueChange = { durationText = toEnglishDigits(it).filter(Char::isDigit) },
                     label = { Text("زمان هشدار صوتی (ثانیه)") },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(14.dp),
                     singleLine = true, colors = fieldColors
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -7046,7 +7069,7 @@ private fun PrivateSectionLockScreen(
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                 colors = fieldColors
             )
         }
@@ -7069,7 +7092,7 @@ private fun PrivateSectionLockScreen(
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             colors = fieldColors
         )
 
@@ -7089,7 +7112,7 @@ private fun PrivateSectionLockScreen(
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             colors = fieldColors
         )
 
@@ -7407,7 +7430,7 @@ private fun SettingsScreen(
                     { onNavigate("پشتیبان‌گیری") }, "اطلاعات بازیابی بکاپ"),
                 SettingEntry("محل ذخیره گزارش PDF", "انتخاب و مدیریت پوشه ذخیره گزارش‌ها", Icons.Default.PictureAsPdf, Color(0xFF31B9C9),
                     { onNavigate("گزارش‌ها و PDF") }, "گزارش pdf پوشه فایل ذخیره"),
-                SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Settings, accent,
+                SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Tune, accent,
                     { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
                 SettingEntry("تنظیمات نمودار", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
                     { selectedSettingsPage = "تنظیمات نمودار" }, "پله کندل نمودار محدودیت تراکنش‌ها"),
@@ -7456,12 +7479,12 @@ private fun SettingsScreen(
                     end = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp,
                     bottom = 8.dp
                 ).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    modifier = Modifier.fillMaxWidth().height(68.dp),
+                    modifier = Modifier.fillMaxWidth().height(68.dp).autoBringIntoViewOnFocus(),
                     singleLine = true,
                     placeholder = { Text("جستجو در تنظیمات...", color = subText) },
                     leadingIcon = { Icon(Icons.Default.Search, null, tint = Color(0xFF00C9B8)) },
@@ -7490,23 +7513,23 @@ private fun SettingsScreen(
                                 colors = CardDefaults.cardColors(containerColor = surface)
                             ) {
                                 Row(
-                                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 19.dp),
+                                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Box(
-                                        Modifier.size(54.dp).clip(RoundedCornerShape(16.dp)).background(item.tint.copy(alpha = 0.16f)),
+                                        Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(item.tint.copy(alpha = 0.16f)),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(item.icon, contentDescription = null, tint = item.tint, modifier = Modifier.size(29.dp))
+                                        Icon(item.icon, contentDescription = null, tint = item.tint, modifier = Modifier.size(24.dp))
                                     }
                                     Column(
                                         Modifier.weight(1f),
                                         horizontalAlignment = Alignment.Start,
                                         verticalArrangement = Arrangement.spacedBy(5.dp)
                                     ) {
-                                        Text(item.title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                                        Text(item.subtitle, color = subText, fontSize = 12.sp, lineHeight = 19.sp)
+                                        Text(item.title, color = mainText, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(item.subtitle, color = subText, fontSize = 11.5.sp, lineHeight = 17.sp)
                                     }
                                 }
                             }
@@ -7527,14 +7550,14 @@ private fun SettingsScreen(
                             colors = CardDefaults.cardColors(containerColor = rowSurface)
                         ) {
                             Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
+                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Box(Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(accent.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-                                    Icon(icon, null, tint = accent, modifier = Modifier.size(27.dp))
+                                Box(Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+                                    Icon(icon, null, tint = accent, modifier = Modifier.size(23.dp))
                                 }
-                                Text(title, modifier = Modifier.weight(1f), color = mainText, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, textAlign = TextAlign.Start)
+                                Text(title, modifier = Modifier.weight(1f), color = mainText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, textAlign = TextAlign.Start)
                             }
                         }
                     }
@@ -7816,7 +7839,7 @@ private fun BankLogoSettingsSubpage(
                     OutlinedTextField(
                         value = newBankName,
                         onValueChange = { newBankName = it; message = "" },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                         singleLine = true,
                         label = { Text("نام بانک") },
                         placeholder = { Text("مثلاً پاسارگاد یا سامان") },
@@ -8042,6 +8065,7 @@ private fun AppThemeScreen(
     }
 }
 
+
 @Composable
 private fun FinanceCalculator(
     activeTheme: AppThemePreset,
@@ -8060,12 +8084,6 @@ private fun FinanceCalculator(
     val calculatorPrefs = remember {
         context.getSharedPreferences("calculator_history", Context.MODE_PRIVATE)
     }
-
-    var handleDragOffset by remember { mutableStateOf(0f) }
-    var isHandleDragging by remember { mutableStateOf(false) }
-    var dragStartStage by remember { mutableStateOf(CalculatorPanelMotion.CLOSED) }
-    val density = LocalDensity.current
-    val dragThreshold = with(density) { 64.dp.toPx() }
     var calculationHistory by remember {
         mutableStateOf(
             runCatching {
@@ -8077,22 +8095,16 @@ private fun FinanceCalculator(
             }.getOrDefault(emptyList())
         )
     }
-    var historyStage by remember { mutableStateOf(CalculatorPanelMotion.CLOSED) }
-    val latestHistoryStage by rememberUpdatedState(historyStage)
     var display by remember { mutableStateOf("0") }
     var storedValue by remember { mutableStateOf<Double?>(null) }
     var pendingOperator by remember { mutableStateOf<String?>(null) }
     var startNewNumber by remember { mutableStateOf(false) }
     var lastExpression by remember { mutableStateOf("") }
-    var panelHeightPx by remember { mutableStateOf(0f) }
-    var showTabHint by remember { mutableStateOf(false) }
-
-    val visualHistoryStage = if (isHandleDragging) {
-        CalculatorPanelMotion.stageAfterDrag(dragStartStage, handleDragOffset, dragThreshold)
-    } else historyStage
-
-    LaunchedEffect(Unit) {
-        calculatorPrefs.edit().remove("memory_value").apply()
+    var showCursor by remember { mutableStateOf(false) }
+    var cursorPosition by remember { mutableIntStateOf(1) }
+    var showMemory by remember { mutableStateOf(false) }
+    var displayTextLayout by remember {
+        mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null)
     }
 
     fun formatNumber(value: Double): String {
@@ -8119,27 +8131,34 @@ private fun FinanceCalculator(
                 pendingOperator = null
                 startNewNumber = false
                 lastExpression = ""
+                cursorPosition = 1
+                showCursor = false
             }
             "⌫" -> {
                 if (!startNewNumber && display != "خطا") {
-                    display = if (display.length <= 1 || (display.length == 2 && display.startsWith("-"))) "0"
-                    else display.dropLast(1)
+                    val position = if (showCursor) cursorPosition.coerceIn(0, display.length) else display.length
+                    if (position > 0) {
+                        display = display.removeRange(position - 1, position).ifEmpty { "0" }
+                        cursorPosition = (position - 1).coerceAtMost(display.length)
+                    }
                 }
             }
             "+/−" -> {
                 if (display != "0" && display != "خطا") {
                     display = if (display.startsWith("-")) display.drop(1) else "-$display"
+                    cursorPosition = display.length
+                    showCursor = false
                 }
             }
             "%" -> {
                 val value = display.toDoubleOrNull() ?: return
-                // With +/−, calculate the percentage from the first operand.
-                // With ×/÷ (or without a pending operation), use the percentage fraction.
                 val percentValue = when (pendingOperator) {
                     "+", "−" -> (storedValue ?: 0.0) * value / 100.0
                     else -> value / 100.0
                 }
                 display = formatNumber(percentValue)
+                cursorPosition = display.length
+                showCursor = false
                 startNewNumber = false
             }
             "+", "−", "×", "÷" -> {
@@ -8150,6 +8169,8 @@ private fun FinanceCalculator(
                         display = "خطا"
                         storedValue = null
                         pendingOperator = null
+                        cursorPosition = display.length
+                        showCursor = false
                         return
                     }
                     storedValue = result
@@ -8159,6 +8180,8 @@ private fun FinanceCalculator(
                 }
                 pendingOperator = key
                 startNewNumber = true
+                cursorPosition = display.length
+                showCursor = false
             }
             "=" -> {
                 val first = storedValue
@@ -8179,26 +8202,39 @@ private fun FinanceCalculator(
                     storedValue = null
                     pendingOperator = null
                     startNewNumber = true
+                    cursorPosition = display.length
+                    showCursor = false
                 }
             }
             "." -> {
                 if (startNewNumber || display == "خطا") {
                     display = "0."
+                    cursorPosition = display.length
+                    showCursor = false
                     startNewNumber = false
-                } else if (!display.contains(".")) display += "."
+                } else if (!display.contains(".")) {
+                    val position = if (showCursor) cursorPosition.coerceIn(0, display.length) else display.length
+                    display = display.substring(0, position) + "." + display.substring(position)
+                    cursorPosition = position + 1
+                }
             }
             else -> {
                 if (key.all { it.isDigit() }) {
                     if (startNewNumber || display == "0" || display == "خطا") {
                         display = key
+                        cursorPosition = display.length
+                        showCursor = false
                         startNewNumber = false
-                    } else if (display.length < 15) display += key
+                    } else if (display.length < 15) {
+                        val position = if (showCursor) cursorPosition.coerceIn(0, display.length) else display.length
+                        display = display.substring(0, position) + key + display.substring(position)
+                        cursorPosition = position + 1
+                    }
                 }
             }
         }
     }
 
-    // Compose is RTL; each row is written right-to-left to match the physical reference.
     val standardRows = listOf(
         listOf("÷", "%", "⌫", "AC"),
         listOf("×", "9", "8", "7"),
@@ -8226,290 +8262,184 @@ private fun FinanceCalculator(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         ReferencePageHeader("ماشین‌حساب", Icons.Default.Calculate, activeTheme, onBack)
-        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            val maxPanelHeightPx = with(density) { maxHeight.toPx() }
-            val displayPanelHeight = 150.dp
-            val handleHeight = 36.dp
-            val compactHistoryHeight = 67.dp
-            val panelSpacePx = (maxPanelHeightPx - with(density) { (handleHeight + 8.dp).toPx() }).coerceAtLeast(0f)
-            val closedHeightPx = with(density) { displayPanelHeight.toPx() }
-            val previewHeightPx = with(density) { (displayPanelHeight + compactHistoryHeight).toPx() }
-            val closedTarget = closedHeightPx.coerceAtMost(panelSpacePx)
-            val previewTarget = previewHeightPx.coerceIn(closedTarget, panelSpacePx)
-            val expandedTarget = panelSpacePx.coerceAtLeast(closedTarget)
-            if (panelHeightPx == 0f) panelHeightPx = closedTarget
 
-            LaunchedEffect(historyStage, isHandleDragging, closedTarget, previewTarget, expandedTarget) {
-                if (!isHandleDragging) {
-                    val target = when (historyStage) {
-                        CalculatorPanelMotion.CLOSED -> closedTarget
-                        CalculatorPanelMotion.PREVIEW -> previewTarget
-                        else -> expandedTarget
-                    }
-                    val animation = Animatable(panelHeightPx)
-                    animation.animateTo(target, animationSpec = tween(420, easing = FastOutSlowInEasing)) {
-                        if (!isHandleDragging) panelHeightPx = value
-                    }
-                }
-            }
-
-            val panelHeight = with(density) { panelHeightPx.toDp() }
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().height(panelHeight)
-                        .shadow(10.dp, displayShape)
-                        .clip(displayShape)
-                        .background(displayBrush)
-                        .border(1.dp, Color(0xFF2ABF94).copy(alpha = 0.65f), displayShape)
+        Card(
+            modifier = Modifier.fillMaxWidth().height(166.dp).shadow(10.dp, displayShape),
+            shape = displayShape,
+            colors = CardDefaults.cardColors(containerColor = canvasBackground),
+            border = BorderStroke(1.dp, Color(0xFF2ABF94).copy(alpha = 0.65f))
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize()
+                    .background(displayBrush)
+                    .padding(horizontal = 17.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.Bottom
+                    TextButton(
+                        onClick = { showMemory = true },
+                        colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        AnimatedVisibility(
-                            modifier = if (CalculatorPanelMotion.fillsHistoryPanel(visualHistoryStage)) {
-                                Modifier.weight(1f).fillMaxWidth()
-                            } else {
-                                Modifier.fillMaxWidth().height(compactHistoryHeight)
-                            },
-                            visible = CalculatorPanelMotion.showsHistory(visualHistoryStage),
-                            enter = fadeIn(tween(100)),
-                            exit = fadeOut(tween(100))
-                        ) {
-                            @Composable
-                            fun memoryContent(modifier: Modifier = Modifier, compact: Boolean) {
-                                Column(modifier.fillMaxWidth().padding(horizontal = 15.dp)) {
-                                    if (!compact) {
-                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                            IconButton(
-                                                onClick = { calculationHistory = emptyList(); saveHistory() },
-                                                enabled = calculationHistory.isNotEmpty()
-                                            ) {
-                                                Icon(Icons.Default.Delete, contentDescription = "پاک کردن همه محاسبات", tint = Color(0xFFFF8290))
-                                            }
-                                            Spacer(Modifier.weight(1f))
-                                            Text("حافظه محاسبات", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        }
-                                    }
-                                    Column(
-                                        Modifier.fillMaxWidth()
-                                            .then(if (compact) Modifier.height(45.dp) else Modifier.weight(1f))
-                                            .verticalScroll(rememberScrollState()),
-                                        horizontalAlignment = Alignment.End,
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        val shown = if (compact) calculationHistory.take(1) else calculationHistory
-                                        if (shown.isEmpty()) {
-                                            Text("هنوز محاسبه‌ای ثبت نشده", color = headerMuted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                                        } else {
-                                            shown.forEachIndexed { index, item ->
-                                                Row(
-                                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                                        .clickable {
-                                                            display = item.second
-                                                            storedValue = null
-                                                            pendingOperator = null
-                                                            startNewNumber = true
-                                                            lastExpression = "${item.first} ="
-                                                            historyStage = CalculatorPanelMotion.CLOSED
-                                                        }
-                                                        .padding(vertical = if (compact) 2.dp else 5.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    if (!compact) {
-                                                        IconButton(
-                                                            onClick = {
-                                                                calculationHistory = calculationHistory.filterIndexed { row, _ -> row != index }
-                                                                saveHistory()
-                                                            },
-                                                            modifier = Modifier.size(30.dp)
-                                                        ) {
-                                                            Text("×", color = Color(0xFFFF8290), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                                                        }
-                                                    }
-                                                    Spacer(Modifier.weight(1f))
-                                                    Column(horizontalAlignment = Alignment.End) {
-                                                        Text(item.first, color = Color(0xFFD2E7DF), fontSize = 11.sp, maxLines = 1)
-                                                        Text("= ${item.second}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                                    }
-                                                }
-                                            }
-                                        }
+                        Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("حافظه", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text("نمایشگر", color = headerMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Text(
+                    if (lastExpression.isNotBlank()) lastExpression
+                    else if (storedValue != null && pendingOperator != null) "${formatNumber(storedValue!!)} $pendingOperator"
+                    else "",
+                    modifier = Modifier.fillMaxWidth(),
+                    color = headerMuted,
+                    fontSize = 17.sp,
+                    maxLines = 1,
+                    textAlign = TextAlign.End
+                )
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(78.dp)
+                        .pointerInput(display, displayTextLayout) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                fun moveCaret(position: androidx.compose.ui.geometry.Offset) {
+                                    displayTextLayout?.let { layout ->
+                                        val textTop = (size.height - layout.size.height) / 2f
+                                        cursorPosition = layout.getOffsetForPosition(
+                                            androidx.compose.ui.geometry.Offset(position.x, position.y - textTop)
+                                        ).coerceIn(0, display.length)
+                                        showCursor = true
                                     }
                                 }
-                            }
-                            memoryContent(
-                                modifier = Modifier.fillMaxSize(),
-                                compact = CalculatorPanelMotion.isCompactHistory(visualHistoryStage)
-                            )
-                        }
-
-                        AnimatedVisibility(
-                            visible = CalculatorPanelMotion.showsDisplay(visualHistoryStage),
-                            enter = fadeIn(tween(100)),
-                            exit = fadeOut(tween(100))
-                        ) {
-                            Box(
-                                Modifier.fillMaxWidth().height(displayPanelHeight).padding(horizontal = 20.dp, vertical = 9.dp)
-                            ) {
-                                Column(
-                                    Modifier.align(Alignment.TopStart).fillMaxWidth(),
-                                    horizontalAlignment = Alignment.Start,
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    val formula = when {
-                                        lastExpression.isNotBlank() -> lastExpression
-                                        storedValue != null && pendingOperator != null ->
-                                            "${formatNumber(storedValue!!)} $pendingOperator " + if (startNewNumber) "" else display
-                                        else -> ""
-                                    }
-                                    Text(formula, color = headerMuted, fontSize = 19.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Right)
-                                    Text(
-                                        display,
-                                        color = Color.White,
-                                        fontSize = when {
-                                            display.length > 13 -> 35.sp
-                                            display.length > 10 -> 42.sp
-                                            display.length > 7 -> 50.sp
-                                            else -> 58.sp
-                                        },
-                                        fontWeight = FontWeight.ExtraBold,
-                                        textAlign = TextAlign.Right,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
-                        }
-
-                        // این دستگیره جزئی از خود کارت نمایشگر/حافظه است و مستقیم زیر انگشت حرکت می‌کند.
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(handleHeight)
-                                .pointerInput(dragThreshold, maxPanelHeightPx) {
-                                    awaitEachGesture {
-                                        val down = awaitFirstDown(requireUnconsumed = false)
-                                        val startingStage = latestHistoryStage
-                                        var startHeight = panelHeightPx
-                                        var totalDrag = 0f
-                                        var lastY = down.position.y
-                                        var dragging = false
-                                        var released = false
-                                        while (!released) {
-                                            val event = awaitPointerEvent()
-                                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                            val delta = change.position.y - lastY
-                                            lastY = change.position.y
-                                            if (change.pressed) {
-                                                totalDrag += delta
-                                                if (!dragging && kotlin.math.abs(totalDrag) > viewConfiguration.touchSlop) {
-                                                    dragging = true
-                                                    startHeight = panelHeightPx
-                                                    dragStartStage = startingStage
-                                                    isHandleDragging = true
-                                                    handleDragOffset = 0f
-                                                }
-                                                if (dragging) {
-                                                    change.consume()
-                                                    handleDragOffset = CalculatorPanelMotion.clampDragOffset(totalDrag, dragThreshold, 2.15f)
-                                                    panelHeightPx = (startHeight + totalDrag).coerceIn(closedTarget, expandedTarget)
-                                                }
-                                            } else released = true
+                                moveCaret(down.position)
+                                var released = false
+                                var dragging = false
+                                while (!released) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (change.pressed) {
+                                        val dx = change.position.x - down.position.x
+                                        val dy = change.position.y - down.position.y
+                                        if (dx * dx + dy * dy > viewConfiguration.touchSlop * viewConfiguration.touchSlop) {
+                                            dragging = true
                                         }
                                         if (dragging) {
-                                            historyStage = CalculatorPanelMotion.stageAfterDrag(startingStage, totalDrag, dragThreshold)
-                                            isHandleDragging = false
-                                            handleDragOffset = 0f
+                                            moveCaret(change.position)
+                                            change.consume()
                                         }
+                                    } else {
+                                        released = true
                                     }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(
-                                Modifier.fillMaxSize(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    if (historyStage == CalculatorPanelMotion.CLOSED) Icons.Default.History else Icons.Default.ExpandMore,
-                                    contentDescription = "حافظه محاسبات",
-                                    tint = accentGreen,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(Modifier.width(7.dp))
-                                Text(
-                                    when (historyStage) {
-                                        CalculatorPanelMotion.CLOSED -> "برای نمایش حافظه بکشید"
-                                        CalculatorPanelMotion.PREVIEW -> "برای نمایش همه محاسبات بکشید"
-                                        else -> "برای بستن حافظه بکشید"
-                                    },
-                                    color = accentGreen,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (isHandleDragging || CalculatorPanelMotion.showsKeypad(visualHistoryStage)) {
-                    Column(
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        @Composable
-                        fun calculatorKey(label: String, key: String, modifier: Modifier = Modifier) {
-                            val bg = when (key) {
-                                "AC", "⌫", "%", "÷" -> utilityKeyColor
-                                "×", "−", "+" -> operationKeyColor
-                                "=" -> accentGreen
-                                else -> numberKeyColor
-                            }
-                            val fg = if (key == "=") Color.White else keyTextColor
-                            Box(
-                                modifier = modifier.fillMaxHeight()
-                                    .shadow(if (key == "=") 6.dp else 3.dp, keyShape)
-                                    .clip(keyShape)
-                                    .background(if (key == "=") Brush.verticalGradient(listOf(Color(0xFF07986E), Color(0xFF00694B))) else Brush.verticalGradient(listOf(bg, bg.copy(alpha = 0.94f))))
-                                    .border(1.dp, Color.White.copy(alpha = if (isLight) 0.72f else 0.08f), keyShape)
-                                    .clickable { press(key) },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(label, color = fg, fontSize = if (key == "AC" || key == "⌫") 31.sp else keypadFont, fontWeight = FontWeight.ExtraBold)
-                            }
-                        }
-
-                        standardRows.forEach { row ->
-                            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                row.forEach { key ->
-                                    val label = when (key) {
-                                        "AC" -> "C"
-                                        "⌫" -> "⌫"
-                                        else -> key
-                                    }
-                                    calculatorKey(label, key, Modifier.weight(1f))
                                 }
                             }
-                        }
-                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            calculatorKey("=", "=", Modifier.weight(1f))
-                            calculatorKey(".", ".", Modifier.weight(1f))
-                            calculatorKey("0", "0", Modifier.weight(2f))
+                        },
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    Text(
+                        text = display,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Color.White,
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = when {
+                                display.length > 13 -> 35.sp
+                                display.length > 10 -> 42.sp
+                                display.length > 7 -> 50.sp
+                                else -> 58.sp
+                            },
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = TextAlign.End,
+                            letterSpacing = 2.5.sp
+                        ),
+                        maxLines = 1,
+                        softWrap = false,
+                        onTextLayout = { displayTextLayout = it }
+                    )
+                    androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+                        val layout = displayTextLayout
+                        if (showCursor && layout != null) {
+                            val textTop = (size.height - layout.size.height) / 2f
+                            val caret = layout.getCursorRect(cursorPosition.coerceIn(0, display.length))
+                            drawLine(
+                                color = accentGreen,
+                                start = androidx.compose.ui.geometry.Offset(caret.left, caret.top + textTop),
+                                end = androidx.compose.ui.geometry.Offset(caret.left, caret.bottom + textTop),
+                                strokeWidth = 2.dp.toPx()
+                            )
                         }
                     }
                 }
             }
         }
 
-        // نوار پایینی شبیه مرجع؛ ماشین‌حساب تنها ابزار فعال این صفحه است.
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            standardRows.forEach { row ->
+                Row(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    row.forEach { key ->
+                        val background = when (key) {
+                            "AC", "⌫", "%", "÷" -> utilityKeyColor
+                            "×", "−", "+" -> operationKeyColor
+                            else -> numberKeyColor
+                        }
+                        Box(
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                                .shadow(3.dp, keyShape)
+                                .clip(keyShape)
+                                .background(background)
+                                .border(1.dp, Color.White.copy(alpha = if (isLight) 0.72f else 0.08f), keyShape)
+                                .clickable { press(key) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                if (key == "AC") "C" else key,
+                                color = keyTextColor,
+                                fontSize = if (key == "AC" || key == "⌫") 31.sp else keypadFont,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                    }
+                }
+            }
+            Row(
+                Modifier.weight(1f).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().clip(keyShape)
+                        .background(accentGreen).clickable { press("=") },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("=", color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                listOf("." to 1f, "0" to 2f).forEach { (key, weight) ->
+                    Box(
+                        Modifier.weight(weight).fillMaxHeight().clip(keyShape)
+                            .background(numberKeyColor).clickable { press(key) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(key, color = keyTextColor, fontSize = keypadFont, fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+            }
+        }
+
         Row(
-            modifier = Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(28.dp))
+            modifier = Modifier.fillMaxWidth().height(66.dp).clip(RoundedCornerShape(24.dp))
                 .background(if (isLight) Color(0xFFF9FBFA) else Color(0xFF102C23))
                 .padding(horizontal = 4.dp, vertical = 5.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
             val tabs = listOf(
-                Triple("درصد", Icons.Default.Percent, false),
                 Triple("محاسبات مهندسی", Icons.Default.Functions, false),
                 Triple("ماشین حساب", Icons.Default.Calculate, true),
                 Triple("تبدیل واحد", Icons.Default.SwapHoriz, false)
@@ -8518,7 +8448,7 @@ private fun FinanceCalculator(
                 val selected = tab.third
                 Column(
                     modifier = Modifier.weight(1f).fillMaxHeight()
-                        .clip(RoundedCornerShape(22.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .background(if (selected) accentGreen else Color.Transparent)
                         .clickable {
                             if (!selected) {
@@ -8528,8 +8458,124 @@ private fun FinanceCalculator(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Icon(tab.second, contentDescription = tab.first, tint = if (selected) Color.White else financeThemeTextSecondary(activeTheme), modifier = Modifier.size(23.dp))
-                    Text(tab.first, color = if (selected) Color.White else financeThemeTextSecondary(activeTheme), fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                    Icon(
+                        tab.second,
+                        contentDescription = tab.first,
+                        tint = if (selected) Color.White else financeThemeTextSecondary(activeTheme),
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        tab.first,
+                        color = if (selected) Color.White else financeThemeTextSecondary(activeTheme),
+                        fontSize = 10.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+
+    if (showMemory) {
+        Dialog(
+            onDismissRequest = { showMemory = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = if (isLight) Color(0xFFF4FAF6) else Color(0xFF051B13)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(16.dp).navigationBarsPadding(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = { showMemory = false }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت", tint = accentGreen)
+                        }
+                        Text(
+                            "حافظه محاسبات",
+                            modifier = Modifier.weight(1f),
+                            color = financeThemeTextPrimary(activeTheme),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.End
+                        )
+                        IconButton(
+                            onClick = { calculationHistory = emptyList(); saveHistory() },
+                            enabled = calculationHistory.isNotEmpty()
+                        ) {
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "پاک کردن حافظه", tint = Color(0xFFFF8290))
+                        }
+                    }
+                    Text(
+                        if (calculationHistory.isEmpty()) "هنوز محاسبه‌ای ثبت نشده است." else "${calculationHistory.size} محاسبه ذخیره‌شده",
+                        color = financeThemeTextSecondary(activeTheme),
+                        fontSize = 12.sp
+                    )
+                    if (calculationHistory.isEmpty()) {
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Text(
+                                "بعد از انجام محاسبه و زدن مساوی، نتیجه‌ها اینجا ذخیره می‌شوند.",
+                                color = financeThemeTextSecondary(activeTheme),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            calculationHistory.forEachIndexed { index, item ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        display = item.second
+                                        storedValue = null
+                                        pendingOperator = null
+                                        startNewNumber = true
+                                        lastExpression = "${item.first} ="
+                                        cursorPosition = display.length
+                                        showCursor = false
+                                        showMemory = false
+                                    },
+                                    shape = RoundedCornerShape(17.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (isLight) Color.White else Color(0xFF102B20)
+                                    )
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        IconButton(
+                                            onClick = {
+                                                calculationHistory = calculationHistory.filterIndexed { row, _ -> row != index }
+                                                saveHistory()
+                                            }
+                                        ) {
+                                            Icon(Icons.Default.Close, contentDescription = "حذف محاسبه", tint = Color(0xFFFF8290))
+                                        }
+                                        Spacer(Modifier.weight(1f))
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text(item.first, color = financeThemeTextSecondary(activeTheme), fontSize = 12.sp)
+                                            Text(
+                                                "= ${item.second}",
+                                                color = financeThemeTextPrimary(activeTheme),
+                                                fontSize = 18.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    OutlinedButton(onClick = { showMemory = false }, modifier = Modifier.fillMaxWidth()) {
+                        Text("بازگشت به ماشین‌حساب")
+                    }
                 }
             }
         }
@@ -8660,7 +8706,7 @@ colors = FilterChipDefaults.filterChipColors(
                     value = person,
                     onValueChange = { person = it },
                     label = { Text("نام شخص") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     shape = financeThemeShape(activeTheme, 16),
                     singleLine = true,
                     colors = fieldColors
@@ -8672,7 +8718,7 @@ colors = FilterChipDefaults.filterChipColors(
                         amount = toEnglishDigits(it).filter(Char::isDigit)
                     },
                     label = { Text("مبلغ به تومان") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     shape = financeThemeShape(activeTheme, 16),
                     singleLine = true,
                     colors = fieldColors
@@ -8683,7 +8729,7 @@ colors = FilterChipDefaults.filterChipColors(
                     value = note,
                     onValueChange = { note = it },
                     label = { Text("توضیحات (اختیاری)") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     shape = financeThemeShape(activeTheme, 16),
                     colors = fieldColors
                 )
@@ -8799,7 +8845,7 @@ colors = FilterChipDefaults.filterChipColors(
             value = debtSearch,
             onValueChange = { debtSearch = it },
             label = { Text("جست‌وجوی نام یا توضیحات") },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             shape = financeThemeShape(activeTheme, 16),
             singleLine = true,
             colors = fieldColors,
@@ -8936,7 +8982,7 @@ colors = FilterChipDefaults.filterChipColors(
                             }
                         },
                         label = { Text("مجموع پرداخت یا دریافت‌شده") },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                         shape = financeThemeShape(activeTheme, 16),
                         singleLine = true,
                         colors = fieldColors
@@ -9083,7 +9129,7 @@ private fun BankManagementScreen(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("نام بانک") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -9093,7 +9139,7 @@ private fun BankManagementScreen(
                     value = accountNumber,
                     onValueChange = { accountNumber = it },
                     label = { Text("شماره حساب یا کارت (اختیاری)") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -9105,7 +9151,7 @@ private fun BankManagementScreen(
                         balance = toEnglishDigits(it).filter(Char::isDigit)
                     },
                     label = { Text("موجودی اولیه به تومان") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     singleLine = true,
                     colors = fieldColors
                 )
@@ -9216,7 +9262,7 @@ private fun BankManagementScreen(
             value = bankSearch,
             onValueChange = { bankSearch = it },
             label = { Text("جست‌وجوی بانک یا شماره حساب") },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             singleLine = true,
             colors = fieldColors,
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
@@ -9308,7 +9354,7 @@ colors = FilterChipDefaults.filterChipColors(
                             }
                         },
                         label = { Text("موجودی ثبت‌شده به تومان") },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                         singleLine = true,
                         colors = fieldColors
                     )
@@ -9323,7 +9369,7 @@ colors = FilterChipDefaults.filterChipColors(
                             }
                         },
                         label = { Text("موجودی واقعی از اپ بانک یا کارت‌خوان") },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                         singleLine = true,
                         colors = fieldColors
                     )
@@ -9482,7 +9528,7 @@ private fun SavingsScreen(
                     value = title,
                     onValueChange = { title = it },
                     label = { Text("عنوان هدف؛ مثلاً خرید گوشی") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     shape = financeThemeShape(activeTheme, 16),
                     singleLine = true,
                     colors = fieldColors
@@ -9494,7 +9540,7 @@ private fun SavingsScreen(
                         target = toEnglishDigits(it).filter(Char::isDigit)
                     },
                     label = { Text("مبلغ هدف به تومان") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                     shape = financeThemeShape(activeTheme, 16),
                     singleLine = true,
                     colors = fieldColors
@@ -9582,7 +9628,7 @@ private fun SavingsScreen(
             value = goalSearch,
             onValueChange = { goalSearch = it },
             label = { Text("جست‌وجوی عنوان هدف") },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             shape = financeThemeShape(activeTheme, 16),
             singleLine = true,
             colors = fieldColors,
@@ -9693,7 +9739,7 @@ colors = FilterChipDefaults.filterChipColors(
                             savedAmount = toEnglishDigits(it).filter(Char::isDigit)
                         },
                         label = { Text("مبلغ پس‌انداز فعلی به تومان") },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                         shape = financeThemeShape(activeTheme, 16),
                         singleLine = true,
                         colors = fieldColors
@@ -10823,10 +10869,10 @@ private fun smartSupportAnswer(destination: String): String = when (destination)
     "پس‌انداز" -> "برای شروع، در بخش پس‌انداز هدفی با نام و مبلغ موردنظر بساز. برای افزایش موجودی، واریز و برای کم‌کردن آن، برداشت ثبت کن. در صفحه هدف، موجودی فعلی، مبلغ باقی‌مانده و درصد پیشرفت را بررسی کن."
     "قرض و بدهی" -> "در بخش قرض و بدهی، مورد جدید بساز و مشخص کن پول را قرض داده‌ای یا گرفته‌ای. مبلغ، شخص و توضیحات را ثبت کن؛ هنگام پس‌دادن یا دریافت پول، پرداخت یا دریافت مربوط را ثبت کن تا مانده و سوابق هر مورد قابل پیگیری باشد."
     "تنظیم پیامک بانک‌ها" -> "برای راه‌اندازی درست پیامک بانکی این مراحل را انجام بده:\n۱. دریافت پیامک را در بالای همین صفحه روشن کن.\n۲. بانک را ثبت کن و نام بانک و شناسه فرستنده را دقیقاً مطابق پیامک واقعی وارد کن.\n۳. نمونه برداشت و نمونه واریز را جداگانه آزمایش کن تا نوع تراکنش اشتباه تشخیص داده نشود.\n۴. واحد مبلغ را درست انتخاب کن؛ مبلغ ریالی باید با واحد ریال و مبلغ تومانی با واحد تومان تنظیم شود.\n۵. اگر پیامک شامل مانده حساب است، عبارت «موجودی» یا «مانده» را در فیلد مربوط وارد کن.\n۶. نتیجه آزمایش را بررسی کن و فقط وقتی بانک و مبلغ و نوع تراکنش درست تشخیص داده شد، ثبت نهایی را بزن.\n\nاگر هنوز کار نکرد، نام بانک و نتیجه آزمایش را بفرست تا مرحله‌به‌مرحله بررسی کنیم. متن خام پیامک در دیتابیس برنامه ذخیره نمی‌شود."
-    "مرکز اعلان‌ها" -> "مرکز اعلان‌ها داخل برنامه، رویدادهایی مثل ثبت یا ویرایش تراکنش و تغییرات مالی را نگه می‌دارد. برای نمایش اعلان روی نوار گوشی، علاوه بر این مرکز باید مجوز اعلان اندروید روشن باشد. اگر اعلان سیستمی نمی‌بینی، تنظیمات گوشی ← برنامه‌ها ← مدیریت مالی ← اعلان‌ها را باز کن و اجازه نمایش اعلان را فعال کن."
+    "مرکز اعلان‌ها" -> "مرکز اعلان‌ها رویدادهای داخل برنامه مثل ثبت یا ویرایش تراکنش و تغییرات مالی را نگه می‌دارد. اعلان گوشی فقط برای «هشدار بودجه» فرستاده می‌شود؛ بقیه رویدادها را از همین مرکز داخل برنامه ببین. برای دریافت هشدار بودجه، مجوز اعلان اندروید باید برای مدیریت مالی فعال باشد."
     "دسته‌بندی‌ها" -> "در بخش دسته‌بندی‌ها می‌توانی گروه‌های درآمد و هزینه را ببینی، دسته جدید بسازی و برای دسته‌های سفارشی نام، رنگ و آیکون انتخاب کنی. برای اصلاح یا حذف، دسته موردنظر را باز کن."
     "مدیریت بانک‌ها" -> "از منوی برنامه وارد مدیریت بانک‌ها شو. برای افزودن حساب، گزینه افزودن را بزن و نام بانک یا حساب نقدی و اطلاعات خواسته‌شده را ثبت کن. برای اصلاح، حساب را باز کن و ویرایش را بزن. اگر موجودی برنامه با موجودی واقعی بانک یا پول نقدت فرق دارد، موجودی واقعی را بررسی و مانده ثبت‌شده را اصلاح کن؛ قبل از اصلاح، تراکنش‌های اخیر همان حساب را هم مرور کن تا اختلاف دوباره ایجاد نشود."
-    "تنظیم هشدارها" -> "برای تنظیم هشدارها، از منوی برنامه وارد «تنظیم هشدارها» شو. هشدار موردنظر را فعال کن، آستانه یا فاصله یادآوری را مشخص کن و تنظیمات صدا و لرزش همان هشدار را ذخیره کن. توجه کن مجوز اعلان اندروید هم باید فعال باشد؛ اگر اعلان در نوار گوشی دیده نمی‌شود، مجوز «اعلان‌ها» را در تنظیمات خود گوشی برای مدیریت مالی بررسی کن."
+    "تنظیم هشدارها" -> "برای دریافت اعلان گوشی، هشدار بودجه را در بخش «تنظیم هشدارها» فعال کن و درصد آستانه موردنظرت را ذخیره کن. مجوز اعلان اندروید هم باید برای مدیریت مالی روشن باشد. سایر رویدادها در مرکز اعلان‌های داخل برنامه می‌مانند و اعلان جداگانه گوشی ندارند."
     "بودجه‌بندی" -> "در بخش بودجه‌بندی، دسته هزینه و ماه موردنظر را انتخاب کن و سقف بودجه را ثبت کن. در ادامه مقدار خرج‌شده و باقی‌مانده هر دسته را بررسی کن؛ هشدارهای نزدیک‌شدن به سقف را نیز از تنظیم هشدارها مدیریت کن."
     "گزارش‌ها و PDF" -> "بازه و اطلاعات گزارش را انتخاب کن و خروجی PDF بگیر. هنگام ذخیره، پوشه مقصد را مشخص کن."
     "پشتیبان‌گیری" -> "از بخش پشتیبان‌گیری، نسخه پشتیبان دستی تهیه کن و فایل را در محل امن نگه دار. پیش از بازیابی، مطمئن شو فایل متعلق به همین برنامه و نسخه قابل پشتیبانی است."
@@ -10851,6 +10897,8 @@ private fun SmartSupportScreen(
     var aiBusy by remember { mutableStateOf(false) }
     var aiStatus by remember { mutableStateOf("راهنمای آفلاین مدیریت مالی آماده است.") }
     var showFaq by remember { mutableStateOf(true) }
+    var expandedFaqQuestion by remember { mutableStateOf<String?>(null) }
+    var showSupportActions by remember { mutableStateOf(false) }
     var supportMode by remember { mutableStateOf("landing") }
     var showOnlineNotice by remember { mutableStateOf(false) }
     var showChatMenu by remember { mutableStateOf(false) }
@@ -10935,6 +10983,68 @@ private fun SmartSupportScreen(
     )
 
     val helpItems = listOf(
+        HelpItem("شروع کار", "آموزش کامل استفاده از برنامه", """راهنمای کامل مدیریت مالی از اولین ورود تا استفاده روزمره
+
+مرحله ۱ ـ ورود و آشنایی با صفحه اصلی
+۱. پس از بازکردن برنامه، صفحه خانه نمای کلی و میانبرهای اصلی را نشان می‌دهد.
+۲. برای ورود سریع، کارت یا میانبر بخش موردنظر را لمس کن؛ برای دیدن همه امکانات، منوی کناری را باز کن.
+۳. برای برگشت از هر بخش از فلش بازگشت یا گزینه خانه استفاده کن.
+
+مرحله ۲ ـ تنظیم اولیه برنامه
+۱. از منوی کناری وارد «تنظیمات» و سپس «تنظیمات عمومی» شو.
+۲. واحد پول، قالب تاریخ و در صورت تمایل صفحه شروع برنامه را انتخاب کن.
+۳. از بخش «ظاهر برنامه» تم روشن یا تیره و آیکون دلخواه را انتخاب کن.
+
+مرحله ۳ ـ ساخت حساب بانکی یا نقدی
+۱. وارد «مدیریت بانک‌ها» شو و گزینه «افزودن حساب» را بزن.
+۲. نام بانک یا حساب نقدی، شماره حساب در صورت نیاز و موجودی اولیه را وارد کن.
+۳. موجودی اولیه را مطابق مانده واقعی در زمان شروع ثبت کن تا بعداً اختلاف حساب ایجاد نشود.
+
+مرحله ۴ ـ آماده‌کردن دسته‌بندی‌ها
+۱. بخش «دسته‌بندی‌ها» را باز کن و دسته‌های درآمد و هزینه را مرور کن.
+۲. اگر دسته دلخواهت وجود ندارد، دسته جدید بساز و نوع، نام، رنگ و آیکون آن را انتخاب کن.
+
+مرحله ۵ ـ راه‌اندازی پیامک بانکی
+۱. وارد «تنظیم پیامک بانک‌ها» شو و دریافت پیامک را فعال کن؛ مجوز پیامک اندروید نیز باید صادر شده باشد.
+۲. گزینه افزودن بانک را باز کن و نام بانک و شناسه یا کلیدواژه فرستنده را مطابق پیامک واقعی بنویس.
+۳. نمونه برداشت و نمونه واریز را جداگانه ثبت و آزمایش کن؛ نوع تراکنش و مبلغ استخراج‌شده را با متن نمونه مقایسه کن.
+۴. واحد مبلغ را درست انتخاب کن و اگر پیامک مانده حساب دارد، کلیدواژه موجودی را وارد کن.
+۵. فقط وقتی نتیجه هر دو آزمایش درست است، ثبت نهایی را انجام بده.
+
+مرحله ۶ ـ بررسی پیامک‌های دریافت‌شده
+۱. پس از رسیدن پیامک از بانکی که قانونش ثبت شده، وارد «پیامک‌های دریافتی» شو.
+۲. بانک، نوع تراکنش، مبلغ و تاریخ را بررسی کن و مورد درست را برای ثبت در تراکنش‌ها تکمیل کن.
+۳. برای جلوگیری از ثبت تکراری، قبل از ثبت دوباره همان تاریخ و مبلغ را در جستجو و تاریخچه بررسی کن.
+
+مرحله ۷ ـ ثبت دستی درآمد و هزینه
+۱. برای دریافت پول «ثبت درآمد» و برای پرداخت «ثبت هزینه» را باز کن.
+۲. مبلغ، دسته‌بندی، تاریخ و حساب مربوط را انتخاب کن و در صورت نیاز توضیحات بنویس.
+۳. قبل از ذخیره، مبلغ و نوع تراکنش را یک بار دیگر کنترل کن.
+
+مرحله ۸ ـ جستجو، ویرایش و حذف
+۱. در «جستجو و تاریخچه» می‌توانی تراکنش‌ها را بر اساس نوع، تاریخ، مبلغ یا دسته پیدا کنی.
+۲. برای اصلاح، جزئیات همان تراکنش را باز و ویرایش را انتخاب کن.
+۳. حذف را فقط وقتی انجام بده که از انتخاب مورد درست مطمئن هستی.
+
+مرحله ۹ ـ بودجه و هشدارها
+۱. در «بودجه‌بندی» برای دسته‌های موردنظرت سقف هزینه تعیین کن.
+۲. از «تنظیم هشدارها» درصد هشدار بودجه را فعال و ذخیره کن.
+۳. اعلان گوشی فقط برای هشدار بودجه نمایش داده می‌شود؛ بقیه رویدادها در مرکز اعلان‌های داخل برنامه می‌مانند.
+
+مرحله ۱۰ ـ پس‌انداز، قرض و بدهی
+۱. در بخش «پس‌انداز» هدف بساز و واریز یا برداشت‌های جدید را جداگانه ثبت کن.
+۲. در «قرض و بدهی» مشخص کن پول را قرض داده‌ای یا گرفته‌ای و پرداخت‌ها یا دریافت‌های بعدی را ثبت کن.
+
+مرحله ۱۱ ـ گزارش‌ها و نمودارها
+۱. از بخش گزارش‌ها و نمودارها بازه زمانی موردنظر را انتخاب و درآمد، هزینه و روندها را بررسی کن.
+۲. برای نگهداری یا اشتراک‌گذاری، گزارش PDF تهیه کن.
+
+مرحله ۱۲ ـ امنیت، پشتیبان‌گیری و تنظیمات تکمیلی
+۱. از «قفل بخش‌های خصوصی» برای حفاظت از قسمت‌های پشتیبانی‌شده استفاده کن.
+۲. از «پشتیبان‌گیری و بازیابی» مرتب نسخه پشتیبان بساز و فایل آن را در محل امن نگه دار.
+۳. برای تغییرات ظاهری، تنظیمات عمومی، لوگوهای بانک‌ها و ارتباط با سازنده به بخش تنظیمات برگرد.
+
+این راهنما به قرض و بدهی ختم نمی‌شود؛ گزارش‌ها، امنیت، پشتیبان‌گیری و تنظیمات تکمیلی را هم پوشش می‌دهد."""),
         HelpItem("تراکنش‌ها", "ثبت درآمد", "آموزش کامل ثبت درآمد\n۱. از صفحه اصلی یا منوی کناری وارد «ثبت درآمد» شو.\n۲. مبلغ دریافتی را با دقت وارد کن و واحدی را که برنامه در فرم نشان می‌دهد بررسی کن.\n۳. دسته‌بندی متناسب مثل حقوق، هدیه یا سایر را انتخاب کن؛ اگر دسته مناسب نداری، ابتدا از بخش دسته‌بندی‌ها یک دسته درآمد بساز.\n۴. تاریخ دریافت را بررسی کن و در صورت نیاز توضیحی مثل نام پرداخت‌کننده یا علت دریافت بنویس.\n۵. حساب مقصد را انتخاب کن؛ برای پول نقد، حساب نقدی را برگزین.\n۶. پیش از ذخیره، مبلغ، تاریخ، دسته و حساب را دوباره بررسی کن و ثبت را بزن.\n۷. پس از ثبت، به فهرست تراکنش‌ها برگرد و مطمئن شو درآمد یک بار و با مبلغ درست اضافه شده است. اگر اشتباه بود، از جستجو و تاریخچه همان تراکنش را ویرایش کن."),
         HelpItem("تراکنش‌ها", "ثبت هزینه", "آموزش کامل ثبت هزینه\n۱. از خانه یا منوی کناری «ثبت هزینه» را باز کن.\n۲. مبلغ پرداخت‌شده را وارد کن و تعداد صفرها را دوباره بررسی کن.\n۳. دسته درست مثل خوراک، حمل‌ونقل یا سایر را انتخاب کن.\n۴. تاریخ واقعی پرداخت را بررسی کن.\n۵. حسابی را که پول از آن خارج شده انتخاب کن؛ اگر نقدی پرداخت کرده‌ای، حساب نقدی را بزن.\n۶. در صورت نیاز شرح خرید، فروشگاه یا توضیح کوتاه را بنویس.\n۷. قبل از ذخیره مبلغ، دسته، تاریخ و حساب را کنترل کن و ثبت را بزن.\n۸. در فهرست تراکنش‌ها نتیجه را بررسی کن. برای اصلاح مورد ثبت‌شده، از جستجو و تاریخچه آن را پیدا و ویرایش کن؛ برای حذف، قبل از تأیید مطمئن شو همان تراکنش را انتخاب کرده‌ای."),
         HelpItem("تراکنش‌ها", "جستجو و تاریخچه", "آموزش جستجو و تاریخچه\n۱. از منوی برنامه «جستجو و تاریخچه» یا فهرست تراکنش‌ها را باز کن.\n۲. ابتدا نوع موردنظر را مشخص کن: همه، درآمد یا هزینه.\n۳. اگر تراکنش را پیدا نمی‌کنی، بازه تاریخ را محدود کن و مبلغ یا دسته‌بندی را بررسی کن؛ در صورت وجود فیلتر حساب یا بانک، حساب درست را انتخاب کن.\n۴. نتیجه‌ها را با تاریخ، مبلغ و شرح مقایسه کن تا مورد مشابه را اشتباه نگیری.\n۵. برای اصلاح، همان ردیف را باز کن و گزینه ویرایش را انتخاب کن؛ پس از تغییر، ذخیره کن.\n۶. برای حذف، مورد درست را بازبینی کن و فقط پس از اطمینان تأیید حذف را بزن. حذف را با ویرایش اشتباه نگیر؛ اگر درباره یک تراکنش شک داری، ابتدا جزئیاتش را بررسی کن."),
@@ -11066,6 +11176,11 @@ private fun SmartSupportScreen(
 
     fun answerFor(question: String): String {
         val normalized = normalizeSupportText(question)
+        if (normalized.contains("آموزش کامل استفاده از برنامه") ||
+            (normalized.contains("راهنمای کامل") && normalized.contains("مرحله"))
+        ) {
+            return helpItems.first { it.title == "آموزش کامل استفاده از برنامه" }.answer
+        }
         if (normalized in listOf("سلام", "درود", "سلام حاجی", "hi", "hello")) {
             return "سلام، خوش اومدی! 👋 من دستیار مدیریت مالی‌ام. می‌تونم مسیر انجام کارها رو داخل برنامه نشونت بدم، خطاهای رایج رو مرحله‌به‌مرحله بررسی کنم و در صورت وجود، دکمه ورود به صفحه مرتبط رو نمایش بدم.\n\nمثلاً بپرس: «چرا پیامک بانک ثبت نمی‌شه؟»، «چطور هشدار بودجه رو فعال کنم؟» یا «گزارش PDF از کجا بگیرم؟» 💚"
         }
@@ -11318,7 +11433,7 @@ private fun SmartSupportScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Card(
-                modifier = Modifier.weight(1f).heightIn(min = 150.dp).clickable {
+                modifier = Modifier.weight(1f).heightIn(min = 120.dp).clickable {
                     supportMode = "chat"
                     showFaq = false
                 },
@@ -11332,14 +11447,14 @@ private fun SmartSupportScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Icon(Icons.Default.HeadsetMic, contentDescription = null, tint = supportMutedText, modifier = Modifier.size(38.dp))
+                    Box(Modifier.clip(CircleShape).background(supportAccentSoft).padding(9.dp)) {
+                        Icon(Icons.Default.HeadsetMic, contentDescription = null, tint = supportGreen, modifier = Modifier.size(29.dp))
+                    }
                     Text("آفلاین", color = supportText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("راهنمای هوشمند درباره امکانات مدیریت مالی", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
-                    Text("کاملاً آفلاین • بدون دانلود مدل • بدون اینترنت", color = supportGreen, fontSize = 10.sp, textAlign = TextAlign.Center)
                 }
             }
             Card(
-                modifier = Modifier.weight(1f).heightIn(min = 150.dp).clickable { showOnlineNotice = true },
+                modifier = Modifier.weight(1f).heightIn(min = 120.dp).clickable { showOnlineNotice = true },
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = supportSoftSurface),
                 border = BorderStroke(1.5.dp, supportGreen),
@@ -11354,7 +11469,6 @@ private fun SmartSupportScreen(
                         Icon(Icons.Default.HeadsetMic, contentDescription = null, tint = supportGreen, modifier = Modifier.size(29.dp))
                     }
                     Text("پاسخگوی آنلاین", color = supportText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("در آپدیت‌های بعدی فعال می‌شود", color = supportMutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -11419,31 +11533,50 @@ private fun SmartSupportScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { tile ->
                                 Card(
-                                    modifier = Modifier.weight(1f).heightIn(min = 74.dp).clickable { sendQuestion(tile.third) },
+                                    modifier = Modifier.weight(1f).heightIn(min = 74.dp)
+                                        .animateContentSize()
+                                        .clickable {
+                                            expandedFaqQuestion = if (expandedFaqQuestion == tile.first) null else tile.first
+                                        },
                                     shape = RoundedCornerShape(20.dp),
                                     colors = CardDefaults.cardColors(containerColor = supportSurface),
-                                    border = BorderStroke(1.dp, supportBorder),
+                                    border = BorderStroke(1.dp, if (expandedFaqQuestion == tile.first) supportGreen else supportBorder),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                                    Column(
+                                        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Text(
-                                            tile.first,
-                                            modifier = Modifier.weight(1f),
-                                            color = supportText,
-                                            fontSize = 13.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            textAlign = TextAlign.End,
-                                            lineHeight = 18.sp
-                                        )
-                                        Box(
-                                            Modifier.size(38.dp).clip(CircleShape).background(supportAccentSoft),
-                                            contentAlignment = Alignment.Center
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(9.dp)
                                         ) {
-                                            Icon(tile.second, contentDescription = null, tint = supportDarkGreen, modifier = Modifier.size(25.dp))
+                                            Text(
+                                                tile.first,
+                                                modifier = Modifier.weight(1f),
+                                                color = supportText,
+                                                fontSize = 13.5.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                textAlign = TextAlign.End,
+                                                lineHeight = 18.sp
+                                            )
+                                            Box(
+                                                Modifier.size(38.dp).clip(CircleShape).background(supportAccentSoft),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(tile.second, contentDescription = null, tint = supportDarkGreen, modifier = Modifier.size(25.dp))
+                                            }
+                                        }
+                                        if (expandedFaqQuestion == tile.first) {
+                                            HorizontalDivider(color = supportBorder.copy(alpha = 0.7f))
+                                            Text(
+                                                answerFor(tile.third),
+                                                color = supportMutedText,
+                                                fontSize = 12.sp,
+                                                lineHeight = 21.sp,
+                                                textAlign = TextAlign.End
+                                            )
                                         }
                                     }
                                 }
@@ -11467,10 +11600,18 @@ private fun SmartSupportScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .clickable { showSupportActions = !showSupportActions }
+                        .padding(vertical = 8.dp, horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.End
                 ) {
+                    Icon(
+                        if (showSupportActions) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = "باز و بسته کردن امکانات پشتیبانی",
+                        tint = supportGreen
+                    )
+                    Spacer(Modifier.width(8.dp))
                     Text("امکانات پشتیبانی", color = supportText, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.width(8.dp))
                     Box(Modifier.width(5.dp).height(25.dp).clip(CircleShape).background(supportGreen))
@@ -11482,18 +11623,22 @@ private fun SmartSupportScreen(
                     Triple("ارسال تیکت پشتیبانی", Icons.Default.Mail, "ticket"),
                     Triple("بایگانی گفتگوها", Icons.Default.Archive, "archive")
                 )
-                supportActions.forEachIndexed { index, item ->
+                if (showSupportActions) supportActions.forEachIndexed { index, item ->
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .clickable {
                                 when (item.third) {
                                     "faq" -> showFaq = true
-                                    "guide" -> sendQuestion("راهنمای استفاده از برنامه را مرحله‌به‌مرحله توضیح بده")
+                                    "guide" -> sendQuestion("آموزش کامل استفاده از برنامه")
                                     "archive" -> { showArchived = true; supportMode = "archive" }
                                     // این دو ردیف صرفاً تزئینی‌اند؛ هیچ شماره، نشانی یا اطلاعات شخصی دریافت یا ذخیره نمی‌شود.
                                     "contact" -> Toast.makeText(context, "این گزینه صرفاً نمایشی است و اطلاعات تماسی ثبت نمی‌کند.", Toast.LENGTH_SHORT).show()
-                                    "ticket" -> Toast.makeText(context, "این گزینه نمایشی است؛ برای راهنمایی از پاسخگوی آفلاین استفاده کنید.", Toast.LENGTH_SHORT).show()
+                                    "ticket" -> runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/Hajafary")))
+                                    }.onFailure {
+                                        Toast.makeText(context, "تلگرام در دسترس نیست.", Toast.LENGTH_SHORT).show()
+                                    }
                                 }
                             }
                             .padding(horizontal = 5.dp),
@@ -11759,7 +11904,7 @@ private fun SmartSupportScreen(
                 OutlinedTextField(
                     value = searchText,
                     onValueChange = { searchText = it },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).autoBringIntoViewOnFocus(),
                     placeholder = { Text("از پاسخگوی آفلاین بپرسید...", color = supportMutedText) },
                     singleLine = true,
                     maxLines = 1,
@@ -11819,6 +11964,7 @@ private fun SmartSupportScreen(
                 title = { Text("ویرایش نام گفتگو") },
                 text = {
                     OutlinedTextField(
+        modifier = Modifier.autoBringIntoViewOnFocus(),
                         value = renameText,
                         onValueChange = { renameText = it },
                         singleLine = true,
@@ -11980,7 +12126,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = bankName,
                     onValueChange = { bankName = it },
                     label = { Text("نام بانک") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).autoBringIntoViewOnFocus(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -11991,7 +12137,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = senderKeyword,
                     onValueChange = { senderKeyword = it },
                     label = { Text("کلمه شناسایی فرستنده پیامک") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).autoBringIntoViewOnFocus(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -12002,7 +12148,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = incomeKeywords,
                     onValueChange = { incomeKeywords = it },
                     label = { Text("کلمات واریز (با ویرگول جدا کن)") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).autoBringIntoViewOnFocus(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -12013,7 +12159,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = expenseKeywords,
                     onValueChange = { expenseKeywords = it },
                     label = { Text("کلمات برداشت (با ویرگول جدا کن)") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).autoBringIntoViewOnFocus(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -12024,7 +12170,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = amountStart,
                     onValueChange = { amountStart = it },
                     label = { Text("عبارت قبل از مبلغ") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).autoBringIntoViewOnFocus(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -12035,7 +12181,7 @@ val fieldColors = OutlinedTextFieldDefaults.colors(
                     value = amountEnd,
                     onValueChange = { amountEnd = it },
                     label = { Text("عبارت بعد از مبلغ") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).autoBringIntoViewOnFocus(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -12080,7 +12226,7 @@ colors = FilterChipDefaults.filterChipColors(
                     label = {
                         Text("کلمه موجودی برای نادیده‌گرفتن مبلغ")
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).autoBringIntoViewOnFocus(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -12101,7 +12247,7 @@ colors = FilterChipDefaults.filterChipColors(
                     value = sampleSender,
                     onValueChange = { sampleSender = it },
                     label = { Text("شماره یا نام فرستنده نمونه") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).autoBringIntoViewOnFocus(),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -12115,7 +12261,7 @@ colors = FilterChipDefaults.filterChipColors(
                         testResult = ""
                     },
                     label = { Text("متن کامل پیامک نمونه") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).autoBringIntoViewOnFocus(),
                     minLines = 3,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -12556,7 +12702,7 @@ private fun SmsBankSettingsReferenceScreen(
     fun Field(label: String, value: String, update: (String) -> Unit, hint: String = "", lines: Int = 1) {
         OutlinedTextField(
             value = value, onValueChange = { update(it); testResult = ""; formMessage = "" },
-            modifier = Modifier.fillMaxWidth(), label = { Text(label) },
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), label = { Text(label) },
             placeholder = { if (hint.isNotBlank()) Text(hint, color = muted) },
             singleLine = lines == 1, minLines = lines, shape = RoundedCornerShape(14.dp), colors = fieldColors
         )
@@ -12567,7 +12713,7 @@ private fun SmsBankSettingsReferenceScreen(
             Box(Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = bankName, onValueChange = { bankName = it; pageMessage = ""; withdrawalChecked = false; incomeChecked = false },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("نام بانک") },
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), label = { Text("نام بانک") },
                     placeholder = { Text("نام بانک را انتخاب یا وارد کنید") }, singleLine = true,
                     trailingIcon = { IconButton(onClick = { bankMenuExpanded = true }) { Icon(Icons.Default.ArrowDropDown, "انتخاب بانک", tint = accent) } },
                     shape = RoundedCornerShape(14.dp), colors = fieldColors
@@ -12820,7 +12966,7 @@ private fun SmsBankSettingsReferenceScreen(
                     Text("قالب پیام اطلاع‌رسانی", color = primary, fontWeight = FontWeight.SemiBold)
                 }
                 if (showTemplate) {
-                    OutlinedTextField(value = template, onValueChange = { template = it }, modifier = Modifier.fillMaxWidth(), label = { Text("قالب متن پیام") }, minLines = 2, shape = RoundedCornerShape(14.dp), colors = fieldColors)
+                    OutlinedTextField(value = template, onValueChange = { template = it }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), label = { Text("قالب متن پیام") }, minLines = 2, shape = RoundedCornerShape(14.dp), colors = fieldColors)
                     Button(onClick = { prefs.edit().putString("sms_template", template).apply(); pageMessage = "قالب پیام ذخیره شد." }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black)) { Text("ذخیره قالب") }
                 }
             }
@@ -13163,7 +13309,7 @@ private fun ReferenceTransactionScreen(
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
             placeholder = { Text("جست‌وجو در تراکنش‌ها...", color = financeThemeTextSecondary(activeTheme)) },
             leadingIcon = { Icon(Icons.Default.Search, null, tint = activeTheme.primary) },
             singleLine = true,
@@ -13656,6 +13802,7 @@ private fun ReferenceBudgetScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
+        modifier = Modifier.autoBringIntoViewOnFocus(),
                         value = dailyLimit,
                         onValueChange = { dailyLimit = toEnglishDigits(it).filter(Char::isDigit) },
                         label = { Text("مبلغ روزانه به تومان") },
@@ -13687,6 +13834,7 @@ private fun ReferenceBudgetScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
+        modifier = Modifier.autoBringIntoViewOnFocus(),
                         value = monthlyBudget,
                         onValueChange = { monthlyBudget = toEnglishDigits(it).filter(Char::isDigit) },
                         label = { Text("مبلغ به تومان") },
@@ -13959,9 +14107,9 @@ private fun ReferenceSavingsScreen(
                 Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text("افزودن هدف جدید", color = green, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("نام هدف") },
-                        modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(13.dp))
+                        modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(13.dp))
                     OutlinedTextField(value = target, onValueChange = { target = toEnglishDigits(it).filter(Char::isDigit) },
-                        label = { Text("مبلغ هدف به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("مبلغ هدف به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true,
                         colors = fieldColors, shape = RoundedCornerShape(13.dp))
                     AmountWordsHint(target)
                     Surface(
@@ -14091,7 +14239,7 @@ private fun ReferenceSavingsScreen(
                                             OutlinedTextField(
                                                 value = editSaved,
                                                 onValueChange = { editSaved = toEnglishDigits(it).filter(Char::isDigit) },
-                                                label = { Text("مبلغ پس‌انداز فعلی") }, modifier = Modifier.fillMaxWidth(),
+                                                label = { Text("مبلغ پس‌انداز فعلی") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
                                                 singleLine = true, colors = fieldColors
                                             )
                                             AmountWordsHint(editSaved)
@@ -14147,7 +14295,7 @@ private fun ReferenceSavingsScreen(
                                                     value = depositText,
                                                     onValueChange = { depositText = toEnglishDigits(it).filter(Char::isDigit) },
                                                     label = { Text("مبلغ واریزی جدید (تومان)") },
-                                                    modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors
+                                                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors
                                                 )
                                                 AmountWordsHint(depositText)
                                                 Button(
@@ -14331,7 +14479,7 @@ private fun ReferenceDebtScreen(
                                 Text("پرداخت/دریافت‌شده: " + NumberFormat.getInstance(Locale("fa", "IR")).format(debt.paid) + " تومان", color = secondary, fontSize = 11.sp)
                                 if (debt.note.isNotBlank()) Text(debt.note, color = secondary, fontSize = 11.sp)
                                 OutlinedTextField(value = paidInputs[debt.id] ?: debt.paid.toString(), onValueChange = { paidInputs = paidInputs.toMutableMap().apply { put(debt.id, toEnglishDigits(it).filter(Char::isDigit)) } },
-                                    label = { Text("مجموع پرداخت یا دریافت‌شده") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                                    label = { Text("مجموع پرداخت یا دریافت‌شده") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(onClick = {
                                         val paid = paidInputs[debt.id]?.toLongOrNull()
@@ -14363,10 +14511,10 @@ private fun ReferenceDebtScreen(
                                     containerColor = activeTheme.background, labelColor = secondary))
                         }
                     }
-                    OutlinedTextField(value = person, onValueChange = { person = it }, label = { Text("نام شخص") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
-                    OutlinedTextField(value = amount, onValueChange = { amount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = person, onValueChange = { person = it }, label = { Text("نام شخص") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = amount, onValueChange = { amount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                     AmountWordsHint(amount)
-                    OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("توضیحات (اختیاری)") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors)
+                    OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("توضیحات (اختیاری)") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), colors = fieldColors)
                     Button(onClick = {
                         val value = amount.toLongOrNull()
                         if (person.isBlank() || value == null || value <= 0L) message = "نام و مبلغ معتبر وارد کن."
@@ -14474,10 +14622,10 @@ private fun ReferenceBankManagementScreen(
                     AnimatedVisibility(expanded) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(value = editedBalances[bank.id] ?: bank.balance.toString(), onValueChange = { editedBalances = editedBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
-                                label = { Text("موجودی ثبت‌شده") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                                label = { Text("موجودی ثبت‌شده") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                             AmountWordsHint(editedBalances[bank.id] ?: bank.balance.toString())
                             OutlinedTextField(value = actualBalances[bank.id] ?: "", onValueChange = { actualBalances = actualBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
-                                label = { Text("موجودی واقعی (اختیاری)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                                label = { Text("موجودی واقعی (اختیاری)") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                             AmountWordsHint(actualBalances[bank.id] ?: "")
                             val actual = actualBalances[bank.id]?.toLongOrNull()
                             if (actual != null) {
@@ -14507,9 +14655,9 @@ private fun ReferenceBankManagementScreen(
         AnimatedVisibility(showAddForm) {
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("نام بانک یا حساب") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
-                    OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("شماره حساب یا کارت (اختیاری)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
-                    OutlinedTextField(value = initialBalance, onValueChange = { initialBalance = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("موجودی اولیه به تومان") }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("نام بانک یا حساب") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("شماره حساب یا کارت (اختیاری)") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
+                    OutlinedTextField(value = initialBalance, onValueChange = { initialBalance = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("موجودی اولیه به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                     AmountWordsHint(initialBalance)
                     Button(onClick = {
                         val value = initialBalance.toLongOrNull() ?: 0L
@@ -14788,7 +14936,7 @@ private fun TransactionTierSettingsSubpage(
                         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(value = thresholds[index], onValueChange = { value ->
                                 if (value.all(Char::isDigit) && value.length <= 15) onThresholdsChange(thresholds.toMutableList().also { it[index] = value })
-                            }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("حداکثر مبلغ به تومان") }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                            }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, label = { Text("حداکثر مبلغ به تومان") }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                             AmountWordsHint(thresholds[index])
                             Text("ارتفاع کندل: ${heights[index].toInt()} از ۴۸", color = muted, fontSize = 12.sp)
                             Slider(value = heights[index], onValueChange = { v ->
