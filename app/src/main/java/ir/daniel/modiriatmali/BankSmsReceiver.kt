@@ -108,7 +108,103 @@ db.addNotification(
     targetPage = "پیامک:$smsId",
     showSystemNotification = false
 )
-        // Bank SMS events stay in the app notification center; no Android tray notification is posted.
+        showNotification(
+            context = context,
+            bankName = parsed.bankName,
+            type = parsed.type,
+            amount = parsed.amountToman,
+            transactionDateText = transactionDateText,
+            smsId = smsId
+        )
+        TransactionReminderScheduler.scheduleForPendingSms(
+            context = context,
+            smsId = smsId,
+            bank = parsed.bankName,
+            type = parsed.type,
+            amount = parsed.amountToman,
+            dateText = transactionDateText
+        )
     }
 
+    private fun showNotification(
+        context: Context,
+        bankName: String,
+        type: String,
+        amount: Long,
+        transactionDateText: String,
+        smsId: Long
+    ) {
+        val channelId = "bank_transactions"
+
+        val manager = context.getSystemService(
+            Context.NOTIFICATION_SERVICE
+        ) as NotificationManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "پیامک‌های بانکی",
+                NotificationManager.IMPORTANCE_HIGH
+            )
+
+            channel.description =
+                "اعلان تراکنش‌های بانکی دریافت‌شده"
+
+            manager.createNotificationChannel(channel)
+        }
+
+        val openAppIntent = Intent(
+            context,
+            MainActivity::class.java
+        ).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+    Intent.FLAG_ACTIVITY_SINGLE_TOP
+
+            putExtra("open_pending_sms_id", smsId)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            smsId.toInt(),
+            openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val formattedAmount =
+            NumberFormat.getInstance(
+                Locale("fa", "IR")
+            ).format(amount)
+
+        val notification = Notification.Builder(
+            context,
+            channelId
+        )
+            .setSmallIcon(currentLauncherNotificationIcon(context))
+            .setContentTitle("تراکنش بانکی جدید")
+            .setContentText(
+                "$bankName - $type - $formattedAmount تومان - $transactionDateText"
+            )
+            .setStyle(
+                Notification.BigTextStyle().bigText(
+                    "بانک: $bankName\n" +
+                        "نوع تراکنش: $type\n" +
+                        "مبلغ: $formattedAmount تومان\n" +
+                        "تاریخ و ساعت تراکنش: $transactionDateText\n" +
+                        "برای ثبت دسته‌بندی وارد برنامه شوید."
+                )
+            )
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setPriority(Notification.PRIORITY_HIGH)
+            .build()
+
+        try {
+            manager.notify(smsId.toInt(), notification)
+        } catch (_: SecurityException) {
+            // اگر مجوز اعلان داده نشده باشد،
+            // تراکنش در دیتابیس باقی می‌ماند.
+        }
+    }
 }

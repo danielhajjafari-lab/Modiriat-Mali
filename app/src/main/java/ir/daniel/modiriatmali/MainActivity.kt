@@ -2023,6 +2023,21 @@ class MainActivity : ComponentActivity() {
             }
             notificationPolicyPrefs.edit().putBoolean("budget_only_policy_v1", true).apply()
         }
+        if (!notificationPolicyPrefs.getBoolean("restore_sms_reminders_v1", false)) {
+            db.getPendingSms().forEach { pending ->
+                val dateText = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale("fa", "IR"))
+                    .format(Date(pending.receivedAt))
+                TransactionReminderScheduler.scheduleForPendingSms(
+                    context = this,
+                    smsId = pending.id,
+                    bank = pending.bankName,
+                    type = pending.type,
+                    amount = pending.amount,
+                    dateText = dateText
+                )
+            }
+            notificationPolicyPrefs.edit().putBoolean("restore_sms_reminders_v1", true).apply()
+        }
 
         setContent {
             FinanceApp(
@@ -6696,6 +6711,10 @@ private fun BudgetAlertsScreen(
     var durationText by remember { mutableStateOf("5") }
     var vibration by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf("") }
+    var transactionAlertsEnabled by remember { mutableStateOf(preferences.getBoolean("transaction_alert_enabled", true)) }
+    var transactionAlertCount by remember { mutableStateOf(preferences.getInt("transaction_alert_count", 1).toString()) }
+    var transactionAlertInterval by remember { mutableStateOf(preferences.getInt("transaction_alert_interval_minutes", 15).toString()) }
+    var transactionAlertMessage by remember { mutableStateOf("") }
     val dark = activeTheme.id != "light"
     val accent = Color(0xFF00DDA5)
     val panel = settingsCardSurface(activeTheme)
@@ -6712,6 +6731,65 @@ private fun BudgetAlertsScreen(
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         SettingsSubpageHeader("تنظیم هشدارها", activeTheme, onBack)
+        Card(
+            Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = panel),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Switch(
+                        checked = transactionAlertsEnabled,
+                        onCheckedChange = { transactionAlertsEnabled = it },
+                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent)
+                    )
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("هشدار ثبت تراکنش", color = primaryText, fontWeight = FontWeight.Bold)
+                        Text("یادآوری پیامک بانکی تا زمان ثبت تراکنش", color = secondaryText, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Default.NotificationsActive, null, tint = accent, modifier = Modifier.size(25.dp))
+                }
+                OutlinedTextField(
+                    value = transactionAlertCount,
+                    onValueChange = { transactionAlertCount = toEnglishDigits(it).filter(Char::isDigit).take(3) },
+                    label = { Text("تعداد یادآوری برای هر تراکنش ثبت‌نشده") },
+                    supportingText = { Text("۱ تا ۱۰۰ یادآوری؛ اولین یادآوری پس از فاصله زمانی انتخاب‌شده ارسال می‌شود.") },
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(14.dp),
+                    singleLine = true, colors = fieldColors
+                )
+                OutlinedTextField(
+                    value = transactionAlertInterval,
+                    onValueChange = { transactionAlertInterval = toEnglishDigits(it).filter(Char::isDigit).take(5) },
+                    label = { Text("فاصله بین یادآوری‌ها (دقیقه)") },
+                    supportingText = { Text("از ۱ دقیقه تا ۷ روز؛ برای یک اعلان، فاصله اهمیتی ندارد.") },
+                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), shape = RoundedCornerShape(14.dp),
+                    singleLine = true, colors = fieldColors
+                )
+                Button(
+                    onClick = {
+                        val count = transactionAlertCount.toIntOrNull()
+                        val interval = transactionAlertInterval.toIntOrNull()
+                        when {
+                            count == null || count !in 1..100 -> transactionAlertMessage = "تعداد اعلان باید بین ۱ تا ۱۰۰ باشد."
+                            interval == null || interval !in 1..10080 -> transactionAlertMessage = "فاصله باید بین ۱ تا ۱۰۰۸۰ دقیقه باشد."
+                            else -> {
+                                preferences.edit()
+                                    .putBoolean("transaction_alert_enabled", transactionAlertsEnabled)
+                                    .putInt("transaction_alert_count", count)
+                                    .putInt("transaction_alert_interval_minutes", interval)
+                                    .apply()
+                                transactionAlertMessage = if (transactionAlertsEnabled) "تنظیم هشدار ثبت تراکنش ذخیره شد." else "هشدار ثبت تراکنش خاموش شد."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(47.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF03130D))
+                ) { Text("ذخیره تنظیمات هشدار", fontWeight = FontWeight.Bold) }
+                if (transactionAlertMessage.isNotBlank()) {
+                    Text(transactionAlertMessage, color = accent, fontSize = 12.sp)
+                }
+            }
+        }
         Card(
             Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
             shape = RoundedCornerShape(25.dp),
@@ -7323,6 +7401,7 @@ private fun SettingsScreen(
         "تنظیمات عمومی" -> GeneralSettingsSubpage(
             preferences, activeTheme, currency, { currency = it }, startPage, { startPage = it },
             confirmDelete, { confirmDelete = it }, dateFormat, { dateFormat = it },
+            onContact = { onNavigate("ارتباط با سازنده") },
             onBack = { selectedSettingsPage = null }
         )
         "تنظیمات نمودار" -> TransactionTierSettingsSubpage(
@@ -7355,8 +7434,8 @@ private fun SettingsScreen(
             val entries = listOf(
                 SettingEntry("ظاهر برنامه", "حالت نمایش، آیکون و تنظیم صفحه اصلی", Icons.Default.Palette, accent,
                     { selectedSettingsPage = "ظاهر برنامه" }, "پوسته تم روشن تیره آیکون شخصی سازی صفحه اصلی"),
-                SettingEntry("تنظیم هشدارها", "هشدار بودجه، آستانه، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
-                    { onNavigate("تنظیم هشدارها") }, "هشدار اعلان بودجه درصد صدا لرزش"),
+                SettingEntry("تنظیم هشدارها", "بودجه، یادآوری پیامک ثبت‌نشده، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
+                    { onNavigate("تنظیم هشدارها") }, "هشدار اعلان یادآوری بودجه پیامک"),
                 SettingEntry("تنظیم پیامک بانک‌ها", "ثبت و مدیریت بانک‌هایی که پیامک تراکنش آن‌ها خوانده می‌شود", Icons.Default.Sms, Color(0xFF35CDB0),
                     { onNavigate("تنظیم پیامک بانک‌ها") }, "پیامک بانک تشخیص خودکار ثبت بانک پیامک‌های بانکی"),
                 SettingEntry("لوگوهای بانک‌ها", "افزودن تصویر لوگوی بانک‌های دیگر از گالری", Icons.Default.AccountBalance, accent,
@@ -7367,12 +7446,12 @@ private fun SettingsScreen(
                     { onNavigate("پشتیبان‌گیری") }, "اطلاعات بازیابی بکاپ"),
                 SettingEntry("محل ذخیره گزارش PDF", "انتخاب و مدیریت پوشه ذخیره گزارش‌ها", Icons.Default.PictureAsPdf, Color(0xFF31B9C9),
                     { onNavigate("گزارش‌ها و PDF") }, "گزارش pdf پوشه فایل ذخیره"),
-                SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Tune, accent,
+                SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Settings, accent,
                     { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
                 SettingEntry("تنظیمات نمودار", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
                     { selectedSettingsPage = "تنظیمات نمودار" }, "پله کندل نمودار محدودیت تراکنش‌ها"),
-                SettingEntry("ارتباط با سازنده", "ارسال پیشنهاد، گزارش مشکل و دریافت پشتیبانی در تلگرام", Icons.Default.SupportAgent, Color(0xFF229ED9),
-                    { onNavigate("ارتباط با سازنده") }, "سازنده پشتیبانی تلگرام تماس"),
+                SettingEntry("تماس با پشتیبانی", "گفتگو در تلگرام با پشتیبانی مدیریت مالی", Icons.Default.SupportAgent, Color(0xFF229ED9),
+                    { onNavigate("ارتباط با سازنده") }, "تماس پشتیبانی تلگرام Hajafary سازنده"),
                 // Inner settings are searchable too; selecting one opens its parent settings page.
                 SettingEntry("حالت نمایش", "در ظاهر برنامه", Icons.Default.DarkMode, accent,
                     { selectedSettingsPage = "ظاهر برنامه" }, "تم روشن تیره پیش‌فرض دستگاه"),
@@ -7416,7 +7495,7 @@ private fun SettingsScreen(
                     end = if (cardStylePreference == "جمع‌وجور") 10.dp else 14.dp,
                     bottom = 8.dp
                 ).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 OutlinedTextField(
                     value = searchQuery,
@@ -7450,23 +7529,23 @@ private fun SettingsScreen(
                                 colors = CardDefaults.cardColors(containerColor = surface)
                             ) {
                                 Row(
-                                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 19.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
                                     Box(
-                                        Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(item.tint.copy(alpha = 0.16f)),
+                                        Modifier.size(54.dp).clip(RoundedCornerShape(16.dp)).background(item.tint.copy(alpha = 0.16f)),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(item.icon, contentDescription = null, tint = item.tint, modifier = Modifier.size(24.dp))
+                                        Icon(item.icon, contentDescription = null, tint = item.tint, modifier = Modifier.size(29.dp))
                                     }
                                     Column(
                                         Modifier.weight(1f),
                                         horizontalAlignment = Alignment.Start,
                                         verticalArrangement = Arrangement.spacedBy(5.dp)
                                     ) {
-                                        Text(item.title, color = mainText, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
-                                        Text(item.subtitle, color = subText, fontSize = 11.5.sp, lineHeight = 17.sp)
+                                        Text(item.title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(item.subtitle, color = subText, fontSize = 12.sp, lineHeight = 19.sp)
                                     }
                                 }
                             }
@@ -7487,14 +7566,14 @@ private fun SettingsScreen(
                             colors = CardDefaults.cardColors(containerColor = rowSurface)
                         ) {
                             Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+                                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Box(Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-                                    Icon(icon, null, tint = accent, modifier = Modifier.size(23.dp))
+                                Box(Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(accent.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+                                    Icon(icon, null, tint = accent, modifier = Modifier.size(27.dp))
                                 }
-                                Text(title, modifier = Modifier.weight(1f), color = mainText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, textAlign = TextAlign.Start)
+                                Text(title, modifier = Modifier.weight(1f), color = mainText, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, textAlign = TextAlign.Start)
                             }
                         }
                     }
@@ -8038,10 +8117,23 @@ private fun FinanceCalculator(
     var startNewNumber by remember { mutableStateOf(false) }
     var lastExpression by remember { mutableStateOf("") }
     var showCursor by remember { mutableStateOf(false) }
+    var cursorBlinkVisible by remember { mutableStateOf(false) }
     var cursorPosition by remember { mutableIntStateOf(1) }
     var showMemory by remember { mutableStateOf(false) }
     var displayTextLayout by remember {
         mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null)
+    }
+    LaunchedEffect(showCursor) {
+        if (!showCursor) {
+            cursorBlinkVisible = false
+            return@LaunchedEffect
+        }
+        while (true) {
+            cursorBlinkVisible = true
+            delay(500)
+            cursorBlinkVisible = false
+            delay(500)
+        }
     }
 
     fun formatNumber(value: Double): String {
@@ -8201,7 +8293,7 @@ private fun FinanceCalculator(
         ReferencePageHeader("ماشین‌حساب", Icons.Default.Calculate, activeTheme, onBack)
 
         Card(
-            modifier = Modifier.fillMaxWidth().height(166.dp).shadow(10.dp, displayShape),
+            modifier = Modifier.fillMaxWidth().height(184.dp).shadow(10.dp, displayShape),
             shape = displayShape,
             colors = CardDefaults.cardColors(containerColor = canvasBackground),
             border = BorderStroke(1.dp, Color(0xFF2ABF94).copy(alpha = 0.65f))
@@ -8239,7 +8331,7 @@ private fun FinanceCalculator(
                     textAlign = TextAlign.End
                 )
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(78.dp)
+                    modifier = Modifier.fillMaxWidth().height(98.dp)
                         .pointerInput(display, displayTextLayout) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -8300,11 +8392,40 @@ private fun FinanceCalculator(
                         if (showCursor && layout != null) {
                             val textTop = (size.height - layout.size.height) / 2f
                             val caret = layout.getCursorRect(cursorPosition.coerceIn(0, display.length))
-                            drawLine(
-                                color = accentGreen,
-                                start = androidx.compose.ui.geometry.Offset(caret.left, caret.top + textTop),
-                                end = androidx.compose.ui.geometry.Offset(caret.left, caret.bottom + textTop),
-                                strokeWidth = 2.dp.toPx()
+                            val caretX = caret.left
+                            val caretTop = caret.top + textTop
+                            val caretBottom = caret.bottom + textTop
+                            if (cursorBlinkVisible) {
+                                drawLine(
+                                    color = accentGreen,
+                                    start = androidx.compose.ui.geometry.Offset(caretX, caretTop),
+                                    end = androidx.compose.ui.geometry.Offset(caretX, caretBottom),
+                                    strokeWidth = 2.dp.toPx()
+                                )
+                            }
+                            // Android-style draggable teardrop handle under the cursor.
+                            val handleTop = caretBottom + 2.dp.toPx()
+                            val handleHalfWidth = 8.dp.toPx()
+                            val handleHeight = 17.dp.toPx()
+                            val handlePath = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(caretX, handleTop)
+                                cubicTo(caretX - 2.dp.toPx(), handleTop + 3.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 6.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 10.dp.toPx())
+                                cubicTo(caretX - handleHalfWidth, handleTop + handleHeight,
+                                    caretX + handleHalfWidth, handleTop + handleHeight,
+                                    caretX + handleHalfWidth, handleTop + 10.dp.toPx())
+                                cubicTo(caretX + handleHalfWidth, handleTop + 6.dp.toPx(),
+                                    caretX + 2.dp.toPx(), handleTop + 3.dp.toPx(),
+                                    caretX, handleTop)
+                                close()
+                            }
+                            val handleColor = Color(0xFF82ADFF)
+                            drawPath(handlePath, handleColor)
+                            drawCircle(
+                                color = Color(0xFFDCE8FF),
+                                radius = 3.dp.toPx(),
+                                center = androidx.compose.ui.geometry.Offset(caretX, handleTop + handleHeight * 0.60f)
                             )
                         }
                     }
@@ -10833,9 +10954,7 @@ private fun SmartSupportScreen(
     val scope = rememberCoroutineScope()
     var aiBusy by remember { mutableStateOf(false) }
     var aiStatus by remember { mutableStateOf("راهنمای آفلاین مدیریت مالی آماده است.") }
-    var showFaq by remember { mutableStateOf(true) }
-    var expandedFaqQuestion by remember { mutableStateOf<String?>(null) }
-    var showSupportActions by remember { mutableStateOf(false) }
+    var showFaq by remember { mutableStateOf(false) }
     var supportMode by remember { mutableStateOf("landing") }
     var showOnlineNotice by remember { mutableStateOf(false) }
     var showChatMenu by remember { mutableStateOf(false) }
@@ -11470,50 +11589,31 @@ private fun SmartSupportScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { tile ->
                                 Card(
-                                    modifier = Modifier.weight(1f).heightIn(min = 74.dp)
-                                        .animateContentSize()
-                                        .clickable {
-                                            expandedFaqQuestion = if (expandedFaqQuestion == tile.first) null else tile.first
-                                        },
+                                    modifier = Modifier.weight(1f).heightIn(min = 74.dp).clickable { sendQuestion(tile.third) },
                                     shape = RoundedCornerShape(20.dp),
                                     colors = CardDefaults.cardColors(containerColor = supportSurface),
-                                    border = BorderStroke(1.dp, if (expandedFaqQuestion == tile.first) supportGreen else supportBorder),
+                                    border = BorderStroke(1.dp, supportBorder),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                                 ) {
-                                    Column(
-                                        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(9.dp)
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(9.dp)
+                                        Text(
+                                            tile.first,
+                                            modifier = Modifier.weight(1f),
+                                            color = supportText,
+                                            fontSize = 13.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            textAlign = TextAlign.End,
+                                            lineHeight = 18.sp
+                                        )
+                                        Box(
+                                            Modifier.size(38.dp).clip(CircleShape).background(supportAccentSoft),
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            Text(
-                                                tile.first,
-                                                modifier = Modifier.weight(1f),
-                                                color = supportText,
-                                                fontSize = 13.5.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                textAlign = TextAlign.End,
-                                                lineHeight = 18.sp
-                                            )
-                                            Box(
-                                                Modifier.size(38.dp).clip(CircleShape).background(supportAccentSoft),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(tile.second, contentDescription = null, tint = supportDarkGreen, modifier = Modifier.size(25.dp))
-                                            }
-                                        }
-                                        if (expandedFaqQuestion == tile.first) {
-                                            HorizontalDivider(color = supportBorder.copy(alpha = 0.7f))
-                                            Text(
-                                                answerFor(tile.third),
-                                                color = supportMutedText,
-                                                fontSize = 12.sp,
-                                                lineHeight = 21.sp,
-                                                textAlign = TextAlign.End
-                                            )
+                                            Icon(tile.second, contentDescription = null, tint = supportDarkGreen, modifier = Modifier.size(25.dp))
                                         }
                                     }
                                 }
@@ -11537,18 +11637,10 @@ private fun SmartSupportScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                        .clickable { showSupportActions = !showSupportActions }
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.End
                 ) {
-                    Icon(
-                        if (showSupportActions) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = "باز و بسته کردن امکانات پشتیبانی",
-                        tint = supportGreen
-                    )
-                    Spacer(Modifier.width(8.dp))
                     Text("امکانات پشتیبانی", color = supportText, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.width(8.dp))
                     Box(Modifier.width(5.dp).height(25.dp).clip(CircleShape).background(supportGreen))
@@ -11560,7 +11652,7 @@ private fun SmartSupportScreen(
                     Triple("ارسال تیکت پشتیبانی", Icons.Default.Mail, "ticket"),
                     Triple("بایگانی گفتگوها", Icons.Default.Archive, "archive")
                 )
-                if (showSupportActions) supportActions.forEachIndexed { index, item ->
+                supportActions.forEachIndexed { index, item ->
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)
                             .clip(RoundedCornerShape(12.dp))
@@ -11570,7 +11662,11 @@ private fun SmartSupportScreen(
                                     "guide" -> sendQuestion("آموزش کامل استفاده از برنامه")
                                     "archive" -> { showArchived = true; supportMode = "archive" }
                                     // این دو ردیف صرفاً تزئینی‌اند؛ هیچ شماره، نشانی یا اطلاعات شخصی دریافت یا ذخیره نمی‌شود.
-                                    "contact" -> Toast.makeText(context, "این گزینه صرفاً نمایشی است و اطلاعات تماسی ثبت نمی‌کند.", Toast.LENGTH_SHORT).show()
+                                    "contact" -> runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/Hajafary")))
+                                    }.onFailure {
+                                        Toast.makeText(context, "تلگرام در دسترس نیست.", Toast.LENGTH_SHORT).show()
+                                    }
                                     "ticket" -> runCatching {
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/Hajafary")))
                                     }.onFailure {
@@ -14744,7 +14840,7 @@ private fun DeveloperContactScreen(activeTheme: AppThemePreset, onBack: () -> Un
     val muted = financeThemeTextSecondary(activeTheme)
     val accent = Color(0xFF229ED9)
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SettingsSubpageHeader("ارتباط با سازنده", activeTheme, onBack)
+        SettingsSubpageHeader("تماس با پشتیبانی", activeTheme, onBack)
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(Icons.Default.SupportAgent, null, tint = accent, modifier = Modifier.size(46.dp))
@@ -14780,54 +14876,173 @@ private fun GeneralSettingsSubpage(
     startPage: String, onStartPageChange: (String) -> Unit,
     confirmDelete: Boolean, onConfirmDeleteChange: (Boolean) -> Unit,
     dateFormat: String, onDateFormatChange: (String) -> Unit,
+    onContact: () -> Unit,
     onBack: () -> Unit
 ) {
-    val main = financeThemeTextPrimary(activeTheme)
-    val muted = financeThemeTextSecondary(activeTheme)
-    val accent = activeTheme.primary
+    val light = activeTheme.id == "light"
+    val accent = if (light) Color(0xFF078B65) else Color(0xFF00DDA5)
+    val mainText = financeThemeTextPrimary(activeTheme)
+    val secondaryText = financeThemeTextSecondary(activeTheme)
+    val cardSurface = if (light) Color(0xFFF8FCFA) else Color(0xFF002A1F)
+    val innerSurface = if (light) Color.White else Color(0xFF002117)
+    val screenBrush = Brush.verticalGradient(
+        if (light) listOf(Color(0xFFEAF5EF), Color(0xFFF6FBF8), Color(0xFFEAF5EF))
+        else listOf(Color(0xFF00150F), Color(0xFF00231A), Color(0xFF000B07))
+    )
+    val sectionBrush = Brush.verticalGradient(
+        listOf(accent.copy(alpha = if (light) 0.10f else 0.15f), cardSurface, cardSurface)
+    )
     val pages = listOf("خانه", "ثبت درآمد", "ثبت هزینه", "مدیریت بانک‌ها", "قرض و بدهی", "پس‌انداز")
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        SettingsSubpageHeader("تنظیمات عمومی", activeTheme, onBack)
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = settingsCardSurface(activeTheme))) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                Text("واحد پول", color = main, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("تومان", "ریال").forEach { unit ->
-                        FilterChip(selected = currency == unit, onClick = {
-                            onCurrencyChange(unit); preferences.edit().putString("currency", unit).apply()
-                        }, label = { Text(unit) }, border = null)
-                    }
+    fun pageIcon(page: String): ImageVector = when (page) {
+        "خانه" -> Icons.Default.Home
+        "ثبت درآمد" -> Icons.Default.TrendingUp
+        "ثبت هزینه" -> Icons.Default.ReceiptLong
+        "مدیریت بانک‌ها" -> Icons.Default.AccountBalance
+        "قرض و بدهی" -> Icons.Default.Handshake
+        else -> Icons.Default.Savings
+    }
+    @Composable
+    fun SelectionPill(modifier: Modifier, label: String, selected: Boolean, onClick: () -> Unit) {
+        Surface(
+            modifier = modifier.height(44.dp).padding(2.dp).clickable(onClick = onClick),
+            shape = RoundedCornerShape(28.dp),
+            color = if (selected) accent else Color.Transparent,
+            border = if (selected) null else BorderStroke(1.dp, accent.copy(alpha = 0.24f))
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(label, color = if (selected) Color(0xFF00251B) else mainText,
+                    fontSize = 15.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium)
+            }
+        }
+    }
+    Column(
+        Modifier.fillMaxSize().background(screenBrush).verticalScroll(rememberScrollState())
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth().height(68.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onContact) {
+                    Icon(Icons.Default.Mail, contentDescription = "تماس با پشتیبانی", tint = accent, modifier = Modifier.size(29.dp))
                 }
-                HorizontalDivider(color = muted.copy(alpha = 0.15f))
-                Text("صفحه شروع برنامه", color = main, fontWeight = FontWeight.Bold)
-                pages.forEach { page ->
-                    Row(Modifier.fillMaxWidth().clickable {
-                        onStartPageChange(page); preferences.edit().putString("start_page", page).apply()
-                    }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = startPage == page, onClick = {
-                            onStartPageChange(page); preferences.edit().putString("start_page", page).apply()
-                        })
-                        Text(page, color = main)
-                    }
+                Spacer(Modifier.weight(1f))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Icon(Icons.Default.Settings, null, tint = accent, modifier = Modifier.size(34.dp))
+                    Text("تنظیمات عمومی", color = mainText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                 }
-                HorizontalDivider(color = muted.copy(alpha = 0.15f))
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = onBack) {
+                    Icon(Icons.Default.ArrowForward, contentDescription = "بازگشت", tint = accent, modifier = Modifier.size(31.dp))
+                }
+            }
+        }
+        Card(
+            Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
+            shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
+        ) {
+            Column(Modifier.fillMaxWidth().background(sectionBrush).padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("تأیید قبل از حذف اطلاعات", color = main, modifier = Modifier.weight(1f))
-                    Switch(checked = confirmDelete, onCheckedChange = {
-                        onConfirmDeleteChange(it); preferences.edit().putBoolean("confirm_delete", it).apply()
-                    })
+                    Icon(Icons.Default.Payments, null, tint = accent, modifier = Modifier.size(25.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("واحد پول", color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Default.Palette, null, tint = accent, modifier = Modifier.size(29.dp))
                 }
-                HorizontalDivider(color = muted.copy(alpha = 0.15f))
-                Text("فرمت تاریخ", color = main, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("شمسی", "میلادی").forEach { format ->
-                        FilterChip(selected = dateFormat == format, onClick = {
-                            onDateFormatChange(format); preferences.edit().putString("date_format", format).apply()
-                        }, label = { Text(format) }, border = null)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(innerSurface)
+                        .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(32.dp)).padding(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    SelectionPill(Modifier.weight(1f), "تومان", currency == "تومان") {
+                        onCurrencyChange("تومان"); preferences.edit().putString("currency", "تومان").apply()
+                    }
+                    SelectionPill(Modifier.weight(1f), "ریال", currency == "ریال") {
+                        onCurrencyChange("ریال"); preferences.edit().putString("currency", "ریال").apply()
                     }
                 }
             }
         }
+        Card(
+            Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
+            shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
+        ) {
+            Column(Modifier.fillMaxWidth().background(sectionBrush).padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Palette, null, tint = accent, modifier = Modifier.size(25.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("صفحه شروع برنامه", color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
+                pages.forEach { page ->
+                    val selected = startPage == page
+                    Row(
+                        Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(17.dp))
+                            .background(if (selected) accent.copy(alpha = if (light) 0.12f else 0.10f) else innerSurface)
+                            .border(1.dp, accent.copy(alpha = if (selected) 0.70f else 0.32f), RoundedCornerShape(17.dp))
+                            .clickable { onStartPageChange(page); preferences.edit().putString("start_page", page).apply() }
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Icon(pageIcon(page), null, tint = accent, modifier = Modifier.size(27.dp))
+                        RadioButton(
+                            selected = selected,
+                            onClick = { onStartPageChange(page); preferences.edit().putString("start_page", page).apply() },
+                            colors = RadioButtonDefaults.colors(selectedColor = accent, unselectedColor = secondaryText)
+                        )
+                        Text(page, modifier = Modifier.weight(1f), color = mainText, fontSize = 14.5.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.End)
+                    }
+                }
+            }
+        }
+        Card(
+            Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(23.dp)),
+            shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
+        ) {
+            Row(
+                Modifier.fillMaxWidth().background(sectionBrush).padding(horizontal = 15.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.NotificationsActive, null, tint = accent, modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(10.dp))
+                Text("تأیید قبل از حذف اطلاعات", modifier = Modifier.weight(1f), color = mainText,
+                    fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                Switch(
+                    checked = confirmDelete,
+                    onCheckedChange = { onConfirmDeleteChange(it); preferences.edit().putBoolean("confirm_delete", it).apply() },
+                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent)
+                )
+            }
+        }
+        Card(
+            Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
+            shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
+        ) {
+            Column(Modifier.fillMaxWidth().background(sectionBrush).padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.CalendarMonth, null, tint = accent, modifier = Modifier.size(25.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("فرمت تاریخ", color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(innerSurface)
+                        .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(32.dp)).padding(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    SelectionPill(Modifier.weight(1f), "شمسی", dateFormat == "شمسی") {
+                        onDateFormatChange("شمسی"); preferences.edit().putString("date_format", "شمسی").apply()
+                    }
+                    SelectionPill(Modifier.weight(1f), "میلادی", dateFormat == "میلادی") {
+                        onDateFormatChange("میلادی"); preferences.edit().putString("date_format", "میلادی").apply()
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
     }
 }
 
