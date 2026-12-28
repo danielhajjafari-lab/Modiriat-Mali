@@ -9769,9 +9769,6 @@ private fun SavingsScreen(
                                         DropdownMenuItem(text = { Text("تغییر نام باکس") }, onClick = {
                                             selectedPocketId = pocket.id; pocketNameInput = pocket.name; pocketDialog = "rename"; pocketMenuId = null
                                         })
-                                        DropdownMenuItem(text = { Text("حذف باکس") }, onClick = {
-                                            selectedPocketId = pocket.id; pocketDialog = "delete"; pocketMenuId = null
-                                        })
                                     }
                                 }
                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -9798,15 +9795,6 @@ private fun SavingsScreen(
                         }
                     }
                 }
-                OutlinedButton(
-                    onClick = { pocketNameInput = ""; pocketDialog = "add" },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(15.dp),
-                    border = BorderStroke(1.dp, activeTheme.primary),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary)
-                ) {
-                    Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("افزودن باکس جدید")
-                }
             }
         }
 
@@ -9817,13 +9805,10 @@ private fun SavingsScreen(
                     "deposit" -> "واریز به باکس"
                     "target" -> "تعیین هدف باکس"
                     "rename" -> "تغییر نام باکس"
-                    "delete" -> "حذف باکس"
-                    else -> "افزودن باکس جدید"
                 }) },
                 text = {
                     when (pocketDialog) {
-                        "delete" -> Text("این باکس حذف شود؟ موجودی ثبت‌شده آن نیز حذف می‌شود.")
-                        "rename", "add" -> OutlinedTextField(
+                        "rename" -> OutlinedTextField(
                             value = pocketNameInput, onValueChange = { pocketNameInput = it },
                             label = { Text("نام باکس") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                         )
@@ -9842,8 +9827,6 @@ private fun SavingsScreen(
                             "deposit" -> if (id != null && db.depositToSavingsPocket(id, pocketAmountInput.toLongOrNull() ?: 0L)) pocketRefresh++
                             "target" -> if (id != null && db.updateSavingsPocketTarget(id, pocketAmountInput.toLongOrNull() ?: -1L)) pocketRefresh++
                             "rename" -> if (id != null && db.renameSavingsPocket(id, pocketNameInput)) pocketRefresh++
-                            "delete" -> if (id != null) { db.deleteSavingsPocket(id); pocketRefresh++ }
-                            "add" -> if (db.addSavingsPocket(pocketNameInput)) pocketRefresh++
                         }
                         pocketDialog = ""
                     }) { Text("تأیید") }
