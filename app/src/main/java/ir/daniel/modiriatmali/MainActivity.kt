@@ -9805,6 +9805,7 @@ private fun SavingsScreen(
                     "deposit" -> "واریز به باکس"
                     "target" -> "تعیین هدف باکس"
                     "rename" -> "تغییر نام باکس"
+                    else -> "مدیریت باکس"
                 }) },
                 text = {
                     when (pocketDialog) {
