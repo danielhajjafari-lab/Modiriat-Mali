@@ -8542,32 +8542,35 @@ private fun FinanceCalculator(
                                     strokeWidth = 2.dp.toPx()
                                 )
                             }
-                            // Android-style blue teardrop handle: rounded bulb above, pointed end below.
+                            // Blue inverted rain-drop cursor handle: sharp tip at top, broad rounded base below.
                             val handleTop = caretBottom + 1.dp.toPx()
                             val handleHalfWidth = 19.dp.toPx()
                             val handleHeight = 38.dp.toPx()
                             val handlePath = androidx.compose.ui.graphics.Path().apply {
-                                moveTo(caretX, handleTop + handleHeight)
-                                cubicTo(caretX - 3.dp.toPx(), handleTop + handleHeight - 5.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + handleHeight - 10.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + 19.dp.toPx())
-                                cubicTo(caretX - handleHalfWidth, handleTop + 7.dp.toPx(),
-                                    caretX - 8.dp.toPx(), handleTop,
-                                    caretX, handleTop)
-                                cubicTo(caretX + 8.dp.toPx(), handleTop,
-                                    caretX + handleHalfWidth, handleTop + 7.dp.toPx(),
-                                    caretX + handleHalfWidth, handleTop + 19.dp.toPx())
-                                cubicTo(caretX + handleHalfWidth, handleTop + handleHeight - 10.dp.toPx(),
-                                    caretX + 3.dp.toPx(), handleTop + handleHeight - 5.dp.toPx(),
-                                    caretX, handleTop + handleHeight)
+                                moveTo(caretX, handleTop)
+                                cubicTo(
+                                    caretX - 8.dp.toPx(), handleTop + 2.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 9.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 20.dp.toPx()
+                                )
+                                cubicTo(
+                                    caretX - handleHalfWidth, handleTop + 30.dp.toPx(),
+                                    caretX - 10.dp.toPx(), handleTop + handleHeight,
+                                    caretX, handleTop + handleHeight
+                                )
+                                cubicTo(
+                                    caretX + 10.dp.toPx(), handleTop + handleHeight,
+                                    caretX + handleHalfWidth, handleTop + 30.dp.toPx(),
+                                    caretX + handleHalfWidth, handleTop + 20.dp.toPx()
+                                )
+                                cubicTo(
+                                    caretX + handleHalfWidth, handleTop + 9.dp.toPx(),
+                                    caretX + 8.dp.toPx(), handleTop + 2.dp.toPx(),
+                                    caretX, handleTop
+                                )
                                 close()
                             }
                             drawPath(handlePath, Color(0xFF82ADFF))
-                            drawCircle(
-                                color = Color(0xFFDCE8FF),
-                                radius = 3.dp.toPx(),
-                                center = androidx.compose.ui.geometry.Offset(caretX, handleTop + handleHeight * 0.69f)
-                            )
                         }
                     }
                 }
