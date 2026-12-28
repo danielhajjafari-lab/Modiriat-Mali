@@ -8542,32 +8542,24 @@ private fun FinanceCalculator(
                                     strokeWidth = 2.dp.toPx()
                                 )
                             }
-                            // Android-style draggable teardrop handle under the cursor.
+                            // Android-style blue teardrop handle: rounded bulb above, pointed end below.
                             val handleTop = caretBottom + 1.dp.toPx()
-                            val handleHalfWidth = 14.dp.toPx()
-                            val handleHeight = 34.dp.toPx()
+                            val handleHalfWidth = 19.dp.toPx()
+                            val handleHeight = 38.dp.toPx()
                             val handlePath = androidx.compose.ui.graphics.Path().apply {
-                                moveTo(caretX, handleTop)
-                                cubicTo(
-                                    caretX - 2.dp.toPx(), handleTop + 4.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + 9.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + 17.dp.toPx()
-                                )
-                                cubicTo(
-                                    caretX - handleHalfWidth, handleTop + 26.dp.toPx(),
-                                    caretX - 7.dp.toPx(), handleTop + handleHeight,
-                                    caretX, handleTop + handleHeight
-                                )
-                                cubicTo(
-                                    caretX + 7.dp.toPx(), handleTop + handleHeight,
-                                    caretX + handleHalfWidth, handleTop + 26.dp.toPx(),
-                                    caretX + handleHalfWidth, handleTop + 17.dp.toPx()
-                                )
-                                cubicTo(
-                                    caretX + handleHalfWidth, handleTop + 9.dp.toPx(),
-                                    caretX + 2.dp.toPx(), handleTop + 4.dp.toPx(),
-                                    caretX, handleTop
-                                )
+                                moveTo(caretX, handleTop + handleHeight)
+                                cubicTo(caretX - 3.dp.toPx(), handleTop + handleHeight - 5.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + handleHeight - 10.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 19.dp.toPx())
+                                cubicTo(caretX - handleHalfWidth, handleTop + 7.dp.toPx(),
+                                    caretX - 8.dp.toPx(), handleTop,
+                                    caretX, handleTop)
+                                cubicTo(caretX + 8.dp.toPx(), handleTop,
+                                    caretX + handleHalfWidth, handleTop + 7.dp.toPx(),
+                                    caretX + handleHalfWidth, handleTop + 19.dp.toPx())
+                                cubicTo(caretX + handleHalfWidth, handleTop + handleHeight - 10.dp.toPx(),
+                                    caretX + 3.dp.toPx(), handleTop + handleHeight - 5.dp.toPx(),
+                                    caretX, handleTop + handleHeight)
                                 close()
                             }
                             drawPath(handlePath, Color(0xFF82ADFF))
