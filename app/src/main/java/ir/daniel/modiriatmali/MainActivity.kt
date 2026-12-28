@@ -8544,27 +8544,37 @@ private fun FinanceCalculator(
                             }
                             // Android-style draggable teardrop handle under the cursor.
                             val handleTop = caretBottom + 1.dp.toPx()
-                            val handleHalfWidth = 19.dp.toPx()
-                            val handleHeight = 38.dp.toPx()
+                            val handleHalfWidth = 14.dp.toPx()
+                            val handleHeight = 34.dp.toPx()
                             val handlePath = androidx.compose.ui.graphics.Path().apply {
                                 moveTo(caretX, handleTop)
-                                cubicTo(caretX - 3.dp.toPx(), handleTop + 5.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + 10.dp.toPx(),
-                                    caretX - handleHalfWidth, handleTop + 17.dp.toPx())
-                                cubicTo(caretX - handleHalfWidth, handleTop + handleHeight,
-                                    caretX + handleHalfWidth, handleTop + handleHeight,
-                                    caretX + handleHalfWidth, handleTop + 17.dp.toPx())
-                                cubicTo(caretX + handleHalfWidth, handleTop + 10.dp.toPx(),
-                                    caretX + 3.dp.toPx(), handleTop + 5.dp.toPx(),
-                                    caretX, handleTop)
+                                cubicTo(
+                                    caretX - 2.dp.toPx(), handleTop + 4.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 9.dp.toPx(),
+                                    caretX - handleHalfWidth, handleTop + 17.dp.toPx()
+                                )
+                                cubicTo(
+                                    caretX - handleHalfWidth, handleTop + 26.dp.toPx(),
+                                    caretX - 7.dp.toPx(), handleTop + handleHeight,
+                                    caretX, handleTop + handleHeight
+                                )
+                                cubicTo(
+                                    caretX + 7.dp.toPx(), handleTop + handleHeight,
+                                    caretX + handleHalfWidth, handleTop + 26.dp.toPx(),
+                                    caretX + handleHalfWidth, handleTop + 17.dp.toPx()
+                                )
+                                cubicTo(
+                                    caretX + handleHalfWidth, handleTop + 9.dp.toPx(),
+                                    caretX + 2.dp.toPx(), handleTop + 4.dp.toPx(),
+                                    caretX, handleTop
+                                )
                                 close()
                             }
-                            val handleColor = Color(0xFF82ADFF)
-                            drawPath(handlePath, handleColor)
+                            drawPath(handlePath, Color(0xFF82ADFF))
                             drawCircle(
                                 color = Color(0xFFDCE8FF),
-                                radius = 3.5.dp.toPx(),
-                                center = androidx.compose.ui.geometry.Offset(caretX, handleTop + handleHeight * 0.62f)
+                                radius = 3.dp.toPx(),
+                                center = androidx.compose.ui.geometry.Offset(caretX, handleTop + handleHeight * 0.69f)
                             )
                         }
                     }
