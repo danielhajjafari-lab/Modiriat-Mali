@@ -8862,121 +8862,6 @@ private fun DebtScreen(
             .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
         verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 8.dp else if (cardStylePreference == "باز") 18.dp else 14.dp)
     ) {
-        // These bank-style pockets use their own table and do not share data with savings goals.
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.55f))
-        ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("مجموع موجودی باکس‌ها", color = financeThemeTextSecondary(activeTheme), fontSize = 13.sp)
-                    Text(displayMoney(pocketTotal), color = financeThemeTextPrimary(activeTheme), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                }
-                pockets.forEach { pocket ->
-                    val progress = if (pocket.target > 0L) (pocket.balance.toFloat() / pocket.target.toFloat()).coerceIn(0f, 1f) else 0f
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = activeTheme.background),
-                        border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.62f))
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                Box {
-                                    IconButton(onClick = { pocketMenuId = pocket.id }) {
-                                        Icon(Icons.Default.MoreVert, "گزینه‌های باکس", tint = activeTheme.primary)
-                                    }
-                                    DropdownMenu(expanded = pocketMenuId == pocket.id, onDismissRequest = { pocketMenuId = null }) {
-                                        DropdownMenuItem(text = { Text("تعیین هدف") }, onClick = {
-                                            selectedPocketId = pocket.id; pocketAmountInput = pocket.target.toString(); pocketDialog = "target"; pocketMenuId = null
-                                        })
-                                        DropdownMenuItem(text = { Text("تغییر نام باکس") }, onClick = {
-                                            selectedPocketId = pocket.id; pocketNameInput = pocket.name; pocketDialog = "rename"; pocketMenuId = null
-                                        })
-                                        DropdownMenuItem(text = { Text("حذف باکس") }, onClick = {
-                                            selectedPocketId = pocket.id; pocketDialog = "delete"; pocketMenuId = null
-                                        })
-                                    }
-                                }
-                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(pocket.name, color = financeThemeTextPrimary(activeTheme), fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                    Text("موجودی", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
-                                    Text(displayMoney(pocket.balance), color = financeThemeTextPrimary(activeTheme), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("تومان", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
-                                }
-                            }
-                            if (pocket.target > 0L) {
-                                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(20.dp)), color = activeTheme.primary, trackColor = activeTheme.primary.copy(alpha = 0.15f))
-                                Text("هدف: ${displayMoney(pocket.target)} تومان  •  ${(progress * 100).toInt()}٪", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
-                            } else {
-                                Text("هنوز هدفی برای این باکس تعیین نشده", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
-                            }
-                            Button(
-                                onClick = { selectedPocketId = pocket.id; pocketAmountInput = ""; pocketDialog = "deposit" },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))
-                            ) {
-                                Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("واریز")
-                            }
-                        }
-                    }
-                }
-                OutlinedButton(
-                    onClick = { pocketNameInput = ""; pocketDialog = "add" },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(15.dp),
-                    border = BorderStroke(1.dp, activeTheme.primary),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary)
-                ) {
-                    Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("افزودن باکس جدید")
-                }
-            }
-        }
-
-        if (pocketDialog.isNotBlank()) {
-            AlertDialog(
-                onDismissRequest = { pocketDialog = "" },
-                title = { Text(when (pocketDialog) {
-                    "deposit" -> "واریز به باکس"
-                    "target" -> "تعیین هدف باکس"
-                    "rename" -> "تغییر نام باکس"
-                    "delete" -> "حذف باکس"
-                    else -> "افزودن باکس جدید"
-                }) },
-                text = {
-                    when (pocketDialog) {
-                        "delete" -> Text("این باکس حذف شود؟ موجودی ثبت‌شده آن نیز حذف می‌شود.")
-                        "rename", "add" -> OutlinedTextField(
-                            value = pocketNameInput, onValueChange = { pocketNameInput = it },
-                            label = { Text("نام باکس") }, singleLine = true, modifier = Modifier.fillMaxWidth()
-                        )
-                        else -> OutlinedTextField(
-                            value = pocketAmountInput, onValueChange = { pocketAmountInput = toEnglishDigits(it).filter(Char::isDigit) },
-                            label = { Text(if (pocketDialog == "deposit") "مبلغ واریز به تومان" else "مبلغ هدف به تومان") },
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                            visualTransformation = GroupedAmountVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        val id = selectedPocketId
-                        when (pocketDialog) {
-                            "deposit" -> if (id != null && db.depositToSavingsPocket(id, pocketAmountInput.toLongOrNull() ?: 0L)) pocketRefresh++
-                            "target" -> if (id != null && db.updateSavingsPocketTarget(id, pocketAmountInput.toLongOrNull() ?: -1L)) pocketRefresh++
-                            "rename" -> if (id != null && db.renameSavingsPocket(id, pocketNameInput)) pocketRefresh++
-                            "delete" -> if (id != null) { db.deleteSavingsPocket(id); pocketRefresh++ }
-                            "add" -> if (db.addSavingsPocket(pocketNameInput)) pocketRefresh++
-                        }
-                        pocketDialog = ""
-                    }) { Text("تأیید") }
-                },
-                dismissButton = { TextButton(onClick = { pocketDialog = "" }) { Text("انصراف") } }
-            )
-        }
 
         Card(
             colors = CardDefaults.cardColors(
@@ -9856,6 +9741,123 @@ private fun SavingsScreen(
             .padding(if (cardStylePreference == "جمع‌وجور") 10.dp else if (cardStylePreference == "باز") 20.dp else 16.dp),
         verticalArrangement = Arrangement.spacedBy(if (cardStylePreference == "جمع‌وجور") 8.dp else if (cardStylePreference == "باز") 18.dp else 14.dp)
     ) {
+
+        // These bank-style pockets use their own table and do not share data with savings goals.
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
+            border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.55f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("مجموع موجودی باکس‌ها", color = financeThemeTextSecondary(activeTheme), fontSize = 13.sp)
+                    Text(displayMoney(pocketTotal), color = financeThemeTextPrimary(activeTheme), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                pockets.forEach { pocket ->
+                    val progress = if (pocket.target > 0L) (pocket.balance.toFloat() / pocket.target.toFloat()).coerceIn(0f, 1f) else 0f
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = activeTheme.background),
+                        border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.62f))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                Box {
+                                    IconButton(onClick = { pocketMenuId = pocket.id }) {
+                                        Icon(Icons.Default.MoreVert, "گزینه‌های باکس", tint = activeTheme.primary)
+                                    }
+                                    DropdownMenu(expanded = pocketMenuId == pocket.id, onDismissRequest = { pocketMenuId = null }) {
+                                        DropdownMenuItem(text = { Text("تعیین هدف") }, onClick = {
+                                            selectedPocketId = pocket.id; pocketAmountInput = pocket.target.toString(); pocketDialog = "target"; pocketMenuId = null
+                                        })
+                                        DropdownMenuItem(text = { Text("تغییر نام باکس") }, onClick = {
+                                            selectedPocketId = pocket.id; pocketNameInput = pocket.name; pocketDialog = "rename"; pocketMenuId = null
+                                        })
+                                        DropdownMenuItem(text = { Text("حذف باکس") }, onClick = {
+                                            selectedPocketId = pocket.id; pocketDialog = "delete"; pocketMenuId = null
+                                        })
+                                    }
+                                }
+                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(pocket.name, color = financeThemeTextPrimary(activeTheme), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                    Text("موجودی", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                                    Text(displayMoney(pocket.balance), color = financeThemeTextPrimary(activeTheme), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("تومان", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                                }
+                            }
+                            if (pocket.target > 0L) {
+                                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(20.dp)), color = activeTheme.primary, trackColor = activeTheme.primary.copy(alpha = 0.15f))
+                                Text("هدف: ${displayMoney(pocket.target)} تومان  •  ${(progress * 100).toInt()}٪", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                            } else {
+                                Text("هنوز هدفی برای این باکس تعیین نشده", color = financeThemeTextSecondary(activeTheme), fontSize = 11.sp)
+                            }
+                            Button(
+                                onClick = { selectedPocketId = pocket.id; pocketAmountInput = ""; pocketDialog = "deposit" },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))
+                            ) {
+                                Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("واریز")
+                            }
+                        }
+                    }
+                }
+                OutlinedButton(
+                    onClick = { pocketNameInput = ""; pocketDialog = "add" },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(15.dp),
+                    border = BorderStroke(1.dp, activeTheme.primary),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = activeTheme.primary)
+                ) {
+                    Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("افزودن باکس جدید")
+                }
+            }
+        }
+
+        if (pocketDialog.isNotBlank()) {
+            AlertDialog(
+                onDismissRequest = { pocketDialog = "" },
+                title = { Text(when (pocketDialog) {
+                    "deposit" -> "واریز به باکس"
+                    "target" -> "تعیین هدف باکس"
+                    "rename" -> "تغییر نام باکس"
+                    "delete" -> "حذف باکس"
+                    else -> "افزودن باکس جدید"
+                }) },
+                text = {
+                    when (pocketDialog) {
+                        "delete" -> Text("این باکس حذف شود؟ موجودی ثبت‌شده آن نیز حذف می‌شود.")
+                        "rename", "add" -> OutlinedTextField(
+                            value = pocketNameInput, onValueChange = { pocketNameInput = it },
+                            label = { Text("نام باکس") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                        )
+                        else -> OutlinedTextField(
+                            value = pocketAmountInput, onValueChange = { pocketAmountInput = toEnglishDigits(it).filter(Char::isDigit) },
+                            label = { Text(if (pocketDialog == "deposit") "مبلغ واریز به تومان" else "مبلغ هدف به تومان") },
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                            visualTransformation = GroupedAmountVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val id = selectedPocketId
+                        when (pocketDialog) {
+                            "deposit" -> if (id != null && db.depositToSavingsPocket(id, pocketAmountInput.toLongOrNull() ?: 0L)) pocketRefresh++
+                            "target" -> if (id != null && db.updateSavingsPocketTarget(id, pocketAmountInput.toLongOrNull() ?: -1L)) pocketRefresh++
+                            "rename" -> if (id != null && db.renameSavingsPocket(id, pocketNameInput)) pocketRefresh++
+                            "delete" -> if (id != null) { db.deleteSavingsPocket(id); pocketRefresh++ }
+                            "add" -> if (db.addSavingsPocket(pocketNameInput)) pocketRefresh++
+                        }
+                        pocketDialog = ""
+                    }) { Text("تأیید") }
+                },
+                dismissButton = { TextButton(onClick = { pocketDialog = "" }) { Text("انصراف") } }
+            )
+        }
+
         Card(
             colors = CardDefaults.cardColors(
                 containerColor = activeTheme.surface
