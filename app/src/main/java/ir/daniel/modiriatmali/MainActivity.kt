@@ -8334,14 +8334,14 @@ private fun FinanceCalculator(
     }
 
     val standardRows = listOf(
-        listOf("÷", "%", "⌫", "AC"),
-        listOf("×", "9", "8", "7"),
-        listOf("−", "6", "5", "4"),
-        listOf("+", "3", "2", "1")
+        listOf("AC", "⌫", "%", "÷"),
+        listOf("7", "8", "9", "×"),
+        listOf("4", "5", "6", "−"),
+        listOf("1", "2", "3", "+")
     )
     val keypadFont = if (cardStylePreference == "باز") 37.sp else 34.sp
-    val keyShape = RoundedCornerShape(25.dp)
-    val displayShape = RoundedCornerShape(28.dp)
+    val keyShape = CircleShape
+    val displayShape = RoundedCornerShape(42.dp)
     val headerMuted = if (isLight) Color(0xFFC1D9D0) else Color(0xFFB5D9CC)
     val screenBrush = Brush.verticalGradient(
         if (isLight) listOf(Color(0xFF003E30), Color(0xFF006B4C), Color(0xFFEEF5F2))
@@ -8362,7 +8362,7 @@ private fun FinanceCalculator(
         ReferencePageHeader("ماشین‌حساب", Icons.Default.Calculate, activeTheme, onBack)
 
         Card(
-            modifier = Modifier.fillMaxWidth().height(184.dp).shadow(10.dp, displayShape),
+            modifier = Modifier.fillMaxWidth().height(218.dp).shadow(10.dp, displayShape),
             shape = displayShape,
             colors = CardDefaults.cardColors(containerColor = canvasBackground),
             border = BorderStroke(1.dp, Color(0xFF2ABF94).copy(alpha = 0.65f))
@@ -8401,7 +8401,7 @@ private fun FinanceCalculator(
                 )
                 val formattedDisplay = formatCalculatorDisplay(display)
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(98.dp)
+                    modifier = Modifier.fillMaxWidth().height(126.dp)
                         .pointerInput(formattedDisplay, displayTextLayout) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -8479,8 +8479,8 @@ private fun FinanceCalculator(
                             }
                             // Android-style draggable teardrop handle under the cursor.
                             val handleTop = caretBottom + 1.dp.toPx()
-                            val handleHalfWidth = 15.dp.toPx()
-                            val handleHeight = 30.dp.toPx()
+                            val handleHalfWidth = 19.dp.toPx()
+                            val handleHeight = 38.dp.toPx()
                             val handlePath = androidx.compose.ui.graphics.Path().apply {
                                 moveTo(caretX, handleTop)
                                 cubicTo(caretX - 3.dp.toPx(), handleTop + 5.dp.toPx(),
@@ -8518,12 +8518,13 @@ private fun FinanceCalculator(
                 ) {
                     row.forEach { key ->
                         val background = when (key) {
-                            "AC", "⌫", "%", "÷" -> utilityKeyColor
-                            "×", "−", "+" -> operationKeyColor
+                            "AC", "⌫", "%" -> utilityKeyColor
+                            "×", "−", "+", "÷" -> operationKeyColor
                             else -> numberKeyColor
                         }
                         Box(
                             modifier = Modifier.weight(1f).fillMaxHeight()
+                                .padding(vertical = 2.dp)
                                 .shadow(3.dp, keyShape)
                                 .clip(keyShape)
                                 .background(background)
@@ -8532,9 +8533,9 @@ private fun FinanceCalculator(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                if (key == "AC") "C" else key,
+                                if (key == "AC") "AC" else key,
                                 color = keyTextColor,
-                                fontSize = if (key == "AC" || key == "⌫") 31.sp else keypadFont,
+                                fontSize = if (key == "AC" || key == "⌫") 29.sp else keypadFont,
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
@@ -8545,21 +8546,25 @@ private fun FinanceCalculator(
                 Modifier.weight(1f).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                listOf("." to 1f, "0" to 1f, "⌫" to 1f).forEach { (key, weight) ->
+                    Box(
+                        Modifier.weight(weight).fillMaxHeight()
+                            .padding(vertical = 2.dp)
+                            .shadow(3.dp, keyShape).clip(keyShape)
+                            .background(numberKeyColor)
+                            .clickable { press(key) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(key, color = keyTextColor, fontSize = if (key == "⌫") 29.sp else keypadFont, fontWeight = FontWeight.ExtraBold)
+                    }
+                }
                 Box(
-                    Modifier.weight(1f).fillMaxHeight().clip(keyShape)
+                    Modifier.weight(1f).fillMaxHeight().padding(vertical = 2.dp)
+                        .shadow(3.dp, keyShape).clip(keyShape)
                         .background(accentGreen).clickable { press("=") },
                     contentAlignment = Alignment.Center
                 ) {
                     Text("=", color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.ExtraBold)
-                }
-                listOf("." to 1f, "0" to 2f).forEach { (key, weight) ->
-                    Box(
-                        Modifier.weight(weight).fillMaxHeight().clip(keyShape)
-                            .background(numberKeyColor).clickable { press(key) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(key, color = keyTextColor, fontSize = keypadFont, fontWeight = FontWeight.ExtraBold)
-                    }
                 }
             }
         }
