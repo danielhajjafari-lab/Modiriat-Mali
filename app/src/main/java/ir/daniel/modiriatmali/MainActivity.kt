@@ -4650,6 +4650,7 @@ editing?.let { item ->
                 )
 
                 OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
         modifier = Modifier.autoBringIntoViewOnFocus(),
                     shape = RoundedCornerShape(16.dp),
                     textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
@@ -4995,6 +4996,7 @@ private fun TransactionForm(
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(if (isIncome) "مبلغ درآمد (تومان)" else "مبلغ هزینه (تومان)", color = primaryText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                     value = formatFinancialDigits(amountText),
                         onValueChange = { amountText = toEnglishDigits(it).filter(Char::isDigit); error = "" },
                         placeholder = { Text("مبلغ را وارد کن", color = secondaryText) },
@@ -5973,6 +5975,7 @@ private fun AdvancedTransactionSearch(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             shape = RoundedCornerShape(16.dp),
                             textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(minAmount),
@@ -5986,6 +5989,7 @@ private fun AdvancedTransactionSearch(
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             shape = RoundedCornerShape(16.dp),
                             textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(maxAmount),
@@ -6488,6 +6492,7 @@ private fun BudgetScreen(
                 )
 
                 OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                     textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(limitText),
                     onValueChange = {
@@ -8801,6 +8806,7 @@ colors = FilterChipDefaults.filterChipColors(
                 )
 
                 OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                     textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(amount),
                     onValueChange = {
@@ -9061,6 +9067,7 @@ colors = FilterChipDefaults.filterChipColors(
                     HorizontalDivider()
 
                     OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                         textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(paidInputs[debt.id] ?: debt.paid.toString()),
                         onValueChange = {
@@ -9235,6 +9242,7 @@ private fun BankManagementScreen(
                 )
 
                 OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                     shape = financeThemeShape(activeTheme, 16),
                     textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(balance),
@@ -9434,6 +9442,7 @@ colors = FilterChipDefaults.filterChipColors(
                     }
 
                     OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                     shape = financeThemeShape(activeTheme, 16),
                         textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(balanceInputs[bank.id] ?: bank.balance.toString()),
@@ -9453,6 +9462,7 @@ colors = FilterChipDefaults.filterChipColors(
                     AmountWordsHint(balanceInputs[bank.id] ?: bank.balance.toString())
 
                     OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                     shape = financeThemeShape(activeTheme, 16),
                         textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(actualBalanceInputs[bank.id] ?: ""),
@@ -9628,6 +9638,7 @@ private fun SavingsScreen(
                 )
 
                 OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                     textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(target),
                     onValueChange = {
@@ -9828,6 +9839,7 @@ colors = FilterChipDefaults.filterChipColors(
                     )
 
                     OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                         value = if (editingId == goal.id) formatFinancialDigits(savedAmount) else "",
                         onValueChange = {
                             savedAmount = toEnglishDigits(it).filter(Char::isDigit)
@@ -13892,6 +13904,7 @@ private fun ReferenceBudgetScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
         modifier = Modifier.autoBringIntoViewOnFocus(),
                         textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(dailyLimit),
@@ -13925,6 +13938,7 @@ private fun ReferenceBudgetScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
         modifier = Modifier.autoBringIntoViewOnFocus(),
                         textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(monthlyBudget),
@@ -14200,7 +14214,8 @@ private fun ReferenceSavingsScreen(
                     Text("افزودن هدف جدید", color = green, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("نام هدف") },
                         modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors, shape = RoundedCornerShape(13.dp))
-                    OutlinedTextField(textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                    OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(target), onValueChange = { target = toEnglishDigits(it).filter(Char::isDigit) },
                         label = { Text("مبلغ هدف به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true,
                         colors = fieldColors, shape = RoundedCornerShape(13.dp))
@@ -14330,6 +14345,7 @@ private fun ReferenceSavingsScreen(
                                         HorizontalDivider(color = green.copy(alpha = 0.22f))
                                         if (editing) {
                                             OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                                                 textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(editSaved),
                                                 onValueChange = { editSaved = toEnglishDigits(it).filter(Char::isDigit) },
@@ -14386,6 +14402,7 @@ private fun ReferenceSavingsScreen(
                                             }
                                             if (depositing) {
                                                 OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                                                     textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(depositText),
                                                     onValueChange = { depositText = toEnglishDigits(it).filter(Char::isDigit) },
@@ -14511,34 +14528,247 @@ private fun ReferenceDebtScreen(
     onChanged: () -> Unit
 ) {
     val debts = remember(refresh) { db.getDebts() }
-    var selectedFilter by remember { mutableStateOf("بدهی‌ها") }
-    var showAddForm by remember { mutableStateOf(false) }
+    val transactions = remember(refresh) { db.all() }
+    var selectedFilter by remember { mutableStateOf("طلب‌ها") }
+    var showAddChoices by remember { mutableStateOf(false) }
+    var showTransactionPicker by remember { mutableStateOf(false) }
+    var formStep by remember { mutableIntStateOf(1) }
+    var formMode by remember { mutableStateOf("manual") }
+    var search by remember { mutableStateOf("") }
     var person by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
-    var type by remember { mutableStateOf("بدهی به دیگران") }
+    var type by remember { mutableStateOf("طلب از دیگران") }
     var expandedId by remember { mutableStateOf<Long?>(null) }
     var paidInputs by remember(refresh) { mutableStateOf(debts.associate { it.id to it.paid.toString() }) }
     var message by remember { mutableStateOf("") }
     val text = financeThemeTextPrimary(activeTheme)
     val secondary = financeThemeTextSecondary(activeTheme)
-    val fieldColors = OutlinedTextFieldDefaults.colors(focusedTextColor = text, unfocusedTextColor = text,
-        focusedContainerColor = activeTheme.surface, unfocusedContainerColor = activeTheme.surface,
-        focusedBorderColor = activeTheme.primary, unfocusedBorderColor = activeTheme.secondary.copy(alpha = 0.4f),
-        focusedLabelColor = activeTheme.primary, unfocusedLabelColor = secondary, cursorColor = activeTheme.primary)
-    val visible = debts.filter { if (selectedFilter == "بدهی‌ها") it.type == "بدهی به دیگران" else it.type == "طلب از دیگران" }
-    val total = visible.sumOf { it.remaining }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val accent = activeTheme.primary
+    val isLight = activeTheme.id == "light"
+    val cardSurface = if (isLight) Color(0xFFF8FCFA) else Color(0xFF00251B)
+    val innerSurface = if (isLight) Color.White else Color(0xFF001A12)
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = text, unfocusedTextColor = text,
+        focusedContainerColor = innerSurface, unfocusedContainerColor = innerSurface,
+        focusedBorderColor = accent, unfocusedBorderColor = accent.copy(alpha = 0.4f),
+        focusedLabelColor = accent, unfocusedLabelColor = secondary, cursorColor = accent
+    )
+    val visible = debts.filter {
+        (if (selectedFilter == "بدهی‌ها") it.type == "بدهی به دیگران" else it.type == "طلب از دیگران") &&
+            (search.isBlank() || it.person.contains(search, true) || it.note.contains(search, true))
+    }
+    val debtTotal = debts.filter { it.type == "بدهی به دیگران" }.sumOf { it.remaining }
+    val claimTotal = debts.filter { it.type == "طلب از دیگران" }.sumOf { it.remaining }
+    val numberFormat = NumberFormat.getInstance(Locale("fa", "IR"))
+    fun startManual() {
+        formMode = "manual"; formStep = 1; person = ""; amount = ""; note = ""
+        type = if (selectedFilter == "بدهی‌ها") "بدهی به دیگران" else "طلب از دیگران"
+        showAddChoices = false; showTransactionPicker = false
+    }
+    fun startFromTransaction(item: MoneyTransaction) {
+        formMode = "transaction"; formStep = 1
+        person = ""; amount = item.amount.toString()
+        note = listOf(item.category, item.note).filter { it.isNotBlank() }.distinct().joinToString(" — ")
+        type = if (selectedFilter == "بدهی‌ها") "بدهی به دیگران" else "طلب از دیگران"
+        showAddChoices = false; showTransactionPicker = false
+    }
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 1.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         ReferencePageHeader("قرض و بدهی", Icons.Default.Handshake, activeTheme, onBack)
-        Row(Modifier.fillMaxWidth().clip(CircleShape).background(activeTheme.surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            listOf("بدهی‌ها", "طلب‌ها").forEach { option ->
-                val selected = selectedFilter == option
-                Box(Modifier.weight(1f).clip(CircleShape).background(if (selected) activeTheme.primary else Color.Transparent)
-                    .clickable { selectedFilter = option }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-                    Text(option, color = if (selected) financeThemeOnPrimary(activeTheme) else secondary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(cardSurface)
+                .border(1.dp, accent.copy(alpha = 0.65f), RoundedCornerShape(28.dp)).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            listOf("طلب‌ها" to "طلبکارم", "بدهی‌ها" to "بدهکارم").forEach { (key, label) ->
+                val selected = selectedFilter == key
+                Row(
+                    Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
+                        .background(if (selected) accent else Color.Transparent)
+                        .clickable { selectedFilter = key; type = if (key == "بدهی‌ها") "بدهی به دیگران" else "طلب از دیگران" }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(label, color = if (selected) financeThemeOnPrimary(activeTheme) else text,
+                        fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(7.dp))
+                    Icon(if (key == "طلب‌ها") Icons.Default.Handshake else Icons.Default.AccountBalanceWallet,
+                        null, tint = if (selected) financeThemeOnPrimary(activeTheme) else accent, modifier = Modifier.size(22.dp))
                 }
             }
         }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(
+                Triple("جمع بدهی‌ها", debtTotal, financeThemeExpenseColor(activeTheme)),
+                Triple("جمع طلب‌ها", claimTotal, accent)
+            ).forEach { (label, value, color) ->
+                Card(
+                    Modifier.weight(1f).heightIn(min = 116.dp),
+                    shape = RoundedCornerShape(23.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardSurface),
+                    border = BorderStroke(1.3.dp, color.copy(alpha = 0.85f))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(13.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Icon(if (label == "جمع بدهی‌ها") Icons.Default.AccountBalanceWallet else Icons.Default.Savings,
+                            null, tint = color, modifier = Modifier.size(27.dp))
+                        Text(label, color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(numberFormat.format(value), color = text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("تومان", color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        Button(
+            onClick = { showAddChoices = !showAddChoices; showTransactionPicker = false },
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(28.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = financeThemeOnPrimary(activeTheme))
+        ) {
+            Icon(Icons.Default.Add, null, modifier = Modifier.size(27.dp))
+            Spacer(Modifier.width(9.dp))
+            Text("ثبت مورد جدید", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+        }
+
+        AnimatedVisibility(showAddChoices) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = cardSurface),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("روش ثبت را انتخاب کن", color = text, fontWeight = FontWeight.Bold)
+                    OutlinedButton(onClick = { startManual() }, modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = text)) {
+                        Icon(Icons.Default.Edit, null, tint = accent); Spacer(Modifier.width(8.dp)); Text("ثبت دستی")
+                    }
+                    OutlinedButton(onClick = { showTransactionPicker = true; showAddChoices = false },
+                        modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, accent),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = text)) {
+                        Icon(Icons.Default.ReceiptLong, null, tint = accent); Spacer(Modifier.width(8.dp)); Text("ثبت از روی تراکنش")
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(showTransactionPicker) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = cardSurface),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("تراکنش موردنظر را انتخاب کن", color = text, fontWeight = FontWeight.Bold)
+                    if (transactions.isEmpty()) {
+                        Text("هنوز تراکنشی برای انتخاب وجود ندارد.", color = secondary, fontSize = 12.sp)
+                    } else {
+                        transactions.take(40).forEach { item ->
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                .background(innerSurface).clickable { startFromTransaction(item) }
+                                .padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(item.category.ifBlank { item.type }, color = text, fontWeight = FontWeight.Bold)
+                                    Text(item.note.ifBlank { displayDate(item.date) }, color = secondary, fontSize = 11.sp, maxLines = 1)
+                                    Text(numberFormat.format(item.amount) + " تومان", color = accent, fontWeight = FontWeight.Bold)
+                                }
+                                Icon(if (item.type == "درآمد") Icons.Default.TrendingUp else Icons.Default.TrendingDown,
+                                    null, tint = if (item.type == "درآمد") accent else financeThemeExpenseColor(activeTheme))
+                            }
+                        }
+                    }
+                    TextButton(onClick = { showTransactionPicker = false }) { Text("انصراف", color = secondary) }
+                }
+            }
+        }
+
+        if (formMode.isNotBlank() && (formStep == 1 || formStep == 2) && (person.isNotBlank() || amount.isNotBlank() || formMode == "manual" && !showAddChoices && !showTransactionPicker)) {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = cardSurface),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("ثبت مورد جدید", color = text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.weight(1f))
+                        Text("مرحله $formStep از ۲", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        IconButton(onClick = { formStep = 1; person = ""; amount = ""; note = ""; formMode = ""; }) {
+                            Icon(Icons.Default.Close, null, tint = secondary)
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        listOf("طلب از دیگران" to "طلب", "بدهی به دیگران" to "بدهی").forEach { (value, label) ->
+                            FilterChip(selected = type == value, onClick = { type = value },
+                                label = { Text(label) },
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent,
+                                    selectedLabelColor = financeThemeOnPrimary(activeTheme),
+                                    containerColor = innerSurface, labelColor = secondary))
+                        }
+                    }
+                    if (formStep == 1) {
+                        Text("نام شخص را وارد کنید", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        OutlinedTextField(value = person, onValueChange = { person = it },
+                            placeholder = { Text("مثلاً علی محمدی") }, label = { Text("نام شخص") },
+                            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
+                            singleLine = true, colors = fieldColors)
+                    } else {
+                        Text("مبلغ را وارد کنید", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        OutlinedTextField(
+                            value = formatFinancialDigits(amount),
+                            onValueChange = { amount = toEnglishDigits(it).filter(Char::isDigit) },
+                            placeholder = { Text("مبلغ به تومان") },
+                            label = { Text("مبلغ به تومان") },
+                            textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
+                            singleLine = true, colors = fieldColors
+                        )
+                        AmountWordsHint(amount)
+                        OutlinedTextField(value = note, onValueChange = { note = it },
+                            label = { Text("توضیحات (اختیاری)") },
+                            modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
+                            minLines = 2, colors = fieldColors)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        if (formStep == 2) {
+                            OutlinedButton(onClick = { formStep = 1 }, modifier = Modifier.weight(1f),
+                                border = BorderStroke(1.dp, accent), colors = ButtonDefaults.outlinedButtonColors(contentColor = text)) {
+                                Text("بازگشت")
+                            }
+                        }
+                        Button(onClick = {
+                            if (formStep == 1) {
+                                if (person.isBlank()) message = "نام شخص را وارد کن."
+                                else { formStep = 2; message = "" }
+                            } else {
+                                val value = amount.toLongOrNull()
+                                if (value == null || value <= 0L) message = "مبلغ معتبر وارد کن."
+                                else if (db.addDebt(person.trim(), type, value, note.trim())) {
+                                    selectedFilter = if (type == "بدهی به دیگران") "بدهی‌ها" else "طلب‌ها"
+                                    formMode = ""; formStep = 1; person = ""; amount = ""; note = ""
+                                    message = "مورد با موفقیت ثبت شد."; onChanged()
+                                } else message = "ثبت مورد انجام نشد."
+                            }
+                        }, modifier = Modifier.weight(1f).height(48.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = financeThemeOnPrimary(activeTheme))) {
+                            Text(if (formStep == 1) "ادامه" else "ثبت نهایی", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (message.isNotBlank()) Text(message, color = accent, fontSize = 11.sp)
+                }
+            }
+        }
+
+        OutlinedTextField(
+            value = search, onValueChange = { search = it },
+            placeholder = { Text("جستجو در لیست...") },
+            leadingIcon = { Icon(Icons.Default.Search, null, tint = accent) },
+            modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors,
+            shape = RoundedCornerShape(25.dp)
+        )
+
         if (visible.isEmpty()) {
             EmptyCard("برای این بخش موردی ثبت نشده است.", activeTheme)
         } else {
@@ -14546,43 +14776,65 @@ private fun ReferenceDebtScreen(
                 val expanded = expandedId == debt.id
                 val pct = if (debt.amount > 0L) debt.paid.toFloat() / debt.amount.toFloat() else 0f
                 Card(Modifier.fillMaxWidth().clickable { expandedId = if (expanded) null else debt.id },
-                    shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface),
-                    border = BorderStroke(1.dp, activeTheme.primary.copy(alpha = 0.12f))) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Box(Modifier.size(42.dp).clip(CircleShape).background((if (selectedFilter == "بدهی‌ها") financeThemeExpenseColor(activeTheme) else activeTheme.primary).copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-                                Icon(if (selectedFilter == "بدهی‌ها") Icons.Default.Person else Icons.Default.AccountBalance, null,
-                                    tint = if (selectedFilter == "بدهی‌ها") financeThemeExpenseColor(activeTheme) else activeTheme.primary, modifier = Modifier.size(23.dp))
+                    shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
+                    border = BorderStroke(1.2.dp, (if (debt.type == "بدهی به دیگران") financeThemeExpenseColor(activeTheme) else accent).copy(alpha = 0.75f))) {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Surface(shape = RoundedCornerShape(18.dp),
+                                    color = (if (debt.type == "بدهی به دیگران") financeThemeExpenseColor(activeTheme) else accent).copy(alpha = 0.14f),
+                                    border = BorderStroke(1.dp, if (debt.type == "بدهی به دیگران") financeThemeExpenseColor(activeTheme) else accent)) {
+                                    Text(if (debt.paid >= debt.amount) "تسویه‌شده" else if (debt.paid > 0L) "تسویه جزئی" else "تسویه نشده",
+                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                                        color = if (debt.type == "بدهی به دیگران") financeThemeExpenseColor(activeTheme) else accent,
+                                        fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Text(numberFormat.format(debt.remaining), color = text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("تومان", color = accent, fontSize = 10.sp)
                             }
-                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(if (selectedFilter == "بدهی‌ها") "بدهی به " + debt.person else "طلب از " + debt.person, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                Text("ثبت‌شده: " + displayDate(debt.date), color = secondary, fontSize = 10.sp)
+                            Column(Modifier.weight(1.5f), horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(debt.person, color = text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(if (debt.type == "بدهی به دیگران") "وام شخصی" else "طلب از دیگران",
+                                    color = secondary, fontSize = 11.sp)
+                                Text(displayDate(debt.date), color = secondary, fontSize = 10.sp)
+                                if (debt.note.isNotBlank()) Text(debt.note, color = secondary, fontSize = 10.sp, maxLines = 1)
                             }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(NumberFormat.getInstance(Locale("fa", "IR")).format(debt.remaining), color = text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("تومان مانده", color = secondary, fontSize = 9.sp)
-                            }
-                            IconButton(onClick = { expandedId = if (expanded) null else debt.id }, modifier = Modifier.size(30.dp)) {
-                                Icon(Icons.Default.Edit, null, tint = secondary, modifier = Modifier.size(16.dp))
+                            Box(Modifier.size(58.dp).clip(CircleShape)
+                                .background((if (debt.type == "بدهی به دیگران") financeThemeExpenseColor(activeTheme) else accent).copy(alpha = 0.10f))
+                                .border(1.dp, (if (debt.type == "بدهی به دیگران") financeThemeExpenseColor(activeTheme) else accent).copy(alpha = 0.8f), CircleShape),
+                                contentAlignment = Alignment.Center) {
+                                Icon(if (debt.type == "بدهی به دیگران") Icons.Default.AccountBalanceWallet else Icons.Default.Savings,
+                                    null, tint = if (debt.type == "بدهی به دیگران") financeThemeExpenseColor(activeTheme) else accent,
+                                    modifier = Modifier.size(29.dp))
                             }
                         }
-                        LinearProgressIndicator(progress = { pct.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp),
-                            color = activeTheme.primary, trackColor = activeTheme.secondary.copy(alpha = 0.16f))
                         AnimatedVisibility(expanded) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("مبلغ اولیه: " + NumberFormat.getInstance(Locale("fa", "IR")).format(debt.amount) + " تومان", color = secondary, fontSize = 11.sp)
-                                Text("پرداخت/دریافت‌شده: " + NumberFormat.getInstance(Locale("fa", "IR")).format(debt.paid) + " تومان", color = secondary, fontSize = 11.sp)
-                                if (debt.note.isNotBlank()) Text(debt.note, color = secondary, fontSize = 11.sp)
-                                OutlinedTextField(textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
-                    value = formatFinancialDigits(paidInputs[debt.id] ?: debt.paid.toString()), onValueChange = { paidInputs = paidInputs.toMutableMap().apply { put(debt.id, toEnglishDigits(it).filter(Char::isDigit)) } },
-                                    label = { Text("مجموع پرداخت یا دریافت‌شده") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
+                                Text("مبلغ اولیه: ${numberFormat.format(debt.amount)} تومان", color = secondary, fontSize = 11.sp)
+                                Text("پرداخت/دریافت‌شده: ${numberFormat.format(debt.paid)} تومان", color = secondary, fontSize = 11.sp)
+                                LinearProgressIndicator(progress = { pct.coerceIn(0f, 1f) },
+                                    modifier = Modifier.fillMaxWidth().height(5.dp), color = accent,
+                                    trackColor = accent.copy(alpha = 0.15f))
+                                OutlinedTextField(
+                                    value = formatFinancialDigits(paidInputs[debt.id] ?: debt.paid.toString()),
+                                    onValueChange = { paidInputs = paidInputs.toMutableMap().apply { put(debt.id, toEnglishDigits(it).filter(Char::isDigit)) } },
+                                    label = { Text("مجموع پرداخت یا دریافت‌شده") },
+                                    textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                                    modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(),
+                                    singleLine = true, colors = fieldColors)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(onClick = {
                                         val paid = paidInputs[debt.id]?.toLongOrNull()
                                         if (paid == null || paid < 0L || paid > debt.amount) message = "مبلغ باید بین صفر و مبلغ اولیه باشد."
                                         else if (db.updateDebtPaid(debt.id, paid)) { message = "به‌روزرسانی شد."; onChanged() }
-                                    }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ثبت پرداخت") }
-                                    TextButton(onClick = { db.deleteDebt(debt.id); expandedId = null; onChanged() }, modifier = Modifier.weight(1f)) { Text("حذف", color = financeThemeExpenseColor(activeTheme)) }
+                                    }, modifier = Modifier.weight(1f),
+                                        colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ثبت پرداخت") }
+                                    TextButton(onClick = { db.deleteDebt(debt.id); expandedId = null; onChanged() },
+                                        modifier = Modifier.weight(1f)) { Text("حذف", color = financeThemeExpenseColor(activeTheme)) }
                                 }
                             }
                         }
@@ -14590,62 +14842,20 @@ private fun ReferenceDebtScreen(
                 }
             }
         }
-        Button(onClick = { showAddForm = !showAddForm }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) {
-            Icon(Icons.Default.Add, null)
-            Spacer(Modifier.width(6.dp))
-            Text(if (showAddForm) "بستن فرم" else "افزودن بدهی جدید", fontWeight = FontWeight.Bold)
-        }
-        AnimatedVisibility(showAddForm) {
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = activeTheme.surface)) {
-                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        listOf("بدهی به دیگران", "طلب از دیگران").forEach { choice ->
-                            FilterChip(selected = type == choice, onClick = { type = choice },
-                                label = { Text(if (choice == "بدهی به دیگران") "بدهی‌ها" else "طلب‌ها") },
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = activeTheme.primary, selectedLabelColor = financeThemeOnPrimary(activeTheme),
-                                    containerColor = activeTheme.background, labelColor = secondary))
-                        }
-                    }
-                    OutlinedTextField(value = person, onValueChange = { person = it }, label = { Text("نام شخص") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
-                    OutlinedTextField(textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
-                    value = formatFinancialDigits(amount), onValueChange = { amount = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("مبلغ به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
-                    AmountWordsHint(amount)
-                    OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("توضیحات (اختیاری)") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), colors = fieldColors)
-                    Button(onClick = {
-                        val value = amount.toLongOrNull()
-                        if (person.isBlank() || value == null || value <= 0L) message = "نام و مبلغ معتبر وارد کن."
-                        else if (db.addDebt(person.trim(), type, value, note.trim())) {
-                            selectedFilter = if (type == "بدهی به دیگران") "بدهی‌ها" else "طلب‌ها"
-                            person = ""
-                            amount = ""
-                            note = ""
-                            showAddForm = false
-                            message = "ثبت شد."
-                            onChanged()
-                        }
-                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = activeTheme.primary, contentColor = financeThemeOnPrimary(activeTheme))) { Text("ثبت مورد جدید") }
-                }
+
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = cardSurface),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))) {
+            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Default.BarChart, null, tint = accent, modifier = Modifier.size(28.dp))
+                Text("آمار و گزارش‌ها", modifier = Modifier.weight(1f), color = text, fontWeight = FontWeight.Bold)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = accent)
             }
         }
-        Card(
-            Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = if (activeTheme.id == "light") Color(0xFFFFF4D6) else Color(0xFF302914)),
-            border = BorderStroke(1.dp, Color(0xFFE6B84A).copy(alpha = 0.38f))
-        ) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Default.Paid, null, tint = Color(0xFFE6B84A), modifier = Modifier.size(28.dp))
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("جمع قرض و بدهی", color = Color(0xFFE6B84A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text(NumberFormat.getInstance(Locale("fa", "IR")).format(debts.sumOf { it.remaining }) + " تومان", color = text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                }
-            }
-        }
-        if (message.isNotBlank()) Text(message, color = activeTheme.primary, fontSize = 11.sp)
+        if (message.isNotBlank() && formMode.isBlank()) Text(message, color = accent, fontSize = 11.sp)
     }
 }
-
 @Composable
 private fun ReferenceBankManagementScreen(
     db: FinanceDb,
@@ -14718,11 +14928,13 @@ private fun ReferenceBankManagementScreen(
                     }
                     AnimatedVisibility(expanded) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                            OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(editedBalances[bank.id] ?: bank.balance.toString()), onValueChange = { editedBalances = editedBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
                                 label = { Text("موجودی ثبت‌شده") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                             AmountWordsHint(editedBalances[bank.id] ?: bank.balance.toString())
-                            OutlinedTextField(textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                            OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(actualBalances[bank.id] ?: ""), onValueChange = { actualBalances = actualBalances.toMutableMap().apply { put(bank.id, toEnglishDigits(it).filter(Char::isDigit)) } },
                                 label = { Text("موجودی واقعی (اختیاری)") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                             AmountWordsHint(actualBalances[bank.id] ?: "")
@@ -14756,7 +14968,8 @@ private fun ReferenceBankManagementScreen(
                 Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("نام بانک یا حساب") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                     OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("شماره حساب یا کارت (اختیاری)") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
-                    OutlinedTextField(textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                    OutlinedTextField(
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),textStyle = LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                     value = formatFinancialDigits(initialBalance), onValueChange = { initialBalance = toEnglishDigits(it).filter(Char::isDigit) }, label = { Text("موجودی اولیه به تومان") }, modifier = Modifier.fillMaxWidth().autoBringIntoViewOnFocus(), singleLine = true, colors = fieldColors)
                     AmountWordsHint(initialBalance)
                     Button(onClick = {
