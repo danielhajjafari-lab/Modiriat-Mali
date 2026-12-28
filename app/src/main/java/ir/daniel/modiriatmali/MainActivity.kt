@@ -14533,7 +14533,7 @@ private fun ReferenceDebtScreen(
     var showAddChoices by remember { mutableStateOf(false) }
     var showTransactionPicker by remember { mutableStateOf(false) }
     var formStep by remember { mutableIntStateOf(1) }
-    var formMode by remember { mutableStateOf("manual") }
+    var formMode by remember { mutableStateOf("") }
     var search by remember { mutableStateOf("") }
     var person by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
