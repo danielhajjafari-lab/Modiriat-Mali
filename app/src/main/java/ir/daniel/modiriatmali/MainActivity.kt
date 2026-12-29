@@ -10290,7 +10290,7 @@ private fun SavingsPocketScreen(
                     if (rowPockets.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.weight(1f))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Button(
                     onClick = { inputName = ""; dialog = "add" },
