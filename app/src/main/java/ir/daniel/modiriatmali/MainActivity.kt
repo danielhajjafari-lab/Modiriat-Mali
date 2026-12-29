@@ -7607,6 +7607,8 @@ private fun SettingsScreen(
             val entries = listOf(
                 SettingEntry("ظاهر برنامه", "حالت نمایش، آیکون و تنظیم صفحه اصلی", Icons.Default.Palette, accent,
                     { selectedSettingsPage = "ظاهر برنامه" }, "پوسته تم روشن تیره آیکون شخصی سازی صفحه اصلی"),
+                SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Settings, accent,
+                    { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
                 SettingEntry("تماس با پشتیبانی", "گفتگو در تلگرام با پشتیبانی مدیریت مالی", Icons.Default.SupportAgent, Color(0xFF229ED9),
                     { onNavigate("ارتباط با سازنده") }, "تماس پشتیبانی تلگرام Hajafary سازنده"),
                 SettingEntry("تنظیم هشدارها", "بودجه، یادآوری پیامک ثبت‌نشده، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
@@ -7621,8 +7623,6 @@ private fun SettingsScreen(
                     { onNavigate("پشتیبان‌گیری") }, "اطلاعات بازیابی بکاپ"),
                 SettingEntry("محل ذخیره گزارش PDF", "انتخاب و مدیریت پوشه ذخیره گزارش‌ها", Icons.Default.PictureAsPdf, Color(0xFF31B9C9),
                     { onNavigate("گزارش‌ها و PDF") }, "گزارش pdf پوشه فایل ذخیره"),
-                SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Settings, accent,
-                    { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
                 SettingEntry("تنظیمات نمودار", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
                     { selectedSettingsPage = "تنظیمات نمودار" }, "پله کندل نمودار محدودیت تراکنش‌ها"),
                 // Inner settings are searchable too; selecting one opens its parent settings page.
@@ -10469,10 +10469,20 @@ private fun SavingsPocketScreen(
             text = {
                 if (dialog == "add" || dialog == "rename") OutlinedTextField(value = inputName, onValueChange = { inputName = it },
                     label = { Text("نام باکس") }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = fieldColors)
-                else OutlinedTextField(value = inputAmount, onValueChange = { inputAmount = toEnglishDigits(it).filter(Char::isDigit) },
+                else OutlinedTextField(
+                    value = inputAmount,
+                    onValueChange = { inputAmount = toEnglishDigits(it).filter(Char::isDigit) },
                     label = { Text(if (dialog == "deposit") "مبلغ واریز به تومان" else "مبلغ هدف به تومان") },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                    visualTransformation = GroupedAmountVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth(), colors = fieldColors)
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                        textAlign = TextAlign.End
+                    ),
+                    visualTransformation = GroupedAmountVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = fieldColors
+                )
             },
             confirmButton = { TextButton(onClick = {
                 val id = selectedPocketId
