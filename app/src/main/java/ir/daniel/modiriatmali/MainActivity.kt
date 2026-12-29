@@ -4275,7 +4275,7 @@ refresh++
                             )
                         }
                         "پس‌انداز" -> {
-                            ReferenceSavingsScreen(db, refresh, activeTheme, navigateBack) { refresh++ }
+                            SavingsPocketScreen(db, refresh, activeTheme, navigateBack)
                         }
                         "قرض و بدهی" -> {
                             ReferenceDebtScreen(db, refresh, activeTheme, navigateBack) { refresh++ }
