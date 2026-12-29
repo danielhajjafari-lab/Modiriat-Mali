@@ -15828,12 +15828,10 @@ private fun GeneralSettingsSubpage(
                 )
             }
         }
-        Card(
-            Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
+        Card(Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
             shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
-        ) {
-            Column(Modifier.fillMaxWidth().background(sectionBrush).padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))) {
+            Column(Modifier.fillMaxWidth().background(sectionBrush).padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Language, null, tint = accent, modifier = Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
@@ -15854,21 +15852,18 @@ private fun GeneralSettingsSubpage(
                 }
             }
         }
-        Card(
-            Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
+        Card(Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
             shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
-        ) {
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))) {
+            Column(Modifier.fillMaxWidth().background(sectionBrush).padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.CalendarMonth, null, tint = accent, modifier = Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("فرمت تاریخ", color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(innerSurface)
-                        .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(32.dp)).padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(innerSurface)
+                    .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(32.dp)).padding(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     SelectionPill(Modifier.weight(1f), "شمسی", dateFormat == "شمسی") {
                         onDateFormatChange("شمسی"); preferences.edit().putString("date_format", "شمسی").apply()
                     }
