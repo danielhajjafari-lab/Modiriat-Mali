@@ -10256,7 +10256,7 @@ private fun SavingsPocketScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
-                            Box(Modifier.size(144.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
                                 CircularProgressIndicator(
                                     progress = { progress },
                                     modifier = Modifier.fillMaxSize().padding(3.dp),
@@ -10265,13 +10265,13 @@ private fun SavingsPocketScreen(
                                     strokeWidth = 7.dp
                                 )
                                 Box(
-                                    Modifier.size(120.dp).shadow(10.dp, CircleShape)
+                                    Modifier.size(126.dp).shadow(10.dp, CircleShape)
                                         .clip(CircleShape)
                                         .background(discTint)
                                         .border(1.dp, Color.White.copy(alpha = 0.035f), CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(imageEmoji(pocket.imageKey), fontSize = 58.sp)
+                                    Text(imageEmoji(pocket.imageKey), fontSize = 60.sp)
                                 }
                                 if (pocket.target > 0L && pocket.balance >= pocket.target) {
                                     Box(
@@ -10294,7 +10294,7 @@ private fun SavingsPocketScreen(
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Button(
                     onClick = { inputName = ""; dialog = "add" },
-                    modifier = Modifier.widthIn(min = 220.dp, max = 270.dp).fillMaxWidth(0.76f).height(58.dp),
+                    modifier = Modifier.width(184.dp).height(52.dp),
                     shape = RoundedCornerShape(50.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = financeThemeOnPrimary(activeTheme))
                 ) {
@@ -10359,16 +10359,21 @@ private fun SavingsPocketScreen(
             Spacer(Modifier.height(4.dp))
             Card(
                 Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = activeTheme.surface.copy(alpha = if (activeTheme.id == "light") 0.72f else 0.34f)),
-                border = BorderStroke(1.dp, if (activeTheme.id == "light") Color(0xFFD4DCE6) else Color(0xFF344052))
+                shape = RoundedCornerShape(15.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (activeTheme.id == "light") Color(0xFFF7F9FC) else Color(0xFF1B242E)
+                ),
+                border = BorderStroke(
+                    1.dp,
+                    if (activeTheme.id == "light") Color(0xFFD7DFE8) else Color(0xFF303B49)
+                )
             ) {
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 122.dp).padding(horizontal = 12.dp, vertical = 14.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 118.dp).padding(horizontal = 11.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) {
                         if (pocket.target > 0L) {
                             CircularProgressIndicator(
                                 progress = { progress },
@@ -10380,11 +10385,11 @@ private fun SavingsPocketScreen(
                             if (progress >= 1f) {
                                 Text("۱۰۰٪", color = primary, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                                 Box(
-                                    Modifier.align(Alignment.BottomEnd).size(24.dp)
+                                    Modifier.align(Alignment.BottomEnd).size(23.dp)
                                         .clip(CircleShape).background(green),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(15.dp))
                                 }
                             } else {
                                 Text("${(progress * 100).toInt()}٪", color = primary, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
@@ -10398,7 +10403,21 @@ private fun SavingsPocketScreen(
                         horizontalAlignment = Alignment.End,
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Text("هدف باکس", color = primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Text("هدف باکس", color = primary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            if (pocket.target > 0L) {
+                                Box(
+                                    Modifier.clip(RoundedCornerShape(20.dp))
+                                        .background(green.copy(alpha = 0.16f))
+                                        .padding(horizontal = 9.dp, vertical = 3.dp)
+                                ) {
+                                    Text("فعال", color = green, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                         Text(
                             if (pocket.target > 0L) "مبلغ هدف: ${displayMoney(pocket.target)} تومان" else "هنوز مبلغی برای هدف تعیین نشده",
                             color = if (progress >= 1f) green else secondary,
@@ -10406,7 +10425,11 @@ private fun SavingsPocketScreen(
                             fontWeight = if (progress >= 1f) FontWeight.SemiBold else FontWeight.Normal
                         )
                         if (pocket.target > 0L) {
-                            Text("مانده تا هدف: ${displayMoney((pocket.target - pocket.balance).coerceAtLeast(0L))} تومان", color = secondary, fontSize = 11.sp)
+                            Text(
+                                if (progress >= 1f) "شما به هدف خود رسیده‌اید!" else "مانده تا هدف: ${displayMoney((pocket.target - pocket.balance).coerceAtLeast(0L))} تومان",
+                                color = if (progress >= 1f) green else secondary,
+                                fontSize = 11.sp
+                            )
                         }
                     }
                     IconButton(
@@ -10414,7 +10437,7 @@ private fun SavingsPocketScreen(
                             inputAmount = if (pocket.target > 0L) pocket.target.toString() else ""
                             dialog = "target"
                         },
-                        modifier = Modifier.size(38.dp)
+                        modifier = Modifier.size(36.dp)
                     ) {
                         Icon(Icons.Default.Edit, "تعیین یا ویرایش مبلغ هدف", tint = accent, modifier = Modifier.size(21.dp))
                     }
@@ -10467,22 +10490,43 @@ private fun SavingsPocketScreen(
         AlertDialog(onDismissRequest = { dialog = "" },
             title = { Text(when (dialog) { "add" -> "باکس جدید"; "rename" -> "ویرایش نام"; "target" -> "مبلغ هدف"; else -> "واریز به باکس" }) },
             text = {
-                if (dialog == "add" || dialog == "rename") OutlinedTextField(value = inputName, onValueChange = { inputName = it },
-                    label = { Text("نام باکس") }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = fieldColors)
-                else OutlinedTextField(
-                    value = inputAmount,
-                    onValueChange = { inputAmount = toEnglishDigits(it).filter(Char::isDigit) },
-                    label = { Text(if (dialog == "deposit") "مبلغ واریز به تومان" else "مبلغ هدف به تومان") },
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                    textStyle = androidx.compose.ui.text.TextStyle(
-                        textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
-                        textAlign = TextAlign.End
-                    ),
-                    visualTransformation = GroupedAmountVisualTransformation(),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = fieldColors
-                )
+                if (dialog == "add" || dialog == "rename") {
+                    OutlinedTextField(
+                        value = inputName,
+                        onValueChange = { inputName = it },
+                        label = { Text("نام باکس") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = fieldColors
+                    )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            if (dialog == "deposit") "مبلغ واریز" else "مبلغ هدف",
+                            color = primary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.End
+                        )
+                        OutlinedTextField(
+                            value = inputAmount,
+                            onValueChange = { inputAmount = toEnglishDigits(it).filter(Char::isDigit) },
+                            label = { Text(if (dialog == "deposit") "مبلغ واریز به تومان" else "مبلغ هدف به تومان") },
+                            leadingIcon = { Icon(Icons.Default.Calculate, contentDescription = null, tint = accent) },
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                            textStyle = androidx.compose.ui.text.TextStyle(
+                                textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                                textAlign = TextAlign.Center
+                            ),
+                            visualTransformation = GroupedAmountVisualTransformation(),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = fieldColors
+                        )
+                        AmountWordsHint(inputAmount)
+                    }
+                }
             },
             confirmButton = { TextButton(onClick = {
                 val id = selectedPocketId
