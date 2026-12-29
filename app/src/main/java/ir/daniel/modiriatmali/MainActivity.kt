@@ -490,7 +490,7 @@ private fun showAppSystemNotification(
 }
 
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 22) {
+    SQLiteOpenHelper(context, "finance.db", null, 21) {
     private val appContext = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
