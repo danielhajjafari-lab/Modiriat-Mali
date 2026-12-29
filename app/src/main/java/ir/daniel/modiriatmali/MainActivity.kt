@@ -10323,7 +10323,7 @@ private fun SavingsPocketScreen(
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)).clickable { menuOpen = false },
                 contentAlignment = Alignment.BottomCenter) {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp))
-                    .background(activeTheme.surface).clickable(enabled = false) {}.padding(20.dp),
+                    .background(activeTheme.surface).clickable { }.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text("امکانات باکس", color = primary, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     TextButton(onClick = { inputName = selectedPocket.name; dialog = "rename"; menuOpen = false }, modifier = Modifier.fillMaxWidth()) { Text("ویرایش نام") }
