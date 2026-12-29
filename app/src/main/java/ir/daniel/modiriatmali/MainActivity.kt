@@ -490,7 +490,7 @@ private fun showAppSystemNotification(
 }
 
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 20) {
+    SQLiteOpenHelper(context, "finance.db", null, 21) {
     private val appContext = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -504,7 +504,6 @@ class FinanceDb(context: Context) :
         createBudgetTables(db)
         createSavingsTable(db)
         createSavingsPocketsTable(db)
-        seedDefaultSavingsPockets(db)
         createSavingsHistoryTable(db)
         createDebtsTable(db)
         createBanksTable(db)
@@ -642,6 +641,11 @@ if (oldVersion < 19) {
 if (oldVersion < 20) {
     // Ensure the per-pocket deposit history table exists for users upgrading from v19.
     createSavingsPocketsTable(db)
+}
+if (oldVersion < 21) {
+    // Remove experimental pockets but preserve original savings goals and history.
+    db.delete("savings_pocket_events", null, null)
+    db.delete("savings_pockets", null, null)
 }
  }
  private fun createSmsBankRulesTable(db: SQLiteDatabase) {
@@ -4271,7 +4275,7 @@ refresh++
                             )
                         }
                         "پس‌انداز" -> {
-                            SavingsPocketScreen(db, refresh, activeTheme, navigateBack)
+                            ReferenceSavingsScreen(db, refresh, activeTheme, navigateBack) { refresh++ }
                         }
                         "قرض و بدهی" -> {
                             ReferenceDebtScreen(db, refresh, activeTheme, navigateBack) { refresh++ }
@@ -7559,6 +7563,8 @@ private fun SettingsScreen(
         "تنظیمات عمومی" -> GeneralSettingsSubpage(
             preferences, activeTheme, currency, { currency = it }, startPage, { startPage = it },
             confirmDelete, { confirmDelete = it }, dateFormat, { dateFormat = it },
+            preferences.getString("app_language", "system") ?: "system",
+            { selectedLanguage -> preferences.edit().putString("app_language", selectedLanguage).apply() },
             onContact = { onNavigate("ارتباط با سازنده") },
             onBack = { selectedSettingsPage = null }
         )
@@ -15680,6 +15686,7 @@ private fun GeneralSettingsSubpage(
     startPage: String, onStartPageChange: (String) -> Unit,
     confirmDelete: Boolean, onConfirmDeleteChange: (Boolean) -> Unit,
     dateFormat: String, onDateFormatChange: (String) -> Unit,
+    language: String, onLanguageChange: (String) -> Unit,
     onContact: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -15827,6 +15834,31 @@ private fun GeneralSettingsSubpage(
             border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
         ) {
             Column(Modifier.fillMaxWidth().background(sectionBrush).padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Language, null, tint = accent, modifier = Modifier.size(25.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("زبان برنامه", color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
+                listOf("system" to "پیش‌فرض دستگاه", "fa" to "فارسی", "en" to "English", "fr" to "Français", "ar" to "العربية").forEach { (code, label) ->
+                    val selected = language == code
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
+                        .background(if (selected) accent.copy(alpha = 0.12f) else innerSurface)
+                        .border(1.dp, accent.copy(alpha = if (selected) 0.7f else 0.25f), RoundedCornerShape(15.dp))
+                        .clickable { onLanguageChange(code); preferences.edit().putString("app_language", code).apply() }
+                        .padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = selected, onClick = { onLanguageChange(code); preferences.edit().putString("app_language", code).apply() },
+                            colors = RadioButtonDefaults.colors(selectedColor = accent, unselectedColor = secondaryText))
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, modifier = Modifier.weight(1f), color = mainText, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                    }
+                }
+            }
+        }
+        Card(
+            Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
+            shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
+        ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.CalendarMonth, null, tint = accent, modifier = Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
