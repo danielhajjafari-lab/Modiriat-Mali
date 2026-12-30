@@ -16001,14 +16001,14 @@ private fun GeneralSettingsSubpage(
                     Spacer(Modifier.width(8.dp))
                     Text("زبان برنامه", color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
-                listOf("system" to "پیش‌فرض دستگاه", "fa" to "فارسی", "en" to "English", "fr" to "Français", "ar" to "العربية").forEach { (code, label) ->
+                listOf("system" to "پیش‌فرض دستگاه", "fa" to "فارسی", "en" to "English").forEach { (code, label) ->
                     val selected = language == code
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
                         .background(if (selected) accent.copy(alpha = 0.12f) else innerSurface)
                         .border(1.dp, accent.copy(alpha = if (selected) 0.7f else 0.25f), RoundedCornerShape(15.dp))
-                        .clickable { onLanguageChange(code); preferences.edit().putString("app_language", code).apply() }
+                        .clickable { if (language != code) onLanguageChange(code) }
                         .padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = selected, onClick = { onLanguageChange(code); preferences.edit().putString("app_language", code).apply() },
+                        RadioButton(selected = selected, onClick = { if (language != code) onLanguageChange(code) },
                             colors = RadioButtonDefaults.colors(selectedColor = accent, unselectedColor = secondaryText))
                         Spacer(Modifier.width(8.dp))
                         Text(label, modifier = Modifier.weight(1f), color = mainText, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
