@@ -9737,7 +9737,6 @@ private fun SavingsScreen(
     var pocketMenuId by remember { mutableStateOf<Long?>(null) }
 
     val pockets = remember(refresh, pocketRefresh) { db.getSavingsPockets() }
-    val pocketTotal = pockets.sumOf { it.balance }
     val goals = remember(refresh) {
         db.getSavingsGoals()
     }
@@ -10237,33 +10236,9 @@ private fun SavingsPocketScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "بازگشت", tint = accent, modifier = Modifier.size(25.dp))
                     }
                     Spacer(Modifier.weight(1f))
-                    Text("باکس‌ها", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("پس‌انداز", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.weight(1f))
                     Icon(Icons.Default.Savings, null, tint = accent, modifier = Modifier.size(25.dp))
-                }
-                Card(
-                    Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(26.dp)),
-                    shape = RoundedCornerShape(26.dp),
-                    colors = CardDefaults.cardColors(containerColor = panelRaised),
-                    border = BorderStroke(1.dp, accent.copy(alpha = 0.62f))
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Box(
-                            Modifier.size(76.dp).clip(CircleShape)
-                                .background(Brush.radialGradient(listOf(Color(0xFF245B43), Color(0xFF0A2117)))),
-                            contentAlignment = Alignment.Center
-                        ) { Text("💰", fontSize = 42.sp) }
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("موجودی باکس‌ها", color = secondary, fontSize = 13.sp)
-                            Text(displayMoney(pocketTotal), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                            Text("تومان", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Icon(Icons.Default.TrendingUp, null, tint = green, modifier = Modifier.size(23.dp))
-                    }
                 }
                 if (pockets.isEmpty()) {
                     Spacer(Modifier.height(20.dp))
