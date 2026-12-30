@@ -4616,7 +4616,7 @@ ModalNavigationDrawer(
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
                                             Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-                                                Icon(Icons.Default.Savings, null, tint = Color(0xFF00DDA5), modifier = Modifier.size(52.dp))
+                                                Image(painterResource(R.drawable.ic_piggy_bank_reference), contentDescription = "قلک سبز پس‌انداز", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                                                 Box(Modifier.align(Alignment.TopEnd).size(19.dp).clip(CircleShape).background(Color(0xFFFFD44F)), contentAlignment = Alignment.Center) {
                                                     Text("✦", color = Color(0xFF94620A), fontSize = 11.sp, fontWeight = FontWeight.Black)
                                                 }
@@ -4668,7 +4668,7 @@ ModalNavigationDrawer(
                                                 lineTo(0f, size.height)
                                                 close()
                                             }
-                                            drawPath(wave, Color(0xFFE83F8B).copy(alpha = 0.13f))
+                                            drawPath(wave, Color(0xFFFF3B30).copy(alpha = 0.13f))
                                         }
                                         Row(
                                             Modifier.fillMaxSize().padding(horizontal = 11.dp, vertical = 10.dp),
@@ -4676,7 +4676,7 @@ ModalNavigationDrawer(
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
                                             Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-                                                Icon(Icons.Default.PanTool, null, tint = Color(0xFFE94D9A), modifier = Modifier.size(52.dp))
+                                                Image(painterResource(R.drawable.ic_hand_coins_reference), contentDescription = "دست قرمز با سکه", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                                                 Box(Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(Color(0xFFFFD44F)), contentAlignment = Alignment.Center) {
                                                     Text("•", color = Color(0xFF94620A), fontSize = 15.sp, fontWeight = FontWeight.Black)
                                                 }
@@ -10976,12 +10976,20 @@ private fun SavingsPocketScreen(
                 }
                 Box(Modifier.fillMaxWidth().weight(1f)) {
                     if (pockets.isEmpty()) {
-                        Text(
-                            "هنوز باکسی ساخته نشده است.",
-                            color = secondary,
-                            modifier = Modifier.align(Alignment.Center).padding(bottom = 88.dp),
-                            textAlign = TextAlign.Center
-                        )
+                        Column(
+                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp, vertical = 18.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.ic_piggy_bank_reference),
+                                contentDescription = "قلک سبز پس‌انداز",
+                                modifier = Modifier.size(112.dp),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                            )
+                            Text("هنوز باکسی ساخته نشده است.", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            Text("اولین باکس پس‌اندازت را بساز.", color = secondary, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        }
                     } else {
                         Column(
                             Modifier.fillMaxSize().padding(bottom = 76.dp).verticalScroll(rememberScrollState()),
@@ -11039,7 +11047,13 @@ private fun SavingsPocketScreen(
                                                             .background(Brush.radialGradient(listOf(discTint, Color(0xFF08130E))))
                                                             .border(1.dp, accent.copy(alpha = 0.30f), CircleShape),
                                                         contentAlignment = Alignment.Center
-                                                    ) { Text(imageEmoji(pocket.imageKey), fontSize = 49.sp) }
+                                                    ) {
+                                                         if (pocket.imageKey == "safe") {
+                                                             Image(painterResource(R.drawable.ic_piggy_bank_reference), contentDescription = "قلک پس‌انداز", modifier = Modifier.size(76.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                                                         } else {
+                                                             Text(imageEmoji(pocket.imageKey), fontSize = 49.sp)
+                                                         }
+                                                     }
                                                     if (pocket.target > 0L && pocket.balance >= pocket.target) {
                                                         Box(Modifier.align(Alignment.BottomEnd).size(27.dp).clip(CircleShape).background(green), contentAlignment = Alignment.Center) {
                                                             Icon(Icons.Default.Check, null, tint = Color.Black, modifier = Modifier.size(18.dp))
@@ -11098,7 +11112,13 @@ private fun SavingsPocketScreen(
                                 .background(Brush.radialGradient(listOf(Color(0xFF315D43), Color(0xFF0A2117))))
                                 .border(1.dp, accent.copy(alpha = 0.45f), CircleShape),
                             contentAlignment = Alignment.Center
-                        ) { Text(imageEmoji(pocket.imageKey), fontSize = 65.sp) }
+                        ) {
+                             if (pocket.imageKey == "safe") {
+                                 Image(painterResource(R.drawable.ic_piggy_bank_reference), contentDescription = "قلک پس‌انداز", modifier = Modifier.size(92.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                             } else {
+                                 Text(imageEmoji(pocket.imageKey), fontSize = 65.sp)
+                             }
+                         }
                         Text(displayMoney(pocket.balance), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                         Text("موجودی باکس • تومان", color = secondary, fontSize = 13.sp)
                         Row(Modifier.fillMaxWidth().padding(top = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
