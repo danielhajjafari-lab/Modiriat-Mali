@@ -61,6 +61,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -5547,7 +5548,6 @@ private fun PersianDatePickerDialog(
             TextButton(onClick = onDismiss) { Text("لغو", color = accent) }
         }
     )
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -10212,6 +10212,7 @@ private fun SavingsScreen(
     var pocketMenuId by remember { mutableStateOf<Long?>(null) }
 
     val pockets = remember(refresh, pocketRefresh) { db.getSavingsPockets() }
+    val pocketTotal = pockets.sumOf { it.balance }
     val goals = remember(refresh) {
         db.getSavingsGoals()
     }
