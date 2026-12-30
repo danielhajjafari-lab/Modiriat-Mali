@@ -8877,6 +8877,15 @@ private fun FinanceCalculator(
                 }
             }
             "%" -> {
+                if (display.contains('(') || display.contains(')')) {
+                    val expression = display.replace(" ", "")
+                    if (expression.lastOrNull()?.let { it.isDigit() || it == ')' } == true) {
+                        display = expression + "%"
+                        cursorPosition = display.length
+                        showCursor = false
+                    }
+                    return
+                }
                 val value = display.toDoubleOrNull() ?: return
                 val percentValue = when (pendingOperator) {
                     "+", "−" -> (storedValue ?: 0.0) * value / 100.0
@@ -8962,7 +8971,17 @@ private fun FinanceCalculator(
                 }
             }
             "." -> {
-                if (startNewNumber || display == "خطا") {
+                if ((display.contains('(') || display.contains(')')) && display != "خطا") {
+                    val expression = display.replace(" ", "")
+                    val lastNumber = expression.takeLastWhile { it.isDigit() || it == '.' }
+                    if (!lastNumber.contains('.')) {
+                        val insertion = if (lastNumber.isEmpty()) "0." else "."
+                        display = expression + insertion
+                        cursorPosition = display.length
+                        showCursor = false
+                        startNewNumber = false
+                    }
+                } else if (startNewNumber || display == "خطا") {
                     display = "0."
                     cursorPosition = display.length
                     showCursor = false
@@ -8975,7 +8994,14 @@ private fun FinanceCalculator(
             }
             else -> {
                 if (key.all { it.isDigit() }) {
-                    if (startNewNumber || display == "0" || display == "خطا") {
+                    if ((display.contains('(') || display.contains(')')) && display != "خطا") {
+                        val expression = display.replace(" ", "")
+                        val position = if (showCursor) cursorPosition.coerceIn(0, expression.length) else expression.length
+                        display = expression.substring(0, position) + key + expression.substring(position)
+                        cursorPosition = position + 1
+                        showCursor = false
+                        startNewNumber = false
+                    } else if (startNewNumber || display == "0" || display == "خطا") {
                         display = key
                         cursorPosition = display.length
                         showCursor = false
