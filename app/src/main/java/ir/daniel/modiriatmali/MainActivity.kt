@@ -154,7 +154,48 @@ private val appEnglishWords = mapOf(
     "افزودن باکس" to "Add pocket", "باکس جدید" to "New pocket", "واریز" to "Deposit",
     "برداشت" to "Withdrawal", "درآمد و هزینه" to "Income and expenses",
     "دسته‌بندی درآمدها" to "Income categories", "دسته‌بندی هزینه‌ها" to "Expense categories",
-    "محل ذخیره گزارش PDF" to "PDF report location", "تنظیمات نمودار" to "Chart settings"
+    "محل ذخیره گزارش PDF" to "PDF report location", "تنظیمات نمودار" to "Chart settings",
+    "داشبورد" to "Dashboard", "مدیریت مالی" to "Finance management",
+    "افزودن حساب" to "Add account", "افزودن دسته‌بندی" to "Add category",
+    "مدیریت دسته‌بندی‌ها" to "Manage categories", "مدیریت حساب‌ها" to "Manage accounts",
+    "انتقال وجه" to "Transfer", "انتقال بین حساب‌ها" to "Transfer between accounts",
+    "مبلغ تراکنش" to "Transaction amount", "مبلغ هدف" to "Target amount",
+    "مبلغ فعلی" to "Current amount", "مبلغ باقی‌مانده" to "Remaining amount",
+    "درصد پیشرفت" to "Progress", "درصد هشدار" to "Alert percentage",
+    "هشدار بودجه" to "Budget alert", "هشدارها" to "Alerts",
+    "یادآوری" to "Reminder", "یادآوری پیامک ثبت‌نشده" to "Uncategorized SMS reminder",
+    "صدا" to "Sound", "لرزش" to "Vibration", "بی‌صدا" to "Silent",
+    "پشتیبان‌گیری" to "Backup", "بازیابی" to "Restore", "ساخت نسخه پشتیبان" to "Create backup",
+    "بازیابی نسخه پشتیبان" to "Restore backup", "انتخاب فایل" to "Choose file",
+    "انتخاب پوشه" to "Choose folder", "ذخیره فایل" to "Save file",
+    "گزارش مالی" to "Financial report", "ذخیره گزارش PDF" to "Save PDF report",
+    "روند درآمد و هزینه" to "Income and expense trend", "خلاصه مالی" to "Financial summary",
+    "مانده" to "Remaining", "قرض" to "Loan", "خوراک" to "Food",
+    "بهداشت و درمان" to "Health", "قبض و خدمات" to "Bills and services",
+    "سایر" to "Other", "سرمایه‌گذاری" to "Investment", "حمل و نقل" to "Transport",
+    "تفریح" to "Entertainment", "خرید" to "Shopping", "حقوق" to "Salary",
+    "هدیه" to "Gift", "درآمد متفرقه" to "Other income",
+    "نام حساب" to "Account name", "شماره حساب" to "Account number",
+    "نام بانک" to "Bank name", "انتخاب بانک" to "Select bank",
+    "ثبت پیامک نمونه" to "Register sample SMS", "الگوی پیامک" to "SMS pattern",
+    "افزودن الگو" to "Add pattern", "ویرایش الگو" to "Edit pattern",
+    "حذف الگو" to "Delete pattern", "ذخیره الگو" to "Save pattern",
+    "پیامک‌های در انتظار" to "Pending SMS", "ثبت پیامک" to "Register SMS",
+    "تراکنش‌های اخیر" to "Recent transactions", "مشاهده همه" to "View all",
+    "فیلتر" to "Filter", "پاک کردن فیلتر" to "Clear filter",
+    "بدون دسته‌بندی" to "Uncategorized", "موردی برای نمایش وجود ندارد" to "Nothing to display",
+    "مطمئن هستید؟" to "Are you sure?", "عملیات با موفقیت انجام شد" to "Completed successfully",
+    "خطا در انجام عملیات" to "Operation failed", "اتصال برقرار نیست" to "No connection",
+    "صفحه قفل" to "Lock screen", "قفل برنامه" to "App lock",
+    "رمز عبور" to "Password", "اثر انگشت" to "Fingerprint",
+    "تغییر زبان" to "Change language", "زبان" to "Language",
+    "پیش‌فرض سیستم" to "System default", "ذخیره خودکار" to "Auto save",
+    "تأیید حذف" to "Confirm deletion", "نمایش اعلان" to "Show notification",
+    "تنظیمات امنیتی" to "Security settings", "درباره برنامه" to "About app",
+    "نسخه پشتیبان" to "Backup file", "فضای ذخیره‌سازی" to "Storage",
+    "درصد" to "Percent", "روز" to "Day", "روزانه" to "Daily",
+    "ماهانه" to "Monthly", "سالانه" to "Yearly", "ساعت" to "Hour",
+    "دقیقه" to "Minute", "ثانیه" to "Second"
 )
 
 private fun translateAppText(value: String, language: String): String {
@@ -2250,10 +2291,18 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            val languagePrefs = remember { getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
+            val appLanguage = languagePrefs.getString("app_language", "system") ?: "system"
+            val resolvedLanguage = if (appLanguage == "system") {
+                val systemLanguage = java.util.Locale.getDefault().language
+                if (systemLanguage == "fa") "fa" else "en"
+            } else appLanguage
+            CompositionLocalProvider(LocalAppLanguage provides resolvedLanguage) {
             FinanceApp(
                 db = db,
                 pendingSmsId = pendingSmsId
             )
+            }
         }
     }
 
@@ -5396,7 +5445,7 @@ private fun TransactionForm(
         Text("اطلاعات تراکنش به‌صورت محلی روی همین گوشی ذخیره می‌شود.", color = secondaryText, fontSize = 11.sp,
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     }
-    }
+}
 @Composable
 private fun TransactionAuditScreen(
     logs: List<TransactionAuditLog>,
