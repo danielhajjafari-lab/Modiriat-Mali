@@ -4390,6 +4390,26 @@ ModalNavigationDrawer(
                                 )
                                 .padding(horizontal = 20.dp, vertical = 17.dp)
                         ) {
+                            androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+                                val upperWave = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(0f, size.height * 0.64f)
+                                    cubicTo(size.width * 0.22f, size.height * 0.53f, size.width * 0.39f, size.height * 0.86f, size.width * 0.62f, size.height * 0.61f)
+                                    cubicTo(size.width * 0.78f, size.height * 0.42f, size.width * 0.91f, size.height * 0.48f, size.width, size.height * 0.36f)
+                                    lineTo(size.width, 0f)
+                                    lineTo(0f, 0f)
+                                    close()
+                                }
+                                drawPath(upperWave, Color(0xFF00DDA5).copy(alpha = 0.08f))
+                                val lowerWave = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(0f, size.height * 0.91f)
+                                    cubicTo(size.width * 0.30f, size.height * 0.73f, size.width * 0.50f, size.height * 0.97f, size.width * 0.72f, size.height * 0.77f)
+                                    cubicTo(size.width * 0.86f, size.height * 0.64f, size.width * 0.92f, size.height * 0.58f, size.width, size.height * 0.50f)
+                                    lineTo(size.width, size.height)
+                                    lineTo(0f, size.height)
+                                    close()
+                                }
+                                drawPath(lowerWave, Color(0xFF00DDA5).copy(alpha = 0.07f))
+                            }
                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End,
                                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -4429,7 +4449,7 @@ ModalNavigationDrawer(
                                     sparkValues.add(sparkValues.last() - delta)
                                 }
                                 val orderedSparkValues = sparkValues.reversed()
-                                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(29.dp)) {
+                                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(38.dp)) {
                                     if (orderedSparkValues.size > 1) {
                                         val minimum = orderedSparkValues.minOrNull() ?: 0.0
                                         val maximum = orderedSparkValues.maxOrNull() ?: 1.0
@@ -4480,6 +4500,13 @@ ModalNavigationDrawer(
                                 Text(if (homeBalanceVisible) homeNumber.format(monthlyExpenses) else "••••••", color = homePrimaryText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(currency, color = homeSecondaryText, fontSize = 12.sp)
                                 Text("↓ هزینه‌ها", color = homeExpenseColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(22.dp)) {
+                                    val heights = listOf(8f, 12f, 16f, 21f, 28f)
+                                    heights.forEachIndexed { index, value ->
+                                        val x = size.width - (index + 1) * 13.dp.toPx()
+                                        drawLine(homeExpenseColor.copy(alpha = 0.18f), androidx.compose.ui.geometry.Offset(x, size.height), androidx.compose.ui.geometry.Offset(x, size.height - value.dp.toPx()), 7.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                                    }
+                                }
                             }
                         }
                         Card(
@@ -4511,6 +4538,13 @@ ModalNavigationDrawer(
                                 Text(if (homeBalanceVisible) homeNumber.format(monthlyIncome) else "••••••", color = homePrimaryText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(currency, color = homeSecondaryText, fontSize = 12.sp)
                                 Text("↑ درآمدها", color = homeIncomeColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(22.dp)) {
+                                    val heights = listOf(8f, 12f, 16f, 21f, 28f)
+                                    heights.forEachIndexed { index, value ->
+                                        val x = size.width - (index + 1) * 13.dp.toPx()
+                                        drawLine(homeIncomeColor.copy(alpha = 0.18f), androidx.compose.ui.geometry.Offset(x, size.height), androidx.compose.ui.geometry.Offset(x, size.height - value.dp.toPx()), 7.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                                    }
+                                }
                             }
                         }
                     }
@@ -4694,92 +4728,38 @@ ModalNavigationDrawer(
                             }
                             HorizontalDivider(color = homeBorder)
                             if (transactionCandles.isNotEmpty()) {
-                                androidx.compose.runtime.CompositionLocalProvider(
-                                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+                                Row(
+                                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
+                                    horizontalArrangement = Arrangement.SpaceAround,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                        verticalAlignment = Alignment.Bottom
-                                    ) {
-                                    transactionCandles.forEach { candleItem ->
+                                    transactionCandles.takeLast(14).forEach { candleItem ->
                                         val isIncomeCandle = candleItem.type == "درآمد"
                                         val candleColor = if (isIncomeCandle) homeIncomeColor else homeExpenseColor
-                                        val candleTierHeight = (0 until 7)
-                                            .map { index -> transactionCandleThresholds[index] to transactionCandleHeights[index] }
-                                            .sortedBy { it.first }
-                                            .firstOrNull { candleItem.amount <= it.first }
-                                            ?: (transactionCandleThresholds.indices.maxByOrNull { transactionCandleThresholds[it] } ?: 6).let { index ->
-                                                transactionCandleThresholds[index] to transactionCandleHeights[index]
-                                            }
-                                        val candleHeight = candleTierHeight.second.dp
-                                        val isSelectedCandle = selectedTransactionCandleId == candleItem.id
-                                        val transactionTime = candleItem.date.substringAfter(' ', "").take(5)
+                                        val isSelected = selectedTransactionCandleId == candleItem.id
                                         Column(
-                                            modifier = Modifier
-                                                .width(25.dp)
-                                                .clickable {
-                                                    selectedTransactionCandleId =
-                                                        if (isSelectedCandle) null else candleItem.id
-                                                }
-                                                .padding(horizontal = 1.dp, vertical = 2.dp),
+                                            Modifier.width(37.dp).clickable {
+                                                selectedTransactionCandleId = if (isSelected) null else candleItem.id
+                                            }.padding(vertical = 1.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Bottom
+                                            verticalArrangement = Arrangement.spacedBy(0.dp)
                                         ) {
-                                            Box(
-                                                modifier = Modifier.fillMaxWidth().height(18.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                if (isSelectedCandle) {
-                                                    Text(
-                                                        homeNumber.format(candleItem.amount),
-                                                        color = candleColor,
-                                                        fontSize = 8.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        modifier = Modifier.width(68.dp),
-                                                        textAlign = TextAlign.Center,
-                                                        maxLines = 1,
-                                                        softWrap = false
-                                                    )
-                                                }
+                                            if (isSelected) {
+                                                Text(homeNumber.format(candleItem.amount), color = candleColor, fontSize = 8.sp, maxLines = 1, softWrap = false)
+                                            } else {
+                                                Spacer(Modifier.height(10.dp))
                                             }
-                                            Box(
-                                                modifier = Modifier.fillMaxWidth().height(54.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Box(
-                                                    Modifier
-                                                        .width(2.dp)
-                                                        .height((candleHeight + 8.dp).coerceAtMost(54.dp))
-                                                        .background(candleColor, RoundedCornerShape(2.dp))
-                                                )
-                                                Box(
-                                                    Modifier
-                                                        .width(13.dp)
-                                                        .height(candleHeight)
-                                                        .background(candleColor, RoundedCornerShape(1.dp))
-                                                )
-                                            }
-                                            Box(
-                                                modifier = Modifier.fillMaxWidth().height(16.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                if (isSelectedCandle) {
-                                                    Text(
-                                                        transactionTime,
-                                                        color = homeSecondaryText,
-                                                        fontSize = 8.sp,
-                                                        modifier = Modifier.width(50.dp),
-                                                        textAlign = TextAlign.Center,
-                                                        maxLines = 1
-                                                    )
-                                                }
+                                            Text("✚", color = candleColor, fontSize = 23.sp, fontWeight = FontWeight.Black, lineHeight = 24.sp)
+                                            if (isSelected) {
+                                                Text(candleItem.date.substringAfter(' ', "").take(5), color = homeSecondaryText, fontSize = 8.sp, maxLines = 1)
+                                            } else {
+                                                Spacer(Modifier.height(10.dp))
                                             }
                                         }
                                     }
-                                    }
                                 }
-                                HorizontalDivider(color = homeBorder)
+                            }
+                            HorizontalDivider(color = homeBorder)
                             }
                             if (recentHomeTransactions.isEmpty()) {
                                 Text("هنوز تراکنشی ثبت نشده است.", Modifier.fillMaxWidth().padding(vertical = 22.dp),
