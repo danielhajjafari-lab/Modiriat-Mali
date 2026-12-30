@@ -4656,10 +4656,6 @@ ModalNavigationDrawer(
                                         ) {
                                             Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
                                                 Image(painterResource(R.drawable.ic_piggy_bank_reference), contentDescription = "قلک سبز پس‌انداز", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                                                Box(Modifier.align(Alignment.TopEnd).size(19.dp).clip(CircleShape).background(Color(0xFFFFD44F)), contentAlignment = Alignment.Center) {
-                                                    Text("✦", color = Color(0xFF94620A), fontSize = 11.sp, fontWeight = FontWeight.Black)
-                                                }
-                                                Box(Modifier.align(Alignment.BottomStart).size(14.dp).clip(CircleShape).background(Color(0xFFFFD44F)))
                                             }
                                             Column(
                                                 Modifier.weight(1f).fillMaxHeight(),
@@ -4716,10 +4712,6 @@ ModalNavigationDrawer(
                                         ) {
                                             Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
                                                 Image(painterResource(R.drawable.ic_hand_coins_reference), contentDescription = "دست قرمز با سکه", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                                                Box(Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(Color(0xFFFFD44F)), contentAlignment = Alignment.Center) {
-                                                    Text("•", color = Color(0xFF94620A), fontSize = 15.sp, fontWeight = FontWeight.Black)
-                                                }
-                                                Box(Modifier.align(Alignment.TopStart).size(14.dp).clip(CircleShape).background(Color(0xFFFFD44F)))
                                             }
                                             Column(
                                                 Modifier.weight(1f).fillMaxHeight(),
