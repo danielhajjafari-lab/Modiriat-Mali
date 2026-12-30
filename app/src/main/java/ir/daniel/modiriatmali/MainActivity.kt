@@ -5759,6 +5759,7 @@ private fun TransactionForm(
         Text("اطلاعات تراکنش به‌صورت محلی روی همین گوشی ذخیره می‌شود.", color = secondaryText, fontSize = 11.sp,
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     }
+    }
 }
 @Composable
 private fun TransactionAuditScreen(
