@@ -4759,7 +4759,6 @@ ModalNavigationDrawer(
                                 }
                             }
                             HorizontalDivider(color = homeBorder)
-                            }
                             if (recentHomeTransactions.isEmpty()) {
                                 Text("هنوز تراکنشی ثبت نشده است.", Modifier.fillMaxWidth().padding(vertical = 22.dp),
                                     color = homeSecondaryText, textAlign = TextAlign.Center, fontSize = 14.sp)
@@ -8338,7 +8337,7 @@ private fun SettingsScreen(
                                                         color = subText, fontSize = 11.5.sp, lineHeight = 17.sp
                                                     )
                                                 }
-                                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = subText, modifier = Modifier.size(21.dp))
+                                                Icon(Icons.Default.ChevronLeft, null, tint = subText, modifier = Modifier.size(21.dp))
                                             }
                                             if (index < groupEntries.lastIndex) {
                                                 Divider(color = activeTheme.secondary.copy(alpha = 0.18f), thickness = 0.7.dp)
