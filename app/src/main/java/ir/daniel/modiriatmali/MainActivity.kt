@@ -8811,14 +8811,13 @@ private fun FinanceCalculator(
         val integerDigits = (decimalIndex - integerStart).coerceAtLeast(0)
         var transformedOffset = 0
         for (index in 0 until safeOffset) {
-            transformedOffset++
-            if (index >= integerStart && index < decimalIndex) {
-                val consumedIntegerDigits = index - integerStart + 1
-                val remainingIntegerDigits = integerDigits - consumedIntegerDigits
-                if (remainingIntegerDigits > 0 && remainingIntegerDigits % 3 == 0) {
+            if (index > integerStart && index < decimalIndex) {
+                val remainingFromCurrent = integerDigits - (index - integerStart)
+                if (remainingFromCurrent > 0 && remainingFromCurrent % 3 == 0) {
                     transformedOffset++
                 }
             }
+            transformedOffset++
         }
         return transformedOffset
     }
