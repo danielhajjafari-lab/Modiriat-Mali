@@ -8134,7 +8134,8 @@ private fun SettingsScreen(
             val normalizedQuery = normalizeSettingSearch(searchQuery).trim()
             val searchTerms = normalizedQuery.split(Regex("\\s+")).filter { it.isNotBlank() }
             val filtered = if (normalizedQuery.isBlank()) {
-                entries.take(8)
+                entries.filter { it.title !in setOf("حالت نمایش", "آیکون برنامه", "واحد پول", "صفحه شروع برنامه", "تأیید قبل از حذف اطلاعات", "فرمت تاریخ", "سقف مبلغ هر پله", "ارتفاع کندل") }
+                    .distinctBy { it.title }
             } else {
                 entries.filter { item ->
                     val searchable = normalizeSettingSearch("${item.title} ${item.subtitle} ${item.keywords}")
@@ -8175,31 +8176,62 @@ private fun SettingsScreen(
                 if (filtered.isEmpty()) {
                     Text("موردی با این عبارت پیدا نشد.", color = subText, modifier = Modifier.fillMaxWidth().padding(20.dp), textAlign = TextAlign.Center)
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        filtered.forEach { item ->
-                            Card(
-                                Modifier.fillMaxWidth().clickable { item.action() },
-                                shape = RoundedCornerShape(22.dp),
-                                colors = CardDefaults.cardColors(containerColor = surface)
-                            ) {
-                                Row(
-                                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 19.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    val settingGroups = listOf(
+                        "ظاهر و نمایش" to listOf("ظاهر برنامه", "تنظیمات عمومی", "تنظیمات نمودار"),
+                        "بانک‌ها و پیامک" to listOf("تنظیم پیامک بانک‌ها", "لوگوهای بانک‌ها"),
+                        "اعلان‌ها و یادآوری‌ها" to listOf("تنظیم هشدارها"),
+                        "امنیت و اطلاعات" to listOf("قفل بخش‌های خصوصی", "پشتیبان‌گیری و بازیابی", "محل ذخیره گزارش PDF"),
+                        "ارتباط و پشتیبانی" to listOf("تماس با پشتیبانی")
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                        settingGroups.forEach { (groupTitle, groupItems) ->
+                            val groupEntries = filtered.filter { it.title in groupItems }
+                            if (groupEntries.isNotEmpty()) {
+                                Card(
+                                    Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(22.dp),
+                                    colors = CardDefaults.cardColors(containerColor = surface)
                                 ) {
-                                    Box(
-                                        Modifier.size(54.dp).clip(RoundedCornerShape(16.dp)).background(item.tint.copy(alpha = 0.16f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(item.icon, contentDescription = null, tint = item.tint, modifier = Modifier.size(29.dp))
-                                    }
-                                    Column(
-                                        Modifier.weight(1f),
-                                        horizontalAlignment = Alignment.Start,
-                                        verticalArrangement = Arrangement.spacedBy(5.dp)
-                                    ) {
-                                        Text(item.title, color = mainText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                                        Text(item.subtitle, color = subText, fontSize = 12.sp, lineHeight = 19.sp)
+                                    Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp)) {
+                                        Text(
+                                            groupTitle,
+                                            color = accent,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp),
+                                            textAlign = TextAlign.Start
+                                        )
+                                        groupEntries.forEachIndexed { index, item ->
+                                            Row(
+                                                Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
+                                                    .clickable { item.action() }
+                                                    .padding(horizontal = 5.dp, vertical = 12.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(13.dp)
+                                            ) {
+                                                Box(
+                                                    Modifier.size(45.dp).clip(RoundedCornerShape(14.dp))
+                                                        .background(item.tint.copy(alpha = 0.16f)),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Icon(item.icon, contentDescription = null, tint = item.tint, modifier = Modifier.size(25.dp))
+                                                }
+                                                Column(
+                                                    Modifier.weight(1f),
+                                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                                ) {
+                                                    Text(item.title, color = mainText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                                    Text(
+                                                        if (item.title == "تماس با پشتیبانی") "تلگرام پشتیبانی: @Hajafary" else item.subtitle,
+                                                        color = subText, fontSize = 11.5.sp, lineHeight = 17.sp
+                                                    )
+                                                }
+                                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = subText, modifier = Modifier.size(21.dp))
+                                            }
+                                            if (index < groupEntries.lastIndex) {
+                                                Divider(color = activeTheme.secondary.copy(alpha = 0.18f), thickness = 0.7.dp)
+                                            }
+                                        }
                                     }
                                 }
                             }
