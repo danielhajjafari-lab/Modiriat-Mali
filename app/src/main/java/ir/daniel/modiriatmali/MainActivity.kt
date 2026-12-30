@@ -9087,16 +9087,16 @@ private fun FinanceCalculator(
                                     strokeWidth = 2.dp.toPx()
                                 )
                             }
-                            // Small inverted raindrop cursor: pointed top and compact rounded base.
+                            // Restore the original raindrop cursor size from before the shrink change.
                             val handleTop = caretBottom + 1.dp.toPx()
-                            val handleHalfWidth = 6.dp.toPx()
-                            val handleHeight = 16.dp.toPx()
+                            val handleHalfWidth = 9.dp.toPx()
+                            val handleHeight = 23.dp.toPx()
                             val handlePath = androidx.compose.ui.graphics.Path().apply {
                                 moveTo(caretX, handleTop)
-                                cubicTo(caretX - 1.5.dp.toPx(), handleTop + 2.dp.toPx(), caretX - handleHalfWidth, handleTop + 5.dp.toPx(), caretX - handleHalfWidth, handleTop + 9.dp.toPx())
-                                cubicTo(caretX - handleHalfWidth, handleTop + 13.dp.toPx(), caretX - 3.dp.toPx(), handleTop + handleHeight, caretX, handleTop + handleHeight)
-                                cubicTo(caretX + 3.dp.toPx(), handleTop + handleHeight, caretX + handleHalfWidth, handleTop + 13.dp.toPx(), caretX + handleHalfWidth, handleTop + 9.dp.toPx())
-                                cubicTo(caretX + handleHalfWidth, handleTop + 5.dp.toPx(), caretX + 1.5.dp.toPx(), handleTop + 2.dp.toPx(), caretX, handleTop)
+                                cubicTo(caretX - 2.dp.toPx(), handleTop + 3.dp.toPx(), caretX - handleHalfWidth, handleTop + 8.dp.toPx(), caretX - handleHalfWidth, handleTop + 13.dp.toPx())
+                                cubicTo(caretX - handleHalfWidth, handleTop + 19.dp.toPx(), caretX - 5.dp.toPx(), handleTop + handleHeight, caretX, handleTop + handleHeight)
+                                cubicTo(caretX + 5.dp.toPx(), handleTop + handleHeight, caretX + handleHalfWidth, handleTop + 19.dp.toPx(), caretX + handleHalfWidth, handleTop + 13.dp.toPx())
+                                cubicTo(caretX + handleHalfWidth, handleTop + 8.dp.toPx(), caretX + 2.dp.toPx(), handleTop + 3.dp.toPx(), caretX, handleTop)
                                 close()
                             }
                             drawPath(handlePath, Color(0xFF82ADFF))
