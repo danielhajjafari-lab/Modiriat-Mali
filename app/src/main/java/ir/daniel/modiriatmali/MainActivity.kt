@@ -927,7 +927,7 @@ private fun showAppSystemNotification(
 }
 
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 22) {
+    SQLiteOpenHelper(context, "finance.db", null, 23) {
     private val appContext = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -1091,6 +1091,13 @@ if (oldVersion < 22) {
         while (cursor.moveToNext()) if (cursor.getString(nameIndex) == "image_key") hasImageKey = true
     }
     if (!hasImageKey) db.execSQL("ALTER TABLE savings_pockets ADD COLUMN image_key TEXT NOT NULL DEFAULT 'wallet'")
+    seedDefaultSavingsPockets(db)
+}
+
+if (oldVersion < 23) {
+    // Re-run the safe legacy-goal migration for existing installs whose DB
+    // already reached v22 before the savings-box screen was repaired.
+    createSavingsPocketsTable(db)
     seedDefaultSavingsPockets(db)
 }
 
@@ -4274,7 +4281,7 @@ ModalNavigationDrawer(
     .imePadding()
     .padding(padding)
     .then(
-        if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات" || page == "تنظیم پیامک بانک‌ها") {
+        if (page == "ماشین‌حساب" || page == "پشتیبانی هوشمند" || page == "تنظیمات" || page == "تنظیم پیامک بانک‌ها" || page == "پس‌انداز") {
             Modifier
                 .padding(top = (statusBarTopInset - 8.dp).coerceAtLeast(0.dp))
         } else {
