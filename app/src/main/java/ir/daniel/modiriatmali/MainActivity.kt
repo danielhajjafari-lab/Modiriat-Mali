@@ -656,7 +656,7 @@ internal fun financeThemeOnSecondary(theme: AppThemePreset): Color =
 internal fun financeThemeIncomeColor(theme: AppThemePreset): Color =
     if (theme.id == "light") Color(0xFF087F5B) else Color(0xFF00DDA5)
 internal fun financeThemeExpenseColor(theme: AppThemePreset): Color =
-    if (theme.id == "light") Color(0xFFB52D55) else Color(0xFFF15C8B)
+    if (theme.id == "light") Color(0xFFD32F2F) else Color(0xFFFF3B30)
 
 internal val appThemePresets = listOf(
     AppThemePreset("light", "روشن", "سفید با سبز زمردی و رنگ‌های ملایم", "☀️",
@@ -4474,8 +4474,8 @@ ModalNavigationDrawer(
                             Modifier.weight(1f).height(158.dp)
                                 .clickable { transactionFilter = "هزینه"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(23.dp),
-                            colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF3F4) else Color(0xFF321D23)),
-                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF9E5E8) else Color(0xFF56303A))
+                            colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF3F4) else Color(0xFF321B1B)),
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF9E5E8) else Color(0xFF63302E))
                         ) {
                             Column(
                                 Modifier.fillMaxWidth().padding(11.dp),
@@ -4552,8 +4552,8 @@ ModalNavigationDrawer(
                         Card(
                             Modifier.weight(1f).height(64.dp).clickable { navigateTo("ثبت هزینه") },
                             shape = RoundedCornerShape(19.dp),
-                            colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF0F1) else Color(0xFF321D23)),
-                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF6DDE1) else Color(0xFF56303A))
+                            colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFEEEE) else Color(0xFF321D23)),
+                            border = BorderStroke(1.dp, if (isLightHome) Color(0xFFF3CCCC) else Color(0xFF56303A))
                         ) {
                             Row(
                                 Modifier.fillMaxSize().padding(horizontal = 10.dp),
@@ -4654,11 +4654,11 @@ ModalNavigationDrawer(
                                 Card(
                                     Modifier.weight(1f).height(138.dp).clickable { navigateTo("قرض و بدهی") },
                                     shape = RoundedCornerShape(24.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFF351526)),
-                                    border = BorderStroke(1.2.dp, Color(0xFFE83F8B))
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFF351515)),
+                                    border = BorderStroke(1.2.dp, Color(0xFFFF3B30))
                                 ) {
                                     Box(Modifier.fillMaxSize().background(
-                                        Brush.linearGradient(listOf(Color(0xFF4A1D34), Color(0xFF210E19)))
+                                        Brush.linearGradient(listOf(Color(0xFF4A1B1B), Color(0xFF210D0D)))
                                     )) {
                                         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
                                             val wave = androidx.compose.ui.graphics.Path().apply {
@@ -4690,7 +4690,7 @@ ModalNavigationDrawer(
                                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                                     Text("قرض و بدهی", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                                     Text("${homeNumber.format(homeDebtCount.toLong())} مورد", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
-                                                    Text("مانده حساب‌ها", color = Color(0xFFF0B7D0), fontSize = 9.sp, maxLines = 1)
+                                                    Text("مانده حساب‌ها", color = Color(0xFFFFB8B3), fontSize = 9.sp, maxLines = 1)
                                                 }
                                                 Row(
                                                     Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(40.dp))
@@ -4699,7 +4699,7 @@ ModalNavigationDrawer(
                                                     horizontalArrangement = Arrangement.Center,
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
-                                                    Text("مشاهده جزئیات", color = Color(0xFFFF69AD), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                                    Text("مشاهده جزئیات", color = Color(0xFFFF6B60), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                                     Spacer(Modifier.width(4.dp))
                                                     Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color(0xFFFF69AD), modifier = Modifier.size(14.dp))
                                                 }
@@ -4728,7 +4728,7 @@ ModalNavigationDrawer(
                             HorizontalDivider(color = homeBorder)
                             if (transactionCandles.isNotEmpty()) {
                                 Row(
-                                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
+                                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 5.dp),
                                     horizontalArrangement = Arrangement.SpaceAround,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -4736,23 +4736,45 @@ ModalNavigationDrawer(
                                         val isIncomeCandle = candleItem.type == "درآمد"
                                         val candleColor = if (isIncomeCandle) homeIncomeColor else homeExpenseColor
                                         val isSelected = selectedTransactionCandleId == candleItem.id
-                                        Column(
-                                            Modifier.width(37.dp).clickable {
+                                        val heightIndex = transactionCandleThresholds.indexOfFirst { candleItem.amount <= it }
+                                            .let { if (it < 0) transactionCandleHeights.lastIndex else it }
+                                        val bodyHeight = transactionCandleHeights[heightIndex].dp
+                                        androidx.compose.foundation.Canvas(
+                                            Modifier.width(37.dp).height(68.dp).clickable {
                                                 selectedTransactionCandleId = if (isSelected) null else candleItem.id
-                                            }.padding(vertical = 1.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(0.dp)
-                                        ) {
-                                            if (isSelected) {
-                                                Text(homeNumber.format(candleItem.amount), color = candleColor, fontSize = 8.sp, maxLines = 1, softWrap = false)
-                                            } else {
-                                                Spacer(Modifier.height(10.dp))
                                             }
-                                            Text("✚", color = candleColor, fontSize = 23.sp, fontWeight = FontWeight.Black, lineHeight = 24.sp)
+                                        ) {
+                                            val centerX = size.width / 2f
+                                            val bodyPx = bodyHeight.toPx().coerceIn(8.dp.toPx(), 48.dp.toPx())
+                                            val bodyTop = (size.height - bodyPx) / 2f
+                                            val bodyBottom = bodyTop + bodyPx
+                                            val wickTop = (bodyTop - 5.dp.toPx()).coerceAtLeast(2.dp.toPx())
+                                            val wickBottom = (bodyBottom + 5.dp.toPx()).coerceAtMost(size.height - 2.dp.toPx())
+                                            drawLine(
+                                                color = candleColor,
+                                                start = androidx.compose.ui.geometry.Offset(centerX, wickTop),
+                                                end = androidx.compose.ui.geometry.Offset(centerX, wickBottom),
+                                                strokeWidth = 2.5.dp.toPx(),
+                                                cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                            )
+                                            drawRoundRect(
+                                                color = candleColor,
+                                                topLeft = androidx.compose.ui.geometry.Offset(centerX - 5.dp.toPx(), bodyTop),
+                                                size = androidx.compose.ui.geometry.Size(10.dp.toPx(), bodyPx),
+                                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx())
+                                            )
                                             if (isSelected) {
-                                                Text(candleItem.date.substringAfter(' ', "").take(5), color = homeSecondaryText, fontSize = 8.sp, maxLines = 1)
-                                            } else {
-                                                Spacer(Modifier.height(10.dp))
+                                                drawCircle(
+                                                    color = candleColor.copy(alpha = 0.22f),
+                                                    radius = 14.dp.toPx(),
+                                                    center = androidx.compose.ui.geometry.Offset(centerX, size.height / 2f)
+                                                )
+                                                drawRoundRect(
+                                                    color = candleColor,
+                                                    topLeft = androidx.compose.ui.geometry.Offset(centerX - 5.dp.toPx(), bodyTop),
+                                                    size = androidx.compose.ui.geometry.Size(10.dp.toPx(), bodyPx),
+                                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx())
+                                                )
                                             }
                                         }
                                     }
@@ -4770,7 +4792,7 @@ ModalNavigationDrawer(
                                         navigateTo("جستجو و تاریخچه")
                                     }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                         Box(Modifier.size(43.dp).clip(CircleShape).background(
-                                            if (isIncome) Color(0xFFDDF8EC) else Color(0xFFFFE6E9)), contentAlignment = Alignment.Center) {
+                                            if (isIncome) Color(0xFFDDF8EC) else Color(0xFFFFE1E1)), contentAlignment = Alignment.Center) {
                                             Icon(transactionCategoryIcon(item), null,
                                                 tint = if (isIncome) homeIncomeColor else homeExpenseColor, modifier = Modifier.size(22.dp))
                                         }
