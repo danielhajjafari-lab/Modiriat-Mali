@@ -4283,7 +4283,6 @@ ModalNavigationDrawer(
                     val recentHomeTransactions = transactions.take(4)
                     val homeSavingsPockets = db.getSavingsPockets()
                     val homeSavingsCount = homeSavingsPockets.size
-                    val homeSavingsTotal = homeSavingsPockets.sumOf { it.balance }
                     val homeOpenDebts = db.getDebts().filter { it.amount > it.paid }
                     val homeDebtCount = homeOpenDebts.size
                     val transactionCandles = transactions
@@ -4630,7 +4629,7 @@ ModalNavigationDrawer(
                                             ) {
                                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                                     Text("پس‌انداز", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                                    Text("${homeNumber.format(homeSavingsCount)} باکس", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                                                    Text("${homeNumber.format(homeSavingsCount.toLong())} باکس", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                                                     Text("مجموع موجودی پس‌انداز", color = Color(0xFFB6E8D7), fontSize = 10.sp, maxLines = 1)
                                                 }
                                                 Row(
@@ -4690,7 +4689,7 @@ ModalNavigationDrawer(
                                             ) {
                                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                                     Text("قرض و بدهی", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                                    Text("${homeNumber.format(homeDebtCount)} مورد", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                                                    Text("${homeNumber.format(homeDebtCount.toLong())} مورد", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                                                     Text("مانده حساب‌ها", color = Color(0xFFF0B7D0), fontSize = 10.sp, maxLines = 1)
                                                 }
                                                 Row(
