@@ -10257,13 +10257,15 @@ private fun SavingsPocketScreen(
                             verticalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
                             Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(
-                                    progress = { progress },
-                                    modifier = Modifier.fillMaxSize().padding(3.dp),
-                                    color = green,
-                                    trackColor = green.copy(alpha = 0.15f),
-                                    strokeWidth = 7.dp
-                                )
+                                if (pocket.target > 0L) {
+                                    CircularProgressIndicator(
+                                        progress = { progress },
+                                        modifier = Modifier.fillMaxSize().padding(3.dp),
+                                        color = green,
+                                        trackColor = green.copy(alpha = 0.15f),
+                                        strokeWidth = 7.dp
+                                    )
+                                }
                                 Box(
                                     Modifier.size(126.dp).shadow(10.dp, CircleShape)
                                         .clip(CircleShape)
