@@ -4547,7 +4547,7 @@ ModalNavigationDrawer(
                             verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(
-                                    onClick = { transactionFilter = "همه"; navigateTo("جستجو و تاریخچه") },
+                                    onClick = { categoryFilter = ""; transactionFilter = "همه"; navigateTo("جستجو و تاریخچه") },
                                     contentPadding = PaddingValues(0.dp)
                                 ) {
                                     Text("مشاهده همه ←", color = Color(0xFF159B70), fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -8804,8 +8804,24 @@ private fun FinanceCalculator(
     fun rawOffsetFromFormatted(formatted: String, offset: Int): Int =
         formatted.take(offset.coerceIn(0, formatted.length)).count { it != ' ' }
 
-    fun formattedOffsetFromRaw(raw: String, offset: Int): Int =
-        formatCalculatorDisplay(raw.take(offset.coerceIn(0, raw.length))).length
+    fun formattedOffsetFromRaw(raw: String, offset: Int): Int {
+        val safeOffset = offset.coerceIn(0, raw.length)
+        val integerStart = if (raw.startsWith("-")) 1 else 0
+        val decimalIndex = raw.indexOf('.').let { if (it < 0) raw.length else it }
+        val integerDigits = (decimalIndex - integerStart).coerceAtLeast(0)
+        var transformedOffset = 0
+        for (index in 0 until safeOffset) {
+            transformedOffset++
+            if (index >= integerStart && index < decimalIndex) {
+                val consumedIntegerDigits = index - integerStart + 1
+                val remainingIntegerDigits = integerDigits - consumedIntegerDigits
+                if (remainingIntegerDigits > 0 && remainingIntegerDigits % 3 == 0) {
+                    transformedOffset++
+                }
+            }
+        }
+        return transformedOffset
+    }
 
     fun saveHistory() {
         val array = org.json.JSONArray()
@@ -9074,14 +9090,14 @@ private fun FinanceCalculator(
                             }
                             // Small inverted raindrop cursor: pointed top and compact rounded base.
                             val handleTop = caretBottom + 1.dp.toPx()
-                            val handleHalfWidth = 9.dp.toPx()
-                            val handleHeight = 23.dp.toPx()
+                            val handleHalfWidth = 6.dp.toPx()
+                            val handleHeight = 16.dp.toPx()
                             val handlePath = androidx.compose.ui.graphics.Path().apply {
                                 moveTo(caretX, handleTop)
-                                cubicTo(caretX - 2.dp.toPx(), handleTop + 3.dp.toPx(), caretX - handleHalfWidth, handleTop + 8.dp.toPx(), caretX - handleHalfWidth, handleTop + 13.dp.toPx())
-                                cubicTo(caretX - handleHalfWidth, handleTop + 19.dp.toPx(), caretX - 5.dp.toPx(), handleTop + handleHeight, caretX, handleTop + handleHeight)
-                                cubicTo(caretX + 5.dp.toPx(), handleTop + handleHeight, caretX + handleHalfWidth, handleTop + 19.dp.toPx(), caretX + handleHalfWidth, handleTop + 13.dp.toPx())
-                                cubicTo(caretX + handleHalfWidth, handleTop + 8.dp.toPx(), caretX + 2.dp.toPx(), handleTop + 3.dp.toPx(), caretX, handleTop)
+                                cubicTo(caretX - 1.5.dp.toPx(), handleTop + 2.dp.toPx(), caretX - handleHalfWidth, handleTop + 5.dp.toPx(), caretX - handleHalfWidth, handleTop + 9.dp.toPx())
+                                cubicTo(caretX - handleHalfWidth, handleTop + 13.dp.toPx(), caretX - 3.dp.toPx(), handleTop + handleHeight, caretX, handleTop + handleHeight)
+                                cubicTo(caretX + 3.dp.toPx(), handleTop + handleHeight, caretX + handleHalfWidth, handleTop + 13.dp.toPx(), caretX + handleHalfWidth, handleTop + 9.dp.toPx())
+                                cubicTo(caretX + handleHalfWidth, handleTop + 5.dp.toPx(), caretX + 1.5.dp.toPx(), handleTop + 2.dp.toPx(), caretX, handleTop)
                                 close()
                             }
                             drawPath(handlePath, Color(0xFF82ADFF))
