@@ -10220,7 +10220,6 @@ private fun SavingsPocketScreen(
         cursorColor = accent
     )
     val imageEmoji: (String) -> String = { key -> imageOptions.firstOrNull { it.first == key }?.second ?: "👛" }
-    val pocketTotal = pockets.sumOf { it.balance }
 
     Box(
         Modifier.fillMaxSize()
