@@ -1696,7 +1696,39 @@ private fun createSavingsPocketsTable(db: SQLiteDatabase) {
 }
 
 private fun seedDefaultSavingsPockets(db: SQLiteDatabase) {
-    db.execSQL("INSERT INTO savings_pockets (name, balance, target, image_key) SELECT 'پس‌انداز', 0, 0, 'wallet' WHERE NOT EXISTS (SELECT 1 FROM savings_pockets)")
+    // Migrate legacy savings goals into visible savings boxes when the new table
+    // is empty or contains only the old zero-value placeholder created on upgrade.
+    val pocketCount = android.database.DatabaseUtils.longForQuery(
+        db, "SELECT COUNT(*) FROM savings_pockets", null
+    )
+    val legacyGoalCount = android.database.DatabaseUtils.longForQuery(
+        db, "SELECT COUNT(*) FROM savings_goals", null
+    )
+    val onlyEmptyPlaceholder = pocketCount == 1L && legacyGoalCount > 0L &&
+        android.database.DatabaseUtils.longForQuery(
+            db,
+            "SELECT COUNT(*) FROM savings_pockets WHERE name = 'پس‌انداز' AND balance = 0 AND target = 0",
+            null
+        ) == 1L
+
+    if (pocketCount == 0L || onlyEmptyPlaceholder) {
+        if (onlyEmptyPlaceholder) db.delete(
+            "savings_pockets", "name = ? AND balance = 0 AND target = 0", arrayOf("پس‌انداز")
+        )
+        db.execSQL(
+            """
+            INSERT INTO savings_pockets (name, balance, target, image_key)
+            SELECT title, saved, target, 'safe'
+            FROM savings_goals
+            ORDER BY id ASC
+            """.trimIndent()
+        )
+    }
+
+    db.execSQL(
+        "INSERT INTO savings_pockets (name, balance, target, image_key) " +
+            "SELECT 'پس‌انداز', 0, 0, 'safe' WHERE NOT EXISTS (SELECT 1 FROM savings_pockets)"
+    )
 }
 
 fun getSavingsPockets(): List<SavingsPocket> {
