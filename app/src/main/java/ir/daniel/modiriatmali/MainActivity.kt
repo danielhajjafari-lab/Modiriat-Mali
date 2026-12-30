@@ -4471,7 +4471,7 @@ ModalNavigationDrawer(
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Card(
-                            Modifier.weight(1f).heightIn(min = 112.dp)
+                            Modifier.weight(1f).heightIn(min = 132.dp)
                                 .clickable { transactionFilter = "هزینه"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(23.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFFFF3F4) else Color(0xFF321D23)),
@@ -4509,7 +4509,7 @@ ModalNavigationDrawer(
                             }
                         }
                         Card(
-                            Modifier.weight(1f).heightIn(min = 112.dp)
+                            Modifier.weight(1f).heightIn(min = 132.dp)
                                 .clickable { transactionFilter = "درآمد"; navigateTo("جستجو و تاریخچه") },
                             shape = RoundedCornerShape(23.dp),
                             colors = CardDefaults.cardColors(containerColor = if (isLightHome) Color(0xFFF0FCF8) else Color(0xFF142C24)),
@@ -4676,7 +4676,7 @@ ModalNavigationDrawer(
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
                                             Box(Modifier.size(78.dp), contentAlignment = Alignment.Center) {
-                                                Icon(Icons.Default.Handshake, null, tint = Color(0xFFE94D9A), modifier = Modifier.size(65.dp))
+                                                Icon(Icons.Default.PanTool, null, tint = Color(0xFFE94D9A), modifier = Modifier.size(65.dp))
                                                 Box(Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(Color(0xFFFFD44F)), contentAlignment = Alignment.Center) {
                                                     Text("•", color = Color(0xFF94620A), fontSize = 15.sp, fontWeight = FontWeight.Black)
                                                 }
