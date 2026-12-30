@@ -2094,6 +2094,21 @@ fun deleteReadNotifications(): Int {
 
 class MainActivity : ComponentActivity() {
 
+    override fun attachBaseContext(newBase: Context) {
+        val code = newBase.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+            .getString("app_language", "system") ?: "system"
+        if (code == "system") {
+            super.attachBaseContext(newBase)
+        } else {
+            val locale = java.util.Locale.forLanguageTag(code)
+            java.util.Locale.setDefault(locale)
+            val configuration = android.content.res.Configuration(newBase.resources.configuration)
+            configuration.setLocale(locale)
+            configuration.setLayoutDirection(locale)
+            super.attachBaseContext(newBase.createConfigurationContext(configuration))
+        }
+    }
+
     private var pendingSmsId by mutableLongStateOf(-1L)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -7542,6 +7557,7 @@ private fun SettingsScreen(
     onBack: () -> Unit,
     onPersonalizationChanged: () -> Unit
 ) {
+    val settingsContext = LocalContext.current
     var selectedSettingsPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     BackHandler(enabled = selectedSettingsPage != null) { selectedSettingsPage = null }
@@ -7580,7 +7596,10 @@ private fun SettingsScreen(
             preferences, activeTheme, currency, { currency = it }, startPage, { startPage = it },
             confirmDelete, { confirmDelete = it }, dateFormat, { dateFormat = it },
             preferences.getString("app_language", "system") ?: "system",
-            { selectedLanguage -> preferences.edit().putString("app_language", selectedLanguage).apply() },
+            { selectedLanguage ->
+                preferences.edit().putString("app_language", selectedLanguage).apply()
+                (settingsContext as? android.app.Activity)?.recreate()
+            },
             onContact = { onNavigate("ارتباط با سازنده") },
             onBack = { selectedSettingsPage = null }
         )
