@@ -10340,16 +10340,16 @@ private fun SavingsPocketScreen(
                 Button(
                     onClick = { inputAmount = ""; dialog = "deposit" },
                     modifier = Modifier.weight(1f).height(54.dp),
-                    shape = RoundedCornerShape(15.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = activeTheme.surface, contentColor = accent)
+                    shape = RoundedCornerShape(11.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF293342), contentColor = Color(0xFF83B5F2))
                 ) {
                     Icon(Icons.Default.Add, null)
                     Spacer(Modifier.width(7.dp))
                     Text("واریز", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Box(
-                    Modifier.size(62.dp, 54.dp).clip(RoundedCornerShape(15.dp))
-                        .background(activeTheme.surface).clickable { menuOpen = true },
+                    Modifier.size(62.dp, 54.dp).clip(RoundedCornerShape(11.dp))
+                        .background(Color(0xFF293342)).clickable { menuOpen = true },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Default.MoreHoriz, "امکانات باکس", tint = accent, modifier = Modifier.size(24.dp))
@@ -10359,14 +10359,9 @@ private fun SavingsPocketScreen(
             Spacer(Modifier.height(4.dp))
             Card(
                 Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(15.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (activeTheme.id == "light") Color(0xFFF7F9FC) else Color(0xFF1B242E)
-                ),
-                border = BorderStroke(
-                    1.dp,
-                    if (activeTheme.id == "light") Color(0xFFD7DFE8) else Color(0xFF303B49)
-                )
+                shape = RoundedCornerShape(13.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF19212B)),
+                border = BorderStroke(1.dp, Color(0xFF303A49))
             ) {
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 118.dp).padding(horizontal = 11.dp, vertical = 12.dp),
@@ -10378,8 +10373,8 @@ private fun SavingsPocketScreen(
                             CircularProgressIndicator(
                                 progress = { progress },
                                 modifier = Modifier.fillMaxSize(),
-                                color = if (progress >= 1f) green else accent,
-                                trackColor = Color(0xFF344052),
+                                color = if (progress >= 1f) green else Color(0xFF43D6B2),
+                                trackColor = Color(0xFF303A49),
                                 strokeWidth = 7.dp
                             )
                             if (progress >= 1f) {
@@ -15831,15 +15826,10 @@ private fun GeneralSettingsSubpage(
     val accent = if (light) Color(0xFF078B65) else Color(0xFF00DDA5)
     val mainText = financeThemeTextPrimary(activeTheme)
     val secondaryText = financeThemeTextSecondary(activeTheme)
-    val cardSurface = if (light) Color(0xFFF8FCFA) else Color(0xFF002A1F)
-    val innerSurface = if (light) Color.White else Color(0xFF002117)
-    val screenBrush = Brush.verticalGradient(
-        if (light) listOf(Color(0xFFEAF5EF), Color(0xFFF6FBF8), Color(0xFFEAF5EF))
-        else listOf(Color(0xFF00150F), Color(0xFF00231A), Color(0xFF000B07))
-    )
-    val sectionBrush = Brush.verticalGradient(
-        listOf(accent.copy(alpha = if (light) 0.10f else 0.15f), cardSurface, cardSurface)
-    )
+    val cardSurface = Color(0xFF080B0A)
+    val innerSurface = Color(0xFF101513)
+    val screenBrush = Brush.verticalGradient(listOf(Color.Black, Color.Black))
+    val sectionBrush = Brush.verticalGradient(listOf(cardSurface, cardSurface))
     val pages = listOf("خانه", "ثبت درآمد", "ثبت هزینه", "مدیریت بانک‌ها", "قرض و بدهی", "پس‌انداز")
     fun pageIcon(page: String): ImageVector = when (page) {
         "خانه" -> Icons.Default.Home
@@ -15870,14 +15860,9 @@ private fun GeneralSettingsSubpage(
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(Modifier.fillMaxWidth().height(68.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onContact) {
-                    Icon(Icons.Default.Mail, contentDescription = "تماس با پشتیبانی", tint = accent, modifier = Modifier.size(29.dp))
-                }
+                Spacer(Modifier.size(48.dp))
                 Spacer(Modifier.weight(1f))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                    Icon(Icons.Default.Settings, contentDescription = null, tint = accent, modifier = Modifier.size(34.dp))
-                    Text("تنظیمات عمومی", color = mainText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                }
+                Text("تنظیمات عمومی", color = mainText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = onBack) {
                     Icon(Icons.Default.ArrowForward, contentDescription = "بازگشت", tint = accent, modifier = Modifier.size(31.dp))
@@ -15887,7 +15872,7 @@ private fun GeneralSettingsSubpage(
         Card(
             Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
             shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.85f))
         ) {
             Column(Modifier.fillMaxWidth().background(sectionBrush).padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -15914,7 +15899,7 @@ private fun GeneralSettingsSubpage(
         Card(
             Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(25.dp)),
             shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = cardSurface),
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.72f))
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.85f))
         ) {
             Column(Modifier.fillMaxWidth().background(sectionBrush).padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
