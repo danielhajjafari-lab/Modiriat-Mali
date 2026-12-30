@@ -41,17 +41,17 @@ class CalculatorMathTest {
     }
     @Test
     fun evaluatesParenthesesAndPrecedence() {
-        assertEquals(14.0, CalculatorMath.evaluateExpression("2+(3×4)"), 0.0)
+        assertEquals(14.0, CalculatorMath.evaluateExpression("2+(3×4)")!!, 0.0)
     }
 
     @Test
     fun evaluatesNestedParenthesesAndImplicitMultiplication() {
-        assertEquals(24.0, CalculatorMath.evaluateExpression("2(3+9)"), 0.0)
+        assertEquals(24.0, CalculatorMath.evaluateExpression("2(3+9)")!!, 0.0)
     }
 
     @Test
     fun evaluatesUnaryMinusAndPercent() {
-        assertEquals(-0.5, CalculatorMath.evaluateExpression("−(25%×2)"), 0.0000001)
+        assertEquals(-0.5, CalculatorMath.evaluateExpression("−(25%×2)")!!, 0.0000001)
     }
 
     @Test
