@@ -120,6 +120,84 @@ import java.util.Properties
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+private val LocalAppLanguage = compositionLocalOf { "fa" }
+
+private val appEnglishWords = mapOf(
+    "مدیریت مالی" to "Finance Manager", "صفحه اصلی" to "Home", "خانه" to "Home",
+    "تنظیمات" to "Settings", "تنظیمات عمومی" to "General settings", "ظاهر برنامه" to "Appearance",
+    "زبان برنامه" to "App language", "پیش‌فرض دستگاه" to "Device default", "فارسی" to "Persian",
+    "English" to "English", "بازگشت" to "Back", "ذخیره" to "Save", "لغو" to "Cancel",
+    "تأیید" to "Confirm", "حذف" to "Delete", "ویرایش" to "Edit", "افزودن" to "Add",
+    "ثبت" to "Submit", "بستن" to "Close", "جستجو" to "Search", "جستجو و تاریخچه" to "Search & history",
+    "تراکنش‌ها" to "Transactions", "تراکنش" to "Transaction", "درآمد" to "Income",
+    "هزینه" to "Expense", "همه" to "All", "دسته‌بندی" to "Category", "دسته‌بندی هزینه‌ها" to "Expense categories",
+    "مبلغ" to "Amount", "توضیحات" to "Description", "تاریخ" to "Date", "زمان" to "Time",
+    "موجودی" to "Balance", "حساب‌ها" to "Accounts", "حساب" to "Account", "بانک" to "Bank",
+    "بانک‌ها" to "Banks", "پیامک" to "SMS", "تنظیم پیامک بانک‌ها" to "Bank SMS settings",
+    "پس‌انداز" to "Savings", "هدف" to "Goal", "بودجه" to "Budget", "گزارش‌ها و PDF" to "Reports & PDF",
+    "گزارش‌ها" to "Reports", "نمودارها" to "Charts", "هفته" to "Week", "ماه" to "Month",
+    "سه ماه" to "3 months", "شش ماه" to "6 months", "سال" to "Year", "امروز" to "Today",
+    "دیروز" to "Yesterday", "انتخاب کنید" to "Select", "انتخاب دسته‌بندی" to "Select category",
+    "نوع تراکنش" to "Transaction type", "در انتظار" to "Pending", "موفق" to "Successful",
+    "نام" to "Name", "نام دسته‌بندی" to "Category name", "صفحه شروع" to "Start page",
+    "واحد پول" to "Currency", "فرمت تاریخ" to "Date format", "شمسی" to "Persian calendar",
+    "میلادی" to "Gregorian", "روشن" to "Light", "تیره" to "Dark", "اعلان‌ها" to "Notifications",
+    "تنظیم هشدارها" to "Alert settings", "امنیت و حریم خصوصی" to "Security & privacy",
+    "پشتیبان‌گیری و بازیابی" to "Backup & restore", "ارتباط با سازنده" to "Contact developer",
+    "تماس با پشتیبانی" to "Contact support", "بله" to "Yes", "خیر" to "No",
+    "اختیاری" to "Optional", "الزامی" to "Required", "ریال" to "Rial", "تومان" to "Toman",
+    "افزودن تراکنش" to "Add transaction", "ثبت تراکنش" to "Save transaction",
+    "جزئیات تراکنش" to "Transaction details", "تراکنش‌های این دسته" to "Transactions in this category",
+    "هیچ موردی یافت نشد" to "No items found", "موردی یافت نشد" to "No results found",
+    "ذخیره تغییرات" to "Save changes", "ویرایش تراکنش" to "Edit transaction",
+    "حذف تراکنش" to "Delete transaction", "انتخاب تصویر" to "Choose image",
+    "افزودن باکس" to "Add pocket", "باکس جدید" to "New pocket", "واریز" to "Deposit",
+    "برداشت" to "Withdrawal", "درآمد و هزینه" to "Income and expenses",
+    "دسته‌بندی درآمدها" to "Income categories", "دسته‌بندی هزینه‌ها" to "Expense categories",
+    "محل ذخیره گزارش PDF" to "PDF report location", "تنظیمات نمودار" to "Chart settings"
+)
+
+private fun translateAppText(value: String, language: String): String {
+    if (language != "en") return value
+    appEnglishWords[value]?.let { return it }
+    var translated = value
+    appEnglishWords.entries.sortedByDescending { it.key.length }.forEach { (fa, en) ->
+        translated = translated.replace(fa, en)
+    }
+    return translated
+}
+
+@Composable
+private fun Text(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
+    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
+    letterSpacing: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
+    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
+    overflow: androidx.compose.ui.text.style.TextOverflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    onTextLayout: (androidx.compose.ui.text.TextLayoutResult) -> Unit = {},
+    style: androidx.compose.ui.text.TextStyle = androidx.compose.ui.text.TextStyle.Default
+) {
+    val language = LocalAppLanguage.current
+    androidx.compose.material3.Text(
+        text = translateAppText(text, language), modifier = modifier, color = color,
+        fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight,
+        fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration,
+        textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
+        softWrap = softWrap, maxLines = maxLines, minLines = minLines,
+        onTextLayout = onTextLayout, style = style
+    )
+}
+
 private val LocalCurrency = compositionLocalOf { "تومان" }
 private val LocalDateFormat = compositionLocalOf { "شمسی" }
 private val LocalFinanceTextColor = compositionLocalOf { Color.White }
@@ -5118,6 +5196,8 @@ private fun TransactionForm(
     onSave: (Long, String, String, String) -> Unit
 ) {
     val context = LocalContext.current
+    val appLanguage = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE).getString("app_language", "system") ?: "system" }
+    CompositionLocalProvider(LocalAppLanguage provides if (appLanguage == "system") java.util.Locale.getDefault().language else appLanguage) {
     val isIncome = page == "ثبت درآمد"
     val accent = if (isIncome) Color(0xFF00DDA5) else Color(0xFFFF4965)
     val dark = activeTheme.id != "light"
@@ -5313,6 +5393,7 @@ private fun TransactionForm(
         }
         Text("اطلاعات تراکنش به‌صورت محلی روی همین گوشی ذخیره می‌شود.", color = secondaryText, fontSize = 11.sp,
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    }
     }
 }
 
