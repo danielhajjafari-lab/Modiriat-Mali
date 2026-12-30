@@ -14728,23 +14728,29 @@ private fun ReferenceChartsScreen(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
                         androidx.compose.foundation.Canvas(
                             Modifier.size(156.dp).pointerInput(categories, expenses) {
-                                androidx.compose.foundation.gestures.detectTapGestures { tap ->
-                                    val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
-                                    val dx = tap.x - center.x
-                                    val dy = tap.y - center.y
-                                    val radius = kotlin.math.sqrt(dx * dx + dy * dy)
-                                    val ringRadius = size.minDimension * 0.36f
-                                    if (kotlin.math.abs(radius - ringRadius) <= size.minDimension * 0.19f) {
-                                        var touchAngle = Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat() + 90f
-                                        if (touchAngle < 0f) touchAngle += 360f
-                                        val total = expenses.coerceAtLeast(1L).toFloat()
-                                        var start = 0f
-                                        categories.forEachIndexed { index, item ->
-                                            val sweep = 360f * item.second.toFloat() / total
-                                            if (touchAngle >= start && touchAngle < start + sweep) {
-                                                onCategorySelected(item.first)
+                                androidx.compose.foundation.gestures.awaitEachGesture {
+                                    val down = androidx.compose.foundation.gestures.awaitFirstDown()
+                                    val up = waitForUpOrCancellation()
+                                    if (up != null) {
+                                        val tap = down.position
+                                        val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+                                        val dx = tap.x - center.x
+                                        val dy = tap.y - center.y
+                                        val radius = kotlin.math.sqrt(dx * dx + dy * dy)
+                                        val minDimension = minOf(size.width, size.height).toFloat()
+                                        val ringRadius = minDimension * 0.36f
+                                        if (kotlin.math.abs(radius - ringRadius) <= minDimension * 0.19f) {
+                                            var touchAngle = Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat() + 90f
+                                            if (touchAngle < 0f) touchAngle += 360f
+                                            val total = expenses.coerceAtLeast(1L).toFloat()
+                                            var start = 0f
+                                            categories.forEach { item ->
+                                                val sweep = 360f * item.second.toFloat() / total
+                                                if (touchAngle >= start && touchAngle < start + sweep) {
+                                                    onCategorySelected(item.first)
+                                                }
+                                                start += sweep
                                             }
-                                            start += sweep
                                         }
                                     }
                                 }
