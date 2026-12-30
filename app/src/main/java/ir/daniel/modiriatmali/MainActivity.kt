@@ -2547,6 +2547,7 @@ private fun FinanceApp(
 ) {
     
     var transactionFilter by remember { mutableStateOf("همه") }
+var categoryFilter by remember { mutableStateOf("") }
 var refresh by remember { mutableIntStateOf(0) }
 val registeredSmsBankCount = remember(refresh) {
     runCatching { db.getSmsBankRules().count { !it.isDefault } }.getOrDefault(0)
@@ -4280,7 +4281,12 @@ refresh++
                                 transactions = transactions,
                                 activeTheme = activeTheme,
                                 onBack = settingsChildBack,
-                                onExport = { pdfLauncher.launch("گزارش مالی $currentMonth.pdf") }
+                                onExport = { pdfLauncher.launch("گزارش مالی $currentMonth.pdf") },
+                                onCategorySelected = { category ->
+                                    categoryFilter = category
+                                    transactionFilter = "هزینه"
+                                    navigateTo("جستجو و تاریخچه")
+                                }
                             )
                         }
                         "پس‌انداز" -> {
@@ -4322,6 +4328,7 @@ refresh++
                                 transactions = transactions,
                                 activeTheme = activeTheme,
                                 initialType = transactionFilter,
+                                initialCategory = categoryFilter,
                                 onBack = navigateBack,
                                 onEdit = { item ->
                                     editing = item
@@ -7607,10 +7614,8 @@ private fun SettingsScreen(
             val entries = listOf(
                 SettingEntry("ظاهر برنامه", "حالت نمایش، آیکون و تنظیم صفحه اصلی", Icons.Default.Palette, accent,
                     { selectedSettingsPage = "ظاهر برنامه" }, "پوسته تم روشن تیره آیکون شخصی سازی صفحه اصلی"),
-                SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، تأیید حذف و قالب تاریخ", Icons.Default.Settings, accent,
-                    { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول"),
-                SettingEntry("تماس با پشتیبانی", "گفتگو در تلگرام با پشتیبانی مدیریت مالی", Icons.Default.SupportAgent, Color(0xFF229ED9),
-                    { onNavigate("ارتباط با سازنده") }, "تماس پشتیبانی تلگرام Hajafary سازنده"),
+                SettingEntry("تنظیمات عمومی", "واحد پول، صفحه شروع، زبان، تأیید حذف و قالب تاریخ", Icons.Default.Settings, accent,
+                    { selectedSettingsPage = "تنظیمات عمومی" }, "عمومی تاریخ واحد پول زبان"),
                 SettingEntry("تنظیم هشدارها", "بودجه، یادآوری پیامک ثبت‌نشده، صدا و لرزش", Icons.Default.Notifications, Color(0xFFFFC928),
                     { onNavigate("تنظیم هشدارها") }, "هشدار اعلان یادآوری بودجه پیامک"),
                 SettingEntry("تنظیم پیامک بانک‌ها", "ثبت و مدیریت بانک‌هایی که پیامک تراکنش آن‌ها خوانده می‌شود", Icons.Default.Sms, Color(0xFF35CDB0),
@@ -7621,6 +7626,12 @@ private fun SettingsScreen(
                     { onNavigate("قفل بخش‌های خصوصی") }, "امنیت رمز قفل حریم خصوصی"),
                 SettingEntry("پشتیبان‌گیری و بازیابی", "ساخت و بازیابی نسخه پشتیبان", Icons.Default.Backup, Color(0xFF49B879),
                     { onNavigate("پشتیبان‌گیری") }, "اطلاعات بازیابی بکاپ"),
+                SettingEntry("محل ذخیره گزارش PDF", "انتخاب و مدیریت پوشه ذخیره گزارش‌ها", Icons.Default.PictureAsPdf, Color(0xFF31B9C9),
+                    { onNavigate("گزارش‌ها و PDF") }, "گزارش pdf پوشه فایل ذخیره"),
+                SettingEntry("تنظیمات نمودار", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
+                    { selectedSettingsPage = "تنظیمات نمودار" }, "پله کندل نمودار محدودیت تراکنش‌ها"),
+                SettingEntry("تماس با پشتیبانی", "گفتگو در تلگرام با پشتیبانی مدیریت مالی", Icons.Default.SupportAgent, Color(0xFF229ED9),
+                    { onNavigate("ارتباط با سازنده") }, "تماس پشتیبانی تلگرام Hajafary سازنده"),
                 SettingEntry("محل ذخیره گزارش PDF", "انتخاب و مدیریت پوشه ذخیره گزارش‌ها", Icons.Default.PictureAsPdf, Color(0xFF31B9C9),
                     { onNavigate("گزارش‌ها و PDF") }, "گزارش pdf پوشه فایل ذخیره"),
                 SettingEntry("تنظیمات نمودار", "تنظیم هفت پله مبلغ و ارتفاع کندل‌ها", Icons.Default.BarChart, Color(0xFF43B96B),
@@ -13916,6 +13927,7 @@ private fun ReferenceTransactionScreen(
     transactions: List<MoneyTransaction>,
     activeTheme: AppThemePreset,
     initialType: String,
+    initialCategory: String = "",
     onBack: () -> Unit,
     onEdit: (MoneyTransaction) -> Unit,
     onDelete: (MoneyTransaction) -> Unit,
@@ -13925,6 +13937,7 @@ private fun ReferenceTransactionScreen(
     val context = LocalContext.current
     var search by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf(initialType.takeIf { it in listOf("همه", "درآمد", "هزینه") } ?: "همه") }
+    var selectedCategory by remember { mutableStateOf(initialCategory) }
     var selectedPeriod by remember { mutableStateOf("همه") }
     var showPeriodMenu by remember { mutableStateOf(false) }
     var selectedTransaction by remember { mutableStateOf<MoneyTransaction?>(null) }
@@ -13934,6 +13947,7 @@ private fun ReferenceTransactionScreen(
     LaunchedEffect(initialType) {
         if (initialType in listOf("همه", "درآمد", "هزینه")) selectedType = initialType
     }
+    LaunchedEffect(initialCategory) { selectedCategory = initialCategory }
     selectedTransaction?.let { item ->
         TransactionDetailScreen(
             item,
@@ -13957,6 +13971,7 @@ private fun ReferenceTransactionScreen(
         transactions.filter { item ->
             val query = search.trim()
             val typeMatch = selectedType == "همه" || item.type == selectedType
+            val categoryMatch = selectedCategory.isBlank() || item.category == selectedCategory
             val searchMatch = query.isBlank() ||
                 item.category.contains(query, true) ||
                 item.note.contains(query, true) ||
@@ -13966,7 +13981,7 @@ private fun ReferenceTransactionScreen(
                 "این ماه" -> item.date.startsWith(month)
                 else -> true
             }
-            typeMatch && searchMatch && periodMatch
+            typeMatch && categoryMatch && searchMatch && periodMatch
         }.sortedWith(compareByDescending<MoneyTransaction> { it.date }.thenByDescending { it.id })
     }
     val income = filtered.filter { it.type == "درآمد" }.sumOf { it.amount }
@@ -13994,6 +14009,13 @@ private fun ReferenceTransactionScreen(
             shape = RoundedCornerShape(18.dp),
             colors = fieldColors
         )
+        if (selectedCategory.isNotBlank()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { selectedCategory = "" }) {
+                    Text("حذف فیلتر دسته: $selectedCategory  ×", color = activeTheme.primary, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             listOf("همه", "درآمد", "هزینه").forEach { type ->
                 FilterChip(
@@ -14126,7 +14148,8 @@ private fun ReferenceChartsScreen(
     transactions: List<MoneyTransaction>,
     activeTheme: AppThemePreset,
     onBack: () -> Unit,
-    onExport: () -> Unit
+    onExport: () -> Unit,
+    onCategorySelected: (String) -> Unit
 ) {
     var selectedRange by remember { mutableStateOf("ماه") }
     val ranges = listOf("هفته", "ماه", "سه ماه", "شش ماه", "سال")
@@ -14238,9 +14261,32 @@ private fun ReferenceChartsScreen(
                     Text("در این بازه هزینه‌ای ثبت نشده است.", color = secondary, fontSize = 12.sp)
                 } else {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                        androidx.compose.foundation.Canvas(Modifier.size(122.dp)) {
+                        androidx.compose.foundation.Canvas(
+                            Modifier.size(156.dp).pointerInput(categories, expenses) {
+                                androidx.compose.foundation.gestures.detectTapGestures { tap ->
+                                    val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+                                    val dx = tap.x - center.x
+                                    val dy = tap.y - center.y
+                                    val radius = kotlin.math.sqrt(dx * dx + dy * dy)
+                                    val ringRadius = size.minDimension * 0.36f
+                                    if (kotlin.math.abs(radius - ringRadius) <= size.minDimension * 0.19f) {
+                                        var touchAngle = Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat() + 90f
+                                        if (touchAngle < 0f) touchAngle += 360f
+                                        val total = expenses.coerceAtLeast(1L).toFloat()
+                                        var start = 0f
+                                        categories.forEachIndexed { index, item ->
+                                            val sweep = 360f * item.second.toFloat() / total
+                                            if (touchAngle >= start && touchAngle < start + sweep) {
+                                                onCategorySelected(item.first)
+                                            }
+                                            start += sweep
+                                        }
+                                    }
+                                }
+                            }
+                        ) {
                             val total = expenses.coerceAtLeast(1L).toFloat()
-                            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(22.dp.toPx())
+                            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(25.dp.toPx())
                             var angle = -90f
                             categories.forEachIndexed { index, item ->
                                 val sweep = 360f * item.second.toFloat() / total
@@ -14251,7 +14297,7 @@ private fun ReferenceChartsScreen(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             categories.forEachIndexed { index, item ->
                                 val pct = if (expenses > 0) (item.second * 100.0 / expenses).toInt() else 0
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onCategorySelected(item.first) }.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Box(Modifier.size(8.dp).background(palette[index % palette.size], CircleShape))
                                     Text(item.first, color = primary, fontSize = 11.sp, maxLines = 1)
                                     Spacer(Modifier.weight(1f))
