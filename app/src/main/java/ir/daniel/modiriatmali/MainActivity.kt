@@ -59,9 +59,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.awaitPointerEventScope
+import androidx.compose.ui.input.pointer.awaitPointerEvent
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
@@ -14729,11 +14728,10 @@ private fun ReferenceChartsScreen(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
                         androidx.compose.foundation.Canvas(
                             Modifier.size(156.dp).pointerInput(categories, expenses) {
-                                androidx.compose.foundation.gestures.awaitEachGesture {
-                                    val down = androidx.compose.foundation.gestures.awaitFirstDown()
-                                    val up = waitForUpOrCancellation()
-                                    if (up != null) {
-                                        val tap = down.position
+                                awaitPointerEventScope {
+                                    val event = awaitPointerEvent()
+                                    val tap = event.changes.firstOrNull()?.position
+                                    if (tap != null) {
                                         val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
                                         val dx = tap.x - center.x
                                         val dy = tap.y - center.y
