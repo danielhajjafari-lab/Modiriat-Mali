@@ -2533,7 +2533,6 @@ class MainActivity : ComponentActivity() {
             super.attachBaseContext(newBase)
         } else {
             val locale = java.util.Locale.forLanguageTag(code)
-            java.util.Locale.setDefault(locale)
             val configuration = android.content.res.Configuration(newBase.resources.configuration)
             configuration.setLocale(locale)
             configuration.setLayoutDirection(locale)
@@ -2607,7 +2606,8 @@ class MainActivity : ComponentActivity() {
             val languagePrefs = remember { getSharedPreferences("app_settings", Context.MODE_PRIVATE) }
             val appLanguage = languagePrefs.getString("app_language", "system") ?: "system"
             val resolvedLanguage = if (appLanguage == "system") {
-                val systemLanguage = java.util.Locale.getDefault().language
+                val systemLanguage = resources.configuration.locales[0]?.language
+                    ?: java.util.Locale.getDefault().language
                 if (systemLanguage == "fa") "fa" else "en"
             } else appLanguage
             CompositionLocalProvider(
@@ -8851,6 +8851,24 @@ private fun FinanceCalculator(
                     }
                 }
             }
+            "( )" -> {
+                if (display == "خطا") display = "0"
+                val expression = display.replace(" ", "")
+                val openCount = expression.count { it == '(' }
+                val closeCount = expression.count { it == ')' }
+                val last = expression.lastOrNull()
+                val insertOpen = startNewNumber || expression == "0" ||
+                    last == null || last in listOf('+', '−', '×', '÷', '(') ||
+                    openCount == closeCount
+                val bracket = if (insertOpen) "(" else ")"
+                val base = if (expression == "0" && insertOpen) "" else expression
+                display = base + bracket
+                cursorPosition = display.length
+                showCursor = false
+                startNewNumber = false
+                storedValue = null
+                pendingOperator = null
+            }
             "+/−" -> {
                 if (display != "0" && display != "خطا") {
                     display = if (display.startsWith("-")) display.drop(1) else "-$display"
@@ -8870,6 +8888,16 @@ private fun FinanceCalculator(
                 startNewNumber = false
             }
             "+", "−", "×", "÷" -> {
+                if (display.contains('(') || display.contains(')')) {
+                    val expression = display.replace(" ", "")
+                    if (expression.isNotEmpty() && expression.last() !in listOf('+', '−', '×', '÷', '(')) {
+                        display = expression + key
+                        cursorPosition = display.length
+                        showCursor = false
+                        startNewNumber = true
+                    }
+                    return
+                }
                 val current = display.toDoubleOrNull() ?: return
                 if (storedValue != null && pendingOperator != null && !startNewNumber) {
                     val result = CalculatorMath.calculate(storedValue!!, current, pendingOperator!!)
@@ -8892,6 +8920,25 @@ private fun FinanceCalculator(
                 showCursor = false
             }
             "=" -> {
+                if (display.contains('(') || display.contains(')')) {
+                    val expression = display.replace(" ", "")
+                    val result = CalculatorMath.evaluateExpression(expression)
+                    if (result != null) {
+                        val resultText = formatNumber(result)
+                        calculationHistory = (listOf(expression to resultText) + calculationHistory).take(100)
+                        saveHistory()
+                        lastExpression = "$expression ="
+                        display = resultText
+                    } else {
+                        display = "خطا"
+                    }
+                    storedValue = null
+                    pendingOperator = null
+                    startNewNumber = true
+                    cursorPosition = display.length
+                    showCursor = false
+                    return
+                }
                 val first = storedValue
                 val op = pendingOperator
                 val second = display.toDoubleOrNull()
@@ -8944,7 +8991,7 @@ private fun FinanceCalculator(
     }
 
     val standardRows = listOf(
-        listOf("AC", "⌫", "%", "÷"),
+        listOf("AC", "( )", "%", "÷"),
         listOf("7", "8", "9", "×"),
         listOf("4", "5", "6", "−"),
         listOf("1", "2", "3", "+")
@@ -9117,7 +9164,7 @@ private fun FinanceCalculator(
                 ) {
                     row.forEach { key ->
                         val background = when (key) {
-                            "AC", "⌫", "%" -> utilityKeyColor
+                            "AC", "⌫", "( )", "%" -> utilityKeyColor
                             "×", "−", "+", "÷" -> operationKeyColor
                             else -> numberKeyColor
                         }
@@ -9134,7 +9181,7 @@ private fun FinanceCalculator(
                             Text(
                                 if (key == "AC") "AC" else key,
                                 color = keyTextColor,
-                                fontSize = if (key == "AC" || key == "⌫") 29.sp else keypadFont,
+                                fontSize = if (key == "AC" || key == "⌫" || key == "( )") 25.sp else keypadFont,
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
