@@ -5184,6 +5184,7 @@ private fun PersianDatePickerDialog(
             TextButton(onClick = onDismiss) { Text("لغو", color = accent) }
         }
     )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -5198,6 +5199,7 @@ private fun TransactionForm(
     val context = LocalContext.current
     val appLanguage = remember { context.getSharedPreferences("app_settings", Context.MODE_PRIVATE).getString("app_language", "system") ?: "system" }
     CompositionLocalProvider(LocalAppLanguage provides if (appLanguage == "system") java.util.Locale.getDefault().language else appLanguage) {
+
     val isIncome = page == "ثبت درآمد"
     val accent = if (isIncome) Color(0xFF00DDA5) else Color(0xFFFF4965)
     val dark = activeTheme.id != "light"
@@ -5395,8 +5397,6 @@ private fun TransactionForm(
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     }
     }
-}
-
 @Composable
 private fun TransactionAuditScreen(
     logs: List<TransactionAuditLog>,
