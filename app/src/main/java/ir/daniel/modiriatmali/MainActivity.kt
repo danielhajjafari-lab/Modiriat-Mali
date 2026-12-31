@@ -927,7 +927,7 @@ private fun showAppSystemNotification(
 }
 
 class FinanceDb(context: Context) :
-    SQLiteOpenHelper(context, "finance.db", null, 23) {
+    SQLiteOpenHelper(context, "finance.db", null, 24) {
     private val appContext = context.applicationContext
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -941,7 +941,6 @@ class FinanceDb(context: Context) :
         createBudgetTables(db)
         createSavingsTable(db)
         createSavingsPocketsTable(db)
-        seedDefaultSavingsPockets(db)
         createSavingsHistoryTable(db)
         createDebtsTable(db)
         createBanksTable(db)
@@ -1074,7 +1073,6 @@ if (oldVersion < 18) {
 }
 if (oldVersion < 19) {
     createSavingsPocketsTable(db)
-    seedDefaultSavingsPockets(db)
 }
 if (oldVersion < 20) {
     // Ensure the per-pocket deposit history table exists for users upgrading from v19.
@@ -1091,14 +1089,10 @@ if (oldVersion < 22) {
         while (cursor.moveToNext()) if (cursor.getString(nameIndex) == "image_key") hasImageKey = true
     }
     if (!hasImageKey) db.execSQL("ALTER TABLE savings_pockets ADD COLUMN image_key TEXT NOT NULL DEFAULT 'wallet'")
-    seedDefaultSavingsPockets(db)
 }
 
 if (oldVersion < 23) {
-    // Re-run the safe legacy-goal migration for existing installs whose DB
-    // already reached v22 before the savings-box screen was repaired.
     createSavingsPocketsTable(db)
-    seedDefaultSavingsPockets(db)
 }
 
  }
@@ -1700,42 +1694,6 @@ private fun createSavingsPocketsTable(db: SQLiteDatabase) {
         )
     """.trimIndent())
     db.execSQL("CREATE INDEX IF NOT EXISTS idx_savings_pocket_events ON savings_pocket_events(pocket_id, id)")
-}
-
-private fun seedDefaultSavingsPockets(db: SQLiteDatabase) {
-    // Migrate legacy savings goals into visible savings boxes when the new table
-    // is empty or contains only the old zero-value placeholder created on upgrade.
-    val pocketCount = android.database.DatabaseUtils.longForQuery(
-        db, "SELECT COUNT(*) FROM savings_pockets", null
-    )
-    val legacyGoalCount = android.database.DatabaseUtils.longForQuery(
-        db, "SELECT COUNT(*) FROM savings_goals", null
-    )
-    val onlyEmptyPlaceholder = pocketCount == 1L && legacyGoalCount > 0L &&
-        android.database.DatabaseUtils.longForQuery(
-            db,
-            "SELECT COUNT(*) FROM savings_pockets WHERE name = 'پس‌انداز' AND balance = 0 AND target = 0",
-            null
-        ) == 1L
-
-    if (pocketCount == 0L || onlyEmptyPlaceholder) {
-        if (onlyEmptyPlaceholder) db.delete(
-            "savings_pockets", "name = ? AND balance = 0 AND target = 0", arrayOf("پس‌انداز")
-        )
-        db.execSQL(
-            """
-            INSERT INTO savings_pockets (name, balance, target, image_key)
-            SELECT title, saved, target, 'safe'
-            FROM savings_goals
-            ORDER BY id ASC
-            """.trimIndent()
-        )
-    }
-
-    db.execSQL(
-        "INSERT INTO savings_pockets (name, balance, target, image_key) " +
-            "SELECT 'پس‌انداز', 0, 0, 'safe' WHERE NOT EXISTS (SELECT 1 FROM savings_pockets)"
-    )
 }
 
 fun getSavingsPockets(): List<SavingsPocket> {
@@ -4655,7 +4613,7 @@ ModalNavigationDrawer(
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
                                             Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-                                                Image(painterResource(R.drawable.ic_piggy_bank_reference), contentDescription = "قلک سبز پس‌انداز", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                                                Image(painterResource(R.drawable.ic_piggy_bank_home), contentDescription = "قلک سبز پس‌انداز", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                                             }
                                             Column(
                                                 Modifier.weight(1f).fillMaxHeight(),
@@ -4711,7 +4669,7 @@ ModalNavigationDrawer(
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
                                             Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-                                                Image(painterResource(R.drawable.ic_hand_coins_reference), contentDescription = "دست قرمز با سکه", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                                                Image(painterResource(R.drawable.ic_hand_coins_home), contentDescription = "دست قرمز با سکه", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                                             }
                                             Column(
                                                 Modifier.weight(1f).fillMaxHeight(),
@@ -11043,16 +11001,6 @@ private fun SavingsPocketScreen(
                                             "safe" -> Color(0xFF44414F)
                                             else -> Color(0xFF263D31)
                                         }
-                                        val ringTransition = rememberInfiniteTransition(label = "savings-ring-${pocket.id}")
-                                        val ringRotation by ringTransition.animateFloat(
-                                            initialValue = -90f,
-                                            targetValue = 270f,
-                                            animationSpec = infiniteRepeatable(
-                                                animation = tween(durationMillis = 5200, easing = LinearEasing),
-                                                repeatMode = RepeatMode.Restart
-                                            ),
-                                            label = "savings-ring-angle"
-                                        )
                                         Card(
                                             Modifier.weight(1f).clickable { selectedPocketId = pocket.id },
                                             shape = RoundedCornerShape(24.dp),
@@ -11069,7 +11017,7 @@ private fun SavingsPocketScreen(
                                                         val stroke = 5.dp.toPx()
                                                         drawCircle(accent.copy(alpha = 0.16f), style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
                                                         if (pocket.target > 0L) drawArc(
-                                                            green, ringRotation, progress * 360f, false,
+                                                            green, -90f, progress * 360f, false,
                                                             style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                                                         )
                                                     }
