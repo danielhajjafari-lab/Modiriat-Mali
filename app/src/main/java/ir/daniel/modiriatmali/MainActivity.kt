@@ -616,7 +616,7 @@ private val appEnglishWords = mapOf(
     "مدیریت بانک‌ها" to "Manage banks",
     "تنظیم پیامک" to "SMS settings",
     "پشتیبانی هوشمند" to "Smart support",
-    "به پشتیبانی مراجعه کنید" to "Please contact support",,
+    "به پشتیبانی مراجعه کنید" to "Please contact support",
 
     "جمع‌وجور" to "Compact",
     "باز" to "Open",
