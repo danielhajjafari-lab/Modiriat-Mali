@@ -680,6 +680,42 @@ private val appEnglishWords = mapOf(
     "مبلغ معتبر وارد کن." to "Enter a valid amount.",
     "سفید با سبز زمردی و رنگ‌های ملایم" to "White with emerald green and soft colors",
     "مشکی با سبز زمردی و صورتی" to "Black with emerald green and pink",
+    "گاز" to "Gas",
+    "نقل" to "Transport",
+    "شهریه" to "Tuition",
+    "سرگرمی" to "Entertainment",
+    "حیوان" to "Pets",
+    "دام" to "Livestock",
+    "اینترنت" to "Internet",
+    "دستمزد" to "Wages",
+    "لباس" to "Clothing",
+    "ورزش" to "Sports",
+    "باشگاه" to "Gym",
+    "بیمه" to "Insurance",
+    "مالیات" to "Tax",
+    "فروش" to "Sales",
+    "سود سرمایه‌گذاری" to "Investment profit",
+    "حمل‌ونقل" to "Transportation",
+    "اجاره و مسکن" to "Rent and housing",
+    "قسط و بدهی" to "Installments and debt",
+    "مهر" to "Mehr",
+    "تراکنش‌های امروز" to "Today's transactions",
+    "تراکنش‌های این ماه" to "This month's transactions",
+    "مجموع درآمد" to "Total income",
+    "مجموع هزینه" to "Total expenses",
+    "موجودی کل" to "Total balance",
+    "ثبت تراکنش" to "Record transaction",
+    "انتخاب دسته‌بندی" to "Select category",
+    "انتخاب حساب" to "Select account",
+    "تاریخ و زمان" to "Date and time",
+    "توضیحات اختیاری" to "Optional description",
+    "هیچ موردی یافت نشد." to "No items found.",
+    "موردی برای نمایش وجود ندارد." to "Nothing to display.",
+    "بازگشت" to "Back",
+    "بستن" to "Close",
+    "ذخیره تغییرات" to "Save changes",
+    "تغییرات ذخیره شد." to "Changes saved.",
+    "خطایی رخ داد." to "Something went wrong.",
 )
 
 internal fun translateAppText(value: String, language: String): String {
@@ -9043,7 +9079,6 @@ private fun FinanceCalculator(
     }
 
     fun press(key: String) {
-        if (key != "=") lastExpression = ""
         when (key) {
             "AC" -> {
                 display = "0"
@@ -9055,12 +9090,23 @@ private fun FinanceCalculator(
                 showCursor = false
             }
             "⌫" -> {
-                if (!startNewNumber && display != "خطا") {
+                if (display != "خطا") {
+                    // After a completed calculation, Backspace edits the visible result
+                    // instead of only dismissing the temporary expression above it.
+                    if (startNewNumber) {
+                        startNewNumber = false
+                        storedValue = null
+                        pendingOperator = null
+                    }
                     val position = if (showCursor) cursorPosition.coerceIn(0, display.length) else display.length
                     if (position > 0) {
-                        display = display.removeRange(position - 1, position).ifEmpty { "0" }
-                        cursorPosition = (position - 1).coerceAtMost(display.length)
+                        val shortened = display.removeRange(position - 1, position)
+                        display = shortened.ifEmpty { "0" }
+                        cursorPosition = if (shortened.isEmpty()) 1 else (position - 1).coerceAtMost(display.length)
+                    } else {
+                        cursorPosition = 0
                     }
+                    showCursor = true
                 }
             }
             "( )" -> {
@@ -9214,11 +9260,13 @@ private fun FinanceCalculator(
                         showCursor = false
                         startNewNumber = false
                     } else if (startNewNumber || display == "0" || display == "خطا") {
+                        lastExpression = ""
                         display = key
                         cursorPosition = display.length
                         showCursor = false
                         startNewNumber = false
                     } else if (display.length < 15) {
+                        lastExpression = ""
                         val position = if (showCursor) cursorPosition.coerceIn(0, display.length) else display.length
                         display = display.substring(0, position) + key + display.substring(position)
                         cursorPosition = position + 1
@@ -11024,7 +11072,7 @@ private fun SavingsPocketScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Image(
-                                painter = painterResource(R.drawable.ic_piggy_bank_reference),
+                                painter = painterResource(R.drawable.ic_savings_pig),
                                 contentDescription = "قلک سبز پس‌انداز",
                                 modifier = Modifier.size(112.dp),
                                 contentScale = androidx.compose.ui.layout.ContentScale.Fit
@@ -16832,16 +16880,6 @@ private fun GeneralSettingsSubpage(
                     Icon(Icons.Default.SupportAgent, null, tint = accent, modifier = Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("ارتباط و پشتیبانی", color = mainText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                }
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(innerSurface)
-                        .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(15.dp))
-                        .padding(horizontal = 13.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("@Hajafary", color = Color(0xFF229ED9), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.weight(1f))
-                    Text("شناسه تلگرام پشتیبانی", color = mainText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
                 Button(
                     onClick = onContact,
