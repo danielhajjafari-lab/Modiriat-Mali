@@ -4585,7 +4585,6 @@ ModalNavigationDrawer(
                         debtCount = homeDebtCount,
                         onSavingsClick = { navigateTo("پس‌انداز") },
                         onDebtClick = { navigateTo("قرض و بدهی") },
-                        fontFamily = FontFamily.Default
                     )
 
                     Card(Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(22.dp)),
