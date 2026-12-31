@@ -4669,7 +4669,7 @@ ModalNavigationDrawer(
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
                                             Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
-                                                Image(painterResource(R.drawable.ic_hand_coins_home), contentDescription = "دست صورتی با سکه", modifier = Modifier.size(76.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                                                Icon(Icons.Default.AccountBalanceWallet, contentDescription = "قرض و بدهی", modifier = Modifier.size(58.dp), tint = Color(0xFFFF8AB8))
                                             }
                                             Column(
                                                 Modifier.weight(1f).fillMaxHeight(),
