@@ -66,25 +66,26 @@ fun SummaryCards(
     debtBalance: String = "",
     fontFamily: FontFamily = FontFamily.Default
 ) {
+    val language = LocalAppLanguage.current
     // چیدمان ثابت: پس‌انداز سمت چپ، قرض و بدهی سمت راست
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SummaryCard(
                 colors = SavingsColors, isSavings = true,
-                title = "پس‌انداز",
-                count = "${savingsCount.toPersian()} باکس",
-                label = if (savingsTotal.isBlank()) "مجموع موجودی پس‌انداز" else "مجموع موجودی پس‌انداز: $savingsTotal",
-                action = "مشاهده باکس‌ها ←",
+                title = translateAppText("پس‌انداز", language),
+                count = translateAppText("${savingsCount.toPersian()} باکس", language),
+                label = translateAppText(if (savingsTotal.isBlank()) "مجموع موجودی پس‌انداز" else "مجموع موجودی پس‌انداز: $savingsTotal", language),
+                action = translateAppText("مشاهده باکس‌ها ←", language),
                 image = R.drawable.ic_savings_pig,
                 textX = 95f, fontFamily = fontFamily,
                 onClick = onSavingsClick, modifier = Modifier.weight(1f)
             )
             SummaryCard(
                 colors = DebtColors, isSavings = false,
-                title = "قرض و بدهی",
-                count = "${debtCount.toPersian()} مورد",
-                label = if (debtBalance.isBlank()) "مانده حساب‌ها" else "مانده حساب‌ها: $debtBalance",
-                action = "مشاهده جزئیات ←",
+                title = translateAppText("قرض و بدهی", language),
+                count = translateAppText("${debtCount.toPersian()} مورد", language),
+                label = translateAppText(if (debtBalance.isBlank()) "مانده حساب‌ها" else "مانده حساب‌ها: $debtBalance", language),
+                action = translateAppText("مشاهده جزئیات ←", language),
                 image = R.drawable.ic_debt_hand,
                 textX = 78f, fontFamily = fontFamily,
                 onClick = onDebtClick, modifier = Modifier.weight(1f)
