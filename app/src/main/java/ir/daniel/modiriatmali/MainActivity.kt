@@ -4589,10 +4589,10 @@ ModalNavigationDrawer(
                                 LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
                             ) {
                                 Card(
-                                    Modifier.weight(1f).height(138.dp).clickable { navigateTo("پس‌انداز") },
+                                    Modifier.weight(1f).height(148.dp).shadow(8.dp, RoundedCornerShape(24.dp), ambientColor = Color(0xFF00DDA5).copy(alpha = 0.32f), spotColor = Color(0xFF00DDA5).copy(alpha = 0.28f)).clickable { navigateTo("پس‌انداز") },
                                     shape = RoundedCornerShape(24.dp),
                                     colors = CardDefaults.cardColors(containerColor = Color(0xFF063B2D)),
-                                    border = BorderStroke(1.2.dp, Color(0xFF00DDA5))
+                                    border = BorderStroke(1.8.dp, Color(0xFF00F0A8))
                                 ) {
                                     Box(Modifier.fillMaxSize().background(
                                         Brush.linearGradient(listOf(Color(0xFF07563E), Color(0xFF04281F)))
@@ -4612,8 +4612,8 @@ ModalNavigationDrawer(
                                             verticalAlignment = Alignment.Top,
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
-                                            Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-                                                Image(painterResource(R.drawable.ic_piggy_bank_home), contentDescription = "قلک سبز پس‌انداز", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                                            Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
+                                                Image(painterResource(R.drawable.ic_piggy_bank_home), contentDescription = "قلک سبز پس‌انداز", modifier = Modifier.size(76.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                                             }
                                             Column(
                                                 Modifier.weight(1f).fillMaxHeight(),
@@ -4621,20 +4621,20 @@ ModalNavigationDrawer(
                                                 verticalArrangement = Arrangement.SpaceBetween
                                             ) {
                                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                    Text("پس‌انداز", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                                    Text("${homeNumber.format(homeSavingsCount.toLong())} باکس", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                                                    Text("مجموع موجودی پس‌انداز", color = Color(0xFFB6E8D7), fontSize = 9.sp, maxLines = 1)
+                                                    Text("پس‌انداز", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                                    Text("${homeNumber.format(homeSavingsCount.toLong())} باکس", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                                                    Text("مجموع موجودی پس‌انداز", color = Color(0xFFD1FFF0), fontSize = 10.sp, maxLines = 1)
                                                 }
                                                 Row(
-                                                    Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(40.dp))
+                                                    Modifier.fillMaxWidth().height(30.dp).clip(RoundedCornerShape(40.dp))
                                                         .background(Color(0xFF00DDA5).copy(alpha = 0.15f))
                                                         .clickable { navigateTo("پس‌انداز") },
                                                     horizontalArrangement = Arrangement.Center,
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
-                                                    Text("مشاهده باکس‌ها", color = Color(0xFF00E3AE), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                                    Text("مشاهده باکس‌ها", color = Color(0xFF00E3AE), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                                     Spacer(Modifier.width(4.dp))
-                                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color(0xFF00E3AE), modifier = Modifier.size(14.dp))
+                                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color(0xFF00E3AE), modifier = Modifier.size(16.dp))
                                                 }
                                             }
                                         }
@@ -4645,10 +4645,10 @@ ModalNavigationDrawer(
                                 LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
                             ) {
                                 Card(
-                                    Modifier.weight(1f).height(138.dp).clickable { navigateTo("قرض و بدهی") },
+                                    Modifier.weight(1f).height(148.dp).shadow(8.dp, RoundedCornerShape(24.dp), ambientColor = Color(0xFFFF168A).copy(alpha = 0.30f), spotColor = Color(0xFFFF168A).copy(alpha = 0.26f)).clickable { navigateTo("قرض و بدهی") },
                                     shape = RoundedCornerShape(24.dp),
                                     colors = CardDefaults.cardColors(containerColor = Color(0xFF351515)),
-                                    border = BorderStroke(1.2.dp, Color(0xFFFF3B30))
+                                    border = BorderStroke(1.8.dp, Color(0xFFFF258B))
                                 ) {
                                     Box(Modifier.fillMaxSize().background(
                                         Brush.linearGradient(listOf(Color(0xFF4A1B1B), Color(0xFF210D0D)))
@@ -4668,8 +4668,8 @@ ModalNavigationDrawer(
                                             verticalAlignment = Alignment.Top,
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
-                                            Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-                                                Image(painterResource(R.drawable.ic_hand_coins_home), contentDescription = "دست قرمز با سکه", modifier = Modifier.size(58.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                                            Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
+                                                Image(painterResource(R.drawable.ic_hand_coins_home), contentDescription = "دست صورتی با سکه", modifier = Modifier.size(76.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                                             }
                                             Column(
                                                 Modifier.weight(1f).fillMaxHeight(),
@@ -4677,9 +4677,9 @@ ModalNavigationDrawer(
                                                 verticalArrangement = Arrangement.SpaceBetween
                                             ) {
                                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                    Text("قرض و بدهی", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                                                    Text("${homeNumber.format(homeDebtCount.toLong())} مورد", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
-                                                    Text("مانده حساب‌ها", color = Color(0xFFFFB8B3), fontSize = 9.sp, maxLines = 1)
+                                                    Text("قرض و بدهی", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                                    Text("${homeNumber.format(homeDebtCount.toLong())} مورد", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                                                    Text("مانده حساب‌ها", color = Color(0xFFFFD1DC), fontSize = 10.sp, maxLines = 1)
                                                 }
                                                 Row(
                                                     Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(40.dp))
