@@ -17207,6 +17207,7 @@ private fun AppearanceSettingsSubpage(
     onPersonalizationChanged: () -> Unit,
     onBack: () -> Unit
 ) {
+    val main = financeThemeTextPrimary(activeTheme)
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsSubpageHeader("ظاهر برنامه", activeTheme, onBack)
