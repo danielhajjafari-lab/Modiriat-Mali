@@ -4018,15 +4018,19 @@ fun normalizeMonthKey(value: String): String {
     }
 }
 
-// Keep the original month-prefix filter used before the recent dashboard changes.
-val monthlyTransactions = transactions.filter { it.date.trim().startsWith(currentMonth) }
+// Compare normalized year/month keys so legacy dates with a time prefix,
+ // Persian/Arabic digits, or different date separators are included.
+val normalizedCurrentMonth = normalizeMonthKey(currentMonth)
+val monthlyTransactions = transactions.filter { transaction ->
+    normalizeMonthKey(transaction.date) == normalizedCurrentMonth
+}
 
 val monthlyIncome = monthlyTransactions
-    .filter { it.type == "درآمد" }
+    .filter { it.type.trim() == "درآمد" }
     .sumOf { it.amount }
 
 val monthlyExpenses = monthlyTransactions
-    .filter { it.type == "هزینه" }
+    .filter { it.type.trim() == "هزینه" }
     .sumOf { it.amount }
 
 val monthlyBalance = monthlyIncome - monthlyExpenses
