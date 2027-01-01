@@ -3894,8 +3894,21 @@ var expandedDrawerGroups by remember {
     Locale("fa", "IR")
 ).format(Date())
 
+fun normalizeMonthKey(value: String): String = value
+    .take(7)
+    .map { ch ->
+        when (ch) {
+            in '۰'..'۹' -> ('0'.code + (ch.code - '۰'.code)).toChar()
+            in '٠'..'٩' -> ('0'.code + (ch.code - '٠'.code)).toChar()
+            '-' -> '/'
+            else -> ch
+        }
+    }
+    .joinToString("")
+
+val normalizedCurrentMonth = normalizeMonthKey(currentMonth)
 val monthlyTransactions = transactions.filter {
-    it.date.startsWith(currentMonth)
+    normalizeMonthKey(it.date.trim()) == normalizedCurrentMonth
 }
 
 val monthlyIncome = monthlyTransactions
