@@ -3997,17 +3997,26 @@ var expandedDrawerGroups by remember {
     Locale("fa", "IR")
 ).format(Date())
 
-fun normalizeMonthKey(value: String): String = value
-    .map { ch ->
+fun normalizeMonthKey(value: String): String {
+    // ساعت ممکن است در بعضی تاریخ‌های قدیمی پیش از تاریخ قرار گرفته باشد؛
+    // بنابراین سال/ماه را از خود الگوی تاریخ پیدا می‌کنیم، نه از شش رقم اول.
+    val normalized = value.map { ch ->
         when (ch) {
             in '۰'..'۹' -> ('0'.code + (ch.code - '۰'.code)).toChar()
             in '٠'..'٩' -> ('0'.code + (ch.code - '٠'.code)).toChar()
             else -> ch
         }
+    }.joinToString("")
+
+    val dateMatch = Regex("""(?<!\\d)(\\d{4})\\D+(\\d{1,2})(?!\\d)""")
+        .find(normalized)
+
+    return if (dateMatch != null) {
+        dateMatch.groupValues[1] + dateMatch.groupValues[2].padStart(2, '0')
+    } else {
+        normalized.filter { it in '0'..'9' }.take(6)
     }
-    .filter { it in '0'..'9' }
-    .take(6)
-    .joinToString("")
+}
 
 val normalizedCurrentMonth = normalizeMonthKey(currentMonth)
 val monthlyTransactions = transactions.filter { transaction ->
