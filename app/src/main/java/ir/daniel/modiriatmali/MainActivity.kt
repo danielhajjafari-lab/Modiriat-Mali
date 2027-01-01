@@ -3899,28 +3899,30 @@ var expandedDrawerGroups by remember {
 ).format(Date())
 
 fun normalizeMonthKey(value: String): String = value
-    .take(7)
     .map { ch ->
         when (ch) {
             in '۰'..'۹' -> ('0'.code + (ch.code - '۰'.code)).toChar()
             in '٠'..'٩' -> ('0'.code + (ch.code - '٠'.code)).toChar()
-            '-' -> '/'
             else -> ch
         }
     }
+    .filter { it in '0'..'9' }
+    .take(6)
     .joinToString("")
 
 val normalizedCurrentMonth = normalizeMonthKey(currentMonth)
-val monthlyTransactions = transactions.filter {
-    normalizeMonthKey(it.date.trim()) == normalizedCurrentMonth
+val monthlyTransactions = transactions.filter { transaction ->
+    val transactionMonth = normalizeMonthKey(transaction.date.trim())
+    transactionMonth.length == 6 &&
+        transactionMonth == normalizedCurrentMonth
 }
 
 val monthlyIncome = monthlyTransactions
-    .filter { it.type == "درآمد" }
+    .filter { it.type.trim() == "درآمد" }
     .sumOf { it.amount }
 
 val monthlyExpenses = monthlyTransactions
-    .filter { it.type == "هزینه" }
+    .filter { it.type.trim() == "هزینه" }
     .sumOf { it.amount }
 
 val monthlyBalance = monthlyIncome - monthlyExpenses
@@ -17105,6 +17107,107 @@ private fun AppearanceSettingsSubpage(
     activeTheme: AppThemePreset,
     onPersonalizationChanged: () -> Unit,
     onBack: () -> Unit
+    // Additional complete screen labels, dialogs, validation messages and dynamic text.
+    "جدید" to "New",
+    "آخرین بروزرسانی" to "Last updated",
+    "آخرین به‌روزرسانی" to "Last updated",
+    "ثبت بانک جدید" to "Register new bank",
+    "اعلان‌های مدیریت مالی" to "Finance Manager notifications",
+    "هشدارها و رویدادهای برنامه مدیریت مالی" to "Finance Manager alerts and events",
+    "اجازه دریافت پیامک لازم است. " to "SMS permission is required. ",
+    "برای نمایش اعلان تراکنش جدید نیز به مجوز اعلان نیاز داریم. " to "Notification permission is also required to show new transaction alerts. ",
+    "متن خام پیامک در دیتابیس ذخیره نمی‌شود." to "Raw SMS content is not stored in the database.",
+    "ساخت دسته انجام نشد؛ شاید این نام تکراری باشد" to "Could not create the category; this name may already exist.",
+    "پشتیبان‌گیری با موفقیت انجام شد." to "Backup completed successfully.",
+    "بازیابی اطلاعات با موفقیت انجام شد." to "Data restored successfully.",
+    "رمز واردشده اشتباه است." to "The entered passcode is incorrect.",
+    "هنوز اعلانی ثبت نشده است." to "No notifications yet.",
+    "اعلانی با این جستجو یا فیلتر پیدا نشد." to "No notifications match this search or filter.",
+    "این تراکنش دیگر در فهرست انتظار نیست." to "This transaction is no longer in the pending list.",
+    "این بخش هنوز در دست ساخت است. اطلاعات مالی شما در این نسخه در بخش ثبت تراکنش‌ها ذخیره می‌شود." to "This section is still under development. In this version, your financial data is stored in the transaction section.",
+    "نوع: درآمد" to "Type: Income",
+    "نوع: هزینه" to "Type: Expense",
+    "دسته یا دلیل را وارد کن." to "Enter a category or reason.",
+    "عالیه! درآمد جدید ثبت کن" to "Great! Record new income",
+    "هر ثبت، یک قدم به هدف نزدیک‌ترت می‌کنه" to "Every entry brings you one step closer to your goal.",
+    "مبلغ درآمد (تومان)" to "Income amount (toman)",
+    "مبلغ هزینه (تومان)" to "Expense amount (toman)",
+    "توضیحات (اجباری)" to "Description (required)",
+    "یک دسته‌بندی انتخاب کن." to "Choose a category.",
+    "نام دسته دلخواه را وارد کن." to "Enter a custom category name.",
+    "برای دسته «سایر»، توضیحات را وارد کن." to "Enter a description for the Other category.",
+    "ثبت درآمد  ✓" to "Save income  ✓",
+    "ثبت هزینه  ✓" to "Save expense  ✓",
+    "هنوز سابقه‌ای برای تراکنش‌ها ثبت نشده است." to "No transaction history yet.",
+    "موردی با این فیلتر پیدا نشد." to "No items match this filter.",
+    "نام دسته را وارد کن." to "Enter a category name.",
+    "دسته جدید اضافه شد." to "New category added.",
+    "این دسته قبلاً وجود دارد." to "This category already exists.",
+    "دسته «سایر» قابل حذف نیست." to "The Other category cannot be deleted.",
+    "دسته حذف شد." to "Category deleted.",
+    "حذف دسته انجام نشد." to "Could not delete the category.",
+    "نام جدید را وارد کن." to "Enter the new name.",
+    "نام دسته و تراکنش‌های مرتبط تغییر کرد." to "The category name and related transactions were updated.",
+    "تغییر نام انجام نشد؛ شاید نام تکراری باشد." to "Could not rename; this name may already exist.",
+    "تراکنشی با این مشخصات پیدا نشد." to "No transaction matches these details.",
+    "یک مبلغ معتبر وارد کن." to "Enter a valid amount.",
+    "سقف هزینه روزانه ذخیره شد." to "Daily spending limit saved.",
+    "درصد مصرف: نامشخص" to "Usage: unavailable",
+    "تعداد اعلان باید بین ۱ تا ۱۰۰ باشد." to "Notification count must be between 1 and 100.",
+    "فاصله باید بین ۱ تا ۱۰۰۸۰ دقیقه باشد." to "The interval must be between 1 and 10,080 minutes.",
+    "تنظیم هشدار ثبت تراکنش ذخیره شد." to "Transaction reminder settings saved.",
+    "هشدار ثبت تراکنش خاموش شد." to "Transaction reminder disabled.",
+    "درصد باید بین ۱ تا ۱۰۰ باشد." to "Percentage must be between 1 and 100.",
+    "زمان هشدار باید بین ۱ تا ۶۰ ثانیه باشد." to "Alert duration must be between 1 and 60 seconds.",
+    "هشدار با موفقیت ذخیره شد." to "Alert saved successfully.",
+    "ذخیره هشدار انجام نشد." to "Could not save the alert.",
+    "رمز چهاررقمی شما تنظیم شده است." to "Your four-digit passcode is set.",
+    "برای فعال‌کردن قفل، ابتدا یک رمز چهاررقمی بسازید." to "Create a four-digit passcode first to enable the lock.",
+    "رمز فعلی باید چهار رقم باشد." to "The current passcode must contain four digits.",
+    "رمز فعلی اشتباه است." to "The current passcode is incorrect.",
+    "رمز جدید باید دقیقاً چهار رقم باشد." to "The new passcode must be exactly four digits.",
+    "تکرار رمز با رمز جدید مطابقت ندارد." to "The repeated passcode does not match the new passcode.",
+    "رمز با موفقیت ذخیره شد." to "Passcode saved successfully.",
+    "حالت نمایش، آیکون و تنظیم صفحه اصلی" to "Display mode, icon and home screen settings",
+    "واحد پول، صفحه شروع، زبان، تأیید حذف و قالب تاریخ" to "Currency, start page, language, deletion confirmation and date format",
+    "بودجه، یادآوری پیامک ثبت‌نشده، صدا و لرزش" to "Budget, unrecorded SMS reminders, sound and vibration",
+    "ثبت و مدیریت بانک‌هایی که پیامک تراکنش آن‌ها خوانده می‌شود" to "Register and manage banks whose transaction SMS messages are read",
+    "افزودن تصویر لوگوی بانک‌های دیگر از گالری" to "Add other bank logos from the gallery",
+    "حفاظت از بخش‌های انتخاب‌شده" to "Protect selected sections",
+    "ساخت و بازیابی نسخه پشتیبان" to "Create and restore backups",
+    "این ابزار در نسخه فعلی فعال نیست." to "This tool is not available in the current version.",
+    "هنوز محاسبه‌ای ثبت نشده است." to "No calculations yet.",
+    "نام شخص و مبلغ معتبر وارد کن." to "Enter a valid person's name and amount.",
+    "ثبت اطلاعات انجام نشد." to "Could not save the information.",
+    "مبلغ به‌روزرسانی شد." to "Amount updated.",
+    "حساب حذف شد." to "Account deleted.",
+    "حساب بانکی اضافه شد." to "Bank account added.",
+    "ثبت حساب انجام نشد." to "Could not save the account.",
+    "همه حساب‌های بررسی‌شده با موجودی واقعی برابرند." to "All checked accounts match their actual balances.",
+    "موجودی ثبت‌شده و واقعی برابرند." to "Recorded and actual balances match.",
+    "ابتدا موجودی واقعی حساب را وارد کن." to "Enter the actual account balance first.",
+    "موجودی واقعی با موفقیت تطبیق و ذخیره شد." to "Actual balance reconciled and saved successfully.",
+    "ذخیره موجودی واقعی انجام نشد." to "Could not save the actual balance.",
+    "عنوان و مبلغ معتبر وارد کن." to "Enter a valid title and amount.",
+    "ثبت هدف انجام نشد." to "Could not save the goal.",
+    "ابتدا مبلغ را وارد کن و ویرایش را بزن." to "Enter an amount first, then tap Edit.",
+    "مبلغ پس‌انداز به‌روزرسانی شد." to "Savings amount updated.",
+    "به هدف رسیدی!" to "Goal reached!",
+    "امکان باز کردن فایل وجود ندارد." to "Unable to open the file.",
+    "همگام‌سازی اطلاعات پایگاه داده انجام نشد؛ دوباره تلاش کن." to "Database synchronization failed; try again.",
+    "فایل اصلی اطلاعات برنامه پیدا نشد یا خالی است." to "The app's main data file was not found or is empty.",
+    "ساخت فایل فشرده ناموفق بود." to "Could not create the archive.",
+    "اطلاعات پایگاه داده برای پشتیبان‌گیری معتبر نیست." to "Database data is invalid for backup.",
+    "فایل پشتیبان کامل ساخته نشد." to "The backup file was not created completely.",
+    "امکان نوشتن فایل در محل انتخاب‌شده وجود ندارد." to "Cannot write the file to the selected location.",
+    "فایل قابل خواندن نیست." to "The file cannot be read.",
+    "فایل پشتیبان معتبر نیست." to "The backup file is invalid.",
+    "فایل پشتیبان خراب است و قابل بازیابی نیست." to "The backup file is corrupted and cannot be restored.",
+    "ساختار فایل پشتیبان معتبر نیست." to "The backup file structure is invalid.",
+    "ذخیره اطلاعات قبلی ناموفق بود." to "Could not save the previous data.",
+    "بازیابی انجام نشد؛ اطلاعات قبلی حفظ شدند." to "Restore failed; previous data was preserved.",
+    "حساب بانکی حذف شد." to "Bank account deleted.",
+
 ) {
     val main = financeThemeTextPrimary(activeTheme)
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).verticalScroll(rememberScrollState()),
