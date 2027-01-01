@@ -4018,19 +4018,15 @@ fun normalizeMonthKey(value: String): String {
     }
 }
 
-val normalizedCurrentMonth = normalizeMonthKey(currentMonth)
-val monthlyTransactions = transactions.filter { transaction ->
-    val transactionMonth = normalizeMonthKey(transaction.date.trim())
-    transactionMonth.length == 6 &&
-        transactionMonth == normalizedCurrentMonth
-}
+// Keep the original month-prefix filter used before the recent dashboard changes.
+val monthlyTransactions = transactions.filter { it.date.trim().startsWith(currentMonth) }
 
 val monthlyIncome = monthlyTransactions
-    .filter { it.type.trim() == "درآمد" }
+    .filter { it.type == "درآمد" }
     .sumOf { it.amount }
 
 val monthlyExpenses = monthlyTransactions
-    .filter { it.type.trim() == "هزینه" }
+    .filter { it.type == "هزینه" }
     .sumOf { it.amount }
 
 val monthlyBalance = monthlyIncome - monthlyExpenses
