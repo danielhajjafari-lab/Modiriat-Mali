@@ -4008,7 +4008,7 @@ fun normalizeMonthKey(value: String): String {
         }
     }.joinToString("")
 
-    val dateMatch = Regex("""(?<!\\d)(\\d{4})\\D+(\\d{1,2})(?!\\d)""")
+    val dateMatch = Regex("""(\d{4})\D+(\d{1,2})""")
         .find(normalized)
 
     return if (dateMatch != null) {
